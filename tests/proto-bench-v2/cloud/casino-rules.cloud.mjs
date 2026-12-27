@@ -11,7 +11,7 @@ const seat = (o = {}) => ({ name: 'Gandalf', pic: '', bets: { zero: 20 }, n: 0, 
 const fresh = (uid, o = {}) => ({ v: 1, n: 0, at: -1, by: uid, spunAt: serverTimestamp(), last: {}, seats: { [uid]: seat() }, ...o });
 const old = (o = {}) => ({ v: 1, n: 4, at: 3, by: 'gan', spunAt: Timestamp.fromMillis(Date.now() - 60000), last: {}, seats: {
   gan: seat({ n: 4, ready: true, readyAt: Timestamp.now(), at: Timestamp.now() }), san: seat({ name: 'Sander', n: 4, at: Timestamp.now() }) }, ...o });
-const plant = (d) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'benchTables/spin'), d));
+const plant = (d, id = 'spin') => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'benchTables/' + id), d));
 const turn = async (uid, o = {}) => ({ n: 5, at: 12, by: uid, spunAt: serverTimestamp(), last: (await getDoc(t('gan'))).data().seats, ...o });
 
 beforeAll(async () => {
@@ -44,6 +44,12 @@ describe('the shared table', () => {
     await assertFails(updateDoc(t('san'), { 'seats.san': seat({ n: 4, name: 'x'.repeat(21) }) }));
     await assertFails(updateDoc(t('san'), { 'seats.san': seat({ n: 4, coins: 5 }) }));
     await assertSucceeds(updateDoc(t('san'), { 'seats.san': deleteField() }));
+  });
+  it('Caribbean Stud has its own table, with a big number to shuffle by', async () => {
+    await assertSucceeds(setDoc(t('gan', 'stud'), fresh('gan'))); await plant(old(), 'stud');
+    const deal = async (at) => ({ n: 5, by: 'gan', spunAt: serverTimestamp(), last: (await getDoc(t('gan', 'stud'))).data().seats, at });
+    await assertFails(updateDoc(t('gan', 'stud'), await deal(2147483647))); await assertSucceeds(updateDoc(t('gan', 'stud'), await deal(1234567890)));
+    await assertSucceeds(updateDoc(t('gan', 'stud'), { 'seats.gan': seat({ n: 5, bets: { did: 1 } }) }));
   });
   it('a round is turned once, by somebody who is ready, and not faster than 5 seconds', async () => {
     await plant(old());

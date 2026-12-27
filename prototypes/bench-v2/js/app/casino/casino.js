@@ -3,7 +3,7 @@
    MosjesCasino is what that page may use: your coins, the shared table, where to go. */
 (function (G, Shell, Save) {
   'use strict';
-  const GAMES = ['reels', 'knockout', 'tumble', 'schuif', 'roulette', 'blackjack', 'hoger', 'punto'];
+  const GAMES = ['reels', 'knockout', 'tumble', 'schuif', 'roulette', 'blackjack', 'hoger', 'punto', 'stud'];
   const doc = G.document;
   let frame = null, owner = null;
 
@@ -35,7 +35,7 @@
   G.addEventListener('pagehide', () => { if (page()) page().cash(); G.MosjesCasinoWallet.flush(); });
 
   G.MosjesCasino = {
-    GAMES, wallet: G.MosjesCasinoWallet, table: G.MosjesCasinoTable,
+    GAMES, wallet: G.MosjesCasinoWallet, table: G.MosjesCasinoTable, rules: G.MosjesCasinoRules,
     game: () => at() || '',
     go: (game) => Shell.go(game ? 'casino/' + game : 'casino'),
     home: () => Shell.go('dashboard'),

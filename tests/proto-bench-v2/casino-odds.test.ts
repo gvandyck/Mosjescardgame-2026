@@ -38,5 +38,22 @@ describe('card tables', () => {
     for (let c = 2; c < 13; c++) for (const d of [1, -1]) { let s = 0; for (let n = 1; n < 14; n++) if (n !== c && (n > c) === (d > 0)) s += v[n]; expect(s / 12 * step(c, d)).toBeLessThan(1); }
   });
   it.each([1, 3, 6])('Higher or lower, taking the pot after %i', (n) => { for (const brave of n > 3 ? [false] : [false, true]) { const { back } = odds.hilo(6e5, R.seeded(8), n, brave); expect(back).toBeGreaterThan(0.8); expect(back).toBeLessThan(1.01); } });
+  it('Caribbean Stud gives the known chance: 5.2 of every 100 first bets for the house', () => { const r = odds.stud(1e6, R.seeded(11)); expect(r.perBet).toBeCloseTo(-0.052, 1); expect(r.back).toBeGreaterThan(0.96); expect(r.back).toBeLessThan(0.99); });
+  describe('Caribbean Stud', () => {
+    /* 'A0' = the ace of suit 0. */
+    const h = (s) => s.split(' ').map((x) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].indexOf(x.slice(0, -1)) + 13 * +x.slice(-1)), S = R.stud;
+    const LOW_TO_HIGH = ['K0 Q1 92 73 30', 'A0 K1 92 73 30', '20 21 52 63 70', 'A0 A1 52 63 70', '20 21 32 33 70', '20 21 22 63 70', 'A0 21 32 43 50', '20 31 42 53 60', 'A0 K1 Q2 J3 100', '20 40 60 80 90', '20 21 22 33 30', '20 21 22 23 30', 'A1 21 31 41 51', 'A1 K1 Q1 J1 101'];
+    it('every hand beats the one before it', () => { LOW_TO_HIGH.map((x) => S.read(h(x))).reduce((a, b) => { expect(S.compare(b, a)).toBeGreaterThan(0); return b; }); });
+    it('says what you have, and which cards make it', () => { const r = S.read(h('90 91 52 63 K0')); expect(r.say).toBe('Pair of 9s'); expect(r.used).toEqual(h('90 91')); expect(S.read(h('A0 21 32 43 50')).order[0]).toBe(5); expect(S.read(h('A1 K1 Q1 J1 101')).say).toBe('Royal flush'); });
+    it('Jeffrey needs an ace and a king, and every end pays what it says', () => {
+      const pair = h('90 91 52 63 K0'), none = h('A0 Q1 92 73 30'), ak = h('A0 K1 92 73 30'), two = h('100 101 52 62 K2');
+      expect(S.result(pair, none, false)).toEqual({ result: 'fold', pay: 0 }); expect(S.result(h('20 31 42 53 70'), none, true)).toEqual({ result: 'noplay', pay: 4 });
+      expect(S.result(pair, ak, true)).toEqual({ result: 'win', pay: 6 }); expect(S.result(pair, two, true)).toEqual({ result: 'lose', pay: 0 });
+      expect(S.result(h('A2 K3 90 71 32'), ak, true)).toEqual({ result: 'push', pay: 3 }); expect(S.result(h('20 40 60 80 90'), ak, true).pay).toBe(14);
+    });
+    it('the same number gives the same cards on every phone, all different', () => {
+      const a = S.deal(2, R.seeded(99)), b = S.deal(9, R.seeded(99)); expect(b.hands.slice(0, 2)).toEqual(a.hands); expect(b.dealer).toEqual(a.dealer); expect(new Set([...b.dealer, ...b.hands.flat()]).size).toBe(50);
+    });
+  });
   it('Punto Banco gives the known chances', () => { const r = odds.punto(1e6, R.seeded(9)); expect(r.punto).toBeCloseTo(0.988, 2); expect(r.banco).toBeCloseTo(0.989, 2); expect(r.tie).toBeGreaterThan(0.92); expect(r.tie).toBeLessThan(0.98); });
 });

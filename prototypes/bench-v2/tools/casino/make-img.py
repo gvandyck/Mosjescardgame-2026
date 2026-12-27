@@ -11,7 +11,7 @@ CARDS = {
  'jeffrey':'mosje-art/Jeffrey-The-Strongman.JPG','tuk':'mosje-art/Michelle The Healing Spirit.jpeg','youri':'mosje-art/Youri The Speedrunner.jpg',
  'alyssa':'mosje-art/Alyssa The Bulldozer.png','cless':'mosje-art/Cless The Grinder.png','saiyan':'piecie-art/Super Saiyan Mos.png',
  'gandoe':'mosje-art/gandoe-the-destroyer.jpg','hit':'piecie-art/Boxing Gloves.jpeg','bam':'snelle-art/Nog Niet Klaar.jpeg','block':'snelle-art/Bodyguard.png','miss':'snelle-art/Je Weet Niet.webp'}
-SCENES = {'hard':'piecie-art/Te hard gaan.jpeg','punto':'place-art/Punto Banco.jpeg','coin':'snelle-art/Lucky Coin.jpeg','box':'place-art/De box.jpeg','arcade':'place-art/Place-Arcade.jpeg',
+SCENES = {'gambler':'mosje-art/Jeffrey The Silent Gambler.png','hard':'piecie-art/Te hard gaan.jpeg','punto':'place-art/Punto Banco.jpeg','coin':'snelle-art/Lucky Coin.jpeg','box':'place-art/De box.jpeg','arcade':'place-art/Place-Arcade.jpeg',
  'temminks':'snelle-art/Dubbele Temminks.jpeg','blensen':'snelle-art/Blensen.jpeg','booster':'piecie-art/Boosterpackkie.jpeg'}
 # The roulette Mosjes in one picture: 8 across, one row per type, in the order of js/rules/roulette.js; Te Hard Gaan apart.
 WHEEL = ['Jeffrey-The-Strongman.JPG','Michelle-Iron-Tuk.jpeg','Alyssa The Bulldozer.png','Ronald The Master Chef.png','Parkour West The Flow Fighter.png','gandoe-the-destroyer.jpg','Dancing DDR Chris.png','Coert Kasteluck.jpeg',

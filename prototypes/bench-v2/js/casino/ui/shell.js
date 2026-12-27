@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const K = G.MGKit, W = G.MGWallet, S = G.MGSound, $ = (id) => document.getElementById(id);
-  const PRICES = [20, 60, 100, 200, 500, 1000];
+  const PRICES = [20, 60, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
   const MG = G.MG = { games: [], add(g) { MG.games.push(g); } };
   let live = null, shown = W.coins;
 
@@ -85,7 +85,7 @@
   addEventListener('keyup', (e) => { if (e.code === 'Space') { held = false; if (e.target.id === 'go') e.preventDefault(); } });
 
   /* ---- Lobby and games (the address is the game's: #casino/<game>) ---- */
-  const FRONT = ['schuif', 'hoger', 'blackjack', 'roulette'];   // Gandalf's favourites, last one first
+  const FRONT = ['schuif', 'hoger', 'blackjack', 'roulette', 'stud'];   // Gandalf's favourites, last one first
   /* With a mouse a tile leans towards it and its Wavey foil lights up there, as the cards in the game do. */
   function tilt(a) {
     if (K.calm || !G.matchMedia('(hover: hover)').matches) return;

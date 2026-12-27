@@ -52,14 +52,14 @@
     const theirs = (i, put) => Object.entries(spots).forEach(([id, b]) => { const e = b.querySelector('.f' + i), t = put[id] ? K.num(put[id]) : ''; if (e.textContent !== t) e.textContent = t; });
     function sit() {
       if (seats) { seats.close(); seats = null; }
-      if (together) seats = G.MGSeats.create(stage, c, { chips: theirs, watch, fail(why) { together = false; oops(why); if (!c.busy) sit(); } });
+      if (together) seats = G.MGSeats.create(stage, c, { chips: theirs, watch, fail(why) { together = false; oops(why); if (!c.busy) sit(); } }, { id: 'spin', when: 'spins in' });
       stage.classList.toggle('together', together); mode.innerHTML = '<span>Play&nbsp;</span>' + (together ? 'alone' : 'together'); size(); drawBets();
     }
     /* Why the shared table did not work, for a moment, in the place of the amount. */
     const oops = (why) => { amount.textContent = why; amount.classList.add('on', 'oops'); setTimeout(() => { if (amount.classList.contains('oops')) amount.classList.remove('on', 'oops'); }, 4000); };
     /* The others turned the wheel while you were still choosing: you see it, your chips stay yours. */
     let missed = null;
-    const watch = (at) => { if (c.busy) missed = at; else c.round(() => turn(at, {}, 0)); };
+    const watch = ({ at }) => { if (c.busy) missed = at; else c.round(() => turn(at, {}, 0)); };
     /* Chips on the shared table that never got their spin come back. */
     const refund = () => { c.give(stake); stake = 0; };
     c.onLeave(() => { refund(); if (seats) seats.close(); });
@@ -99,7 +99,7 @@
       c.give(got); amount.classList.remove('on', 'oops'); board.classList.remove('done'); board.querySelectorAll('.win').forEach((b) => b.classList.remove('win'));
       S.play('whoosh'); await c.guard(roll(at)); S.play('stop', 2);
       board.classList.add('done'); [spots[id], spots[R.type(id)]].forEach((b) => { if (b) b.classList.add('win'); });
-      if (seats) seats.settle(at, nameOf(id), cost, got);
+      if (seats) seats.settle({ cost, got, name: 'on ' + nameOf(id) }, (s) => ({ cost: Object.values(s.bets).reduce((a, b) => a + b, 0), got: R.pay(s.bets, at), name: 'on ' + nameOf(id) }));
       await c.wait(350);
       if (got) await c.celebrate(got, amount); await c.wait(seats ? 1500 : got ? 700 : 300);
       board.classList.remove('done'); board.querySelectorAll('.win').forEach((b) => b.classList.remove('win')); if (!together && seats) sit(); else if (seats) seats.open(bets); drawBets();

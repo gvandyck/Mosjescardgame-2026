@@ -18,6 +18,13 @@
 .in-blackjack { --cw: min(18.5dvh, 205px); } .ctable { position: relative; place-self: center; width: min(820px,100%); padding: 0 16px; display: grid; justify-items: center; gap: 4px; }
 .betspot { display: inline-flex; gap: 8px; } .betspot:empty { display: none; }
 
+/* Caribbean Stud: five cards each, what a raise pays on the right, your friends' cards small under their name. */
+.in-stud { --cw: min(19dvh, 190px, 11vw); --f0: #6fe3b4; --f1: #ff93cb; --f2: #8fb8ff; --f3: #c9a5ff; --f4: #ffa27d; } .ctable.stud { width: min(1120px,100%); } .in-stud .amount { text-shadow: 0 2px 14px #000; font-weight: 800; } .stud .count { font-size: 19px; }
+.pcf b.red { color: #ff8391; } .suit { display: block; width: .8em; height: .8em; margin: .14em auto 0; fill: currentColor; } .stud .pcf { transition: transform .45s cubic-bezier(.3,.7,.2,1), filter .3s; } .stud .rest .pcf { filter: brightness(.55) saturate(.7); } .chips i { font: 600 13px/1 "DM Sans", sans-serif; }
+.studpays { position: absolute; right: 24px; bottom: 8px; width: 230px; display: grid; padding: 10px; border-radius: 24px; background: var(--sheet); backdrop-filter: var(--soft); box-shadow: var(--edge); } .pay1 { display: flex; justify-content: space-between; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 12px; font-size: 15px; } .pay1.on { background: var(--coin); color: #2a1e05; font-weight: 700; }
+.fhand { --cw: 46px; grid-column: 1/4; display: flex; gap: 5px; padding: 4px 0 8px; } .fhand:empty { display: none; } .fhand .seat { flex: none; width: var(--cw); height: calc(var(--cw) * 1.4); } .fhand .pcf b { font-size: 16px; left: 2px; top: 2px; }
+@media (max-width: 1500px) { .studpays { display: none; } }
+
 .in-hoger { --cw: min(37dvh, 350px); } .hltable { position: relative; place-self: center; width: 100%; display: grid; justify-items: center; gap: 14px; } .hlrow { display: flex; align-items: center; justify-content: center; gap: min(5vw,76px); width: 100%; }
 .solo { position: relative; width: var(--cw); } .solo .seat { position: absolute; inset: 0; } .solo .no .pcf { filter: grayscale(1) brightness(.5); }
 .trail { --cw: 54px; height: 76px; display: flex; gap: 8px; } .trail .seat { flex: none; width: var(--cw); } .trail .pcf b { font-size: 20px; }
@@ -56,6 +63,7 @@
 @media (max-width: 800px) {
   .shoe { right: 14px; top: 1%; --sw: 54px; } .side1 { padding: 12px 10px 14px; border-radius: 22px; gap: 10px; } .chips { height: 36px; font-size: 16px; }
   .in-blackjack { --cw: min(27vw, 15.5dvh); } .who { font-size: 17px; } .dealer { width: 38px; height: 38px; } .mid .note { font-size: 18px; max-width: 58vw; text-align: center; }
+  .in-stud { --cw: min(17.4vw, 15dvh); } .ctable.stud { padding: 0 8px; } .stud .seat { flex-basis: calc(var(--cw) + 5px); } .stud .side1 { padding: 10px 0 12px; } .stud .count { font-size: 15px; height: 36px; padding: 0 10px; } .stud .who { gap: 8px; flex-wrap: wrap; justify-content: center; } .stud .mid .note { max-width: 86vw; font-size: 17px; } .chips i, .fhand { display: none; } .in-stud.together .ctable { padding-top: 48px; } .in-stud .chair .says { white-space: normal; }
   .in-hoger { --cw: min(44vw, 29dvh); } .hlrow { gap: 8px; } .guess { width: 25vw; height: 190px; border-radius: 22px; } .guess svg { width: 38px; height: 38px; } .guess b { font-size: 16px; } .guess span { font-size: 17px; } .trail { --cw: 32px; gap: 5px; height: 46px; } .trail .pcf b { font-size: 13px; } .potline .amount { font-size: 34px; }
   .in-punto { --cw: min(18vw, 15dvh); } .pbhands { gap: 12px; } .pbtable { padding: 0 12px; } .zone { height: 78px; border-radius: 18px; } .zone b { font-size: 17px; } .dot1 { width: 20px; height: 20px; font-size: 10px; } .road { gap: 3px; }
   .pointer { scale: .7; top: -2px; } .rtable { padding: var(--wheel) 8px 0; } .rtable .amount { font-size: 28px; height: 36px; }

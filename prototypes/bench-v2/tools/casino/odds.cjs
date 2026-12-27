@@ -1,5 +1,5 @@
 /* Measures what each mini game gives back per coin you put in. Run: node prototypes/bench-v2/tools/casino/odds.cjs */
-['pick', 'seeded', 'reels', 'bout', 'tumble', 'pusher', 'ranks', 'roulette', 'blackjack', 'hilo', 'punto'].forEach((f) => require('../../js/casino/rules/' + f + '.js'));
+['pick', 'seeded', 'reels', 'bout', 'tumble', 'pusher', 'ranks', 'roulette', 'blackjack', 'hilo', 'punto', 'stud'].forEach((f) => require('../../js/casino/rules/' + f + '.js'));
 const R = globalThis.MGR;
 
 function many(n, play) {
@@ -76,13 +76,19 @@ const hilo = (n, rng, stop, brave) => many(n, () => {
   return s.pot;
 });
 const punto = (n, rng) => { const sum = { punto: 0, tie: 0, banco: 0 }; for (let i = 0; i < n; i++) { const w = R.punto.round(rng).winner; for (const k in sum) sum[k] += R.punto.pay(k, w); } for (const k in sum) sum[k] /= n; return sum; };
-module.exports = { reels, tumble, bout, pusher, roulette, blackjack, hilo, punto };
+/* Caribbean Stud: raise with a pair or better, or with an ace, a king and a queen or jack. back: of all coins put in; perBet: of one first bet. */
+const stud = (n, rng) => {
+  const S = R.stud; let put = 0, got = 0;
+  for (let i = 0; i < n; i++) { const { dealer, hands } = S.deal(1, rng), h = S.read(hands[0]), raise = h.kind > 0 || (S.plays(h) && h.order[2] >= 11); put += raise ? 3 : 1; got += S.result(hands[0], dealer, raise).pay; }
+  return { back: got / put, perBet: (got - put) / n };
+};
+module.exports = { reels, tumble, bout, pusher, roulette, blackjack, hilo, punto, stud };
 if (require.main === module) {
   const rng = R.seeded(7);
   console.log('Obby Reels', reels(2e6, rng));
   console.log('Tumble', tumble(4e5, rng));
   for (const f of Object.keys(R.bout.FIGHTERS)) { const b = bout(f); console.log('Knock Out', f, b.back); console.table(b.table); }
-  console.log('Roulette', new Set(roulette())); console.log('Blackjack', blackjack(1e6, rng)); console.log('Punto Banco', punto(1e6, rng));
+  console.log('Roulette', new Set(roulette())); console.log('Blackjack', blackjack(1e6, rng)); console.log('Punto Banco', punto(1e6, rng)); console.log('Caribbean Stud', stud(1e6, rng));
   for (const stop of [1, 3, 6]) console.log('Higher or lower, take after', stop, hilo(3e5, rng, stop).back, 'brave', hilo(3e5, rng, stop, true).back);
   console.log('De Schuif', [1, 2, 3].map((k) => pusher(1500, R.seeded(k))));
 }

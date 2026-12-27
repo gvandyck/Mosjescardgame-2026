@@ -18,7 +18,7 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
       await page.locator('.obby-no').click(); await expect(page.locator('.obby')).toHaveAttribute('data-pose', 'ears');
       await page.reload(); await expect(page.locator('.obby')).toHaveAttribute('data-pose', 'ears');
       const dog = await page.locator('.obby-hole').boundingBox(); await page.mouse.click(dog.x + dog.width / 2, dog.y + dog.height - 20);
-      await expect(page).toHaveURL(/#casino$/); await expect(inside(page).locator('.tile')).toHaveCount(8); await expect(page.locator('.obby')).toHaveCount(0);
+      await expect(page).toHaveURL(/#casino$/); await expect(inside(page).locator('.tile')).toHaveCount(9); await expect(page.locator('.obby')).toHaveCount(0);
       await inside(page).locator('#home').click(); await expect(page).toHaveURL(/#dashboard$/); await expect(page.locator('#casino')).toBeHidden(); expect(page.errors).toEqual([]);
     });
     test('you play with your own coins, and the save has them', async ({ page }) => {
@@ -30,6 +30,19 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
       await f.locator('#home').click(); await expect(page).toHaveURL(/#casino$/); await f.locator('#home').click(); await expect(page.locator('#casino')).toBeHidden();
       const now = await page.evaluate(() => [MosjesSave.me().coins, MosjesLedger.sum(MosjesSave.me().ledger, 1).by.casino || 0]);
       expect(now[0] - was).toBe(now[1]); expect([0, -60]).toContain(now[1]); expect(page.errors).toEqual([]);
+    });
+    test('Caribbean Stud: fold or raise, and it says why you win', async ({ page }) => {
+      await start(page); await page.evaluate(() => Shell.go('casino/stud')); const f = inside(page), coins = () => page.evaluate(() => MosjesCasino.wallet.coins()), go = f.locator('#go');
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-stud0-' + name + '.png' });
+      const was = await coins(); await go.click(); await expect(go).toContainText('Raise 40', { timeout: 15000 }); expect(await coins()).toBe(was - 20);
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-stud1-' + name + '.png' });
+      await f.locator('#home').click(); await f.locator('.tile', { hasText: 'Caribbean Stud' }).click(); await expect(go).toContainText('Raise 40');   // your hand waited
+      await f.locator('#side button').click(); await expect(f.locator('.note')).toHaveText('You folded'); await expect(go).toContainText('Deal 20', { timeout: 15000 }); expect(await coins()).toBe(was - 20);
+      await go.click(); await expect(go).toContainText('Raise 40', { timeout: 15000 }); await go.click();
+      await expect(f.locator('.note')).toHaveText(/^(You win, |Jeffrey wins, |The same|Jeffrey has no ace and king)/, { timeout: 15000 }); await expect(go).toContainText('Deal 20', { timeout: 15000 });
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-stud2-' + name + '.png' });
+      const back = await coins() - (was - 80), say = await f.locator('.note').textContent();
+      expect(/^Jeffrey wins/.test(say) ? back === 0 : /^The same/.test(say) ? back === 60 : /^Jeffrey has/.test(say) ? back === 80 : back >= 120).toBe(true); expect(page.errors).toEqual([]);
     });
     test('a pot you could take is yours when the page closes', async ({ page }) => {
       await start(page); await page.evaluate(() => Shell.go('casino/hoger')); const f = inside(page), was = await page.evaluate(() => MosjesSave.me().coins);

@@ -45,6 +45,22 @@ describe('the shared table', () => {
     const R = ctx.MosjesCasinoRules, x = t({ b: seat({ ready: true }), a: seat({ ready: true }), c: seat() });
     expect(R.turn(x, now, 'a')).toBe(0); expect(R.turn(x, now, 'b')).toBe(R.BACKUP); expect(R.turn(x, now, 'c')).toBe(null);
   });
+  describe('Caribbean Stud', () => {
+    const hand = (o = {}) => seat({ bets: { did: 1 }, n: 3, ...o }), was = (o = {}) => seat({ bets: { ante: 20 }, n: 2, ready: true, ...o });
+    const g = (seats, o = {}) => ({ n: 3, at: 7, spunAt: now - 10000, last: { a: was(), b: was(), z: seat({ n: 2 }) }, seats, ...o }), next = { bets: { ante: 20, did: 1 }, ready: true, readyAt: now };
+    it('only who was ready gets cards, and never more than 9', () => {
+      const R = ctx.MosjesCasinoRules; expect(R.dealt(g({}), 'stud').map((s) => s.uid)).toEqual(['a', 'b']);
+      expect(R.dealt(g({}, { last: Object.fromEntries('abcdefghijkl'.split('').map((u) => [u, was()])) }), 'stud')).toHaveLength(9);
+    });
+    it('the next deal waits until everybody in this hand chose, left, or ran out of time', () => {
+      const R = ctx.MosjesCasinoRules, due = (seats, o) => R.due(g(seats, o), now, 'stud');
+      expect(due({ a: hand(next), b: hand({ bets: {} }) })).toBe(25000);
+      expect(due({ a: hand(next), b: hand(next) })).toBe(0); expect(due({ a: hand(next) })).toBe(0);
+      expect(due({ c: hand({ ...next, bets: { ante: 20 } }), b: hand({ bets: {} }) }, { spunAt: now })).toBe(R.CHOOSE + 5000);
+      expect(due({ a: hand(next), b: was({ ready: false, bets: { ante: 20, did: 2 }, at: now }) }, { spunAt: now })).toBe(R.CHOOSE + 5000);   // b's choice is of the hand before
+    });
+    it('the wheel never waits for a choice', () => { expect(ctx.MosjesCasinoRules.hold(g({ a: hand({ bets: {} }) }), now)).toBe(0); });
+  });
   it('strange chips from another phone are left out', () => {
     expect({ ...ctx.MosjesCasinoRules.clean({ zero: 20, 'physical-7': 5, creative: 10, 'digital-8': 5, constructor: 5, physical: -5, digital: 1.5, x: '<img>' }) }).toEqual({ zero: 20, 'physical-7': 5, creative: 10 });
   });

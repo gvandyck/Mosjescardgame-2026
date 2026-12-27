@@ -45,3 +45,30 @@ test('who leaves after Ready gets the chips back, and a strange name stays text'
   await expect(inside(a).locator('.chair.me .says')).toHaveText(/^Ready, spins in /); expect(await coins(a)).toBe(before - 20);
   await go(a, 'dashboard'); await expect.poll(() => coins(a)).toBe(before); expect(await pwned(a)).toEqual([]);
 });
+
+test('Caribbean Stud: the same cards on both phones, everybody chooses, and the cards open together', async ({ browser }) => {
+  const [a, b] = [await join(browser, open, 'gan@test.nl', 'Gandalf'), await join(browser, open, 'san@test.nl', 'Sander')], both = [a, b];
+  for (const p of both) { await go(p, 'casino/stud'); await inside(p).locator('.btn.mode').click(); await expect(inside(p).locator('.chair.me')).toBeVisible(); }
+  for (const p of both) await expect(inside(p).locator('.chair.f0')).toBeVisible();
+  const before = [await coins(a), await coins(b)], cards = (l) => l.locator('.pcf b').evaluateAll((all) => all.map((x) => x.textContent + x.innerHTML.slice(-60)));
+  for (const p of both) await inside(p).locator('#go').click();
+  for (const p of both) await expect(inside(p).locator('#go')).toContainText('Raise 40', { timeout: 20000 });
+  const hand = (p, i) => cards(inside(p).locator('.ctable .hand').nth(i));
+  expect(await hand(a, 0)).toEqual(await hand(b, 0)); expect(await hand(a, 1)).not.toEqual(await hand(b, 1));
+  await inside(a).locator('#go').click();
+  await expect(inside(b).locator('.chair.f0 .says')).toHaveText('Raises'); await expect(inside(a).locator('.chair.f0 .says')).toHaveText('Choosing');
+  await expect(inside(a).locator('.note')).toHaveText('Waiting for the others'); await expect(inside(b).locator('.chair.f0 .pc.down')).toHaveCount(5);
+  if (process.env.SHOT) { await b.screenshot({ path: process.env.SHOT + '-stud-choose.png' }); await b.setViewportSize({ width: 390, height: 844 }); await b.screenshot({ path: process.env.SHOT + '-stud-choose-phone.png' }); }
+  await inside(b).locator('#side button').click();
+  await expect(inside(a).locator('.chair.f0 .says')).toHaveText('Loses 20', { timeout: 15000 }); await expect(inside(b).locator('.chair.me .says')).toHaveText('Loses 20', { timeout: 15000 });
+  await expect(inside(b).locator('.chair.f0 .pc.down')).toHaveCount(0); expect(await cards(inside(b).locator('.chair.f0 .fhand'))).toEqual(await hand(a, 1));
+  if (process.env.SHOT) { await a.screenshot({ path: process.env.SHOT + '-stud-end.png' }); await b.screenshot({ path: process.env.SHOT + '-stud-end-phone.png' }); }
+  const says = await inside(a).locator('.chair.me .says').textContent(); expect(await inside(b).locator('.chair.f0 .says').textContent()).toBe(says);
+  const got = /^Wins ([\d,]+)/.exec(says); expect([await coins(a), await coins(b)]).toEqual([before[0] - 60 + (got ? +got[1].replace(/,/g, '') : 0), before[1] - 20]);
+  /* The next hand comes at once when both are ready again. */
+  for (const p of both) { await expect(inside(p).locator('#go')).toContainText('Ready 20', { timeout: 15000 }); await inside(p).locator('#go').click(); }
+  for (const p of both) await expect(inside(p).locator('#go')).toContainText('Raise 40', { timeout: 15000 });
+  /* Who leaves without choosing loses the bet; the other one plays on. */
+  await go(a, 'dashboard'); await inside(b).locator('#go').click(); await expect(inside(b).locator('#go')).toContainText('Ready 20', { timeout: 20000 });
+  expect([...a.errors, ...b.errors]).toEqual([]);
+});
