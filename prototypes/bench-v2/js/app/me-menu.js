@@ -1,7 +1,7 @@
 /* Bench v2: your menu, under your picture on every screen and in a battle (18 Dec; since 25 Dec 2026 the one place for
    settings. Gandalf: "i want as little buttons on a page as possible, so this menu should contain all/many options for
    certain pages or settings for battles", then "perfect. build!" on the mockup).
-   Main: My profile, the friends who are online (me-friends.js), Settings (me-settings.js), Admin (me-admin.js, owner only), Leave battle, Sign out.
+   Main: My profile, the friends who are online (me-friends.js), Nice or Ice (js/app/vote/), Settings (me-settings.js), Admin (me-admin.js, owner only), Leave battle, Sign out.
    The picture: top-bar.js (desktop and the Lobby), app-head.js (phone), js/ui/board.js and desk-top.js (battle).
    Filters and sorting never come in here: they stay on their pages. Looks: css/me-menu.css. */
 (function (global) {
@@ -28,7 +28,7 @@
     const p = player(), cloud = global.MosjesSave.mode === 'cloud';
     return (p ? '<a class="me-item me-head" href="#profile" data-me-link>' + global.MosjesPics.mine(p.name, 'av-me') + '<span><b>' + global.Shell.esc(p.name) + '</b><small>My profile</small></span></a>' +
         '<div class="me-part" id="me-friends">' + global.MosjesMeFriends.html() + '</div>' : '') +
-      '<div class="me-part"><button type="button" class="me-item" data-me="settings">Settings' + ARROW + '</button>' +
+      '<div class="me-part">' + (p && !inBattle() ? '<button type="button" class="me-item" data-me="vote">Nice or Ice</button>' : '') + '<button type="button" class="me-item" data-me="settings">Settings' + ARROW + '</button>' +
         (global.MosjesMeAdmin.canSee() ? '<button type="button" class="me-item" data-me="admin">Admin' + ARROW + '</button>' : '') +
         (inBattle() ? '<button type="button" class="me-item" data-me="leave">Leave battle</button>' : '') + '</div>' +
       (p ? '<div class="me-part"><button type="button" class="me-item me-quiet" data-me="out">' + (cloud ? 'Sign out' : 'Switch player') + '</button></div>' : '');
@@ -109,6 +109,7 @@
       tab = 'changes'; draw('.me-back');
       global.MosjesMeAdmin.load().then(() => { const log = tab === 'changes' && doc.querySelector('#' + ID + ' .me-log'); if (log) log.innerHTML = global.MosjesMeAdmin.changes(); });
     },
+    vote: () => then(() => global.MosjesVoteUI.open('vote')),
     leave: () => then(() => global.UI.battleLeave()),
     out: () => then(() => { global.MosjesSave.logout(); global.Shell.go('login'); }, true)
   };

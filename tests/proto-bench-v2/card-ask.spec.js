@@ -152,6 +152,9 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       // Coert: at most two on Home, the ones he has first; all six on Trades
       await as(page, 'Coert');
       const bars = page.locator('#screen button.mk-banner.ask');
+      await expect(bars).toHaveCount(1);   // "Nice or Ice?" takes the other place until you opened it (28 Dec)
+      await page.evaluate(() => window.MosjesVotes.see('vote'));
+      await as(page, 'Coert');
       await expect(bars).toHaveCount(2);
       await expect(bars.nth(0)).toContainText('You have it');
       await expect(bars.nth(1)).toContainText('You have it');

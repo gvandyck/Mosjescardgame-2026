@@ -67,7 +67,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
       await chip(page).click();
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
-      await expect(menu(page).locator('a, button')).toHaveText([/Gandalf\s*My profile/, 'Friends', 'Settings', 'Switch player']);
+      await expect(menu(page).locator('a, button')).toHaveText([/Gandalf\s*My profile/, 'Friends', 'Nice or Ice', 'Settings', 'Switch player']);
       await expect(menu(page).locator('a').first()).toBeFocused();
       await expect(menu(page).locator('.me-set')).toHaveCount(0);   // settings are one step further
       expect(await fits(page)).toEqual(OK);

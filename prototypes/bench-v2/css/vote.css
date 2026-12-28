@@ -1,0 +1,99 @@
+/* Bench v2 "Nice or Ice" (js/app/vote/, 28 Dec 2026): one sheet of glossy glass as the present and the grade pop-up. Fills the
+   window on a phone, the round buttons beside the card on desktop. Gold = nice, ice blue = ice. No borders. The fade is on the
+   panel and on the dark layer, never on .vote-pop itself: a fading parent switches the blur off (24 Dec). */
+.vote-pop { --vote-nice: #ffd36e; --vote-ice: #9fd2ff; --btn-2-bg: var(--ui-gloss-in); --vote-w: min(330px, 100vw - 72px, (100dvh - 286px) * 5 / 7);
+  position: fixed; inset: 0; z-index: 49; display: grid; place-items: center; padding: 8px; overflow: hidden; color: var(--ui-text); }
+.vote-pop::before { content: ""; position: absolute; inset: 0; background: var(--ui-scrim); pointer-events: none; animation: vote-in .2s ease-out backwards; }
+.vote-panel { position: relative; box-sizing: border-box; width: 100%; height: calc(100dvh - 16px); max-height: 820px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 24px;
+  background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur); box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); animation: vote-in .2s ease-out backwards; }
+/* The blur shows the page sharp near the edge of its box: the phone's menu, right there, waits out of sight. */
+@media (max-width: 899px) { body:has(> .vote-pop) :is(#app-nav, .dnav) { visibility: hidden; } }
+.vote-panel:focus { outline: 0; }
+@keyframes vote-in { from { opacity: 0; } }
+.vote-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.vote-head h2 { margin: 0; font: 800 24px/1.1 var(--font-head); }
+.vote-n { color: var(--ui-support); font: 600 14px/1 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vote-x { margin-left: auto; flex: none; --btn-2-solid: var(--ui-gloss-in); }
+.vote-head .btn { margin-left: auto; min-height: 44px; }
+.vote-head .btn + .vote-x { margin-left: 0; }
+.vote-chips { display: flex; gap: 8px; margin: 0 -14px; padding: 0 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.vote-chips::-webkit-scrollbar { display: none; }
+.vote-chips { --ui-muted: var(--ui-text); --seg-track: var(--ui-gloss-in); --seg-on-bg: var(--btn-1-bg); --seg-on-text: var(--btn-1-text); }   /* here, not on .vote-pop: the light look sets them there (theme-light.css) */
+.vote-chips .chip { flex: none; min-height: 40px; padding: 0 14px; }
+.vote-chips .chip:focus-visible { outline-offset: -3px; }
+.vote-body { min-height: 0; display: grid; }
+
+/* The pile */
+.vote-table { display: grid; grid-template: minmax(0, 1fr) auto / 1fr auto 1fr; grid-template-areas: "stage stage stage" "ice undo nice"; align-items: center; gap: 14px 22px; min-height: 0; }
+.vote-stage { grid-area: stage; position: relative; justify-self: center; width: var(--vote-w); aspect-ratio: 5 / 7; }
+.vote-card { position: absolute; inset: 0; border-radius: calc(var(--vote-w) * .055); line-height: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transform: translateY(calc(var(--deep, 0) * 12px)) scale(calc(1 - var(--deep, 0) * .045)); transition: transform .32s cubic-bezier(.2,.8,.2,1); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.vote-card.held { transition: none; cursor: grabbing; }
+.vote-card:not(.is-top, .gone) .mc { filter: brightness(.6); }
+.vote-card .mc { transition: filter .25s; }
+/* The gloss that runs over a card as it comes on top */
+.vote-card::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.34) 48%, rgba(255,255,255,.08) 54%, transparent 62%) 130% 0 / 260% 100% no-repeat; }
+.vote-card.is-top::after { animation: vote-gloss .9s .12s ease-out; }
+@keyframes vote-gloss { from { opacity: 1; background-position: 130% 0; } to { opacity: 1; background-position: -40% 0; } }
+.vote-light { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; }
+.vote-light.nice { opacity: var(--nice, 0); background: linear-gradient(to left, color-mix(in srgb, var(--vote-nice) 62%, transparent), transparent 75%); }
+.vote-light.ice { opacity: var(--ice, 0); background: linear-gradient(to right, color-mix(in srgb, var(--vote-ice) 70%, transparent), color-mix(in srgb, var(--vote-ice) 14%, transparent) 80%); backdrop-filter: saturate(.35); -webkit-backdrop-filter: saturate(.35); }
+.vote-word { position: absolute; z-index: 4; top: 9%; padding: .3em .55em .34em; border-radius: .4em; color: #17141f; font: 800 calc(var(--vote-w) * .13)/1 var(--font-head); letter-spacing: -.02em; pointer-events: none; }
+.vote-word.nice { left: 8%; background: var(--vote-nice); opacity: var(--nice, 0); transform: rotate(-10deg) scale(calc(.8 + var(--nice, 0) * .2)); }
+.vote-word.ice { right: 8%; background: var(--vote-ice); opacity: var(--ice, 0); transform: rotate(10deg) scale(calc(.8 + var(--ice, 0) * .2)); }
+.vote-bits { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.vote-bits i { position: absolute; border-radius: 2px; background: var(--vote-nice); }
+.vote-bits.ice i { background: linear-gradient(135deg, #fff, var(--vote-ice)); border-radius: 1px; }
+
+.vote-btn { display: grid; place-items: center; width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; background: var(--ui-gloss-in); color: var(--ui-text); cursor: pointer; box-shadow: var(--ui-gloss-edge); transition: transform .15s, background .15s, color .15s; }
+.vote-btn svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vote-btn svg .full { fill: currentColor; stroke: none; }
+.vote-btn.ice { grid-area: ice; justify-self: end; color: var(--vote-ice); }
+.vote-btn.nice { grid-area: nice; justify-self: start; color: var(--vote-nice); }
+.vote-btn.undo { grid-area: undo; width: 48px; height: 48px; }
+.vote-btn.undo svg { width: 22px; height: 22px; stroke-width: 2.2; }
+.vote-btn:not(:disabled):active { transform: scale(.92); }
+.vote-btn:disabled { opacity: .35; cursor: default; }
+.vote-btn:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
+@media (hover: hover) { .vote-btn.ice:not(:disabled):hover { background: var(--vote-ice); color: #17141f; } .vote-btn.nice:not(:disabled):hover { background: var(--vote-nice); color: #17141f; } .vote-btn.undo:not(:disabled):hover { background: rgba(255,255,255,.2); } }
+
+.vote-done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; animation: vote-in .3s .25s ease-out backwards; }
+.vote-done h3 { margin: 0; font: 800 26px/1.15 var(--font-head); text-wrap: balance; }
+.vote-done p { margin: 0 0 8px; color: var(--ui-support); font: 500 16px/1.45 var(--font-body); text-wrap: balance; }
+
+/* Last week */
+.vote-wins { --vote-r: min(240px, 100vw - 120px); --vote-s: min(92px, (100vw - 84px) / 3); display: grid; align-content: start; gap: 36px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 8px 0 12px; }
+.vote-wins::-webkit-scrollbar { display: none; }
+.vote-wins:focus-visible { outline: 0; }
+.vote-win { display: grid; justify-items: center; align-content: start; gap: 14px; min-width: 0; text-align: center; }
+.vote-win h3 { margin: 0; font: 800 22px/1.1 var(--font-head); color: var(--vote-nice); }
+.vote-win[data-side=ice] h3 { color: var(--vote-ice); }
+.vote-first { line-height: 0; filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
+.vote-name { display: grid; gap: 6px; margin: 0; }
+.vote-name b { color: var(--ui-text); font: 800 18px/1.2 var(--font-head); overflow-wrap: anywhere; }
+.vote-name span { color: var(--ui-support); font: 500 14px/1.35 var(--font-body); }
+.vote-next { display: flex; justify-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.vote-next li { display: grid; align-content: start; gap: 8px; width: var(--vote-s); }
+.vote-next li > span { font: 500 12.5px/1.3 var(--font-body); color: var(--ui-support); overflow-wrap: anywhere; }
+.vote-next li > span b { color: var(--ui-text); }
+.vote-none { margin: 24px 0; color: var(--ui-support); }
+
+/* The bar on Home */
+.mk-banner.vote { background: linear-gradient(100deg, color-mix(in srgb, #ffc83d 26%, transparent), var(--ui-panel) 45%, color-mix(in srgb, #6fb8ff 26%, transparent)); }
+
+@media (min-width: 900px) {
+  .vote-pop { --vote-w: min(460px, (100dvh - 290px) * 5 / 7); padding: 24px; }
+  .vote-panel { max-width: 900px; height: auto; max-height: calc(100dvh - 48px); gap: 18px; padding: 26px 30px; border-radius: 28px; }
+  .vote-head h2 { font-size: 32px; }
+  .vote-n { font-size: 16px; }
+  .vote-chips { margin: 0 -30px; padding: 0 30px; }
+  .vote-table { grid-template: auto auto / 1fr auto 1fr; grid-template-areas: "ice stage nice" ". undo ."; gap: 26px 44px; justify-items: center; }
+  .vote-btn.ice, .vote-btn.nice { justify-self: center; width: 104px; height: 104px; }
+  .vote-btn svg { width: 46px; height: 46px; }
+  .vote-wins { --vote-r: min(300px, (100dvh - 520px) * 5 / 7); --vote-s: 104px; grid-template-columns: 1fr 1fr; gap: 30px; }
+  .vote-win h3 { font-size: 26px; }
+}
+@media (max-width: 899px) and (max-height: 700px) { .vote-pop { --vote-w: min(100vw - 72px, (100dvh - 254px) * 5 / 7); } .vote-btn:not(.undo) { width: 60px; height: 60px; } .vote-panel { gap: 8px; padding-block: 10px; } }
+@media (prefers-reduced-motion: reduce) { .vote-pop::before, .vote-panel, .vote-done, .vote-card.is-top::after { animation: none; } .vote-card { transition: none; } }
+html[data-anim=off] :is(.vote-panel, .vote-done), html[data-anim=off] :is(.vote-card.is-top)::after, html[data-anim=off] .vote-pop::before { animation: none; }
+html[data-anim=off] .vote-card { transition: none; }

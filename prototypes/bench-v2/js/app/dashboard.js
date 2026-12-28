@@ -120,7 +120,8 @@
       '<a class="btn dmarket-go" href="#market">' + COIN + 'Go to the Market</a></section>';
   }
   const traderBar = () => (global.MosjesTraderBanner ? global.MosjesTraderBanner.html(false) : '');   // only while he is in town
-  const askBars = () => (global.MosjesAskUI ? global.MosjesAskUI.bars(2) : '');   // "Gandoe is looking for …" (26 Dec): two at most, all of them on Trades
+  /* "Nice or Ice?" (28 Dec) and "Gandoe is looking for …" (26 Dec; all of them on Trades): two at most together, or Home gets too high. */
+  const askBars = () => { const vote = global.MosjesVoteUI ? global.MosjesVoteUI.bar() : ''; return vote + (global.MosjesAskUI ? global.MosjesAskUI.bars(vote ? 1 : 2) : ''); };
   function fillMarket(el) {
     if (!global.MarketService) return;
     const U = global.MosjesMarketUI;
@@ -162,6 +163,7 @@
 
   function render(el) {
     global.MosjesHeld.load();
+    if (global.MosjesVoteUI) global.MosjesVoteUI.prime(el);
     const p = Save.current(), me = Save.me(), s = summary(me);
     if (W().on()) {
       renderWide(el, p, me, s);
@@ -188,6 +190,7 @@
 
   function clickHandler(el) {
     return (ev) => {
+      if (global.MosjesVoteUI && global.MosjesVoteUI.click(ev)) return;
       if (global.MosjesAskUI && global.MosjesAskUI.click(ev)) return;
       const peek = ev.target.closest('[data-peek]');
       if (peek) { global.MosjesSlabs.peek(peek.dataset.peek); return; }

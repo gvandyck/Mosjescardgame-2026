@@ -34,7 +34,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const errors = await home(page, true);
       await expect(page.locator('.dash-top')).not.toContainText(/Card index|Battles/);
       await page.locator('[data-me-menu]:visible').first().click();
-      await expect(menu(page).locator('[data-me]')).toHaveText(['Settings', 'Admin', 'Switch player']);
+      await expect(menu(page).locator('[data-me]')).toHaveText(['Nice or Ice', 'Settings', 'Admin', 'Switch player']);
       await shot(page, 'menu-' + name);
       await menu(page).locator('[data-me=admin]').click();
       await expect(menu(page).locator('.me-item')).toHaveText(['Admin', 'Card index', 'Battles', 'Changelist']);
@@ -87,5 +87,5 @@ test('the list can not be read: it says so, and opening it again tries again', a
 test('a friend has no Admin', async ({ page }) => {
   await home(page, false);
   await page.locator('[data-me-menu]:visible').first().click();
-  await expect(menu(page).locator('[data-me]')).toHaveText(['Settings', 'Switch player']);
+  await expect(menu(page).locator('[data-me]')).toHaveText(['Nice or Ice', 'Settings', 'Switch player']);
 });

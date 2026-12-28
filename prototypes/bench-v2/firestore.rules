@@ -1021,6 +1021,18 @@ service cloud.firestore {
       allow create, update: if myAsk(id) && validAsk(request.resource.data);
       allow delete: if myAsk(id);
     }
+    // "Nice or Ice" (28 Dec 2026, js/app/vote/): cardVotes/{week}/by/{uid} = the cards you find beautiful and ugly this week. Only
+    // yours to see until the week is over; then everyone reads them and nobody can vote in it any more. A week ends on Sunday
+    // 20:00 in Amsterdam; winter and summer time are both allowed here (h = 1 or 2), the game keeps to the right one.
+    function voteWeek(h) { return ((request.time.toMillis() + (h + 4) * 3600000) / 86400000 + 3) / 7; }
+    match /cardVotes/{week}/by/{uid} {
+      allow get: if isMe(uid);
+      allow read: if signedIn() && week.matches('^[0-9]{1,5}$') && int(week) < voteWeek(2);
+      allow create, update: if isMe(uid) && week in [string(voteWeek(1)), string(voteWeek(2))]
+        && request.resource.data.keys().hasOnly(['nice', 'ice', 'at']) && request.resource.data.at is number
+        && request.resource.data.nice is list && request.resource.data.nice.size() <= 1000
+        && request.resource.data.ice is list && request.resource.data.ice.size() <= 1000;
+    }
     match /swapOffers/{id} {
       allow get: if signedIn() && (resource == null || resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       allow list: if signedIn() && (resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
