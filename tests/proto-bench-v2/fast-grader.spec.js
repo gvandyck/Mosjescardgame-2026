@@ -134,33 +134,40 @@ test('Instant never takes a grading spot: with 3 cards at the grader a ticket st
   expect(errors).toEqual([]);
 });
 
-test('A spliff: the leaf opens PayPal in the game, a paid order is filed for the check, never tickets by itself', async ({ page }) => {
+for (const small of [false, true]) for (const phone of [false, true]) test('A spliff: the leaf (or +50 on the Vault) opens PayPal in the game, a paid order is filed for the check, never tickets by itself (' + (small ? '€1,37' : '€4,20') + (phone ? ', phone)' : ')'), async ({ page }) => {
+  if (phone) await page.setViewportSize({ width: 390, height: 844 });
   const { errors } = await start(page, 0, true);
   await page.evaluate(() => {
     window.__claims = [];
     window.MosjesCoffee.PAYPAL = 'test-spliff';
     window.MosjesSpliff.on = () => true;
     window.MosjesSpliff.claim = async (id) => { window.__claims.push(id); };
-    window.__waits = 0; window.MosjesSpliff.wait = () => { window.__waits++; };   // looks for the Comets boost after paying
+    window.__waits = 0; window.MosjesSpliff.wait = (p) => { window.__waits++; window.__got = p.tickets; };   // looks for the Comets boost after paying
     window.paypal = { Buttons: (o) => ({ render: async (el) => {
       el.insertAdjacentHTML('beforeend', '<button class="btn" data-fake-pp>PayPal</button>');
-      el.querySelector('[data-fake-pp]').addEventListener('click', () => o.onApprove({ orderID: 'ORDER12345678' }, { order: { capture: async () => ({ status: 'COMPLETED' }) } }));
+      el.querySelector('[data-fake-pp]').addEventListener('click', () => { o.createOrder({}, { order: { create: (x) => { window.__paid = x.purchase_units[0].amount.value; } } }); o.onApprove({ orderID: 'ORDER12345678' }, { order: { capture: async () => ({ status: 'COMPLETED' }) } }); });
     } }) };
+    window.MosjesSave.cloud = Object.assign({}, window.MosjesSave.cloud, { uid: () => 'u1' });
     window.Shell.showNow('slabs');
   });
   await expect(page.locator('#screen .ft-row [data-ft-buy]')).toHaveText('🌿 +50');
-  await page.locator('.dash-top a[data-coffee=top]').click();
+  await page.locator(phone ? '#screen [data-ft-buy]' : '.dash-top a[data-coffee=top]').click();
   await expect(page.locator('.mk-confirm h3')).toHaveText('🌿 Buy me a spliff');
   await expect(page.locator('.mk-confirm')).toContainText('€4,20');
   await expect(page.locator('.mk-confirm')).toContainText('50 Instant gradings');
   await expect(page.locator('.mk-confirm')).toContainText('a Comets boost');
   await expect(page.locator('.mk-confirm [data-c]')).toHaveCount(1);   // only Close: PayPal's buttons pay
-  if (SHOTS) await page.screenshot({ path: SHOTS + '/spliff-pop-1920.png' });
+  await expect(page.locator('.sp-pack')).toHaveText([/€4,20.*50 Instant gradings and a Comets boost/, /€1,37.*15 Instant gradings$/]);
+  await expect(page.locator('.sp-pack[aria-pressed=true]')).toContainText('€4,20');
+  if (small) await page.locator('.sp-pack', { hasText: '€1,37' }).click();
+  await expect(page.locator('.sp-pack[aria-pressed=true]')).toHaveCount(1);
+  await expect(page.locator('.sp-pack[aria-pressed=true]')).toContainText(small ? '€1,37' : '€4,20');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/' + (phone ? 'phone' : 'desktop') + (small ? '-small' : '') + '.png' });
   await page.locator('.mk-confirm [data-fake-pp]').click();
-  await expect(page.locator('#toast')).toContainText('50 Instant gradings and a Comets boost arrive soon');
+  await expect(page.locator('#toast')).toContainText(small ? 'Your 15 Instant gradings arrive soon' : 'Your 50 Instant gradings and a Comets boost arrive soon');
   await expect(page.locator('.mk-confirm')).toHaveCount(0);
   expect(await page.evaluate(() => window.__claims)).toEqual(['ORDER12345678']);
-  expect(await page.evaluate(() => window.__waits)).toBe(1);
+  expect(await page.evaluate(() => [window.__waits, window.__got, window.__paid])).toEqual([1, small ? 15 : 50, small ? '1.37' : '4.20']);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem(window.MosjesTicketStore.KEY)).bought)).toBe(0);
   expect(errors).toEqual([]);
 });

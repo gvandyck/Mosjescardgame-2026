@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { run, verdict, paypal, EUROS, TICKETS } = require('../../prototypes/bench-v2/tools/paypal/spliffs.cjs');
+const { run, verdict, paypal, PACKS } = require('../../prototypes/bench-v2/tools/paypal/spliffs.cjs');
 
 const order = (o: any = {}) => ({
   status: o.status || 'COMPLETED',
@@ -28,7 +28,8 @@ describe('verdict', () => {
   it('a finished €4,20 payment from that player counts', () => expect(verdict(order(), 'u1')).toBe('ok'));
   it('someone else\'s payment never counts', () => expect(verdict(order({ uid: 'u2' }), 'u1')).toBe('no'));
   it('a different amount or currency never counts', () => {
-    expect(verdict(order({ value: '0.01' }), 'u1')).toBe('no');
+    for (const value of ['0.01', '1.36', '1.30', '4.19', 'constructor']) expect(verdict(order({ value }), 'u1')).toBe('no');
+    expect(verdict(order({ value: '1.37' }), 'u2')).toBe('no');
     expect(verdict(order({ cur: 'USD' }), 'u1')).toBe('no');
   });
   it('an unknown order never counts', () => expect(verdict(null, 'u1')).toBe('no'));
@@ -47,12 +48,20 @@ describe('one run', () => {
     expect(db.commits).toHaveLength(1);
     const [mark, add] = db.commits[0];
     expect(mark.update.name).toBe('N/spliffs/ORDER1');
-    expect(mark.update.fields).toMatchObject({ done: true, result: 'paid', tickets: TICKETS });
+    expect(mark.update.fields).toMatchObject({ done: true, result: 'paid', tickets: 50 });
     expect(mark.currentDocument).toEqual({ exists: true });
     expect(add.transform.document).toBe('N/tickets/u1');
     expect(add.transform.fieldTransforms[0]).toEqual({ fieldPath: 'bought', increment: { integerValue: '50' } });
     expect(add.transform.fieldTransforms[2]).toEqual({ fieldPath: 'comets', increment: { integerValue: '1' } });   // + one Comets boost
     expect(mark.update.fields.comets).toBe(1);
+  });
+  it('the small one (Gandalf, 29 Dec): €1,37 adds 15 tickets and no Comets boost', async () => {
+    const db = fakeDb([{ id: 'ORDER3', uid: 'u1', at: new Date(now - 60000), done: false }]);
+    expect((await run({ db, pay: { order: async () => order({ value: '1.37' }) }, now })).paid).toBe(1);
+    const [mark, add] = db.commits[0];
+    expect(mark.update.fields).toMatchObject({ result: 'paid', tickets: 15, comets: 0 });
+    expect(add.transform.fieldTransforms[0].increment).toEqual({ integerValue: '15' });
+    expect(add.transform.fieldTransforms[2]).toEqual({ fieldPath: 'comets', increment: { integerValue: '0' } });
   });
   it('a fake claim: marked refused, no tickets', async () => {
     const db = fakeDb([{ id: 'FAKE123456', uid: 'u1', at: new Date(now), done: false }]);
@@ -87,8 +96,11 @@ describe('PayPal login', () => {
   });
 });
 
-it('the check and the game agree on the price and the tickets', () => {
-  const cfg = readFileSync('prototypes/bench-v2/js/market/config.js', 'utf8');
-  const m = cfg.match(/spliff: \{ clientId: '[^']*', euros: '([^']+)', tickets: (\d+) \}/);
-  expect(m && [m[1], +m[2]]).toEqual([EUROS, TICKETS]);
+it('the check and the game agree on every price, its tickets and its Comets boosts', () => {
+  const w: any = {};
+  new Function('window', 'globalThis', readFileSync('prototypes/bench-v2/js/market/config.js', 'utf8'))(w, w);
+  const c = w.MosjesMarketConfig.spliff;
+  const game = Object.fromEntries([c, c.small].map((p: any) => [p.euros, { tickets: p.tickets, comets: p.comets }]));
+  expect(game).toEqual(PACKS);
+  expect(PACKS).toEqual({ '4.20': { tickets: 50, comets: 1 }, '1.37': { tickets: 15, comets: 0 } });
 });

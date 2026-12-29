@@ -1,14 +1,15 @@
 /* Bench v2: the spliff check (Gandalf, 22 Dec 2026: "i want to give some free gradings for donating"). Runs with the usage
    check every 15 minutes (.github/workflows/bench-usage-watch.yml on main). For every spliffs/{orderId} with done == false
    (filed by js/app/spliff.js after PayPal said paid) it asks PayPal for that order with Gandalf's own app key: only a payment
-   that is COMPLETED, €4,20 (config spliff.euros), to him, with this player's account as custom_id, adds `tickets` fast
-   tickets. One commit marks the payment done and adds the tickets, so a payment never counts twice.
+   that is COMPLETED, exactly one of the prices in PACKS, to him, with this player's account as custom_id, adds that price's
+   fast tickets (and Comets boost). One commit marks the payment done and adds the tickets, so a payment never counts twice.
    Secrets: PAYPAL_CLIENT_ID, PAYPAL_SECRET (his live PayPal REST app), FIREBASE_SERVICE_ACCOUNT. No PayPal secret = "not set
    up yet", and the run stays green. The repo is public: the log shows counts only, never names, ids or amounts per person.
    Test: tests/proto-bench-v2/spliffs.test.ts. */
 'use strict';
 
-const EUROS = '4.20', TICKETS = 50, COMETS = 1, GIVE_UP = 2 * 24 * 3600 * 1000;   // keep in step with js/market/config.js spliff
+const PACKS = { '4.20': { tickets: 50, comets: 1 }, '1.37': { tickets: 15, comets: 0 } };   // keep in step with js/market/config.js spliff
+const GIVE_UP = 2 * 24 * 3600 * 1000;
 const API = 'https://api-m.paypal.com';
 
 async function paypal(id, secret, fetchFn) {
@@ -27,13 +28,20 @@ async function paypal(id, secret, fetchFn) {
   };
 }
 
+const captured = (order) => { const pu = ((order && order.purchase_units) || [])[0] || {}; return ((pu.payments || {}).captures || [])[0]; };
+const paidMoney = (order) => { const cap = captured(order); return (cap && cap.amount) || (((order && order.purchase_units) || [])[0] || {}).amount || {}; };
+/* What this payment buys, by its exact price; null = not one of ours. */
+function pack(order) {
+  const m = paidMoney(order);
+  return m.currency_code === 'EUR' && Object.hasOwn(PACKS, m.value) ? PACKS[m.value] : null;
+}
+
 /* 'ok' | 'wait' (not finished yet) | 'no' (never counts). */
 function verdict(order, uid) {
   if (!order) return 'no';
   const pu = (order.purchase_units || [])[0] || {};
-  const cap = ((pu.payments || {}).captures || [])[0];
-  const money = (cap && cap.amount) || pu.amount || {};
-  if (pu.custom_id !== uid || money.currency_code !== 'EUR' || money.value !== EUROS) return 'no';
+  const cap = captured(order);
+  if (pu.custom_id !== uid || !pack(order)) return 'no';
   if (order.status === 'COMPLETED' && cap && cap.status === 'COMPLETED') return 'ok';
   if (cap && /DECLINED|REFUNDED|FAILED/.test(cap.status || '')) return 'no';
   return 'wait';
@@ -46,15 +54,15 @@ async function run({ db, pay, now }) {
   const open = await db.where('spliffs', 'done', 'EQUAL', false);
   const out = { checked: open.length, paid: 0, refused: 0, waiting: 0 };
   for (const s of open) {
-    const v = verdict(await pay.order(s.id), s.uid);
+    const order = await pay.order(s.id), v = verdict(order, s.uid);
     if (v === 'wait' && at - ms(s.at) < GIVE_UP) { out.waiting++; continue; }
-    const ok = v === 'ok';
-    const writes = [{ update: { name: db.name('spliffs/' + s.id), fields: db.fields({ done: true, result: ok ? 'paid' : 'refused', tickets: ok ? TICKETS : 0, comets: ok ? COMETS : 0, checked: new Date(at) }) },
+    const ok = v === 'ok', got = ok ? pack(order) : { tickets: 0, comets: 0 };
+    const writes = [{ update: { name: db.name('spliffs/' + s.id), fields: db.fields({ done: true, result: ok ? 'paid' : 'refused', tickets: got.tickets, comets: got.comets, checked: new Date(at) }) },
       updateMask: { fieldPaths: ['done', 'result', 'tickets', 'comets', 'checked'] }, currentDocument: { exists: true } }];
     if (ok) writes.push({ transform: { document: db.name('tickets/' + s.uid), fieldTransforms: [
-      { fieldPath: 'bought', increment: { integerValue: String(TICKETS) } }, { fieldPath: 'used', increment: { integerValue: '0' } },
-      // + one Comets boost (Gandalf, 22 Dec: js/app/comet-store.js); cometsUsed +0 so a new tickets doc has every field
-      { fieldPath: 'comets', increment: { integerValue: String(COMETS) } }, { fieldPath: 'cometsUsed', increment: { integerValue: '0' } }] } });
+      { fieldPath: 'bought', increment: { integerValue: String(got.tickets) } }, { fieldPath: 'used', increment: { integerValue: '0' } },
+      // + one Comets boost with the €4,20 one (Gandalf, 22 Dec: js/app/comet-store.js); cometsUsed +0 so a new tickets doc has every field
+      { fieldPath: 'comets', increment: { integerValue: String(got.comets) } }, { fieldPath: 'cometsUsed', increment: { integerValue: '0' } }] } });
     await db.commit(writes);
     ok ? out.paid++ : out.refused++;
   }
@@ -75,4 +83,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { run, verdict, paypal, EUROS, TICKETS, COMETS };
+module.exports = { run, verdict, paypal, PACKS };
