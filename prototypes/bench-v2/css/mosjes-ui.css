@@ -251,6 +251,11 @@
 .mc .body .fans { font-size: .875em; font-weight: 700; letter-spacing: .02em; color: #FCD34D; }
 .mc .body .flav { font-style: italic; font-size: .9375em; color: rgba(255,255,255,.7); }
 
+/* Alt Art mark (Gandalf, 29 Dec 2026): the pale blue eclipse ring of the card back, on every kind of card in the same spot, clear of the name and the HP. */
+.mc .altm { position: absolute; z-index: 4; right: 2em; top: 7.2em; width: 4.4em; height: 4.4em; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(circle, #08070d 0 60%, rgba(200,226,255,0) 72%), conic-gradient(from 200deg, #cfe6ff, #fff, #8fc0ff, #eaf4ff, #cfe6ff); }
+.mc .altm b { font: 800 1.12em/1 var(--font-head); letter-spacing: .1em; margin-right: -.1em; text-transform: uppercase; color: #fff; }
+
 /* Mosje: Pokémon-style attacks (cost pips, name, damage, optional effect line), then Weak / Retreat */
 .mc .mbody { position: absolute; left: 2.5em; right: 2.5em; bottom: 2.75em; display: flex; flex-direction: column; gap: .7em; z-index: 2; }
 .mc .ability { border-radius: .625em; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); padding: .7em .75em .6em; }

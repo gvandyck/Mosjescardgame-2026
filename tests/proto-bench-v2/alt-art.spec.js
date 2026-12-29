@@ -63,7 +63,7 @@ for (const [name, use] of [
     expect(bad).toEqual([]);
   });
 
-  test('Collection and Vault: its own number, its own card, and slabs in both foils', async ({ page }) => {
+  test('Collection and Vault: its card\'s number with the Alt mark, and slabs in both foils', async ({ page }) => {
     await start(page, '#collection', (TEN) => window.MosjesSave.changeMe((p) => {
       const C = window.MosjesCopies;
       C.put(p, 'affoe', { finish: 'normal', scores: TEN, got: 1 }); C.put(p, 'affoe-alt', { finish: 'grinna', scores: TEN, got: 2 }); C.put(p, 'dikke-jonko-alt', { finish: 'woozy', scores: TEN, got: 3 });
@@ -73,7 +73,8 @@ for (const [name, use] of [
     await shot(page, 'collection');
     const cell = page.locator('.coll-grid [data-card="affoe-alt"], .coll-grid [data-id="affoe-alt"]').first();
     await cell.scrollIntoViewIfNeeded(); await cell.click();
-    await expect(page.locator('.coll-view')).toContainText('#A');
+    await expect(page.locator('.coll-view')).toContainText(await page.evaluate(() => '#' + window.MOSJES_DECK.cards.find((c) => c.id === 'affoe').number + ' Alt'));
+    await expect(page.locator('.coll-view .mc .altm')).toBeVisible();
     await expect(page.locator('.coll-view')).toContainText('Grinna');
     await drawn(page.locator('.coll-view canvas.fxc').first());
     await shot(page, 'viewer');
@@ -108,6 +109,8 @@ for (const [name, use] of [
     const src = (uid) => page.locator('#app .handbtn[data-uid="' + uid + '"] .art img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
     expect(await src('h1')).toBe('Affoe Drieluik.webp');
     expect(await src('h2')).toBe('affoe.jpeg');
+    await expect(page.locator('#app .handbtn[data-uid="h1"] .altm')).toHaveCount(1);
+    await expect(page.locator('#app .handbtn[data-uid="h2"] .altm')).toHaveCount(0);
     expect(await src('h3')).toMatch(/Silverstone/);
     await shot(page, 'battle');
     await page.locator('#app .handbtn[data-uid="h1"]').click({ position: { x: 20, y: 40 } });

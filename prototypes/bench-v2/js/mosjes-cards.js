@@ -56,10 +56,11 @@
   }
 
   function nameBlock(card) {
+    var second = card.altOf ? card.title : card.epithet;   // an Alt Art says it with its mark (altMark), not here
     var len = card.name.length + (card.nameFit || 0);   // nameFit: extra letters for a wide name (Grip-schoenen, 9 Dec)
     var long = len > 18 ? ' long xlong xxlong' : len > 15 ? ' long xlong' : len > 13 ? ' long' : '';   // xlong: e.g. 'Jammertje Gepakt!' next to a cost (Gandalf 6 Dec: no '…')
     return '<div class="names"><div class="n1' + long + '">' + esc(card.name) + '</div>' +
-      (card.epithet ? '<div class="n2">' + esc(card.epithet) + '</div>' : '') + '</div>';
+      (second ? '<div class="n2">' + esc(second) + '</div>' : '') + '</div>';
   }
 
   function costBlock(cost) {
@@ -74,8 +75,10 @@
     var foil = !!FINISH[opts.finish];
     return (card.kind !== 'mosje' ? '<div class="fline"></div>' : '') +
       '<div class="elab l"><span>' + esc(left) + '</span></div>' +
-      '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>';
+      '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>' + (card.altOf ? altMark() : '');
   }
+  /* An Alt Art has its card's #number and this mark (Gandalf, 29 Dec 2026: "a special Alt text or icon on the card"). Look: .altm in css/mosjes-ui.css. */
+  function altMark() { return '<div class="altm" aria-hidden="true"><b>Alt</b></div>'; }
 
   /* An ability with a name ("Kattenknuffel. Once during your turn: ...") shows the name bold, like an attack's name. */
   function abilityText(text) {
@@ -154,6 +157,7 @@
     var style = vars ? ' style="' + vars + '"' : '';
     if (worn) { cls += ' mc-cond'; inner = '<div class="print">' + inner + '</div>' + worn.layers; }
     var label = card.kind === 'mosje' && card.epithet ? card.name + ', ' + card.epithet : card.name;
+    if (card.altOf) label += ', Alt Art';
     return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
   }
 

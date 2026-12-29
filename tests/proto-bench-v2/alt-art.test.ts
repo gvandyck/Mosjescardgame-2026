@@ -1,5 +1,5 @@
 // Bench v2 Alt Art cards and their pack (Gandalf, 29 Dec 2026): 17 cards get their first picture back, and the new picture is
-// a card of its own (#A01 …) that plays exactly the same. "4 normal cards + 1 Alt Art", now and then an extra Alt Art foil.
+// a card of its own with the same #number and an Alt mark, that plays exactly the same. "4 normal cards + 1 Alt Art", now and then an extra Alt Art foil.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,14 +21,25 @@ const S = shop.MosjesStore, D = shop.MosjesDeck, CARDS = shop.MOSJES_DECK.cards 
 const alts = CARDS.filter((c) => c.altOf), isAlt = (id: string) => !!S.card(id).altOf;
 
 describe('Alt Art cards', () => {
-  it('17 of them, numbered #A01 and up; each plays the same as its card and only the picture differs', () => {
-    expect(alts.map((c) => c.no)).toEqual(Array.from({ length: 17 }, (_, i) => 'A' + String(i + 1).padStart(2, '0')));
+  it('17 of them, each with the #number of its card, right after it; each plays the same as its card and only the picture differs', () => {
+    expect(alts).toHaveLength(17);
+    const order = CARDS.slice().sort((a, b) => a.number - b.number);
+    alts.forEach((a) => { const c = S.card(a.altOf); expect(a.no).toBe(String(c.number).padStart(3, '0') + ' Alt'); expect(order[order.indexOf(a) - 1]).toBe(c); });
     ['straffoe', 'affoe', 'dikke-jonko', 'ff-haaltje-nemen'].forEach((id) => expect(alts.some((c) => c.altOf === id), id).toBe(true));
     alts.forEach((a) => {
-      const c = S.card(a.altOf), same = (x: any) => { const y = JSON.parse(JSON.stringify(x)); ['id', 'altOf', 'number', 'no', 'epithet', 'art', 'artPos'].forEach((k) => delete y[k]); return y; };
+      const c = S.card(a.altOf), same = (x: any) => { const y = JSON.parse(JSON.stringify(x)); ['id', 'altOf', 'number', 'no', 'title', 'epithet', 'art', 'artPos'].forEach((k) => delete y[k]); return y; };
       expect(same(a)).toEqual(same(c));
       expect(a.art).not.toBe(c.art);
       [a.art, c.art].forEach((p: string) => expect(fs.existsSync(path.resolve(ROOT, '../..', p)), p).toBe(true));
+    });
+  });
+  it('the face has the Alt mark, the shared #number and the card\'s own second line; a normal card has no mark', () => {
+    const g = load(['js/deck.js', 'js/mosjes-cards.js']), face = (c: any) => g.MosjesCards.renderCard(c, {});
+    alts.forEach((a) => {
+      expect(face(a)).toMatch(/class="altm"[^>]*><b>Alt</);
+      expect(face(a)).toContain('#' + a.no);
+      expect(face(a)).not.toMatch(/class="n2">[^<]*Alt Art/);
+      expect(face(S.card(a.altOf))).not.toContain('altm');
     });
   });
   it('has a price: about twice its normal card', () => {

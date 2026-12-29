@@ -31,7 +31,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await openAdmin(page, 'Card index');
       await expect(page).toHaveURL(/#card-index$/);
 
-      const cards = await page.evaluate(() => window.MOSJES_DECK.cards.slice().sort((a, b) => a.number - b.number).map((c) => c.no || String(c.number).padStart(3, '0')));   // Alt Arts: A01 and up, at the end
+      const cards = await page.evaluate(() => window.MOSJES_DECK.cards.slice().sort((a, b) => a.number - b.number).map((c) => c.no || String(c.number).padStart(3, '0')));   // Alt Arts: 150 Alt, at the end
       const rows = page.locator('.ci-list tbody tr');
       await expect(rows).toHaveCount(cards.length);
       expect(await rows.locator('.ci-no').allTextContents()).toEqual(cards.map((n) => '#' + n));
