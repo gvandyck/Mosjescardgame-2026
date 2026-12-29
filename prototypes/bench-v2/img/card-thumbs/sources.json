@@ -55,6 +55,10 @@
   "art": "assets/mosje-art/Flightsim Coert.png",
   "sha": "0acf1649fdc4f4668a01e2eaad4249fadbafed4d"
  },
+ "mosje-art-gandoe-the-destroyer-one-second-later-webp.webp": {
+  "art": "assets/mosje-art/Gandoe The Destroyer One Second Later.webp",
+  "sha": "d7170ebcb0f559abf1a0fdac7d5cda8c1b0a1892"
+ },
  "mosje-art-gandoe-the-unpredictable-wizard-jpeg.webp": {
   "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg",
   "sha": "07a583b28b41e1b41dc9bef89a084e0b04a1b06f"
@@ -379,9 +383,9 @@
   "art": "assets/piecie-art/Senor Wests Sombrero.jpeg",
   "sha": "ce4fbf88b1ec9a9cb3c415d269b75cffbd1c8bf8"
  },
- "piecie-art-shadowboxen-shadow-webp.webp": {
-  "art": "assets/piecie-art/Shadowboxen Shadow.webp",
-  "sha": "437e0d7c1515be8d2b65e28b004170836b0eb4aa"
+ "piecie-art-shadowboxen-container-webp.webp": {
+  "art": "assets/piecie-art/Shadowboxen Container.webp",
+  "sha": "ad3109a9b536dfa18371854afc766939e35560d7"
  },
  "piecie-art-shadowboxen-jpeg.webp": {
   "art": "assets/piecie-art/Shadowboxen.jpeg",

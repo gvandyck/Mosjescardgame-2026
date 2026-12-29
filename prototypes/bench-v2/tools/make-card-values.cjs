@@ -124,9 +124,9 @@ Object.keys(tiers).forEach((t) => {
 
 /* Alt Arts (29 Dec 2026): as strong as their card, twice its price, ten times as rare. They only sit in Alt Art slots, so they
    take no part in the sums above and no other card's weight or price moves. */
-const ALT_PRICE = 2, ALT_RARER = 10;
+const ALT_PRICE = 2, ALT_MOSJE_PRICE = 1.3, ALT_RARER = 10;   // a Mosje's Alt Art: 1.3 times, so The Protector stays the dearest card in every version
 const alts = require('./with-alts.cjs')(deck).cards.filter((c) => c.altOf);
-alts.forEach((a) => { const b = out[a.altOf]; out[a.id] = { strength: b.strength, weight: Math.max(1, Math.round(b.weight / ALT_RARER)), p6: b.p6 * ALT_PRICE, p10: b.p10 * ALT_PRICE }; });
+alts.forEach((a) => { const b = out[a.altOf], x = a.kind === 'mosje' ? ALT_MOSJE_PRICE : ALT_PRICE; out[a.id] = { strength: b.strength, weight: Math.max(1, Math.round(b.weight / ALT_RARER)), p6: Math.round(b.p6 * x), p10: Math.round(b.p10 * x) }; });
 const lines = deck.cards.concat(alts);
 
 const pad = Math.max(...lines.map((c) => c.id.length)) + 3;

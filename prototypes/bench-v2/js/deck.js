@@ -167,7 +167,7 @@ globalThis.MOSJES_DECK = {
     {"id":"obby-2","number":148,"kind":"place","name":"Obby #2","text":"A Chris or Gandoe takes 30 less damage from attacks.","art":"assets/place-art/Obby 2.jpeg","artPos":"50% 40%"},
     {"id":"minimap","number":92,"kind":"piecie","subtype":"Gear","cost":0,"playWith":["West","Coert"],"name":"Minimap","text":"Play only with a West and a Coert in play. Switch your opponent's Active with one of their Mosjes on de Bank.","art":"assets/piecie-art/Minimap.jpeg","artPos":"50% 40%"},
     {"id":"blaze-grenade","number":93,"kind":"snelle","cost":1,"name":"Blaze Grenade","text":"When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack.","art":"assets/snelle-art/Blaze Grenade.jpeg","artPos":"50% 40%"},
-    {"id":"shadowboxen-alt","number":11.5,"kind":"energy","energy":"special","limit":2,"fans":"Gandoe","onlyFriend":["Gandoe"],"name":"Shadowboxen","text":"Attach only to a Gandoe. While this is attached to him: his attacks do +30.","art":"assets/piecie-art/Shadowboxen Shadow.webp","artPos":"50% 40%","altOf":"shadowboxen","no":"011 Alt","title":"","epithet":"Alt Art"},
+    {"id":"shadowboxen-alt","number":11.5,"kind":"energy","energy":"special","limit":2,"fans":"Gandoe","onlyFriend":["Gandoe"],"name":"Shadowboxen","text":"Attach only to a Gandoe. While this is attached to him: his attacks do +30.","art":"assets/piecie-art/Shadowboxen Container.webp","artPos":"50% 100%","altOf":"shadowboxen","no":"011 Alt","title":"","epithet":"Alt Art"},
     {"id":"bowie-stormey-alt","number":13.5,"kind":"piecie","subtype":"Tool · Pet","cost":1,"name":"Bowie & Stormey","text":"Attach to one of your Mosjes. It takes 20 less damage from attacks. A Gandoe or Michelle takes 30 less instead.","art":"assets/piecie-art/Bowie and Stormey.webp","artPos":"50% 35%","altOf":"bowie-stormey","no":"013 Alt","title":"","epithet":"Alt Art"},
     {"id":"terras-aad-alt","number":20.5,"kind":"place","name":"Terras Aad","text":"Attacks by an Aad do +20 for each tool attached to him.","art":"assets/place-art/Terras Aad Woonkamer.webp","artPos":"50% 40%","altOf":"terras-aad","no":"020 Alt","title":"","epithet":"Alt Art"},
     {"id":"varkenspootjes-alt","number":26.5,"kind":"energy","energy":"special","limit":2,"name":"Varkenspootjes","fans":"Binti","text":"When you attach this to a Binti: remove 90 damage from her.","art":"assets/piecie-art/Varkenspootjes Goud.webp","artPos":"50% 100%","altOf":"varkenspootjes","no":"026 Alt","title":"","epithet":"Alt Art"},
@@ -187,10 +187,11 @@ globalThis.MOSJES_DECK = {
     {"id":"de-belt-alt","number":10.5,"kind":"piecie","subtype":"Trick","cost":2,"name":"De Belt","text":"Target 1 opponent Mosje. Move 1 tool attached to it to one of your Mosjes.","art":"assets/piecie-art/De Belt Kleuren.webp","artPos":"50% 100%","altOf":"de-belt","no":"010 Alt","title":"","epithet":"Alt Art"},
     {"id":"boxing-gloves-alt","number":8.5,"kind":"piecie","subtype":"Tool · Gear","cost":1,"onlyType":"Physical","name":"Boxing Gloves","text":"Attach to a Physical Mosje: its attacks do +30. A Gandoe or Michelle does +60 instead.","art":"assets/piecie-art/Boxing Gloves Donker.webp","artPos":"50% 0%","altOf":"boxing-gloves","no":"008 Alt","title":"","epithet":"Alt Art"},
     {"id":"de-box-alt","number":9.5,"kind":"place","name":"De Box","text":"Attacks by a Gandoe do +60.","flavour":"Eén, twee! Hoofd omlaag. De Box sluit nooit.","art":"assets/place-art/De Box Nacht.webp","artPos":"50% 100%","altOf":"de-box","no":"009 Alt","title":"","epithet":"Alt Art"},
-    {"id":"grip-schoenen-alt","number":66.5,"kind":"piecie","subtype":"Tool · Gear","cost":1,"onlyFriend":["West"],"name":"Grip-schoenen","nameFit":1,"text":"Attach to a West. His retreat costs 0.","art":"assets/piecie-art/Grip-schoenen Tenen.webp","artPos":"50% 0%","altOf":"grip-schoenen","no":"066 Alt","title":"","epithet":"Alt Art"}
+    {"id":"grip-schoenen-alt","number":66.5,"kind":"piecie","subtype":"Tool · Gear","cost":1,"onlyFriend":["West"],"name":"Grip-schoenen","nameFit":1,"text":"Attach to a West. His retreat costs 0.","art":"assets/piecie-art/Grip-schoenen Tenen.webp","artPos":"50% 0%","altOf":"grip-schoenen","no":"066 Alt","title":"","epithet":"Alt Art"},
+    {"id":"gandoe-destroyer-alt","number":7.5,"kind":"mosje","type":"Physical","name":"Gandoe","epithet":"The Destroyer · Alt Art","hp":110,"weakness":"Creative","retreat":3,"attacks":[{"name":"Prikje","cost":["P"],"damage":20},{"name":"Lichten Uit","cost":["P","P","*"],"damage":90,"text":"Discard 1 Energy from this Mosje."}],"art":"assets/mosje-art/Gandoe The Destroyer One Second Later.webp","artPos":"50% 100%","altOf":"gandoe-destroyer","no":"007 Alt","title":"The Destroyer"}
   ],
   "alts": [
-    {"of":"shadowboxen","art":"assets/piecie-art/Shadowboxen Shadow.webp","artPos":"50% 40%"},
+    {"of":"shadowboxen","art":"assets/piecie-art/Shadowboxen Container.webp","artPos":"50% 100%"},
     {"of":"bowie-stormey","art":"assets/piecie-art/Bowie and Stormey.webp","artPos":"50% 35%"},
     {"of":"terras-aad","art":"assets/place-art/Terras Aad Woonkamer.webp","artPos":"50% 40%"},
     {"of":"varkenspootjes","art":"assets/piecie-art/Varkenspootjes Goud.webp","artPos":"50% 100%"},
@@ -210,7 +211,8 @@ globalThis.MOSJES_DECK = {
     {"of":"de-belt","art":"assets/piecie-art/De Belt Kleuren.webp","artPos":"50% 100%"},
     {"of":"boxing-gloves","art":"assets/piecie-art/Boxing Gloves Donker.webp","artPos":"50% 0%"},
     {"of":"de-box","art":"assets/place-art/De Box Nacht.webp","artPos":"50% 100%"},
-    {"of":"grip-schoenen","art":"assets/piecie-art/Grip-schoenen Tenen.webp","artPos":"50% 0%"}
+    {"of":"grip-schoenen","art":"assets/piecie-art/Grip-schoenen Tenen.webp","artPos":"50% 0%"},
+    {"of":"gandoe-destroyer","art":"assets/mosje-art/Gandoe The Destroyer One Second Later.webp","artPos":"50% 100%"}
   ],
   "decks": [
     {"id":"obby-crew","name":"Obby Crew","starter":false,"cards":{"jeffrey-strongman":1,"michelle-iron-tuk":1,"alyssa-bulldozer":1,"gandoe-cloude-wizard":1,"youri-speedrunner":1,"coert-tech-savant":1,"ronald-dr-phill-osoof":1,"binti-sharp-tongue":1,"energy-physical":3,"energy-digital":3,"energy-creative":2,"kannetje-melk":1,"ronald-kip":1,"dikke-jonko":1,"varkenspootjes":1,"te-hard-gaan":1,"kleine-taks":1,"rebouleh":1,"kan-het":1,"bowie-stormey":1,"bodyguard":1,"ff-haaltje-nemen":1,"gym":1,"arcade":1,"bank-chilling":1}},

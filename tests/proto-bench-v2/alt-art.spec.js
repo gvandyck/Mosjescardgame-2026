@@ -28,7 +28,7 @@ for (const [name, use] of [
     await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe(where.slice(1).split('/')[0]);
   }
 
-  test('the Shop sells it beside the other three; its list starts with the 21 Alt Arts', async ({ page }) => {
+  test('the Shop sells it beside the other three; its list starts with the 22 Alt Arts', async ({ page }) => {
     await start(page, '#store');
     await expect(page.locator('.shop-packs .booster')).toHaveCount(4);
     await expect(page.locator('.booster[data-pack=alt-art] .ep-name')).toHaveText('ALT ART');
@@ -39,7 +39,7 @@ for (const [name, use] of [
     await page.locator('.booster[data-pack=alt-art] [data-do=buy]').click();
     await page.locator('.buy-pop .see-cards').click();
     await expect(page.locator('.pc-list h4').first()).toHaveText('Alt Arts');
-    await expect(page.locator('.pc-list ul').first().locator('li')).toHaveCount(21);
+    await expect(page.locator('.pc-list ul').first().locator('li')).toHaveCount(22);
     await shot(page, 'shop-list');
     expect(bad).toEqual([]);
   });
@@ -100,13 +100,16 @@ for (const [name, use] of [
         if (!UI.dispatch(a.type === 'attack' ? { type: 'endTurn' } : a)) UI.dispatch({ type: 'endTurn' });
       }
       const s = UI.st.g, me = s.players[0], opp = s.players[1];
-      me.active = E.toPlay({ uid: 'act', id: 'ming-natural' }); me.active.damage = 60; me.bench = [];
+      me.active = E.toPlay({ uid: 'act', id: 'ming-natural' }); me.active.damage = 60; me.bench = [E.toPlay({ uid: 'b1', id: 'gandoe-destroyer', alt: 'gandoe-destroyer-alt' }), E.toPlay({ uid: 'b2', id: 'gandoe-destroyer' })];
       opp.active = E.toPlay({ uid: 'opp', id: 'jeffrey-strongman' }); opp.hand = [];
       me.hand = [{ uid: 'h1', id: 'affoe', alt: 'affoe-alt' }, { uid: 'h2', id: 'affoe' }, { uid: 'h3', id: 'silverstone', alt: 'silverstone-alt' }];
       s.place = null; UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
     });
     for (let i = 0; i < 40 && await page.locator('#popup .popup').count(); i++) { await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(30); }
     const src = (uid) => page.locator('#app .handbtn[data-uid="' + uid + '"] .art img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
+    const tile = (uid) => page.locator('#app .tile[data-mos="' + uid + '"] .tart img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
+    expect(await tile('b1')).toBe('Gandoe The Destroyer One Second Later.webp');
+    expect(await tile('b2')).toBe('gandoe-the-destroyer.jpg');
     expect(await src('h1')).toBe('Affoe Drieluik.webp');
     expect(await src('h2')).toBe('affoe.jpeg');
     await expect(page.locator('#app .handbtn[data-uid="h1"] .altm')).toHaveCount(1);

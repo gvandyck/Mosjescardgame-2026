@@ -11,7 +11,7 @@ const PICKED = {
   'a-mili': 'Dobbeltje.webp',
   'je-weet-niet': 'Je Weet Niet.webp',
   'terras-aad': 'Terras Aad Woonkamer.webp',
-  'shadowboxen': 'Shadowboxen Shadow.webp',
+  'shadowboxen': 'Shadowboxen Container.webp',
   'bowie-stormey': 'Bowie and Stormey.webp',
   'yoke-pedals': 'Yoke and Pedals.webp',
   'jantje-jantje': 'Jantje Jantje Whisper.webp',

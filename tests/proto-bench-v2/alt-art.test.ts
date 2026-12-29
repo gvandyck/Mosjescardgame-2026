@@ -1,4 +1,4 @@
-// Bench v2 Alt Art cards and their pack (Gandalf, 29 Dec 2026): 17 cards get their first picture back, 4 more got a new one, and the new picture is
+// Bench v2 Alt Art cards and their pack (Gandalf, 29 Dec 2026): 17 cards get their first picture back, 5 more got a new one, and the new picture is
 // a card of its own with the same #number and an Alt mark, that plays exactly the same. "4 normal cards + 1 Alt Art", now and then an extra Alt Art foil.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -21,8 +21,8 @@ const S = shop.MosjesStore, D = shop.MosjesDeck, CARDS = shop.MOSJES_DECK.cards 
 const alts = CARDS.filter((c) => c.altOf), isAlt = (id: string) => !!S.card(id).altOf;
 
 describe('Alt Art cards', () => {
-  it('21 of them, each with the #number of its card, right after it; each plays the same as its card and only the picture differs', () => {
-    expect(alts).toHaveLength(21);
+  it('22 of them, each with the #number of its card, right after it; each plays the same as its card and only the picture differs', () => {
+    expect(alts).toHaveLength(22);
     const order = CARDS.slice().sort((a, b) => a.number - b.number);
     alts.forEach((a) => { const c = S.card(a.altOf); expect(a.no).toBe(String(c.number).padStart(3, '0') + ' Alt'); expect(order[order.indexOf(a) - 1]).toBe(c); });
     ['straffoe', 'affoe', 'dikke-jonko', 'ff-haaltje-nemen'].forEach((id) => expect(alts.some((c) => c.altOf === id), id).toBe(true));
@@ -42,9 +42,9 @@ describe('Alt Art cards', () => {
       expect(face(S.card(a.altOf))).not.toContain('altm');
     });
   });
-  it('has a price: about twice its normal card', () => {
+  it('has a price: about twice its normal card, a Mosje 1.3 times (The Protector stays the dearest)', () => {
     const P = shop.MosjesMarketPrices;
-    alts.forEach((a) => { const r = P.base ? P.base(a.id).p10 / P.base(a.altOf).p10 : shop.MosjesCardValues[a.id].p10 / shop.MosjesCardValues[a.altOf].p10; expect(r, a.id).toBeCloseTo(2, 1); });
+    alts.forEach((a) => { const r = P.base ? P.base(a.id).p10 / P.base(a.altOf).p10 : shop.MosjesCardValues[a.id].p10 / shop.MosjesCardValues[a.altOf].p10; expect(r, a.id).toBeCloseTo(a.kind === 'mosje' ? 1.3 : 2, 1); });
     alts.forEach((a) => expect(P.levelOf(a.id)).toBe(P.levelOf(a.altOf)));
   });
 });
@@ -78,7 +78,7 @@ describe('the Alt Art Booster', () => {
     lines.forEach((l) => expect(l).toMatch(/'woozy', 'grinna'/));
   });
   it('every Alt Art comes out of it, and none out of any other pack', () => {
-    expect(new Set(packs.flat().filter((c) => isAlt(c.id)).map((c) => c.id)).size).toBe(21);
+    expect(new Set(packs.flat().filter((c) => isAlt(c.id)).map((c) => c.id)).size).toBe(22);
     ['obby-crew', 'frosty', 'duure', 'free-weekly'].forEach((id) => {
       expect(roll(6000, id).flat().some((c) => isAlt(c.id)), id).toBe(false);
       expect(S.cardsIn(S.pack(id)).some((c: any) => c.altOf), id).toBe(false);

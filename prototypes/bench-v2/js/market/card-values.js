@@ -177,7 +177,8 @@
     "de-belt-alt":             {strength: 5, weight: 260, p6: 80, p10: 1200},
     "boxing-gloves-alt":       {strength: 18, weight: 84, p6: 210, p10: 3080},
     "de-box-alt":              {strength: 27, weight: 59, p6: 340, p10: 5120},
-    "grip-schoenen-alt":       {strength: 8, weight: 172, p6: 80, p10: 1200}
+    "grip-schoenen-alt":       {strength: 8, weight: 172, p6: 80, p10: 1200},
+    "gandoe-destroyer-alt":    {strength: 37, weight: 45, p6: 377, p10: 6058}
   };
   /* Fill the market config (js/market/prices.js reads priceOverride); a hand-set entry there wins. */
   const C = global.MosjesMarketConfig;
