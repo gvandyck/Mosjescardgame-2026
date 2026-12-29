@@ -23,6 +23,13 @@
     pop(body);
   }
 
+  /* ---- What a round won or lost, for the trophies ----
+     Per game what went in and came out since the last round ended; it stays when you walk away from a hand that waits for you.
+     give() ends a round, also give(0) = lost. A game that never stops (steady: Schoevoe) counts when you leave it. */
+  const table = {};
+  const moved = (g, n) => { table[g.id] = (table[g.id] || 0) + n; };
+  const over = (g) => { const n = table[g.id]; table[g.id] = 0; if (n) W.result(n); };
+
   /* ---- What a game gets ---- */
   function context(game) {
     const dead = new Promise(() => {}), leave = [];
@@ -33,9 +40,9 @@
       guard: (p) => p.then((v) => (c.gone ? dead : v)),
       onLeave: (fn) => leave.push(fn),
       /* Pay the price; false when you can't. */
-      pay(n) { if (W.coins < n) return false; W.add(-n); showCoins(250); return true; },
-      /* Coins are yours at once; the counter follows when the game says so. */
-      give(n) { W.add(n); },
+      pay(n) { if (W.coins < n) return false; W.add(-n); moved(game, -n); showCoins(250); return true; },
+      /* Coins are yours at once; the counter follows when the game says so. The round is over: a lost one gives 0. */
+      give(n) { if (n) W.add(n); moved(game, n); if (!game.steady) over(game); },
       collect(from, coins) { if (from && coins > 0) G.MGRain.burst(from, $('coins').parentNode, 3 + Math.ceil(Math.log2(1 + coins / W.price * 4) * 4)); setTimeout(() => showCoins(700), from ? 350 : 0); },
       /* The amount under the machine; a big one gets the whole screen. */
       async celebrate(coins, node) {
@@ -67,7 +74,7 @@
         c.busy = false; c.quick = false; if (c.main === playing) c.main = was; showCoins(); c.redraw();
         if (held) setTimeout(() => held && press(), 120);
       },
-      close() { c.gone = true; leave.forEach((f) => f()); }
+      close() { c.gone = true; leave.forEach((f) => f()); if (game.steady) over(game); }
     };
     return c;
   }
@@ -124,7 +131,9 @@
   MG.onCash = (f) => risk.push(f);                                               // f() → coins you could have taken, a game that is over by then
   MG.show = (id) => { drawSound(); show(id); };
   MG.leave = () => { if (live) { live.close(); live = null; } open = null; $('stage').replaceChildren(); };
-  MG.cash = () => { if (live) { live.close(); live = null; } risk.forEach((f) => { const n = f(); if (n > 0) W.add(n); }); };
+  MG.cash = () => { if (live) { live.close(); live = null; } let n = 0; risk.forEach((f) => { const got = f(); if (got > 0) { W.add(got); n += got; } });
+    /* What still lay on a table is gone with the page. */
+    Object.keys(table).forEach((id) => { n += table[id]; table[id] = 0; }); if (n) W.result(n); };
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   MG.start = () => show(G.MGHome.game());
   MG.live = () => live;

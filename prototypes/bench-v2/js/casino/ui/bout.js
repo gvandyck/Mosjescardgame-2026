@@ -76,7 +76,7 @@
         lunge(foe, -1); await c.wait(140);
         if (r.taken) { float(you, '−' + r.taken, 'dmg'); shake(you, -1); S.play('hit'); } else { float(you, 'Blocked', 'up'); S.play('drop'); }
         bar(you, r.next.hp, R.HP); await c.wait(650); next.classList.remove('now');
-        if (r.next.state === 'lost') { draw(); S.play('lose'); tell(f, me + ' is knocked out. The pot is gone.'); run = null; next.classList.add('off'); await c.wait(1300); return end(); }
+        if (r.next.state === 'lost') { draw(); S.play('lose'); tell(f, me + ' is knocked out. The pot is gone.'); run = null; c.give(0); next.classList.add('off'); await c.wait(1300); return end(); }
         warn();
       }
       async function won() {

@@ -7,6 +7,8 @@ test.afterEach(async () => { await Promise.all(open.map((c) => c.close())); open
 
 const inside = (page) => page.frameLocator('#casino');
 const coins = (page) => page.evaluate(() => MosjesCasino.wallet.coins());
+/* [won, lost] for the two casino trophies (29 Dec 2026). */
+const tally = (page) => page.evaluate(() => { MosjesCasinoWallet.flush(); const c = MosjesTrophyCount.casino(MosjesSave.me()); return [c.won, c.lost]; });
 async function sit(page) {
   await go(page, 'casino/roulette');
   await inside(page).locator('.btn.mode').click();
@@ -43,7 +45,7 @@ test('who leaves after Ready gets the chips back, and a strange name stays text'
   await sit(a); await expect(inside(a).locator('.chair.f0')).toBeVisible();
   await inside(a).locator('.kind.physical').click(); await inside(a).locator('#go').click();
   await expect(inside(a).locator('.chair.me .says')).toHaveText(/^Ready, spins in /); expect(await coins(a)).toBe(before - 20);
-  await go(a, 'dashboard'); await expect.poll(() => coins(a)).toBe(before); expect(await pwned(a)).toEqual([]);
+  await go(a, 'dashboard'); await expect.poll(() => coins(a)).toBe(before); expect(await tally(a)).toEqual([0, 0]); expect(await pwned(a)).toEqual([]);
 });
 
 test('Caribbean Stud: the same cards on both phones, everybody chooses, and the cards open together', async ({ browser }) => {
@@ -67,10 +69,11 @@ test('Caribbean Stud: the same cards on both phones, everybody chooses, and the 
   if (process.env.SHOT) { await a.screenshot({ path: process.env.SHOT + '-stud-end.png' }); await b.screenshot({ path: process.env.SHOT + '-stud-end-phone.png' }); }
   const says = await inside(a).locator('.chair.me .says').textContent(); expect(await inside(b).locator('.chair.f0 .says').textContent()).toBe(says);
   const got = /^Wins ([\d,]+)/.exec(says); expect([await coins(a), await coins(b)]).toEqual([before[0] - 60 + (got ? +got[1].replace(/,/g, '') : 0), before[1] - 20]);
+  expect(await tally(b)).toEqual([0, 20]); const mine = await tally(a); expect(mine[0] - mine[1]).toBe(await coins(a) - before[0]);
   /* The next hand comes at once when both are ready again. */
   for (const p of both) { await expect(inside(p).locator('#go')).toContainText('Ready 20', { timeout: 15000 }); await inside(p).locator('#go').click(); }
   for (const p of both) await expect(inside(p).locator('#go')).toContainText('Raise 40', { timeout: 15000 });
   /* Who leaves without choosing loses the bet; the other one plays on. */
-  await go(a, 'dashboard'); await inside(b).locator('#go').click(); await expect(inside(b).locator('#go')).toContainText('Ready 20', { timeout: 20000 });
+  await go(a, 'dashboard'); await expect.poll(() => tally(a)).toEqual([mine[0], mine[1] + 20]); await inside(b).locator('#go').click(); await expect(inside(b).locator('#go')).toContainText('Ready 20', { timeout: 20000 });
   expect([...a.errors, ...b.errors]).toEqual([]);
 });

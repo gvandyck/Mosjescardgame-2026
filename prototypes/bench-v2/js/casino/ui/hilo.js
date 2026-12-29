@@ -33,7 +33,7 @@
       run.seen.push(was.card);
       if (n.result === 'same') { note.textContent = 'The same card. Guess again'; return draw(); }
       if (n.result === 'right') { burst('good'); S.play('pop', Math.min(12, n.right * 2)); K.count(amount.lastChild, was.pot * run.price, Math.floor(n.pot * run.price), 350); draw(); if (n.state === 'top') await take(); return; }
-      burst('bad'); slot.animate([0, -16, 13, -9, 6, 0].map((x) => ({ transform: 'translateX(' + x + 'px)' })), 420); amount.classList.remove('on'); S.play('lose'); note.textContent = 'Wrong. The pot is gone'; slot.firstChild.classList.add('no'); run = null; await c.wait(620); draw();
+      burst('bad'); slot.animate([0, -16, 13, -9, 6, 0].map((x) => ({ transform: 'translateX(' + x + 'px)' })), 420); amount.classList.remove('on'); S.play('lose'); note.textContent = 'Wrong. The pot is gone'; slot.firstChild.classList.add('no'); run = null; c.give(0); await c.wait(620); draw();
     }
     async function take() {
       const got = Math.floor(run.s.pot * run.price); run = null; c.give(got); note.textContent = ''; 

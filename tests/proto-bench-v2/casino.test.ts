@@ -8,7 +8,7 @@ let ctx: any, p: any, saves: number;
 beforeEach(() => {
   vi.useFakeTimers(); saves = 0; p = { name: 'Speler', coins: 500 };
   ctx = vm.createContext({ console, setTimeout, clearTimeout, Date, MosjesSave: { current: () => p, changeMe(fn) { saves++; fn(p); } } });
-  ['app/sinks-config.js', 'app/ledger.js', 'app/casino/wallet.js', 'app/casino/table-rules.js'].forEach((f) => vm.runInContext(readFileSync(B + f, 'utf8'), ctx));
+  ['app/sinks-config.js', 'app/ledger.js', 'app/trophy-count.js', 'app/casino/wallet.js', 'app/casino/table-rules.js'].forEach((f) => vm.runInContext(readFileSync(B + f, 'utf8'), ctx));
 });
 describe('your coins in the casino', () => {
   it('a bet and its win are one save, through the ledger', () => {
@@ -24,6 +24,20 @@ describe('your coins in the casino', () => {
   });
   it('leaving saves at once, and nothing is saved twice', () => {
     const W = ctx.MosjesCasinoWallet; W.add(50); W.flush(); W.flush(); vi.advanceTimersByTime(5000); expect(p.coins).toBe(550); expect(saves).toBe(1);
+  });
+});
+describe('what you won and lost, for the trophies (Gandalf, 29 Dec 2026)', () => {
+  it('counts finished rounds, wins and losses apart, in the same save as the coins', () => {
+    const W = ctx.MosjesCasinoWallet;
+    W.add(-100); W.add(240); W.result(140); W.add(-60); W.result(-60); W.flush();
+    expect(p.stats.casino).toEqual({ won: 140, lost: 60 }); expect(p.coins).toBe(580); expect(saves).toBe(1);
+    W.result(-50); W.flush(); expect(p.stats.casino).toEqual({ won: 140, lost: 110 });   // the bet itself was saved before
+  });
+  it('starts from the days before: a day you went home with more is won, with less is lost', () => {
+    const W = ctx.MosjesCasinoWallet, L = ctx.MosjesLedger, day = (n) => L.day(Date.now() - n * 864e5);
+    p.ledger = { days: { [day(2)]: { in: 900, out: 0, by: { casino: 900 } }, [day(1)]: { in: 0, out: 300, by: { casino: -300, pack: -10 } } } };
+    W.add(-20); W.result(-20); W.flush();
+    expect(p.stats.casino).toEqual({ won: 900, lost: 320 });
   });
 });
 describe('the shared table', () => {

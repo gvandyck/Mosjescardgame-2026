@@ -72,7 +72,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       expect(errors).toEqual([]);
     });
 
-    test('all twenty fit, on your card and for a friend', async ({ page }) => {
+    test('all of them fit, on your card and for a friend', async ({ page }) => {
       await page.goto(URL);
       await page.evaluate(() => {
         const S = window.MosjesSave, R = window.MosjesTrophyRules; S.reset();
@@ -96,12 +96,12 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       if (!mobile) expect(await list.evaluate((e) => getComputedStyle(e, '::-webkit-scrollbar-button').display)).toBe('none');
       await page.keyboard.press('Escape');
       const tidy = (sel) => page.locator(sel).evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).length);
-      await expect(page.locator('#screen .cab [data-tr]')).toHaveCount(20);
+      await expect(page.locator('#screen .cab [data-tr]')).toHaveCount(22);
       expect(await tidy('#screen .cab .cab-cell')).toBe(0);
       if (process.env.SHOT_DIR) { await page.waitForTimeout(500); await page.locator('#screen .pf-panel').first().screenshot({ path: process.env.SHOT_DIR + '/all-card-' + size + '.png' }); }
       await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Coert').id); window.Shell.go('friends'); });
       await page.locator('#screen .pf-friend', { hasText: 'Gandalf' }).click();
-      await expect(page.locator('#screen .friend .cab-cell:not(.empty)')).toHaveCount(20);
+      await expect(page.locator('#screen .friend .cab-cell:not(.empty)')).toHaveCount(22);
       expect(await tidy('#screen .friend .cab-cell')).toBe(0);
     });
   });

@@ -107,6 +107,6 @@
     c.bar({ label: 'Drop', get cost() { return c.price; }, run: () => drop(performance.now()) });
     frame = requestAnimationFrame(loop);
   }
-  G.MG.add({ id: 'schuif', name: 'Schoevoe', line: 'Drop coins. Push coins and cards over the edge.', scene: 'coin', back: 'arcade', returns: 95, prizes, mount,
+  G.MG.add({ id: 'schuif', steady: true, name: 'Schoevoe', line: 'Drop coins. Push coins and cards over the edge.', scene: 'coin', back: 'arcade', returns: 95, prizes, mount,
     how: 'Point where your coin should land and tap, or hold to keep dropping. What falls off the front is yours. What slips off the sides near the edge is gone, cards too.' });
 })(window);

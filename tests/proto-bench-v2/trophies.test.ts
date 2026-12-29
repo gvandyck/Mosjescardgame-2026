@@ -16,6 +16,12 @@ describe('what you reach', () => {
     expect(R.reached(p, 'tycoon')).toBe(3);
     expect(R.progress(p, 'graded', 1)).toEqual({ have: 24, need: 25 });
   });
+  it('the ObbyCasino: one trophy for winning, one for losing (Gandalf, 29 Dec)', () => {
+    const p = player({ stats: { casino: { won: 1000000, lost: 99999 } } });
+    expect([R.reached(p, 'casino-won'), R.reached(p, 'casino-lost')]).toEqual([2, 0]);
+    expect(R.reached(player({ stats: { casino: { won: 0, lost: 10000000 } } }), 'casino-lost')).toBe(3);
+    expect(R.reached(player(), 'casino-won')).toBe(0);
+  });
   it('collection: every card, every card as Holo, every card as Confetti', () => {
     const ids = g.MOSJES_DECK.cards.map((c: any) => c.id);
     const all = (finish: string) => ids.map((id: string) => ten(id, finish, { grade: 8 }));
@@ -120,7 +126,7 @@ describe('putting it in your cabinet', () => {
     expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 0, reached: 1, next: { tier: 1, price: 1000 } });
     T.place(p, 'packs', 1);
     expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 1, next: { tier: 2, have: 150, need: 1000 } });
-    expect(T.view(p).length).toBe(20);   // + set-jisca (9 Dec); Martin + West = one West set (18 Dec)
+    expect(T.view(p).length).toBe(22);   // + the two casino ones (29 Dec); + set-jisca (9 Dec); Martin + West = one West set (18 Dec)
   });
 });
 
@@ -149,12 +155,12 @@ describe('no coin printer: phase 3 trophies', () => {
   it('placing every trophy only ever costs coins, and never counts as a sale', () => {
     g.MosjesTrophyCount.listen();
     const slabs = g.MOSJES_DECK.cards.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].map((f) => ten(c.id, f)));
-    const p = player({ coins: 1e9, slabs, stats: { packsOpened: 1e6, wins: 1e6, graded: 1e6, salesCoins: 1e8 } });
+    const p = player({ coins: 1e9, slabs, stats: { packsOpened: 1e6, wins: 1e6, graded: 1e6, salesCoins: 1e8, casino: { won: 1e8, lost: 1e8 } } });
     const n = slabs.length;
     const ids = g.MosjesTrophyRules.ids(), top = (id: string) => g.MosjesTrophyRules.top(id);
     ids.forEach((id: string) => [1, 2, 3, 4].forEach((tier) => T.place(p, id, tier)));
     ids.forEach((id: string) => { expect(T.placed(p, id)).toBe(top(id)); expect(T.place(p, id, top(id)).why).toBe('placed'); });
-    const sets = ids.filter((id: string) => id.startsWith('set-')).length;   // 14 sets with Platina (20 Dec), 6 without
+    const sets = ids.filter((id: string) => id.startsWith('set-')).length;   // 14 sets with Platina (20 Dec), 8 without
     expect(p.coins).toBe(1e9 - (ids.length - sets) * 111000 - sets * 361000);
     expect(log.every((x) => x.delta < 0 && x.reason === 'sink:trophy')).toBe(true);
     expect(p.slabs.length).toBe(n);
