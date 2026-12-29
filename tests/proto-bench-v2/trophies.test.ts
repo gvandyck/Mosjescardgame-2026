@@ -21,6 +21,9 @@ describe('what you reach', () => {
     expect([R.reached(p, 'casino-won'), R.reached(p, 'casino-lost')]).toEqual([2, 0]);
     expect(R.reached(player({ stats: { casino: { won: 0, lost: 10000000 } } }), 'casino-lost')).toBe(3);
     expect(R.reached(player(), 'casino-won')).toBe(0);
+    const rich = player({ coins: 250000, stats: { casino: { won: 100000000, lost: 99999999 } } });   // Platina at 100 million
+    expect([R.top('casino-won'), R.reached(rich, 'casino-won'), R.reached(rich, 'casino-lost')]).toEqual([4, 4, 3]);
+    expect(T.place(rich, 'casino-won', 4).ok).toBe(true); expect(rich.coins).toBe(0);
   });
   it('collection: every card, every card as Holo, every card as Confetti', () => {
     const ids = g.MOSJES_DECK.cards.map((c: any) => c.id);
@@ -81,7 +84,7 @@ describe('West set: Martin and West are the same friend (Gandalf, 18 Dec)', () =
 describe('Platina: every Mosje of a set as a Wavey 10 (Gandalf, 20 Dec)', () => {
   const west = ['martin-precision-driver', 'martin-senor-west', 'parkour-west', 'fps-west'];
   const at = (finishes: string[], o: any = {}) => player({ coins: 1e6, slabs: west.map((c, i) => ten(c, finishes[i])), ...o });
-  it('set trophies have 4 tiers, the others 3; Platina costs 250.000', () => {
+  it('set and casino trophies have 4 tiers, the others 3; Platina costs 250.000', () => {
     expect(R.top('set-west')).toBe(4);
     expect(R.top('packs')).toBe(3);
     expect(g.MosjesSinks.flex.trophies.price[3]).toBe(250000);
@@ -160,7 +163,7 @@ describe('no coin printer: phase 3 trophies', () => {
     const ids = g.MosjesTrophyRules.ids(), top = (id: string) => g.MosjesTrophyRules.top(id);
     ids.forEach((id: string) => [1, 2, 3, 4].forEach((tier) => T.place(p, id, tier)));
     ids.forEach((id: string) => { expect(T.placed(p, id)).toBe(top(id)); expect(T.place(p, id, top(id)).why).toBe('placed'); });
-    const sets = ids.filter((id: string) => id.startsWith('set-')).length;   // 14 sets with Platina (20 Dec), 8 without
+    const sets = ids.filter((id: string) => /^(set|casino)-/.test(id)).length;   // 14 sets and 2 casino ones with Platina, 6 without
     expect(p.coins).toBe(1e9 - (ids.length - sets) * 111000 - sets * 361000);
     expect(log.every((x) => x.delta < 0 && x.reason === 'sink:trophy')).toBe(true);
     expect(p.slabs.length).toBe(n);

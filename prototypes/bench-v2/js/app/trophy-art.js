@@ -3,7 +3,7 @@
    mark in gold). MosjesTrophyArt: TIERS, name(id), about(id), step(id, tier), count(id, have, need), svg(id, tier). */
 (function (g) {
   'use strict';
-  const TIERS = ['Brons', 'Zilver', 'Goud', 'Platina'];   // Platina: set trophies only (20 Dec)
+  const TIERS = ['Brons', 'Zilver', 'Goud', 'Platina'];   // Platina: sets (20 Dec) and the casino (29 Dec)
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const friend = (id) => (id.indexOf('set-') === 0 ? id.slice(4, 5).toUpperCase() + id.slice(5) : '');
   const NAME = { packs: 'Packs opened', wins: 'Wins', graded: 'Slabs graded', collection: 'Collection', toptier: 'Top Tier', tycoon: 'Market tycoon',

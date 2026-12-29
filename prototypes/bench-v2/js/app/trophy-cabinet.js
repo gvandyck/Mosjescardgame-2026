@@ -1,4 +1,4 @@
-/* Bench v2 Trofeeënkast: putting a reached trophy in your cabinet costs coins (Brons, Zilver, Goud, and Platina for a set). Placing a higher tier
+/* Bench v2 Trofeeënkast: putting a reached trophy in your cabinet costs coins (Brons, Zilver, Goud, and Platina for a set or the casino). Placing a higher tier
    later pays that tier's full price. Once placed it stays, also if you sell what earned it.
    Save: p.flex.trophies { id: tier }, p.flex.mos (De Gouden Mos' number, js/app/numbered.js). Pure; place() in a changeMe. */
 (function (g) {

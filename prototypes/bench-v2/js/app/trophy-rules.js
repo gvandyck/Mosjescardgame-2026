@@ -5,7 +5,7 @@
    - collection: every card (any version) / every card as a Holo / every card as a Confetti.
    - toptier: you have a Top Tier card as Holo / Confetti / Wavey.
    - set-<friend>: a grade 10 slab of every Mosje of that friend: any / all shiny / all Confetti or better /
-     all Wavey or better (Platina, tier 4: set trophies only, Gandalf 20 Dec). */
+     all Wavey or better (Platina, tier 4: Gandalf 20 Dec; the casino ones have it too, 29 Dec). */
 (function (g) {
   'use strict';
   const C = () => g.MosjesSinks.flex.trophies;
@@ -22,8 +22,8 @@
   const SHINE = [() => true, (f) => f !== 'normal', (f) => f !== 'normal' && f !== 'holo', (f) => f === 'wavey' || f === 'dubbel'];
   const TOP = { holo: 1, confetti: 2, wavey: 3 };
 
-  /* The highest tier a trophy has: 4 (Platina) for a set, 3 (Goud) for the rest. */
-  const top = (id) => (String(id).indexOf('set-') === 0 ? 4 : 3);
+  /* The highest tier a trophy has: 4 (Platina) for a set, for a number as many as it has steps, 3 (Goud) for the rest. */
+  const top = (id) => (String(id).indexOf('set-') === 0 ? 4 : (C().at[id] || [1, 2, 3]).length);
   const ids = () => ['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon', 'casino-won', 'casino-lost']
     .concat(Object.keys(C().friends).map((f) => 'set-' + f));
 
