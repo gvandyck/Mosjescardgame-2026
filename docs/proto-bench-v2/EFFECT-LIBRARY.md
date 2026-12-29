@@ -42,7 +42,7 @@
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Straffoe<br>**Attack:** Scroll Gokken<br>**Ability:** Over Alle Daken, Tuk, The Healing Spirit, Jisca, The Maestro, Dikke Beat Maken<br>**Over 3 turns:** Larry, Grammetje Pieter | 11 |  | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
+| `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Straffoe<br>**Attack:** Scroll Gokken<br>**Ability:** Tuk, The Healing Spirit, Jisca, The Maestro, Dikke Beat Maken<br>**Over 3 turns:** Larry, Grammetje Pieter | 10 |  | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
 | `DOUBLE_OR_NOTHING` | You may roll 1 die, up to 2 times. 4+: double this damage. 3 or lower: this attack does 0 and you stop. | **Attack:** Dubbel of Niks | 1 |  | attack-2.js, damage.js | Gandalf, 25 Dec 2026. Only the printed damage doubles; boosts go on top. |
 | `DIE_AS` | Each 3 you roll counts as a 4. | **Ability:** Jeffrey, The Silent Gambler (Shady Dice) | 1 |  | react.js (E.shadyDice) | Gandalf, 25 Dec 2026. All your dice, also while he is on de Bank. Two of him do the same as one. |
 | `DICE_ATTACK` | Roll N dice. X damage for each 4+. | **For each 4+:** Hocus Pocus, Wild Card, Stepchart (Chris, The Beatmaker)<br>**All or nothing:** Drop de Beat<br>**Keep rolling:** Full Combo | 5 |  | attack-2.js, damage.js, piecies-4.js, react.js, sets-attacks.js, sets-piecies.js | Hocus Pocus, Wild Card and Stepchart are the same attack on three Mosjes (30 for each 4+ since the kits). |
@@ -142,7 +142,7 @@ These are the same effect with the same numbers on more than one card. They are 
 
 | Same text | Cards | Why it stays |
 |---|---|---|
-| "30×. Roll 3 dice. 30 damage for each 4+." | Hocus Pocus (Gandoe, The Cloude Wizard), Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, ChestPress, Perfect stepchart). |
+| "30×. Roll 3 dice. 30 damage for each 4+." | Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, ChestPress, Perfect stepchart). |
 | "90. Discard 1 Energy from this Mosje." | Lichten Uit (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | Different types and different kits. |
 | "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey. |
 | "Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck." | Mouse, Keyboard | They sit in two different kits (FPS Coert and Gandoe, The Cloude Wizard). |

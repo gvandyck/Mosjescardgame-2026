@@ -50,14 +50,14 @@
     run(s, p, m, f, t) { hurt(s, p, t, E.BINTI_N, 'Binti Brandt'); }
   });
 
-  /* Parkour West: a 4+ shields your Active during their next turn (PREVENT). Was his attack, for himself, until 25 Dec 2026. */
+  /* Parkour West: no damage from attacks on your Active during their next turn (PREVENT), then a turn of rest. The rest is for the
+     player, not for each Parkour West: two of them would shield you every turn. Until 30 Dec 2026 it needed a 4+ and had no rest. */
   bank('parkour-west', {
     key: 'alle-daken', name: 'Over Alle Daken',
-    why: (s, p) => (active(s, p).shieldOn === s.turn + 1 ? E.nm(active(s, p)) + ' is safe already' : ''),
-    run(s) { E.rollDice(s, 1, 4, 'Over Alle Daken'); return true; },
-    after(s, p, m, f) {
+    why: (s, p) => (s.players[p].dakenRest === s.turn ? 'Used last turn: not this turn' : active(s, p).shieldOn === s.turn + 1 ? E.nm(active(s, p)) + ' is safe already' : ''),
+    run(s, p) {
       const a = active(s, p);
-      if (!E.hits(f)) { E.log(s, 'Over Alle Daken: no luck.', { p }); return; }
+      s.players[p].dakenRest = s.turn + 2;
       a.shieldOn = s.turn + 1;
       E.log(s, 'Over Alle Daken: no damage from attacks on ' + E.nm(a) + ' next turn.', { p, big: true });
     }
