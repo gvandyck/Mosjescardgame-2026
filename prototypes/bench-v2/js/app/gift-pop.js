@@ -1,7 +1,7 @@
 /* Bench v2: a present from js/app/gifts.js as a pop-up (Gandalf, 26 Dec 2026: "show it in a present pop-up in the glossy mode.
    redesign the gifts like this"; picked "1. Glass present"). One sheet of glossy glass with a closed 3D box; Open = the lid flies
    off and what is in it comes out. Several presents come one after the other, the free signature last.
-     MosjesGiftPop.show([{ coins | set | cardId + finish | spins | signs, text }])
+     MosjesGiftPop.show([{ coins | set | cardId + finish | spins | signs | duure, text, from }])
    The present is already in the save before this shows. Pictures: img/gift/ (made in Blender). Looks: css/gift-pop.css. */
 (function (global) {
   'use strict';
@@ -31,6 +31,10 @@
       return { head: g.signs === 1 ? '1 free signature' : g.signs + ' free signatures', art: signed(p),
         sub: 'Sign any slab at Daggoe Van Obby, in silver or gold. ' + (open ? 'He is in town until Sunday.' : 'He is in town every weekend.'),
         go: open && p.slabs.some(global.MosjesTrader.signable) ? 'Sign a slab' : '' };
+    }
+    if (g.duure) {
+      const S = global.MosjesStore;
+      return { head: g.duure === 1 ? '1 Duure pack' : g.duure + ' Duure packs', sub: 'They wait for you in the Shop.', art: '<div class="gift-pack">' + S.packFace(S.pack('duure')) + '</div>' };
     }
     if (g.spins) return { head: g.spins === 1 ? '1 extra spin' : g.spins + ' extra spins', sub: 'Use it after your Daily spin.', art: img('wheel', ''), wide: true };
     if (g.cardId) {
@@ -111,7 +115,7 @@
     el.className = 'gift-pop';
     el.innerHTML = '<section class="gift-panel" role="dialog" aria-modal="true" aria-labelledby="gift-title" tabindex="-1"><div class="gift-stage">' +
       '<button type="button" class="gift-box" data-do="open" aria-label="Open your present">' + img('body', '') + img('lid', '') + '</button></div>' +
-      '<div class="gift-side">' + words('A present for you', 'From Gandalf') + '<div class="gift-btns">' + button('open', 'Open', ' primary') + '</div></div></section>';
+      '<div class="gift-side">' + words('A present for you', c.gift.from || 'From Gandalf') + '<div class="gift-btns">' + button('open', 'Open', ' primary') + '</div></div></section>';
     el.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;

@@ -8,7 +8,11 @@
    Test: tests/proto-bench-v2/spliffs.test.ts. */
 'use strict';
 
-const PACKS = { '4.20': { tickets: 50, comets: 1 }, '1.37': { tickets: 15, comets: 0 } };   // keep in step with js/market/config.js spliff
+/* Keep in step with js/market/config.js spliff. signs / duure: written on the order, the player's own game adds them
+   (js/app/spliff-extras.js). */
+const PACKS = { '4.20': { tickets: 50, comets: 1 }, '1.33': { tickets: 15, comets: 0, signs: 7 } };
+/* Prices from before: a tab still open on the old game can pay them. */
+const OLD = { '1.37': { tickets: 15, comets: 0 } };
 const GIVE_UP = 2 * 24 * 3600 * 1000;
 const API = 'https://api-m.paypal.com';
 
@@ -33,7 +37,7 @@ const paidMoney = (order) => { const cap = captured(order); return (cap && cap.a
 /* What this payment buys, by its exact price; null = not one of ours. */
 function pack(order) {
   const m = paidMoney(order);
-  return m.currency_code === 'EUR' && Object.hasOwn(PACKS, m.value) ? PACKS[m.value] : null;
+  return m.currency_code !== 'EUR' ? null : Object.hasOwn(PACKS, m.value) ? PACKS[m.value] : Object.hasOwn(OLD, m.value) ? OLD[m.value] : null;
 }
 
 /* 'ok' | 'wait' (not finished yet) | 'no' (never counts). */
@@ -57,8 +61,10 @@ async function run({ db, pay, now }) {
     const order = await pay.order(s.id), v = verdict(order, s.uid);
     if (v === 'wait' && at - ms(s.at) < GIVE_UP) { out.waiting++; continue; }
     const ok = v === 'ok', got = ok ? pack(order) : { tickets: 0, comets: 0 };
-    const writes = [{ update: { name: db.name('spliffs/' + s.id), fields: db.fields({ done: true, result: ok ? 'paid' : 'refused', tickets: got.tickets, comets: got.comets, checked: new Date(at) }) },
-      updateMask: { fieldPaths: ['done', 'result', 'tickets', 'comets', 'checked'] }, currentDocument: { exists: true } }];
+    const extra = {};
+    for (const k of ['signs', 'duure']) if (got[k]) extra[k] = got[k];
+    const writes = [{ update: { name: db.name('spliffs/' + s.id), fields: db.fields({ done: true, result: ok ? 'paid' : 'refused', tickets: got.tickets, comets: got.comets, ...extra, checked: new Date(at) }) },
+      updateMask: { fieldPaths: ['done', 'result', 'tickets', 'comets', ...Object.keys(extra), 'checked'] }, currentDocument: { exists: true } }];
     if (ok) writes.push({ transform: { document: db.name('tickets/' + s.uid), fieldTransforms: [
       { fieldPath: 'bought', increment: { integerValue: String(got.tickets) } }, { fieldPath: 'used', increment: { integerValue: '0' } },
       // + one Comets boost with the €4,20 one (Gandalf, 22 Dec: js/app/comet-store.js); cometsUsed +0 so a new tickets doc has every field
@@ -83,4 +89,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { run, verdict, paypal, PACKS };
+module.exports = { run, verdict, paypal, PACKS, OLD };
