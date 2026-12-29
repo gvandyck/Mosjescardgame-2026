@@ -301,7 +301,9 @@ test('your menu: Challenge pops up at the friend, Cancel on the same button take
   await a.locator('#me-menu [data-me-friend]', { hasText: 'Sander' }).click();
   const fight = a.locator('#me-menu [data-me-fight]');
   await expect(fight).toHaveText('Challenge');
+  const yes = async () => { await a.waitForTimeout(600); await a.getByRole('dialog', { name: 'Challenge Sander?' }).getByRole('button', { name: 'Challenge' }).click(); };
   await fight.click();
+  await yes();   // "you sure?" (Gandalf, 29 Dec)
   await expect(fight).toHaveText('Cancel');
   await expect(popup(b).locator('h3')).toHaveText('Gandalf wants to play you');
   await a.waitForTimeout(600);   // a second click right away counts as a double click
@@ -311,6 +313,7 @@ test('your menu: Challenge pops up at the friend, Cancel on the same button take
   await expect(a.locator('.live-row[data-kind=invite]')).toHaveCount(0);
   await a.waitForTimeout(600);
   await fight.click();   // again, and now they say no: the button goes back by itself
+  await yes();
   await expect(popup(b)).toBeVisible();
   await popup(b).getByRole('button', { name: 'Not now' }).click();
   await go(b, 'play');

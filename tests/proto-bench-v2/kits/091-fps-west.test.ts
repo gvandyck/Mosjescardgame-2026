@@ -7,10 +7,10 @@ describe('FPS West: Flank and Minimap', () => {
   const field = (hand: string[] = []) => board({ active: mos('fps-west', ['D', 'D', 'D']), bench: [mos('fps-coert')], hand },
     { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 0, ['youris-beta']), mos('ming-natural')] });
   const info = (s: any) => E.playInfo(s, 0, s.players[0].hand[0]);
-  it('Flank: 20 on de Bank', () => {
+  it('Flank: 30 on de Bank', () => {
     const s = field(), f = attack(s, 0, { target: s.players[1].bench[0].uid });
-    expect(f.players[1].bench[0].damage).toBe(20);
-    expect(E.def('fps-west').attacks[0].text).toBe("Also put 20 damage on one of your opponent's Mosjes on de Bank.");
+    expect(f.players[1].bench[0].damage).toBe(30);
+    expect(E.def('fps-west').attacks[0].text).toBe("Also put 30 damage on one of your opponent's Mosjes on de Bank.");
   });
   it('Minimap: the Mosje you pick on their Bank becomes their Active', () => {
     let s = field(['minimap']);

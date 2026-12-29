@@ -22,8 +22,8 @@
     if (E.putDamage(s, t, n, p)) E.log(s, from + ': ' + E.nm(t) + (E.onBench(s, t) ? ' (de Bank)' : '') + ' takes ' + n + ' damage.', { p, big: true });
   }
 
-  /* Coert, KasteLuck: 2 of the top 5 cards (SCRY), then a turn of rest: Aloha Tech Support can give his Energy back every turn. */
-  E.PAKJE = { look: 5, take: 2 };
+  /* Coert, KasteLuck: 3 of the top 5 cards (SCRY), then a turn of rest: Aloha Tech Support can give his Energy back every turn. */
+  E.PAKJE = { look: 5, take: 3 };
   bank('coert-kasteluck', {
     key: 'pakje-openen', name: 'Pakje Openen',
     why: (s, p, m) => (m.restOn === s.turn ? 'Used last turn: not this turn' : emptyDeck(s, p)),

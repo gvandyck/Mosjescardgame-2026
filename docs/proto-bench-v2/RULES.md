@@ -88,12 +88,12 @@ The **first player can't attack on their first turn** (they can still attach Ene
 ## 10. Abilities
 - **Jeffrey, The Strongman:** can hold 3 tools, and tools his player attaches to him cost 0 (24 Dec 2026).
 - **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman is a plain 50 since the kits of 24 Dec 2026.
-- **Alyssa:** while she has 50+ damage, Charge! does +40 (always on).
+- **Alyssa:** while she has 30+ damage (29 Dec 2026, was 50+), Charge! does +40 (always on).
 - **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.
 - **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 50 instead of 30 while you have a West in play.
 - **Abilities from de Bank (Gandalf, 25 Dec 2026):** Mosjes with weak attacks work from de Bank. Each of these is once during your turn, only while that Mosje is on de Bank, and costs 1 Energy of any kind from that Mosje (a Turblow pays it whole):
-  - Coert, KasteLuck, Pakje Openen: 2 of the top 5 cards into your hand, the rest on the bottom. Not again during your next turn (that Coert).
+  - Coert, KasteLuck, Pakje Openen: 3 of the top 5 cards into your hand, the rest on the bottom. Not again during your next turn (that Coert).
   - Flightsim Coert, Checklist: draw 2. FPS Coert, Headshot: 30 damage on their Active, 50 with a West in play. Binti, Binti Brandt: 40 damage on any of their Mosjes.
   - Parkour West, Over Alle Daken: roll 1 die, 4+: your Active takes no damage from attacks during their next turn.
   - Martin, Señor West, ¡Olé!: costs nothing, but once during the game for the player, also with two Martins. Their Active can't attack during their next turn; leaving the Active spot ends it.

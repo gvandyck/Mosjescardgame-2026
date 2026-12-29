@@ -33,6 +33,8 @@ const settings = async (page, name) => {
   if (await menu(page).locator('[data-me=settings]').count()) await menu(page).locator('[data-me=settings]').click();
   if (name) await tab(page, name).click();
 };
+const sure = (page) => page.getByRole('dialog', { name: /^Challenge / });   // "you sure?" (Gandalf, 29 Dec)
+const yes = async (page) => { await page.waitForTimeout(600); await sure(page).getByRole('button', { name: 'Challenge' }).click(); await page.waitForTimeout(600); };   // half a second before and after, clicks do nothing
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '.png' }); };
 /* Nothing cut, nothing outside the window, every button big enough. */
 const fits = (page) => page.evaluate(() => {
@@ -103,6 +105,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.evaluate(() => window.setOnline({ west: { at: Date.now() } }));
       await expect(rows.locator('.me-name')).toHaveText(['W3st']);
       await menu(page).getByRole('button', { name: 'Challenge' }).click();
+      await yes(page);
       await expect(menu(page).locator('.me-duo button')).toHaveText(['Visit', 'Cancel']);
       expect(await page.evaluate(() => window.sent)).toEqual([{ uid: 'west', name: 'W3st' }]);
       await menu(page).getByRole('button', { name: 'Visit' }).click();
@@ -119,7 +122,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await chip(page).click();
       await menu(page).locator('[data-me-friend=coert]').click();
       const duo = menu(page).locator('.me-duo button'), fight = duo.nth(1);
-      await fight.dblclick();   // a double click sends it, and does not take it back at once
+      await fight.click();
+      await yes(page);
       await expect(duo).toHaveText(['Visit', 'Cancel']);
       expect(await page.evaluate(() => [window.sent.length, window.cancelled])).toEqual([1, []]);
       expect(await fits(page)).toEqual(OK);
@@ -136,6 +140,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(await page.evaluate(() => window.cancelled)).toEqual(['m1']);
       await page.waitForTimeout(600);
       await fight.click();   // and you can ask again
+      await yes(page);
       await expect(fight).toHaveText('Cancel');
       /* The database says no: it says so, and the challenge is still open. */
       await page.waitForTimeout(600);
@@ -148,6 +153,56 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(fight).toHaveText('Challenge');
       await page.evaluate(() => { localStorage.setItem('mosjes.benchv2.live.seen', '["x1"]'); window.setGames([{ id: 'x1', status: 'open', players: ['coert', 'me'], host: { name: 'Coert' }, moves: [] }]); });
       await expect(fight).toHaveText('Play');
+      expect(errors).toEqual([]);
+    });
+
+    test('Challenge asks first; a misclick or a double click sends nothing (Gandalf, 29 Dec: "add a you sure")', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'dashboard');
+      await friends(page);
+      await chip(page).click();
+      await menu(page).locator('[data-me-friend=coert]').click();
+      const fight = menu(page).locator('[data-me-fight]'), sent = () => page.evaluate(() => window.sent.length);
+      await fight.dblclick();
+      await expect(sure(page).locator('h3')).toHaveText('Challenge Coert?');
+      expect(await sent()).toBe(0);
+      const box = await sure(page).getByRole('button', { name: 'Challenge' }).boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(40);
+      await shot(page, 'challenge-sure-' + name);
+      await page.waitForTimeout(600);
+      /* Three ways to say no; you are back in the menu, at the same friend. */
+      const no = [() => sure(page).getByRole('button', { name: 'Cancel' }).click(), () => page.keyboard.press('Escape'), () => page.mouse.click(8, viewport.height - 8)];
+      for (const say of no) {
+        if (!(await sure(page).count())) await fight.click();
+        await page.waitForTimeout(600);
+        await say();
+        await expect(sure(page)).toHaveCount(0);
+        await expect(fight).toHaveText('Challenge');
+      }
+      expect(await page.evaluate(() => String(getSelection()))).toBe('');
+      expect(await sent()).toBe(0);
+      /* Yes sends one, also with a double click, and does not take it back. */
+      await fight.click();
+      await page.waitForTimeout(600);
+      await sure(page).getByRole('button', { name: 'Challenge' }).dblclick();
+      await expect(fight).toHaveText('Cancel');
+      expect(await page.evaluate(() => [window.sent.length, window.cancelled])).toEqual([1, []]);
+      expect(errors).toEqual([]);
+    });
+
+    test('they challenge you while it asks: yes starts that game, no second challenge', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'dashboard');
+      await friends(page);
+      await page.evaluate(() => { localStorage.setItem('mosjes.benchv2.live.seen', '["x1"]'); window.MosjesLiveActions.join = async (m) => { window.joined = m.id; return true; }; });
+      await chip(page).click();
+      await menu(page).locator('[data-me-friend=coert]').click();
+      await menu(page).locator('[data-me-fight]').click();
+      await expect(sure(page)).toBeVisible();
+      await page.evaluate(() => window.setGames([{ id: 'x1', status: 'open', players: ['coert', 'me'], host: { name: 'Coert' }, moves: [] }]));
+      await yes(page);
+      await expect.poll(() => page.evaluate(() => window.joined)).toBe('x1');
+      expect(await page.evaluate(() => window.sent)).toEqual([]);
       expect(errors).toEqual([]);
     });
 
