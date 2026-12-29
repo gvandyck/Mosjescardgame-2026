@@ -18,7 +18,7 @@ const PICKED = {
   'slecht-gezet': 'Slecht Gezet.webp',
   'dikke-jonko': 'Dikke Jonko Drieluik.webp',
   'affoe': 'Affoe Drieluik.webp',
-  'tikker': 'Tikker Tafel.webp',
+  'tikker': 'Tikker.jpeg',
   'straffoe': 'Straffoe Drieluik.webp',
   'varkenspootjes': 'varkenspootjes.jpeg',
   'ronald-kip': 'Ronald Kip.jpeg',
