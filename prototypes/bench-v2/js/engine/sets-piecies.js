@@ -44,7 +44,7 @@
       else if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
-  /* Doorroken (Gandalf, 20 Dec 2026): one joint in three stages. Dikke Jonko → Affoe → Straffoe; each heals less and fetches
+  /* Doorroken (Gandalf, 20 Dec 2026): one joint in three stages. Dikke Jonko → Affoe → Baffoe (was Straffoe until 29 Dec, id stays straffoe); each heals less and fetches
      the next stage from the deck (the search above, filtered to one card name). Straffoe, the last bit: a die (like Kan het?!). */
   const own = (s, p) => E.mosjesOf(s.players[p]);
   const tgt = (s, f) => { const x = E.findMos(s, f.a.target); return x && x.mos; };
@@ -61,10 +61,10 @@
     };
   };
   P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 40, 'affoe', 'Affoe');
-  P['affoe'] = healThenFetch('affoe', 'Affoe', 20, 'straffoe', 'Straffoe');
+  P['affoe'] = healThenFetch('affoe', 'Affoe', 20, 'straffoe', 'Baffoe');
   P['straffoe'] = {
     check(s, p, res) { if (!s.players[p].active) return 'No Active'; res.targets = own(s, p).map((m) => m.uid); return ''; },
-    run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 4, 'Straffoe'); },
+    run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 4, 'Baffoe'); },
     after(s, f) {
       const t = tgt(s, f), a = s.players[f.p].active;
       if (E.hits(f)) { if (t) log(s, f, E.nm(t) + ' heals ' + E.heal(t, 10) + '.'); }

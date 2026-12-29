@@ -67,8 +67,8 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 8c. Doorroken: one joint in three stages (20 Dec 2026)
 - **Dikke Jonko** (cost 2): Remove 40 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
-- **Affoe** (cost 1): Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.
-- **Straffoe** (cost 0): Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.
+- **Affoe** (cost 1): Remove 20 damage from one of your Mosjes. Search your deck for a Baffoe and put it in your hand. Shuffle your deck.
+- **Baffoe** (cost 0; was Straffoe until 29 Dec 2026): Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.
 - Anyone can play them (no friend rule). Each is a one-off Piecie · Substance, max 2 per deck. The deck search shows only the named card; none left = nothing found, the deck is still shuffled.
 - Baffoe (from the 15 Dec "Blunt Set" plan) is dropped; it was never built.
 

@@ -262,9 +262,9 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#153 · Common · new 20 Dec 2026 · no picture yet*
 
 - **Piecie · Substance** · cost 1 (max 2 per deck)
-- Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.
+- Remove 20 damage from one of your Mosjes. Search your deck for a Baffoe and put it in your hand. Shuffle your deck.
 
-### Straffoe
+### Baffoe
 
 *#154 · Common · changed 20 Dec 2026*
 

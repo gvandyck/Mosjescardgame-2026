@@ -86,8 +86,8 @@ test('the chain in one turn: Jonko heals 40 and finds Affoe, Affoe heals 20 and 
   expect(st.hand).toEqual(['affoe']);
 
   const affoe = await page.evaluate(() => window.__bench.st.g.players[0].hand[0].uid);
-  await playCard(page, affoe, 'Search your deck for a Straffoe', { target: 'ming', pay: ['e3'] });
-  await pickFromDeck(page, 'Pick a Straffoe from your deck');
+  await playCard(page, affoe, 'Search your deck for a Baffoe', { target: 'ming', pay: ['e3'] });
+  await pickFromDeck(page, 'Pick a Baffoe from your deck');
   st = await state(page);
   expect(st.ming).toBe(50);
   expect(st.hand).toEqual(['straffoe']);
@@ -123,7 +123,7 @@ test('pack reveal: Dikke Jonko, Affoe (no picture yet) and Straffoe', async ({ p
   await expect.poll(() => page.locator('#screen').getAttribute('data-step')).toBe('summary');
   await expect(page.locator('#screen')).toContainText('Dikke Jonko');
   await expect(page.locator('#screen')).toContainText('Affoe');
-  await expect(page.locator('#screen')).toContainText('Straffoe');
+  await expect(page.locator('#screen')).toContainText('Baffoe');
   await page.waitForTimeout(1500);   // let the last flip finish for the picture
   await shot(page, 'pack-reveal');
   expect(errors).toEqual([]);

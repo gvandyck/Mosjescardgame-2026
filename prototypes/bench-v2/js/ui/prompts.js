@@ -76,7 +76,7 @@
     'pakje-openen3': ['Pakje Openen', 'Pick the third one. The rest goes on the bottom.'],
     magicprompt: ['MagicPrompt', 'Pick a card from your deck. It goes into your hand. They don’t see which one.'],
     'dikke-jonko': ['Dikke Jonko', 'Pick an Affoe from your deck. It goes into your hand.'],
-    affoe: ['Affoe', 'Pick a Straffoe from your deck. It goes into your hand.'],
+    affoe: ['Affoe', 'Pick a Baffoe from your deck. It goes into your hand.'],
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
     'place-from-deck': ['Gandoe, The Cloude Wizard', 'Pick a Place from your deck to play. A Place in play is destroyed.'],
     'night-vision': ['Night Vision', 'Their hand.'],

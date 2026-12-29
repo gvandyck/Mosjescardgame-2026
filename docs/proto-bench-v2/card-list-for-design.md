@@ -215,9 +215,9 @@ Remove 40 damage from one of your Mosjes. Search your deck for an Affoe and put 
 ### Affoe
 Piecie · Substance · cost 1 · deck max 2 · ● Common · new 20 Dec 2026, no picture yet (stage 2 of 3)
 
-Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.
+Remove 20 damage from one of your Mosjes. Search your deck for a Baffoe and put it in your hand. Shuffle your deck.
 
-### Straffoe
+### Baffoe
 Piecie · Substance · cost 0 · deck max 2 · ● Common · changed 20 Dec 2026 (stage 3 of 3)
 
 Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.

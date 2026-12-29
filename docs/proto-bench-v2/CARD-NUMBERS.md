@@ -171,7 +171,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #149 | new | piecie | Firewall |
 | #150 | #101 | substance | Dikke Jonko (moved 20 Dec: Doorroken) |
 | #151 | new | substance | Affoe (20 Dec: Doorroken) |
-| #152 | #129 | substance | Straffoe (moved 20 Dec: Doorroken) |
+| #152 | #129 | substance | Baffoe (was Straffoe until 29 Dec; moved 20 Dec: Doorroken) |
 
 **20 Dec 2026 (Doorroken, Gandalf's pick):** Dikke Jonko, Affoe and Straffoe sit together at the end.
 

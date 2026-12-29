@@ -20,7 +20,7 @@ describe('Doorroken: the cards', () => {
   });
   it('the texts', () => {
     expect(c('dikke-jonko').text).toBe('Remove 40 damage from one of your Mosjes. Search your deck for an Affoe, show it and put it into your hand. Shuffle your deck.');
-    expect(c('affoe').text).toBe('Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe, show it and put it into your hand. Shuffle your deck.');
+    expect(c('affoe').text).toBe('Remove 20 damage from one of your Mosjes. Search your deck for a Baffoe, show it and put it into your hand. Shuffle your deck.');
     expect(c('straffoe').text).toBe('Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.');
   });
   it('numbers #150–152 at the end (no empty numbers since 20 Dec), next to each other; all Common; their first pictures (29 Dec: the drieluik is on their Alt Arts)', () => {
@@ -28,7 +28,7 @@ describe('Doorroken: the cards', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => packs.rarity[id])).toEqual(['common', 'common', 'common']);
     expect(c('dikke-jonko').art).toBe('assets/piecie-art/Dikke Jonko.jpeg');
-    expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => c(id + '-alt').art)).toEqual(['Dikke Jonko', 'Affoe', 'Straffoe'].map((n) => 'assets/piecie-art/' + n + ' Drieluik.webp'));
+    expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => c(id + '-alt').art)).toEqual(['Dikke Jonko', 'Affoe', 'Straffoe'].map((n) => 'assets/piecie-art/' + n + ' Blunt.webp'));
   });
 });
 
