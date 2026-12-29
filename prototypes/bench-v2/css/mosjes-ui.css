@@ -251,8 +251,9 @@
 .mc .body .fans { font-size: .875em; font-weight: 700; letter-spacing: .02em; color: #FCD34D; }
 .mc .body .flav { font-style: italic; font-size: .9375em; color: rgba(255,255,255,.7); }
 
-/* "Alt Art" on the left edge (Gandalf, 29 Dec 2026): white, so it stands out from the grey label. */
-.mc .elab .altm { font-weight: 800; color: #fff; }
+/* "Alt Art" on the left edge, in rainbow colours, only these words (Gandalf, 29 Dec 2026). */
+.mc .elab .altm { font-weight: 800; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg, #ff6b8b, #ffb03a 20%, #ffe95c 36%, #5cf08f 54%, #4fc8ff 72%, #b98aff 88%, #ff7ad9); }
 
 /* Mosje: Pokémon-style attacks (cost pips, name, damage, optional effect line), then Weak / Retreat */
 .mc .mbody { position: absolute; left: 2.5em; right: 2.5em; bottom: 2.75em; display: flex; flex-direction: column; gap: .7em; z-index: 2; }
