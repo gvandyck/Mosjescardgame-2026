@@ -16,7 +16,7 @@
   const topCards = () => TT().map(cardName).join(' or ');
   /* What a trophy is for, in words a new player knows (Gandalf, 29 Dec: "now its hard to know"). */
   const ABOUT = { packs: () => 'For opening packs.', wins: () => 'For winning against the bot, also in Auto battle. Games against friends do not count.',
-    graded: () => 'For getting your cards graded.', collection: () => 'For owning all ' + cards().length + ' cards in the game.',
+    graded: () => 'For getting your cards graded.', collection: () => 'For owning all ' + cards().filter((c) => !c.altOf).length + ' cards in the game.',
     toptier: () => 'For owning ' + topCards() + (TT().length > 1 ? '.' : ', the only Top Tier card.'), tycoon: () => 'For the coins you get from selling to the shop.',
     'casino-won': () => 'For all the coins you won in the ObbyCasino. Losing does not lower it.',
     'casino-lost': () => 'For all the coins you lost in the ObbyCasino. Winning does not lower it.' };

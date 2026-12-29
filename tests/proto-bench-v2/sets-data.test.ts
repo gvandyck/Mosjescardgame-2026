@@ -167,7 +167,7 @@ describe('Sets plan (9 Dec): set cards work only for their friend', () => {
     }));
   });
   it('a West includes Martin, The Precision Driver and Martin, Señor West and FPS West; a Gandoe includes DJ 80/20; a Michelle includes Tuk', () => {
-    expect(mosjesOf(['West']).sort()).toEqual(['fps-west', 'martin-precision-driver', 'martin-senor-west', 'parkour-west']);
+    expect(mosjesOf(['West']).filter((id: string) => !mos(id).altOf && !id.endsWith('-alt')).sort()).toEqual(['fps-west', 'martin-precision-driver', 'martin-senor-west', 'parkour-west']);
     expect(mosjesOf(['Gandoe'])).toContain('dj-8020');
     expect(mosjesOf(['Michelle'])).toContain('tuk-healing-spirit');
   });

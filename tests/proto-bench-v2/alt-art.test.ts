@@ -1,4 +1,4 @@
-// Bench v2 Alt Art cards and their pack (Gandalf, 29 Dec 2026): 17 cards get their first picture back, 5 more got a new one, and the new picture is
+// Bench v2 Alt Art cards and their pack (Gandalf, 29 Dec 2026): a card with an older and a newer picture shows the older one again, and the new picture is
 // a card of its own with the same #number and Alt Art on its left edge, that plays exactly the same. "4 normal cards + 1 Alt Art", now and then an extra Alt Art foil.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -21,8 +21,8 @@ const S = shop.MosjesStore, D = shop.MosjesDeck, CARDS = shop.MOSJES_DECK.cards 
 const alts = CARDS.filter((c) => c.altOf), isAlt = (id: string) => !!S.card(id).altOf;
 
 describe('Alt Art cards', () => {
-  it('22 of them, each with the #number of its card, right after it; each plays the same as its card and only the picture differs', () => {
-    expect(alts).toHaveLength(22);
+  it('one for every line under alts, each with the #number of its card, right after it; each plays the same as its card and only the picture differs', () => {
+    expect(alts).toHaveLength(source.alts.length);
     const order = CARDS.slice().sort((a, b) => a.number - b.number);
     alts.forEach((a) => { const c = S.card(a.altOf); expect(a.no).toBe(String(c.number).padStart(3, '0') + ' Alt'); expect(order[order.indexOf(a) - 1]).toBe(c); });
     ['straffoe', 'affoe', 'dikke-jonko', 'ff-haaltje-nemen'].forEach((id) => expect(alts.some((c) => c.altOf === id), id).toBe(true));
@@ -78,7 +78,7 @@ describe('the Alt Art Booster', () => {
     lines.forEach((l) => expect(l).toMatch(/'woozy', 'grinna'/));
   });
   it('every Alt Art comes out of it, and none out of any other pack', () => {
-    expect(new Set(packs.flat().filter((c) => isAlt(c.id)).map((c) => c.id)).size).toBe(22);
+    expect(new Set(packs.flat().filter((c) => isAlt(c.id)).map((c) => c.id)).size).toBe(alts.length);
     ['obby-crew', 'frosty', 'duure', 'free-weekly'].forEach((id) => {
       expect(roll(6000, id).flat().some((c) => isAlt(c.id)), id).toBe(false);
       expect(S.cardsIn(S.pack(id)).some((c: any) => c.altOf), id).toBe(false);

@@ -28,7 +28,7 @@ for (const [name, use] of [
     await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe(where.slice(1).split('/')[0]);
   }
 
-  test('the Shop sells it beside the other three; its list starts with the 22 Alt Arts', async ({ page }) => {
+  test('the Shop sells it beside the other three; its list starts with the Alt Arts', async ({ page }) => {
     await start(page, '#store');
     await expect(page.locator('.shop-packs .booster')).toHaveCount(4);
     await expect(page.locator('.booster[data-pack=alt-art] .ep-name')).toHaveText('ALT ART');
@@ -39,7 +39,7 @@ for (const [name, use] of [
     await page.locator('.booster[data-pack=alt-art] [data-do=buy]').click();
     await page.locator('.buy-pop .see-cards').click();
     await expect(page.locator('.pc-list h4').first()).toHaveText('Alt Arts');
-    await expect(page.locator('.pc-list ul').first().locator('li')).toHaveCount(22);
+    await expect(page.locator('.pc-list ul').first().locator('li')).toHaveCount(await page.evaluate(() => MOSJES_DECK.cards.filter((c) => c.altOf).length));
     await shot(page, 'shop-list');
     expect(bad).toEqual([]);
   });
@@ -47,7 +47,7 @@ for (const [name, use] of [
   test('opened: 4 normal cards, the Alt Art last, Woozy and Grinna with their own look', async ({ page }) => {
     await start(page, '#packs', () => window.MosjesSave.changeMe((p) => { p.packs = { 'alt-art': 1 }; }));
     await shot(page, 'pack');
-    await page.evaluate(() => { window.MosjesStore.roll = () => [{ id: 'de-belt', finish: 'normal' }, { id: 'mouse', finish: 'normal' }, { id: 'gym', finish: 'normal' }, { id: 'straffoe-alt', finish: 'woozy' }, { id: 'silverstone-alt', finish: 'grinna' }]; });
+    await page.evaluate(() => { window.MosjesStore.roll = () => [{ id: 'de-belt', finish: 'normal' }, { id: 'mouse', finish: 'normal' }, { id: 'gym', finish: 'normal' }, { id: 'straffoe-alt', finish: 'woozy' }, { id: 'ronnies-kitchen-alt', finish: 'grinna' }]; });
     await page.locator('#screen [data-do=rip]').click();
     await expect.poll(() => page.locator('#screen').getAttribute('data-step')).toBe('reveal');
     for (let i = 0; i < 5; i++) { await page.locator('.rcard[data-flip="' + i + '"]').click(); await expect(page.locator('.rcard[data-flip="' + i + '"]')).toHaveClass(/up/, { timeout: 8000 }); }
@@ -59,7 +59,7 @@ for (const [name, use] of [
     await expect(page.locator('.pull-aura.pull-woozy')).toHaveCount(1);
     await fits(page);
     await shot(page, 'haul');
-    expect(await page.evaluate(() => { const p = window.MosjesSave.me(); return [p.collection['straffoe-alt'], p.collection.straffoe || 0, p.copies['silverstone-alt'][0].finish]; })).toEqual([1, 0, 'grinna']);
+    expect(await page.evaluate(() => { const p = window.MosjesSave.me(); return [p.collection['straffoe-alt'], p.collection.straffoe || 0, p.copies['ronnies-kitchen-alt'][0].finish]; })).toEqual([1, 0, 'grinna']);
     expect(bad).toEqual([]);
   });
 
@@ -67,7 +67,7 @@ for (const [name, use] of [
     await start(page, '#collection', (TEN) => window.MosjesSave.changeMe((p) => {
       const C = window.MosjesCopies;
       C.put(p, 'affoe', { finish: 'normal', scores: TEN, got: 1 }); C.put(p, 'affoe-alt', { finish: 'grinna', scores: TEN, got: 2 }); C.put(p, 'dikke-jonko-alt', { finish: 'woozy', scores: TEN, got: 3 });
-      p.slabs = ['woozy', 'grinna'].flatMap((finish, i) => [10, 9].map((grade, j) => ({ id: 's' + i + j, cardId: ['straffoe-alt', 'perron-alt'][i], grade, finish, holo: true, cert: 100 + i * 2 + j, at: 1, scores: grade === 10 ? TEN : { centering: 9, corners: 10, surface: 9, print: 10, v: 3 }, topper: grade === 10 ? { no: 1, of: 1 } : undefined })));
+      p.slabs = ['woozy', 'grinna'].flatMap((finish, i) => [10, 9].map((grade, j) => ({ id: 's' + i + j, cardId: ['straffoe-alt', 'ronnies-kitchen-alt'][i], grade, finish, holo: true, cert: 100 + i * 2 + j, at: 1, scores: grade === 10 ? TEN : { centering: 9, corners: 10, surface: 9, print: 10, v: 3 }, topper: grade === 10 ? { no: 1, of: 1 } : undefined })));
     }), TEN);
     await expect(page.locator('.coll-grid .mc').first()).toBeVisible();
     await shot(page, 'collection');
@@ -102,7 +102,7 @@ for (const [name, use] of [
       const s = UI.st.g, me = s.players[0], opp = s.players[1];
       me.active = E.toPlay({ uid: 'act', id: 'ming-natural' }); me.active.damage = 60; me.bench = [E.toPlay({ uid: 'b1', id: 'gandoe-destroyer', alt: 'gandoe-destroyer-alt' }), E.toPlay({ uid: 'b2', id: 'gandoe-destroyer' })];
       opp.active = E.toPlay({ uid: 'opp', id: 'jeffrey-strongman' }); opp.hand = [];
-      me.hand = [{ uid: 'h1', id: 'affoe', alt: 'affoe-alt' }, { uid: 'h2', id: 'affoe' }, { uid: 'h3', id: 'silverstone', alt: 'silverstone-alt' }];
+      me.hand = [{ uid: 'h1', id: 'affoe', alt: 'affoe-alt' }, { uid: 'h2', id: 'affoe' }, { uid: 'h3', id: 'ronnies-kitchen', alt: 'ronnies-kitchen-alt' }];
       s.place = null; UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
     });
     for (let i = 0; i < 40 && await page.locator('#popup .popup').count(); i++) { await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(30); }
@@ -114,7 +114,7 @@ for (const [name, use] of [
     expect(await src('h2')).toBe('affoe.jpeg');
     await expect(page.locator('#app .handbtn[data-uid="h1"] .altm')).toHaveCount(1);
     await expect(page.locator('#app .handbtn[data-uid="h2"] .altm')).toHaveCount(0);
-    expect(await src('h3')).toMatch(/Silverstone/);
+    expect(await src('h3')).toMatch(/Ronnies.*Kitchen.*Chef/);
     await shot(page, 'battle');
     await page.locator('#app .handbtn[data-uid="h1"]').click({ position: { x: 20, y: 40 } });
     await expect(page.locator('#layer .panel').first()).toContainText('Affoe');

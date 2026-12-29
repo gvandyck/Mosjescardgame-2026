@@ -43,9 +43,17 @@
   "art": "assets/mosje-art/Dancing DDR Chris.png",
   "sha": "f2c347d462e808120f264924708812941d9a7b14"
  },
+ "mosje-art-fps-coert-night-webp.webp": {
+  "art": "assets/mosje-art/FPS Coert Night.webp",
+  "sha": "d716ec4b9ec03c417cfd8e99f33621d1eca424ef"
+ },
  "mosje-art-fps-coert-png.webp": {
   "art": "assets/mosje-art/FPS Coert.png",
   "sha": "c2649d44e987a91beadedd36e7dadc4e4fd1563a"
+ },
+ "mosje-art-fps-west-sniper-webp.webp": {
+  "art": "assets/mosje-art/FPS West Sniper.webp",
+  "sha": "a220684e4e78e65741f6390152aa585b6ff2f244"
  },
  "mosje-art-fps-west-png.webp": {
   "art": "assets/mosje-art/FPS West.png",
@@ -95,6 +103,10 @@
   "art": "assets/mosje-art/Michelle-Iron-Tuk.jpeg",
   "sha": "65cdecf79586c6ed82417bb79304e1ee4d818018"
  },
+ "mosje-art-ming-the-natural-police-webp.webp": {
+  "art": "assets/mosje-art/Ming The Natural Police.webp",
+  "sha": "1fc880734dc9ca6716824e043aacf7f3c3d9b108"
+ },
  "mosje-art-ming-the-natural-png.webp": {
   "art": "assets/mosje-art/Ming The Natural.png",
   "sha": "965445ef81abb9adda2b91062565d68f58dfb032"
@@ -102,6 +114,10 @@
  "mosje-art-parkour-west-the-flow-fighter-png.webp": {
   "art": "assets/mosje-art/Parkour West The Flow Fighter.png",
   "sha": "d693d95311014ba8314a7be50b9d76fdb5164e24"
+ },
+ "mosje-art-ronald-dr-phil-osoof-shotje-webp.webp": {
+  "art": "assets/mosje-art/Ronald Dr Phil-osoof Shotje.webp",
+  "sha": "eca6d56e760f20f522c95e54f5fbb8f2d3958836"
  },
  "mosje-art-ronald-the-master-chef-png.webp": {
   "art": "assets/mosje-art/Ronald The Master Chef.png",
@@ -138,10 +154,6 @@
  "mosje-art-gandoe-the-destroyer-jpg.webp": {
   "art": "assets/mosje-art/gandoe-the-destroyer.jpg",
   "sha": "ecc26ac28ada362b7ca7516579cae3a077ddea89"
- },
- "piecie-art-a-mili-jpeg.webp": {
-  "art": "assets/piecie-art/A Mili.jpeg",
-  "sha": "dc0e895bcbe8512f529ebf0ed2ba4217efa207a6"
  },
  "piecie-art-affoe-drieluik-webp.webp": {
   "art": "assets/piecie-art/Affoe Drieluik.webp",
@@ -182,6 +194,10 @@
  "piecie-art-chefs-special-jpeg.webp": {
   "art": "assets/piecie-art/Chefs Special.jpeg",
   "sha": "9333c48951631b56e15a37f7ce59fb092169c6a2"
+ },
+ "piecie-art-chestpress-squat-webp.webp": {
+  "art": "assets/piecie-art/ChestPress Squat.webp",
+  "sha": "68898c1c6bbace3c60a3b29ceda16fe844b9d969"
  },
  "piecie-art-chestpress-jpeg.webp": {
   "art": "assets/piecie-art/ChestPress.jpeg",
@@ -331,6 +347,10 @@
   "art": "assets/piecie-art/Mouse.png",
   "sha": "9b987879258444d568be5da624361074d647cb56"
  },
+ "piecie-art-night-vision-donker-webp.webp": {
+  "art": "assets/piecie-art/Night Vision Donker.webp",
+  "sha": "835a6d8cea79d15b10ed23aa9094d2b7568deac3"
+ },
  "piecie-art-night-vision-jpeg.webp": {
   "art": "assets/piecie-art/Night Vision.jpeg",
   "sha": "fd80fcc54f03582313d43bb34d1ca1a4725528b2"
@@ -342,10 +362,6 @@
  "piecie-art-perfect-stepchart-jpeg.webp": {
   "art": "assets/piecie-art/Perfect stepchart.jpeg",
   "sha": "70055a73802d7d9f0a5ee3e0cba90d375af65142"
- },
- "piecie-art-piecie-animal-bowie-jpg.webp": {
-  "art": "assets/piecie-art/Piecie Animal Bowie.jpg",
-  "sha": "b2957f65048c9c76d778ce24a2ad9780d509fe66"
  },
  "piecie-art-piecie-animal-tony-jpg.webp": {
   "art": "assets/piecie-art/Piecie Animal Tony.jpg",
@@ -374,6 +390,10 @@
  "piecie-art-ronald-kip-jpeg.webp": {
   "art": "assets/piecie-art/Ronald Kip.jpeg",
   "sha": "5b291da9e4c6f8856f39e5b3b9bfa480acbf9dfd"
+ },
+ "piecie-art-rugbybal-neon-webp.webp": {
+  "art": "assets/piecie-art/Rugbybal Neon.webp",
+  "sha": "b5e7976ef0a5a3a1e6e783085e99866f850afffe"
  },
  "piecie-art-rugbybal-jpeg.webp": {
   "art": "assets/piecie-art/Rugbybal.jpeg",
@@ -527,6 +547,10 @@
   "art": "assets/place-art/Dooie Boel.jpeg",
   "sha": "7a149adbe6c6fa4a7d3ae6d8248fd9f92666cb77"
  },
+ "place-art-het-podium-park-webp.webp": {
+  "art": "assets/place-art/Het Podium Park.webp",
+  "sha": "e11a95f22a47ad878283b45ea5cd1e402e958803"
+ },
  "place-art-het-podium-jpeg.webp": {
   "art": "assets/place-art/Het Podium.jpeg",
   "sha": "09fe72a6ac01281dc9b174a84771af2ac3116fa7"
@@ -550,10 +574,6 @@
  "place-art-perron-club-webp.webp": {
   "art": "assets/place-art/Perron Club.webp",
   "sha": "5f570ea812a9ae6f586ff77e5b395307b664534a"
- },
- "place-art-perron-jpeg.webp": {
-  "art": "assets/place-art/Perron.jpeg",
-  "sha": "e6d142d0d7470440ba5b806d7655078f2c22ba8d"
  },
  "place-art-place-tesla-jpeg.webp": {
   "art": "assets/place-art/Place Tesla.jpeg",
@@ -591,17 +611,9 @@
   "art": "assets/place-art/Silverstone arcade.jpeg",
   "sha": "b7611c3ce5776c12729342248f7e305eb8cae1b6"
  },
- "place-art-silverstone-jpeg.webp": {
-  "art": "assets/place-art/Silverstone.jpeg",
-  "sha": "8de0c66296ae84ee024aa9deabe1217d29c2c6f6"
- },
  "place-art-terras-aad-woonkamer-webp.webp": {
   "art": "assets/place-art/Terras Aad Woonkamer.webp",
   "sha": "7ffb7c3005ea6237b7c3c1a02bc5da09505a46f3"
- },
- "place-art-terras-aad-jpeg.webp": {
-  "art": "assets/place-art/Terras Aad.jpeg",
-  "sha": "ac65516796fc9700b3eea4469512b50394e316cf"
  },
  "place-art-youris-woonkamer-jpeg.webp": {
   "art": "assets/place-art/Youris Woonkamer.jpeg",
@@ -682,10 +694,6 @@
  "snelle-art-those-eyelashes-tho-eye-jpeg.webp": {
   "art": "assets/snelle-art/Those Eyelashes Tho eye.jpeg",
   "sha": "b3ea4ddeba0b0f43531a6249a4314c32d38ac99c"
- },
- "snelle-art-those-eyelashes-tho-jpeg.webp": {
-  "art": "assets/snelle-art/Those Eyelashes Tho.jpeg",
-  "sha": "944f3f5c57b26dd349c8b78304260b0c72fb9dc8"
  },
  "snelle-art-thuiszorg-jpeg.webp": {
   "art": "assets/snelle-art/Thuiszorg.jpeg",

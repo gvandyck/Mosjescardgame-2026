@@ -2,6 +2,7 @@
 // SHOT_DIR=<folder> saves screenshots for a look by eye.
 // Run: BENCH_PORT=5538 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs new-art-25-dec
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -29,7 +30,7 @@ const PICKED = {
   'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
 };
 /* Since 29 Dec 2026 a picture that took an older one's place is on the Alt Art of its card. */
-const ALT = ['ff-haaltje-nemen', 'a-mili', 'terras-aad', 'shadowboxen', 'bowie-stormey', 'dikke-jonko', 'affoe', 'tikker', 'straffoe', 'varkenspootjes', 'ronald-kip', 'late-night-clicks', 'perfect-stepchart', 'perron', 'ronnies-kitchen'];
+const ALT = JSON.parse(fs.readFileSync(new globalThis.URL('../../prototypes/bench-v2/data/deck.json', import.meta.url), 'utf8')).alts.map((a) => a.of).filter((id) => PICKED[id] && id !== 'de-belt');
 const IDS = Object.keys(PICKED), inGame = (id) => (ALT.includes(id) ? { id, alt: id + '-alt' } : { id });
 
 /* The picture with this file name is inside loc and has loaded. */
