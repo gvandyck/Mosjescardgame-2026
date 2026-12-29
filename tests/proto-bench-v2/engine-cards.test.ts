@@ -529,23 +529,32 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = play(s, 'stripje-bennies', { target: on(s) });
     expect([dmg(s), s.players[0].hand.length, s.players[0].active.subs.length]).toEqual([0, 0, 1]);
   });
-  it('Tikker heals 120 (18 Dec) and blocks that Mosje’s attacks during your next turn only', () => {
-    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), hand: ['tikker'] }, { active: mos('michelle-iron-tuk') });
-    s = play(s, 'tikker', { target: on(s) });
-    expect(dmg(s)).toBe(0);
-    expect(E.attackInfo(s, 0)[0].ok).toBe(true);                        // still this turn
-    s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
-    expect(E.attackInfo(s, 0)[0].reason).toContain('Tikker');
-    s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
-    expect(E.attackInfo(s, 0)[0].ok).toBe(true);
+  it('Tikker (29 Dec): you discard 1, they discard 1, then you draw 1', () => {
+    const A = () => mos('alyssa-bulldozer');
+    let s = play(board({ active: A(), hand: ['tikker', 'gym', 'mouse'], deck: ['jensen', 'arcade'] }, { active: A(), hand: ['perron', 'jensen'] }), 'tikker');
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'tikker', player: 0 });
+    expect(s.queue[0].options).toHaveLength(2);                          // not the Tikker itself
+    s = E.apply(s, { type: 'choose', uid: s.players[0].hand.find((c: any) => c.id === 'gym').uid });
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'tikker', player: 1 });
+    expect(s.players[0].hand).toHaveLength(1);                           // no draw before they discarded
+    s = E.apply(s, B.next(s, 1));
+    expect(s.queue).toHaveLength(0);
+    expect([s.players[0].hand.length, s.players[0].deck.length, s.players[1].hand.length]).toEqual([2, 1, 1]);
+    expect(s.players[0].discard.map((c: any) => c.id).sort()).toEqual(['gym', 'tikker']);
+    expect(s.players[1].discard).toHaveLength(1);
+    expect(E.attackInfo(s, 0).some((x: any) => /Tikker/.test(x.reason || ''))).toBe(false);
   });
-  it('Tikker does not lift a sugar crash, and needs damage', () => {
-    const crashed = { ...mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), crashOn: 3 };
-    let s = board({ active: crashed, hand: ['tikker'] }, { active: mos('michelle-iron-tuk') });
-    s = play(s, 'tikker', { target: on(s) });
-    expect(E.attackInfo(s, 0)[0].ok).toBe(false);
-    const healthy = two({ board: { hand: ['tikker'] } });
-    expect(E.playInfo(healthy, 0, healthy.players[0].hand[0]).ok).toBe(false);
+  it('Tikker: an empty hand is skipped; with nobody holding a card it can’t be played', () => {
+    const A = () => mos('alyssa-bulldozer');
+    let s = play(board({ active: A(), hand: ['tikker'], deck: ['mouse'] }, { active: A(), hand: ['perron'] }), 'tikker');
+    expect(s.queue[0]).toMatchObject({ kind: 'tikker', player: 1 });
+    s = E.apply(s, B.next(s, 1));
+    expect([s.players[0].hand.length, s.players[1].hand.length]).toEqual([1, 0]);
+    let t = play(board({ active: A(), hand: ['tikker', 'gym'], deck: ['mouse'] }, { active: A() }), 'tikker');
+    t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
+    expect([t.queue.length, t.players[0].hand.map((c: any) => c.id)]).toEqual([0, ['mouse']]);
+    const none = board({ active: A(), hand: ['tikker'] }, { active: A() });
+    expect(E.playInfo(none, 0, none.players[0].hand[0]).ok).toBe(false);
   });
   it('Grammetje Pieter (19 Dec): goes onto your Mosje, nothing now', () => {
     let s = two({ damage: 40, board: { hand: ['grammetje-pieter'] } });

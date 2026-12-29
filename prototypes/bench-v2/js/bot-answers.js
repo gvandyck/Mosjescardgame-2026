@@ -54,7 +54,7 @@
   function choose(s, p, q) {
     if (!q.options.length) return { type: 'choose', uid: null };
     const cards = q.options.map((u) => findCard(s, u));
-    if (q.kind === 'stookerino' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
+    if (q.kind === 'stookerino' || q.kind === 'tikker' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'mouse') return { type: 'choose', uid: cards[0].uid };   // all Keyboards
     if (q.kind === 'keyboard') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
     if (q.kind === 'look' || q.kind === 'chefs' || q.kind === 'night-vision') return { type: 'choose', uid: null };

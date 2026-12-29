@@ -34,7 +34,7 @@
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `HEAL` | Remove X damage from [target]. | **When attached:** Kannetje Melk, Ronald Kip, Varkenspootjes<br>**Piecie:** Protein Shake, Texas Pizza, Tikker, Broodje Döner, Chef's Special, Dikke Jonko, Affoe<br>**Snelle:** Thuiszorg, Bijna Welloe, Nog Niet Klaar<br>**Every turn:** Knijpkat, Señor West's Sombrero, Bank Chilling, Perron<br>**Attack:** Butter Landing<br>**Ability:** Alyssa, Fissa Fissa! | 19 |  | actions.js, attack.js, costs.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, setup.js | Most-used effect in the game. |
+| `HEAL` | Remove X damage from [target]. | **When attached:** Kannetje Melk, Ronald Kip, Varkenspootjes<br>**Piecie:** Protein Shake, Texas Pizza, Broodje Döner, Chef's Special, Dikke Jonko, Affoe<br>**Snelle:** Thuiszorg, Bijna Welloe, Nog Niet Klaar<br>**Every turn:** Knijpkat, Señor West's Sombrero, Bank Chilling, Perron<br>**Attack:** Butter Landing<br>**Ability:** Alyssa, Fissa Fissa! | 19 |  | actions.js, attack.js, costs.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, setup.js | Most-used effect in the game. |
 | `HEAL_UP` | … removes X more. | **Place:** Ronnie's Kitchen | 1 |  | costs.js |  |
 | `OVER_3_TURNS` | Put this on one of your Mosjes. At the start of your next 3 turns: … Then discard this. | **Substance:** Larry, Stripje Bennies, Grammetje Pieter<br>**Tool:** Malibu Cola | 4 |  | damage.js, piecies-2.js, piecies-3.js, sets.js, substance-ticks.js | RULES.md §8b. |
 
@@ -59,7 +59,7 @@
 | `TUTOR` | Search your deck for a [card], show it and put it into your hand. Shuffle your deck. | **To your hand:** Mouse, Keyboard, Zwoele Ming Power (Piecie), Dikke Jonko, Affoe, Even Prepjes (ability)<br>**Any card, not shown:** MagicPrompt<br>**Attached straight away:** Sleuteltje Bijmaken (ability)<br>**Played straight away:** Gandoe, The Cloude Wizard (a Place) | 9 | new Piecie (up to 2 Basic Energy) | effects-lib.js (FX.search, FX.toolFromDeck) | Mouse and Keyboard have the same text. |
 | `SCRY` | Look at the top X cards of your deck. Put them back in any order. | **Put back in any order:** Stepchart (Chris, Widestance; ability)<br>**Top card, may move or take it:** Homeschool<br>**Keep 3 of the top 5:** Pakje Openen (ability)<br>**Show and count:** Boosterpekkie | 5 |  | attack-2.js, attack.js, damage.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets.js |  |
 | `PEEK_HAND` | Look at your opponent’s hand. | **Attack:** Bluf<br>**Piecie:** Night Vision, Chef's Special | 3 |  | attack.js, piecies-4.js, react.js, sets-piecies.js |  |
-| `DISCARD_OPP` | Your opponent discards X cards from their hand. | **Piecie:** Stookerino, Jantje jantje jantje..., Roast-boekje | 3 |  | piecies-2.js, sets-piecies.js | Who chooses is a parameter: they, you, or random. |
+| `DISCARD_OPP` | Your opponent discards X cards from their hand. | **Piecie:** Stookerino, Jantje jantje jantje..., Roast-boekje, Tikker (both players) | 3 |  | piecies-2.js, sets-piecies.js | Who chooses is a parameter: they, you, or random. |
 | `RECYCLE` | Put 1 [card] from your discard pile into your hand. | **Piecie:** TemPiecie | 1 |  | piecies-2.js |  |
 
 ## Energy
@@ -77,7 +77,7 @@
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `SWITCH` | Switch [a Mosje] with one of [its owner’s] Mosjes on de Bank. | **Their Active:** Minimap (Piecie)<br>**Place, yours, free:** Circuit Zandvoort (a West in or out)<br>**Snelle:** Bodyguard | 4 | Kom Dan! (new Piecie, the opponent’s Active) | effects-lib.js (FX.switchOpp), attack.js, react.js | Switching the opponent’s Active is new on 24 Dec. |
-| `LOCK` | [who] can’t [do this] [for how long]. | **Ability:** ¡Olé! (once during the game)<br>**Attack:** Ongevraagd Advies, Op Slot<br>**Piecie:** Warm Kannetje Melk, Tikker, Texas Pizza, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 10 |  | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
+| `LOCK` | [who] can’t [do this] [for how long]. | **Ability:** ¡Olé! (once during the game)<br>**Attack:** Ongevraagd Advies, Op Slot<br>**Piecie:** Warm Kannetje Melk, Texas Pizza, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 10 |  | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
 | `EXTRA_ATTACK` | Your Active may attack twice this turn. | **Piecie:** Redbouleh, Blikje Monsteros | 2 |  | piecies-4.js, piecies.js |  |
 | `TOOL_LIMIT` | [Mosje] can hold X tools. | **Ability:** Jeffrey, The Strongman | 1 |  | legal.js |  |
 

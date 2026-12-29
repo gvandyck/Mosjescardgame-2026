@@ -220,7 +220,7 @@ Remove 40 damage from one of your Mosjes. Search your deck for a Baffoe and put 
 ### Baffoe
 Piecie · Substance · cost 0 · deck max 2 · ● Common · changed 20 Dec 2026 (stage 3 of 3)
 
-Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 20 damage from one of your Mosjes.
+Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.
 
 ### Varkenspootjes
 Special Energy · deck max 2 · ◆ Uncommon · 1× in deck

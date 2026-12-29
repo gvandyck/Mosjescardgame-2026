@@ -63,6 +63,7 @@
     tempiecie: ['TemPiecie', 'Pick a Piecie from your discard pile. It goes back into your hand.'],
     jantje: ['Jantje jantje jantje...', 'Their hand. Pick 1 Piecie or Snelle: they discard it.'],
     stookerino: ['Stookerino', 'Pick 1 card from your hand to discard.'],
+    tikker: ['Tikker', 'Into the ashtray. Pick 1 card from your hand to discard.'],
     larry: ['Larry', 'Bad trip. Pick 1 card from your hand to discard.'],
     look: ['Bluf', 'Their hand.'],
     chefs: ['Chef’s Special', 'Their hand.'],

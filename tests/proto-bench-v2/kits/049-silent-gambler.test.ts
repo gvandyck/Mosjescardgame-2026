@@ -40,7 +40,7 @@ describe('Shady Dice: each 3 you roll counts as a 4', () => {
   });
   it('a Piecie’s die: Straffoe heals on a 3; Kan het?! still needs a 5', () => {
     const roll = (id: string, bench: any[]) => { const s = board({ active: mos('jeffrey-strongman', [], 50), bench, hand: [id] }, { active: DR() }); return withDice([3], () => play(s, id, { target: s.players[0].active.uid })).players[0].active.damage; };
-    expect([roll('straffoe', []), roll('straffoe', [mos(ID)])]).toEqual([60, 30]);
+    expect([roll('straffoe', []), roll('straffoe', [mos(ID)])]).toEqual([60, 10]);
     expect(roll('kan-het', [mos(ID)])).toBe(60);
   });
   it('the bot counts with it: DJ’s 90 goes from 50% to 74%', () => {

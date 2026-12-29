@@ -269,7 +269,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#154 · Common · changed 20 Dec 2026*
 
 - **Piecie · Substance** · cost 0 (max 2 per deck)
-- Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 20 damage from one of your Mosjes.
+- Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.
 
 ### Varkenspootjes
 

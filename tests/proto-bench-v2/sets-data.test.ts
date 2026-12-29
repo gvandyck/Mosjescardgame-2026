@@ -51,7 +51,7 @@ const CARDS: Record<string, any[]> = {
   'those-eyelashes-tho': ['snelle', undefined, 1, null, 'When your opponent plays a Snelle: if you have a West in play, cancel it.'],
   'gekke-vogels': ['piecie', 'Tool · Pet', 1, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
   'a-mili': ['piecie', 'Trick', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +60 this turn.'],
-  'straffoe': ['piecie', 'Substance', 0, null, 'Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 20 damage from one of your Mosjes.'],   // 20 Dec: Doorroken
+  'straffoe': ['piecie', 'Substance', 0, null, 'Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.'],   // 20 Dec: Doorroken
   'frenssen': ['snelle', undefined, 1, null, 'When your opponent plays Jensen!: cancel it.'],
   'blensen': ['snelle', undefined, 1, null, 'When your opponent plays Frenssen!: cancel it. If a Jensen! was played this turn, this costs 0.'],
   'bijna-welloe': ['snelle', undefined, 0, null, "Your opponent's turn, after an attack leaves one of your Mosjes with 30 HP or less: remove 60 damage from it."],

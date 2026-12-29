@@ -68,8 +68,8 @@
       case 'stripje-bennies': { const t = most(ts, hpLeft); return t && hpLeft(t) > 40 && pl.hand.length <= 4 && pl.deck.length >= 6 ? { target: t.uid } : null; }
       case 'larry-zegeltje': { const t = most(ts.filter((m) => m.damage >= 20 && hpLeft(m) > 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'grammetje-pieter': { const t = most(ts.filter((m) => m.damage >= 30 && hpLeft(m) > 20), (m) => m.damage); return t ? { target: t.uid } : null; }
-      /* Tikker costs an attack, so the bot only gives it to a hurt Mosje on de Bank. */
-      case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
+      /* Tikker: both discard 1, then draw 1. Only with a cheap card to throw away (or an empty hand), and when they have one to lose. */
+      case 'tikker': { const rest = pl.hand.filter((x) => x.uid !== c.uid); return opp.hand.length && pl.deck.length >= 4 && (!rest.length || rest.some((x) => B.cardValue(x) < 25)) ? {} : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
       case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && survives(act, 20) ? {} : null;
       /* Worth it when its damage (E.WARM_MELK_N) finishes their Active, or when it stops an attack that hurts (not when ours Knocks it Out). */

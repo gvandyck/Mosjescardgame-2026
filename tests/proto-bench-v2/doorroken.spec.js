@@ -93,9 +93,9 @@ test('the chain in one turn: Jonko heals 80 and finds Affoe, Affoe heals 40 and 
   expect(st.hand).toEqual(['straffoe']);
 
   const straffoe = await page.evaluate(() => { window.__bench.E.die = () => 5; return window.__bench.st.g.players[0].hand[0].uid; });
-  await playCard(page, straffoe, '4–6: remove 20 damage from one of your Mosjes', { target: 'ming' });
+  await playCard(page, straffoe, '4–6: remove 40 damage from one of your Mosjes', { target: 'ming' });
   await skipPopups(page);
-  await expect.poll(async () => (await state(page)).ming).toBe(20);
+  await expect.poll(async () => (await state(page)).ming).toBe(0);
   st = await state(page);
   expect(st.oppDmg).toBe(0);
   expect(st.hand).toEqual([]);

@@ -77,10 +77,18 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
   }
   await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 3);
 
+  /* Tikker since 29 Dec 2026: you discard 1, the bot discards 1, you draw 1. */
   was = await state(page);
-  await playCard(page, 'tikker', me);
-  await expect.poll(async () => (await state(page)).damage).toBe(Math.max(0, was.damage - 120));   // Tikker heals 120 since 18 Dec
-  await expect(page.locator('#app')).toContainText('Can’t attack next turn');
+  const theirs = await page.evaluate(() => { const o = window.__bench.st.g.players[1]; if (!o.hand.length) o.hand.push({ uid: 'their-gym', id: 'gym' }); return o.hand.length; });
+  await playCard(page, 'tikker');
+  await expect(page.locator('#layer')).toContainText('Pick 1 card from your hand to discard.');
+  await page.screenshot({ path: test.info().outputPath('2b-tikker.png') });
+  await page.locator('#layer [data-uid="spare"]').first().click();
+  const okay = page.locator('#layer [data-do=ok], #layer [data-do=confirm]');
+  if (await okay.count()) await okay.first().click();
+  await expect.poll(async () => { await skipPopups(page); return (await state(page)).deck; }).toBe(was.deck - 1);
+  expect((await state(page)).hand).not.toContain('spare');
+  expect(await page.evaluate(() => window.__bench.st.g.players[1].hand.length)).toBe(theirs - 1);
 
   await playCard(page, 'sleutelpuntje');
   await expect(page.locator('#app')).toContainText('then 20 dmg');
