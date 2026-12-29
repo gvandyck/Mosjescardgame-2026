@@ -15,6 +15,14 @@ describe('Mouse and Keyboard: the cards', () => {
   });
 });
 
+describe('the Gamekamer starter deck', () => {
+  it('shows the chain: 1 Mouse and 1 Keyboard (Bong Hit Demolition made room), still 30 cards', () => {
+    const cards = E.deckList('gamekamer').cards;
+    expect([cards.mouse, cards.keyboard, cards['bong-hit-demolition']]).toEqual([1, 1, undefined]);
+    expect(Object.values(cards).reduce((a: number, b: any) => a + b, 0)).toBe(30);
+  });
+});
+
 describe('Mouse: draw 1, fetch a Keyboard', () => {
   it('draws the top card, then you pick a Keyboard (a Digital Mosje is no choice)', () => {
     let s = play(start(['mouse'], ['gym', 'cless-grinder', 'keyboard', 'koksmes']), 'mouse');

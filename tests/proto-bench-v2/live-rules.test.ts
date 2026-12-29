@@ -79,7 +79,7 @@ describe('friend match: the same board on both phones', () => {
     expect(Math.max(...m.moves.map((x: any) => x.a.length))).toBeLessThan(600);
   });
   it('coming back later replays the moves to the same board', () => {
-    const m = match();
+    const m = match({ joinedAt: 1700000000001 });   // a shuffle whose game lasts past 25 moves
     const g = play(m, L.start(E, m), 25);
     const r = L.load(E, m, 'v1');
     expect(r.n).toBe(25);
