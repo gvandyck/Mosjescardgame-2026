@@ -1,6 +1,6 @@
 /* Bot lab: the odd moves we count. odd(E, s, p, a) → the names of what is wrong with action a in state s (most: at the end of a turn). */
 const BASIC = ['P', 'D', 'C'], HEAL = { 'kannetje-melk': 30, 'ronald-kip': 60, 'varkenspootjes': 90 };
-const PIECIE_HEAL = { 'protein-shake': 90, 'texas-pizza': 60, 'dikke-jonko': 40, 'affoe': 20, 'tikker': 120, 'broodje-doner': 120 };
+const PIECIE_HEAL = { 'protein-shake': 90, 'texas-pizza': 60, 'dikke-jonko': 80, 'affoe': 40, 'tikker': 120, 'broodje-doner': 120 };
 const canAttack = (E, m) => E.def(m).attacks.some((x) => x.damage !== undefined && E.canPayAttack(m.energy, x.cost));
 
 module.exports = function odd(E, s, p, a) {

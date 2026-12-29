@@ -60,14 +60,14 @@
       after: fetch.after
     };
   };
-  P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 40, 'affoe', 'Affoe');
-  P['affoe'] = healThenFetch('affoe', 'Affoe', 20, 'straffoe', 'Baffoe');
+  P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 80, 'affoe', 'Affoe');
+  P['affoe'] = healThenFetch('affoe', 'Affoe', 40, 'straffoe', 'Baffoe');
   P['straffoe'] = {
     check(s, p, res) { if (!s.players[p].active) return 'No Active'; res.targets = own(s, p).map((m) => m.uid); return ''; },
     run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 4, 'Baffoe'); },
     after(s, f) {
       const t = tgt(s, f), a = s.players[f.p].active;
-      if (E.hits(f)) { if (t) log(s, f, E.nm(t) + ' heals ' + E.heal(t, 10) + '.'); }
+      if (E.hits(f)) { if (t) log(s, f, E.nm(t) + ' heals ' + E.heal(t, 20) + '.'); }
       else if (a && E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };

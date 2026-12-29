@@ -38,9 +38,9 @@ async function setUp(page) {
     s.place = null;
     p0.hand = [{ uid: 'jonko', id: 'dikke-jonko' }];
     p0.deck = ['energy-creative', 'affoe', 'energy-creative', 'straffoe', 'energy-creative'].map((id, i) => ({ uid: 'd' + i, id }));
-    p0.active = Object.assign(E.toPlay({ uid: 'ming', id: 'ming-natural' }), { damage: 70 });
+    p0.active = Object.assign(E.toPlay({ uid: 'ming', id: 'ming-natural' }), { damage: 80 });
     p0.active.energy = [1, 2, 3].map((n) => ({ uid: 'e' + n, id: 'energy-creative' }));
-    p0.bench = [Object.assign(E.toPlay({ uid: 'jef', id: 'jeffrey-strongman' }), { damage: 50 })];
+    p0.bench = [Object.assign(E.toPlay({ uid: 'jef', id: 'jeffrey-strongman' }), { damage: 90 })];
     opp.active = E.toPlay({ uid: 'oa', id: 'jeffrey-strongman' });
     opp.bench = []; opp.hand = [];
     UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
@@ -65,7 +65,7 @@ async function playCard(page, uid, text, { target, pay = [] } = {}) {
   }
 }
 async function pickFromDeck(page, title) {
-  await skipPopups(page);   // "X heals 40. Tap to continue" comes first
+  await skipPopups(page);   // "X heals 80. Tap to continue" comes first
   await expect(page.locator('#layer')).toContainText(title);
   const picks = page.locator('#layer .pickbtn[data-do=pick]');
   await expect(picks).toHaveCount(1);   // only the next stage, not the Energy
@@ -74,7 +74,7 @@ async function pickFromDeck(page, title) {
   await skipPopups(page);
 }
 
-test('the chain in one turn: Jonko heals 40 and finds Affoe, Affoe heals 20 and finds Straffoe, Straffoe rolls', async ({ page }) => {
+test('the chain in one turn: Jonko heals 80 and finds Affoe, Affoe heals 40 and finds Straffoe, Straffoe rolls', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await setUp(page);
@@ -89,13 +89,13 @@ test('the chain in one turn: Jonko heals 40 and finds Affoe, Affoe heals 20 and 
   await playCard(page, affoe, 'Search your deck for a Baffoe', { target: 'ming', pay: ['e3'] });
   await pickFromDeck(page, 'Pick a Baffoe from your deck');
   st = await state(page);
-  expect(st.ming).toBe(50);
+  expect(st.ming).toBe(40);
   expect(st.hand).toEqual(['straffoe']);
 
   const straffoe = await page.evaluate(() => { window.__bench.E.die = () => 5; return window.__bench.st.g.players[0].hand[0].uid; });
-  await playCard(page, straffoe, '4–6: remove 10 damage from one of your Mosjes', { target: 'ming' });
+  await playCard(page, straffoe, '4–6: remove 20 damage from one of your Mosjes', { target: 'ming' });
   await skipPopups(page);
-  await expect.poll(async () => (await state(page)).ming).toBe(40);
+  await expect.poll(async () => (await state(page)).ming).toBe(20);
   st = await state(page);
   expect(st.oppDmg).toBe(0);
   expect(st.hand).toEqual([]);

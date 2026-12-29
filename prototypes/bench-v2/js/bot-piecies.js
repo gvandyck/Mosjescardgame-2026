@@ -91,8 +91,8 @@
       }
       case 'boosterpackkie': return att && !att.calc.ko && B.pullGain(s, p, att) >= 20 ? {} : null;   // the attack still pays (piecieMove)
       /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
-      case 'dikke-jonko': return healed(s, p, ts, () => 40);
-      case 'affoe': return healed(s, p, ts, () => 20);
+      case 'dikke-jonko': return healed(s, p, ts, () => 80);
+      case 'affoe': return healed(s, p, ts, () => 40);
       case 'straffoe': { const t = most(ts, (m) => m.damage); return t && t.damage >= 10 && hpLeft(act) > 10 ? { target: t.uid } : null; }
       /* Only when there is something to protect: a tool, a Mosje that is nearly done, or damage still to come. */
       case 'afblijven': return E.mosjesOf(pl).some((m) => m.tools.length || m.endDamage || hpLeft(m) <= 30) ? {} : null;
