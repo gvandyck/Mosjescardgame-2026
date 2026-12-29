@@ -97,7 +97,7 @@
 
   function visit(week) {
     const rng = dice(week), rules = C().requests.slice(), requests = [];
-    const prizes = C().prizes || P().cards().map((c) => c.id);
+    const prizes = C().prizes || P().cards().filter((c) => !c.altOf).map((c) => c.id);   // an Alt Art comes only out of its own booster (29 Dec 2026)
     const n = Math.min(C().perVisit, rules.length, 3);
     for (let i = 0; i < n; i++) {
       const r = request(rules.splice(Math.floor(rng() * rules.length), 1)[0], rng);

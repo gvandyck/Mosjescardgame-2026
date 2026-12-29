@@ -163,6 +163,10 @@
   "art": "assets/piecie-art/Bowie and Stormey.webp",
   "sha": "5f25b1e2bd579cb7d3904f874a806a9347ca3998"
  },
+ "piecie-art-boxing-gloves-donker-webp.webp": {
+  "art": "assets/piecie-art/Boxing Gloves Donker.webp",
+  "sha": "25c75a31b3d5e2aab6cd336e6454d0b6760cd32d"
+ },
  "piecie-art-boxing-gloves-jpeg.webp": {
   "art": "assets/piecie-art/Boxing Gloves.jpeg",
   "sha": "ad76e8860963000e0cb3e1e30edbf792061fea75"
@@ -186,6 +190,10 @@
  "piecie-art-dancepad-jpeg.webp": {
   "art": "assets/piecie-art/Dancepad.jpeg",
   "sha": "5633949a8cbdddd11b5a48ff6c8f2961de9dcea1"
+ },
+ "piecie-art-de-belt-kleuren-webp.webp": {
+  "art": "assets/piecie-art/De Belt Kleuren.webp",
+  "sha": "602b1b077e2db7e01661ea7c614da0f2f5bf996f"
  },
  "piecie-art-de-belt-webp.webp": {
   "art": "assets/piecie-art/De Belt.webp",
@@ -234,6 +242,10 @@
  "piecie-art-gekke-vogels-jpeg.webp": {
   "art": "assets/piecie-art/Gekke Vogels.jpeg",
   "sha": "79cb94a7835c57a64306181f5b71a8153db0d428"
+ },
+ "piecie-art-grip-schoenen-tenen-webp.webp": {
+  "art": "assets/piecie-art/Grip-schoenen Tenen.webp",
+  "sha": "38a167acc732c77b2fce96bf06a828b802ab94cd"
  },
  "piecie-art-grip-schoenen-jpeg.webp": {
   "art": "assets/piecie-art/Grip-schoenen.jpeg",
@@ -490,6 +502,10 @@
  "place-art-circuit-zandvoort-jpeg.webp": {
   "art": "assets/place-art/Circuit Zandvoort.jpeg",
   "sha": "846f74a7ac35fc43d0d71700d8f862e0d3734a2e"
+ },
+ "place-art-de-box-nacht-webp.webp": {
+  "art": "assets/place-art/De Box Nacht.webp",
+  "sha": "33d39560c0dd82bb4a32847e8f6e20e77348f762"
  },
  "place-art-de-cockpit-jpeg.webp": {
   "art": "assets/place-art/De Cockpit.jpeg",

@@ -28,7 +28,7 @@ for (const [name, use] of [
     await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe(where.slice(1).split('/')[0]);
   }
 
-  test('the Shop sells it beside the other three; its list starts with the 17 Alt Arts', async ({ page }) => {
+  test('the Shop sells it beside the other three; its list starts with the 21 Alt Arts', async ({ page }) => {
     await start(page, '#store');
     await expect(page.locator('.shop-packs .booster')).toHaveCount(4);
     await expect(page.locator('.booster[data-pack=alt-art] .ep-name')).toHaveText('ALT ART');
@@ -39,7 +39,7 @@ for (const [name, use] of [
     await page.locator('.booster[data-pack=alt-art] [data-do=buy]').click();
     await page.locator('.buy-pop .see-cards').click();
     await expect(page.locator('.pc-list h4').first()).toHaveText('Alt Arts');
-    await expect(page.locator('.pc-list ul').first().locator('li')).toHaveCount(17);
+    await expect(page.locator('.pc-list ul').first().locator('li')).toHaveCount(21);
     await shot(page, 'shop-list');
     expect(bad).toEqual([]);
   });

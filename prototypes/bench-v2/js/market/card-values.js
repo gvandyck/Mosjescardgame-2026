@@ -173,7 +173,11 @@
     "perron-alt":              {strength: 22, weight: 70, p6: 260, p10: 3960},
     "dikke-jonko-alt":         {strength: 25, weight: 63, p6: 160, p10: 2400},
     "affoe-alt":               {strength: 18, weight: 84, p6: 110, p10: 1580},
-    "straffoe-alt":            {strength: 21, weight: 73, p6: 130, p10: 1920}
+    "straffoe-alt":            {strength: 21, weight: 73, p6: 130, p10: 1920},
+    "de-belt-alt":             {strength: 5, weight: 260, p6: 80, p10: 1200},
+    "boxing-gloves-alt":       {strength: 18, weight: 84, p6: 210, p10: 3080},
+    "de-box-alt":              {strength: 27, weight: 59, p6: 340, p10: 5120},
+    "grip-schoenen-alt":       {strength: 8, weight: 172, p6: 80, p10: 1200}
   };
   /* Fill the market config (js/market/prices.js reads priceOverride); a hand-set entry there wins. */
   const C = global.MosjesMarketConfig;

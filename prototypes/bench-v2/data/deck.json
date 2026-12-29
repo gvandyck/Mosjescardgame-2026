@@ -184,7 +184,11 @@
     {"of": "perron", "art": "assets/place-art/Perron Club.webp", "artPos": "50% 65%"},
     {"of": "dikke-jonko", "art": "assets/piecie-art/Dikke Jonko Drieluik.webp", "artPos": "50% 55%"},
     {"of": "affoe", "art": "assets/piecie-art/Affoe Drieluik.webp", "artPos": "50% 55%"},
-    {"of": "straffoe", "art": "assets/piecie-art/Straffoe Drieluik.webp", "artPos": "50% 55%"}
+    {"of": "straffoe", "art": "assets/piecie-art/Straffoe Drieluik.webp", "artPos": "50% 55%"},
+    {"of": "de-belt", "art": "assets/piecie-art/De Belt Kleuren.webp", "artPos": "50% 100%"},
+    {"of": "boxing-gloves", "art": "assets/piecie-art/Boxing Gloves Donker.webp", "artPos": "50% 0%"},
+    {"of": "de-box", "art": "assets/place-art/De Box Nacht.webp", "artPos": "50% 100%"},
+    {"of": "grip-schoenen", "art": "assets/piecie-art/Grip-schoenen Tenen.webp", "artPos": "50% 0%"}
   ],
   "decks": [
     {"id": "obby-crew", "name": "Obby Crew", "starter": false, "cards": {"jeffrey-strongman": 1, "michelle-iron-tuk": 1, "alyssa-bulldozer": 1, "gandoe-cloude-wizard": 1, "youri-speedrunner": 1, "coert-tech-savant": 1, "ronald-dr-phill-osoof": 1, "binti-sharp-tongue": 1, "energy-physical": 3, "energy-digital": 3, "energy-creative": 2, "kannetje-melk": 1, "ronald-kip": 1, "dikke-jonko": 1, "varkenspootjes": 1, "te-hard-gaan": 1, "kleine-taks": 1, "rebouleh": 1, "kan-het": 1, "bowie-stormey": 1, "bodyguard": 1, "ff-haaltje-nemen": 1, "gym": 1, "arcade": 1, "bank-chilling": 1}},

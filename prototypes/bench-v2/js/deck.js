@@ -183,7 +183,11 @@ globalThis.MOSJES_DECK = {
     {"id":"perron-alt","number":146.5,"kind":"place","name":"Perron","text":"At the start of each player's turn, remove 30 damage from their Active.","art":"assets/place-art/Perron Club.webp","artPos":"50% 65%","altOf":"perron","no":"146 Alt","title":"","epithet":"Alt Art"},
     {"id":"dikke-jonko-alt","number":150.5,"kind":"piecie","subtype":"Substance","cost":2,"limit":2,"substance":true,"name":"Dikke Jonko","text":"Remove 40 damage from one of your Mosjes. Search your deck for an Affoe, show it and put it into your hand. Shuffle your deck.","art":"assets/piecie-art/Dikke Jonko Drieluik.webp","artPos":"50% 55%","altOf":"dikke-jonko","no":"150 Alt","title":"","epithet":"Alt Art"},
     {"id":"affoe-alt","number":151.5,"kind":"piecie","subtype":"Substance","cost":1,"limit":2,"substance":true,"name":"Affoe","text":"Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe, show it and put it into your hand. Shuffle your deck.","art":"assets/piecie-art/Affoe Drieluik.webp","artPos":"50% 55%","altOf":"affoe","no":"151 Alt","title":"","epithet":"Alt Art"},
-    {"id":"straffoe-alt","number":152.5,"kind":"piecie","subtype":"Substance","cost":0,"limit":2,"substance":true,"name":"Straffoe","text":"Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.","art":"assets/piecie-art/Straffoe Drieluik.webp","artPos":"50% 55%","altOf":"straffoe","no":"152 Alt","title":"","epithet":"Alt Art"}
+    {"id":"straffoe-alt","number":152.5,"kind":"piecie","subtype":"Substance","cost":0,"limit":2,"substance":true,"name":"Straffoe","text":"Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.","art":"assets/piecie-art/Straffoe Drieluik.webp","artPos":"50% 55%","altOf":"straffoe","no":"152 Alt","title":"","epithet":"Alt Art"},
+    {"id":"de-belt-alt","number":10.5,"kind":"piecie","subtype":"Trick","cost":2,"name":"De Belt","text":"Target 1 opponent Mosje. Move 1 tool attached to it to one of your Mosjes.","art":"assets/piecie-art/De Belt Kleuren.webp","artPos":"50% 100%","altOf":"de-belt","no":"010 Alt","title":"","epithet":"Alt Art"},
+    {"id":"boxing-gloves-alt","number":8.5,"kind":"piecie","subtype":"Tool · Gear","cost":1,"onlyType":"Physical","name":"Boxing Gloves","text":"Attach to a Physical Mosje: its attacks do +30. A Gandoe or Michelle does +60 instead.","art":"assets/piecie-art/Boxing Gloves Donker.webp","artPos":"50% 0%","altOf":"boxing-gloves","no":"008 Alt","title":"","epithet":"Alt Art"},
+    {"id":"de-box-alt","number":9.5,"kind":"place","name":"De Box","text":"Attacks by a Gandoe do +60.","flavour":"Eén, twee! Hoofd omlaag. De Box sluit nooit.","art":"assets/place-art/De Box Nacht.webp","artPos":"50% 100%","altOf":"de-box","no":"009 Alt","title":"","epithet":"Alt Art"},
+    {"id":"grip-schoenen-alt","number":66.5,"kind":"piecie","subtype":"Tool · Gear","cost":1,"onlyFriend":["West"],"name":"Grip-schoenen","nameFit":1,"text":"Attach to a West. His retreat costs 0.","art":"assets/piecie-art/Grip-schoenen Tenen.webp","artPos":"50% 0%","altOf":"grip-schoenen","no":"066 Alt","title":"","epithet":"Alt Art"}
   ],
   "alts": [
     {"of":"shadowboxen","art":"assets/piecie-art/Shadowboxen Shadow.webp","artPos":"50% 40%"},
@@ -202,7 +206,11 @@ globalThis.MOSJES_DECK = {
     {"of":"perron","art":"assets/place-art/Perron Club.webp","artPos":"50% 65%"},
     {"of":"dikke-jonko","art":"assets/piecie-art/Dikke Jonko Drieluik.webp","artPos":"50% 55%"},
     {"of":"affoe","art":"assets/piecie-art/Affoe Drieluik.webp","artPos":"50% 55%"},
-    {"of":"straffoe","art":"assets/piecie-art/Straffoe Drieluik.webp","artPos":"50% 55%"}
+    {"of":"straffoe","art":"assets/piecie-art/Straffoe Drieluik.webp","artPos":"50% 55%"},
+    {"of":"de-belt","art":"assets/piecie-art/De Belt Kleuren.webp","artPos":"50% 100%"},
+    {"of":"boxing-gloves","art":"assets/piecie-art/Boxing Gloves Donker.webp","artPos":"50% 0%"},
+    {"of":"de-box","art":"assets/place-art/De Box Nacht.webp","artPos":"50% 100%"},
+    {"of":"grip-schoenen","art":"assets/piecie-art/Grip-schoenen Tenen.webp","artPos":"50% 0%"}
   ],
   "decks": [
     {"id":"obby-crew","name":"Obby Crew","starter":false,"cards":{"jeffrey-strongman":1,"michelle-iron-tuk":1,"alyssa-bulldozer":1,"gandoe-cloude-wizard":1,"youri-speedrunner":1,"coert-tech-savant":1,"ronald-dr-phill-osoof":1,"binti-sharp-tongue":1,"energy-physical":3,"energy-digital":3,"energy-creative":2,"kannetje-melk":1,"ronald-kip":1,"dikke-jonko":1,"varkenspootjes":1,"te-hard-gaan":1,"kleine-taks":1,"rebouleh":1,"kan-het":1,"bowie-stormey":1,"bodyguard":1,"ff-haaltje-nemen":1,"gym":1,"arcade":1,"bank-chilling":1}},

@@ -417,8 +417,8 @@ describe('Autographs at the Weekend Trader', () => {
 
 /* Slabs that satisfy a request: its dearest card, grade 10. */
 const handIn = (r: any) => {
-  if (r.upTo) {   // slabs worth the sum together: the dearest Fuzzy 10s, as few as it takes
-    const cardId = r.cards.slice().sort((a: string, b: string) => Pr.value(b, 10, 'dubbel') - Pr.value(a, 10, 'dubbel'))[0];
+  if (r.upTo) {   // slabs worth the sum together: the dearest Fuzzy 10s, as few as it takes (an Alt Art is never Fuzzy)
+    const cardId = r.cards.filter((id: string) => !/-alt$/.test(id)).sort((a: string, b: string) => Pr.value(b, 10, 'dubbel') - Pr.value(a, 10, 'dubbel'))[0];
     const n = Math.min(r.count, Math.ceil(r.minValue / Pr.value(cardId, 10, 'dubbel')));
     return Array.from({ length: n }, () => give({ cardId, finish: 'dubbel' }));
   }
@@ -490,6 +490,7 @@ describe('Weekend Trader', () => {
     expect(Array.from(kinds)).toEqual(['value']);   // one kind of ask now: slabs worth 150.000 together (Gandalf, 9 Dec)
     expect(prizes.size).toBeGreaterThan(10);
     expect(prizes.has('protector')).toBe(true);
+    expect(Array.from(prizes).some((id) => /-alt$/.test(id))).toBe(false);   // Alt Arts come only out of their own booster
   });
   it('checks what the database says he asks (any player can write it): all of it as it should be, or nothing', () => {
     for (let week = 2900; week < 3000; week++) expect(Ruil.clean(Ruil.visit(week).requests)).toEqual(Ruil.visit(week).requests);
