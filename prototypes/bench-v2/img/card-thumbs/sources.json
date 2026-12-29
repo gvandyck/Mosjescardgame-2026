@@ -423,13 +423,13 @@
   "art": "assets/piecie-art/Stookerino.jpeg",
   "sha": "583feb1036b1f93588329230609b35a92a241b15"
  },
+ "piecie-art-straffoe-asbak-webp.webp": {
+  "art": "assets/piecie-art/Straffoe Asbak.webp",
+  "sha": "13d9fa489d64189ba82359146b5e71fce945f706"
+ },
  "piecie-art-straffoe-drieluik-webp.webp": {
   "art": "assets/piecie-art/Straffoe Drieluik.webp",
   "sha": "2ebb3049aac7b7c7a6c3b285a555dce9f546d101"
- },
- "piecie-art-straffoe-jpeg.webp": {
-  "art": "assets/piecie-art/Straffoe.jpeg",
-  "sha": "d540658380001c520e684d96c3dabad83d16bd86"
  },
  "piecie-art-stripje-bennies-jpeg.webp": {
   "art": "assets/piecie-art/Stripje bennies.jpeg",
