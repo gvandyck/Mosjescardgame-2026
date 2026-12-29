@@ -148,3 +148,59 @@ describe('Trade offers count the No.', () => {
     expect((await M.acceptTrade(o.id)).error).toMatch(/off/);
   });
 });
+
+describe('an autograph on a No. 1 is worth 10.000 (Gandalf, 29 Dec 2026)', () => {
+  const sign = (id: string, by = 'player') => Save.changeMe((p: any) => {
+    const s = p.slabs.find((x: any) => x.id === id);
+    s.signedBy = by; s.sign = { x: .5, y: .5, at: 1, name: 'Gandalf' };
+  });
+  const unsign = (id: string) => Save.changeMe((p: any) => { const s = p.slabs.find((x: any) => x.id === id); delete s.signedBy; delete s.sign; });
+  it('No. 1: +10.000 on the Sell price; without the autograph the plain price again', async () => {
+    await own(3);
+    const was = sells('h1');
+    sign('h1');
+    expect(sells('h1')).toBe(was + 10000);
+    unsign('h1');
+    expect(sells('h1')).toBe(was);
+  });
+  it('any foil and also a plain 10, always the same 10.000', async () => {
+    await own(1, 'normal');
+    const was = sells('h1');
+    sign('h1');
+    expect(sells('h1')).toBe(was + 10000);
+  });
+  it('sold to the Market and back on its shelf: the autograph is still counted, so buying it and selling it on never earns', async () => {
+    await own(1);
+    sign('h1');
+    const price = sells('h1'), before = Save.me().coins;
+    await M.quickSell('h1');
+    expect(Save.me().coins - before).toBe(price);
+    const back = W.load().stock.find((x: any) => x.id === 'h1' || x.cert === 1);
+    expect(back.signedBy).toBe('player');
+    expect(Pr.buyFor(W.slabPrice(back))).toBeGreaterThan(price);
+  });
+  it('nothing on a No. 2 or 3, also not once No. 1 broke; and the broken slab itself loses it', async () => {
+    await own(3);
+    sign('h1'); sign('h2'); sign('h3');
+    const base = plain();
+    expect([sells('h2'), sells('h3')]).toEqual([1.25, 1.1].map((x) => Math.round(base * x)));
+    crack('h1');
+    expect(sells('h2')).toBe(Math.round(base * 1.5));
+    expect(sells('h1')).toBe(Pr.sellFor(plain(9.5), 9.5, 'wavey'));
+  });
+  it('a made-up autograph, a Traded Slab and a slab without a number get nothing', () => {
+    const s = { cardId: CARD, grade: 10, finish: 'wavey', topper: { no: 1, of: 1 } }, name = { x: .5, y: .5, at: 1, name: 'Gandalf' };
+    expect(Low.signed({ ...s, signedBy: 'player', sign: name })).toBe(10000);
+    expect(Low.signed({ ...s, signedBy: 'someone', sign: name })).toBe(0);
+    expect(Low.signed({ ...s, signedBy: 'player', sign: {} })).toBe(0);
+    expect(Low.signed({ ...s, signedBy: 'obby', sign: name, ruil: { week: 1, at: 1 } })).toBe(0);
+    expect(Low.signed({ ...s, topper: undefined, signedBy: 'player', sign: name })).toBe(0);
+    expect(Low.signed({ ...s, grade: 9.5, signedBy: 'player', sign: name })).toBe(0);
+  });
+  it('an autograph never pays for itself, and the price is a plain 10.000 on top, not multiplied', () => {
+    expect(CFG.lowNo.signed).toBe(10000);
+    expect(CFG.lowNo.signed).toBeLessThan(ctx.MosjesSinks.sign.prices.silver);
+    const s = { cardId: CARD, grade: 10, finish: 'wavey', topper: { no: 1, of: 1 }, signedBy: 'player', sign: { x: .5, y: .5, at: 1, name: 'Gandalf' } };
+    expect(Low.price(1000, s)).toBe(1500 + 10000);
+  });
+});

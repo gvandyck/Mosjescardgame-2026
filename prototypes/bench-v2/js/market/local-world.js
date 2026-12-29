@@ -38,7 +38,7 @@
   W.price = (cardId, g, finish) => P().live(cardId, g, finish || 'normal', H().get(W.load().heat, cardId) * H().swing(cardId, W.now()), W.trendingNow(cardId));
 
   /* This very slab: also its place among the low numbers (js/market/low-no.js). */
-  W.slabPrice = (s) => Math.round(W.price(s.cardId, +s.grade, s.finish) * global.MosjesLowNo.factor(s));
+  W.slabPrice = (s) => global.MosjesLowNo.price(W.price(s.cardId, +s.grade, s.finish), s);
 
   const J = () => global.MosjesMarketJobs;
   W.friends = () => J().friends();

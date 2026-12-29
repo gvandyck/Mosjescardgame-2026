@@ -46,10 +46,10 @@
   }
 
   function sureView(p) {
-    const s = picked(p), old = global.MosjesAutograph.who(s);
+    const s = picked(p), old = global.MosjesAutograph.who(s), v = global.MosjesLowNo.signed(T().preview(s, st.ink, st.look)), more = v && global.MosjesMarketUI.num(v);
     return '<div class="tr-mid">' + S().slab(T().preview(s, st.ink, st.look), { width: 'var(--tr-big)' }) +
       '<p class="tr-warn">' + (old ? 'This replaces “' + esc(old) + '” for good.' + (s.signedBy === 'obby' ? ' You can not write that one yourself.' : '') + ' The new one' : 'To change it later, you pay again. It') +
-      ' stays when you sell the slab, and the sell price stays the same.</p>' +
+      ' stays when you sell the slab' + (more ? '. This is a No. 1: signed, it is worth ' + more + ' more.' : ', and the sell price stays the same.') + '</p>' +
       '<button class="btn primary big" data-write' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Writing…' : 'Write it in ' + st.ink + ' · ' + cost()) + '</button>' +
       '<button class="btn big" data-back' + (st.busy ? ' disabled' : '') + '>Not now</button></div>';
   }

@@ -101,7 +101,7 @@
         const lim = C().dailySellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
         const l = line(s.cardId, s.grade, s.finish || 'normal');
         return { live, sell: sellSlab(s), maxList: global.MosjesResale.maxList(live), change: change(s.cardId), mark: H().mark(l),
-          line: l.map(([t, v]) => [t, P().sellFor(Math.round(v * global.MosjesLowNo.factor(s)), s.grade, s.finish || 'normal')]), trending: trendingNow(s.cardId),
+          line: l.map(([t, v]) => [t, P().sellFor(global.MosjesLowNo.price(v, s), s.grade, s.finish || 'normal')]), trending: trendingNow(s.cardId),
           quickLeft: lim ? Math.max(0, lim - used) : null };   // sells left today (null = no limit)
       }, {});
     },

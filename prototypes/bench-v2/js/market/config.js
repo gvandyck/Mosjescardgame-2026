@@ -34,7 +34,7 @@
     toppers: { woozy: true, grinna: true, wavey: true, confetti: true, dubbel: true },
     /* A low "No." is worth more (Gandalf, 26 Dec; js/market/low-no.js): × this for the lowest number left of that card and
        foil, the second and the third. When No. 1 breaks, No. 2 takes the first one. */
-    lowNo: { on: true, place: [1.5, 1.25, 1.1] },
+    lowNo: { on: true, place: [1.5, 1.25, 1.1], signed: 10000 },   // signed: an autograph on a No. 1 adds this many coins (Gandalf, 29 Dec)
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
     finish: { normal: 1, holo: 1.8, woozy: 4, grinna: 4, confetti: 5, wavey: 15, dubbel: 30 },   // Wavey 15: placeholder (7 Dec). Dubbel zien 30: half as common as Wavey, twice the factor
     finishMinGrade: { holo: 8, woozy: 8.5, grinna: 8.5, confetti: 8.5, wavey: 9.5, dubbel: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
