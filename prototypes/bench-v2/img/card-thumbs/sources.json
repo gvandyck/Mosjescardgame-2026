@@ -155,9 +155,9 @@
   "art": "assets/mosje-art/gandoe-the-destroyer.jpg",
   "sha": "ecc26ac28ada362b7ca7516579cae3a077ddea89"
  },
- "piecie-art-affoe-drieluik-webp.webp": {
-  "art": "assets/piecie-art/Affoe Drieluik.webp",
-  "sha": "450079f1ba9c32b24cbc21e83fadc2d66144af61"
+ "piecie-art-affoe-blunt-webp.webp": {
+  "art": "assets/piecie-art/Affoe Blunt.webp",
+  "sha": "6b9d94310adddc81a0f0032f84b825bbe6b0e442"
  },
  "piecie-art-autoclicker-jpeg.webp": {
   "art": "assets/piecie-art/Autoclicker.jpeg",
@@ -219,9 +219,9 @@
   "art": "assets/piecie-art/De Belt.webp",
   "sha": "61e872ca2c2f31f1c209f48272eb59cacf6f2ea6"
  },
- "piecie-art-dikke-jonko-drieluik-webp.webp": {
-  "art": "assets/piecie-art/Dikke Jonko Drieluik.webp",
-  "sha": "318e0eb78f92a8496b88d01473ddf61ae9e656a2"
+ "piecie-art-dikke-jonko-blunt-webp.webp": {
+  "art": "assets/piecie-art/Dikke Jonko Blunt.webp",
+  "sha": "f61ece1dae85b811676f2a28a8cd9890448b9ed3"
  },
  "piecie-art-dikke-jonko-jpeg.webp": {
   "art": "assets/piecie-art/Dikke Jonko.jpeg",

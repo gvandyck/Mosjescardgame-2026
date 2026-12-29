@@ -110,7 +110,7 @@ for (const [name, use] of [
     const tile = (uid) => page.locator('#app .tile[data-mos="' + uid + '"] .tart img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
     expect(await tile('b1')).toBe('Gandoe The Destroyer One Second Later.webp');
     expect(await tile('b2')).toBe('gandoe-the-destroyer.jpg');
-    expect(await src('h1')).toBe('Affoe Drieluik.webp');
+    expect(await src('h1')).toBe('Affoe Blunt.webp');
     expect(await src('h2')).toBe('affoe.jpeg');
     await expect(page.locator('#app .handbtn[data-uid="h1"] .altm')).toHaveCount(1);
     await expect(page.locator('#app .handbtn[data-uid="h2"] .altm')).toHaveCount(0);
