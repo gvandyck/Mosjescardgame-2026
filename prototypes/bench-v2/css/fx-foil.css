@@ -8,7 +8,8 @@
 :is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-holo { --s1: var(--foil-2); --s2: var(--foil-2); --s3: var(--foil-1); --s4: var(--foil-1); --edge: 42%; --mid: 56%; --core: 40%; }
 :is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-confetti { --s1: var(--foil-1); --s2: var(--foil-2); --s3: var(--foil-3); --s4: var(--foil-4); --edge: 44%; --mid: 58%; --core: 46%; }
 :is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-wavey { --s1: var(--tease-wavey); --s2: var(--tease-wavey); --s3: var(--tease-gold); --s4: var(--tease-gold); --edge: 42%; --mid: 56%; --core: 56%; }
-:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc):is(.fin-holo, .fin-confetti, .fin-wavey) .art::after {
+.mc.shim.fin-grinna { --s1: white; --s2: white; --s3: var(--foil-1); --s4: var(--foil-1); --edge: 26%; --mid: 38%; --core: 30%; }   /* its dots do the rest */
+:is(:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc):is(.fin-holo, .fin-confetti, .fin-wavey), .mc.shim.fin-grinna) .art::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -50%; width: 200%; pointer-events: none;
   background: linear-gradient(110deg, transparent 32%,
     color-mix(in srgb, var(--s1) var(--edge), transparent) 41%, color-mix(in srgb, var(--s2) var(--mid), transparent) 47%,

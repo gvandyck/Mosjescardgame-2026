@@ -7,7 +7,7 @@
   const D = () => global.MosjesDeck;
   const CARDS = global.MOSJES_DECK.cards;
   /* The quiet line under a name: a Mosje's title; a Piecie's type as its card prints it ("Tool · Pet", js/mosjes-cards.js support; Gandalf, 15 Dec). */
-  const line2 = (c) => (c.kind === 'piecie' ? c.subtype : c.epithet) || '';
+  const line2 = (c) => (c.kind === 'piecie' ? c.subtype + (c.altOf ? ' · Alt Art' : '') : c.epithet) || '';
   const full = (c) => esc(global.MosjesMarketUI.cardName(c.id));   // "Gandoe · The Destroyer": two Mosjes can share a first name (Gandalf, 15 Dec)
   const GROUPS = [['mosje', 'Mosjes'], ['energy', 'Energy'], ['piecie', 'Piecies'], ['snelle', 'Snelle'], ['place', 'Places']];
   let msg = '';   // why the last + did nothing (shown in the panel)
@@ -54,7 +54,7 @@
 
   /* Under a grid card in deck mode: − n / max + */
   function cellCtl(p, c) {
-    const n = D().counts(p)[c.id] || 0, own = (p.copies[c.id] || []).length, lim = D().limit(c), cap = Math.min(lim, own);
+    const n = D().counts(p)[c.id] || 0, own = (p.copies[c.id] || []).length, lim = D().limit(c), cap = Math.min(lim - (D().inFamily(p, c.id) - n), own);
     return '<span class="deck-ctl' + (n ? ' in' : '') + '"><button data-deck-rm="' + esc(c.id) + '" aria-label="Take one ' + full(c) + ' out"' + (n ? '' : ' aria-disabled="true"') + '>−</button>' +
       '<b>' + n + '<small> / ' + cap + '</small></b>' +
       '<button data-deck-add="' + esc(c.id) + '" aria-label="Add one ' + full(c) + '"' + (D().blocked(p, c.id) ? ' aria-disabled="true"' : '') + '>+</button></span>';

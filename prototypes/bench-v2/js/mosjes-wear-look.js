@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
   var M = global.MosjesWearMarks, W = M.W, H = M.H, f1 = M.f1;
-  var FOIL = { holo: 1, confetti: 1, wavey: 1, dubbel: 1 };
+  var FOIL = { holo: 1, woozy: 1, grinna: 1, confetti: 1, wavey: 1, dubbel: 1 };
 
   function flaws(score) { return Math.max(0, Math.min(9, 10 - Math.round((+score || 0) * 2) / 2)); }
   function wearKey(card, sc) { return [card.id, flaws(sc.centering), flaws(sc.corners), flaws(sc.surface), flaws(sc.print)].join('|'); }

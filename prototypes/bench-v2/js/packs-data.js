@@ -11,7 +11,7 @@ globalThis.MOSJES_PACKS = {
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
-    "hintGlow": { "holo": "holo", "confetti": "rainbow", "wavey": "wavey", "dubbel": "dubbel" },
+    "hintGlow": { "holo": "holo", "confetti": "rainbow", "wavey": "wavey", "dubbel": "dubbel", "woozy": "woozy", "grinna": "grinna" },
     "hintGlowNote": "The shake before a flip is only for shiny copies: Holo, Confetti, Wavey, Dubbel zien (Gandalf, 7 Dec). Face-down cards never glow (6 Dec: it ruins the surprise)"
   },
   "rarities": [
@@ -69,6 +69,18 @@ globalThis.MOSJES_PACKS = {
       ]
     },
     {
+      "id": "alt-art",
+      "name": "Alt Art Booster",
+      "price": 500,
+      "look": "alt",
+      "face": "ALT ART",
+      "perk": "1 ALT ART IN EVERY PACK",
+      "mosjesPerPack": 0.4,
+      "extraAltPct": 10,
+      "note": "29 Dec 2026 (Gandalf): 4 normal cards (any card) + 1 Alt Art, always the last card. An \"alt\" slot holds an Alt Art (data/deck.json alts). extraAltPct = the chance that one of the 4 is a second Alt Art, always a foil. woozy / grinna = % chance of those two foils, which only Alt Arts have. The price, the odds and that chance are proposals.",
+      "slots": [{}, {}, {}, {}, { "alt": true, "holo": 25, "woozy": 2, "grinna": 2, "confetti": 1 }]
+    },
+    {
       "id": "free-weekly", "name": "Free Daily Pack", "blurb": "A small free pack, a new one every day", "price": 0, "free": "weekly", "gives": "duure",
       "note": "25 Dec (Gandalf): the daily claim gives 1 of the \"gives\" pack (Duure). The 3-card pack below is only still here for players who have an unopened one.",
       "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%",
@@ -79,3 +91,5 @@ globalThis.MOSJES_PACKS = {
     }
   ]
 };
+/* Alt Arts: the price group of their card. */
+Object.assign(globalThis.MOSJES_PACKS.rarity, {"shadowboxen-alt":"uncommon","bowie-stormey-alt":"uncommon","terras-aad-alt":"uncommon","varkenspootjes-alt":"uncommon","perfect-stepchart-alt":"uncommon","late-night-clicks-alt":"uncommon","ronald-kip-alt":"uncommon","ronnies-kitchen-alt":"uncommon","those-eyelashes-tho-alt":"uncommon","tikker-alt":"common","a-mili-alt":"common","ff-haaltje-nemen-alt":"uncommon","silverstone-alt":"uncommon","perron-alt":"uncommon","dikke-jonko-alt":"common","affoe-alt":"common","straffoe-alt":"common"});

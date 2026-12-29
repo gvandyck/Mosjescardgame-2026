@@ -4,8 +4,8 @@
    The players' Auto button on #packs does not read this: it keeps MosjesAutoRun.rare. */
 (function (G) {
   'use strict';
-  const LIST = ['holo', 'confetti', 'wavey', 'dubbel'];
-  const START = ['confetti', 'wavey', 'dubbel'];
+  const LIST = ['holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
+  const START = ['woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
   const KEY = 'mosjes.bench.autoFoils';
   let picked = read();
 

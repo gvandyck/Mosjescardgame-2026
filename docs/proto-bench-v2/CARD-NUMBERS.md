@@ -179,3 +179,9 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 Every card after #101 moved up one, after #129 up two; the order did not change. So the numbers run #001–#152 with no gaps,
 the same as the 152 cards in "Cards collected". The table above shows the numbers after this change. No number gaps, ever:
 the test checks it.
+
+## Alt Arts (29 Dec 2026)
+A card whose picture was replaced keeps its first picture; the newer picture is a card of its own, #A01 and up. They are one
+line each under `alts` in `prototypes/bench-v2/data/deck.json` (`of`, `no`, `art`, `artPos`): add new ones at the end, never
+renumber. Then run `make-deck-js`, `make-packs-js`, `make-card-values` and `make-card-thumbs`. An Alt Art plays exactly like its
+card, shares its deck limit, and comes only out of the Alt Art Booster.

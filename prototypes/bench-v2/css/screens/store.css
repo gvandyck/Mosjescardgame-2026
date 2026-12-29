@@ -43,24 +43,27 @@
 .store .err { font-size: 13px; text-align: center; }
 .rtag.r-wavey { color: var(--tease-wavey); }
 .rtag.r-dubbel { color: var(--dz-cyan); }
+.rtag.r-woozy { color: #c9b6ff; }
+.rtag.r-grinna { color: #ffe9d6; }
 .store .small { color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
 
-/* The three boosters (Gandalf, 9 Dec 2026): fanned side by side, the middle one on top. The pack carries its own name,
+/* The boosters (Gandalf, 9 Dec 2026; four since 29 Dec): fanned side by side, the middle ones on top. The pack carries its own name,
    so the tile has no title. Tap the pack to choose how many (the price tag, one pack, is part of that button). Nothing else on the shelf. */
-.shop-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4px; min-width: 0; padding: 26px 6px 18px;
+.shop-packs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2px; min-width: 0; padding: 26px 4px 18px;
   border-radius: 26px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); box-shadow: var(--ui-panel-shadow); }
 .booster { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
 .booster .bshow { --rot: 0deg; --tx: 0px; --ty: 0px; --sc: 1; --lift: 0px; display: block; margin-bottom: 14px; position: relative; z-index: 1;
   transform: rotate(var(--rot)) translate(var(--tx), calc(var(--ty) + var(--lift))) scale(var(--sc)); transition: transform .2s ease, filter .2s ease; }
-.booster .bshow .pack { --pw: 84px; }
-.booster:nth-child(1) .bshow { --rot: -6deg; --tx: 8px; --ty: 8px; }
-.booster:nth-child(3) .bshow { --rot: 6deg; --tx: -8px; --ty: 8px; }
-.booster:nth-child(2) .bshow { --ty: -6px; --sc: 1.06; z-index: 3; filter: drop-shadow(0 14px 26px rgba(120,180,255,.28)); }
+.booster .bshow .pack { --pw: 80px; }
+.booster:nth-child(1) .bshow { --rot: -6deg; --tx: 4px; --ty: 8px; }
+.booster:nth-child(2) .bshow { --rot: -2deg; --ty: -2px; z-index: 3; }
+.booster:nth-child(3) .bshow { --rot: 2deg; --ty: -2px; z-index: 3; }
+.booster:nth-child(4) .bshow { --rot: 6deg; --tx: -4px; --ty: 8px; }
 .packbtn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; -webkit-tap-highlight-color: transparent; }
 .packbtn:hover .bshow, .packbtn:focus-visible .bshow { --lift: -10px; filter: drop-shadow(0 0 30px rgba(255,211,110,.4)); }
 .packbtn:active .bshow { --lift: -2px; }
 .packbtn.poor .bshow { opacity: .55; filter: none; }
-.packbtn .tag { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ui-panel-strong);
+.packbtn .tag { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 13px; border-radius: 999px; background: var(--ui-panel-strong);
   font: 800 16px/1 var(--font-head); color: var(--ui-text); }
 .packbtn.poor .tag { color: var(--ui-muted); }
 /* The "how many?" popup of a booster (js/app/buy-pop.js). */
@@ -109,10 +112,9 @@
   .shop-packs { padding: 44px 28px 34px; gap: 0 6px; }
   .booster { gap: 12px; }
   .booster .bshow { margin-bottom: 26px; }
-  .booster .bshow .pack { --pw: 220px; }
-  .booster:nth-child(1) .bshow { --tx: 22px; --ty: 14px; }
-  .booster:nth-child(3) .bshow { --tx: -22px; --ty: 14px; }
-  .booster:nth-child(2) .bshow { --ty: -12px; }
+  .booster .bshow .pack { --pw: 164px; }
+  .booster:nth-child(1) .bshow { --tx: 8px; --ty: 14px; }
+  .booster:nth-child(4) .bshow { --tx: -8px; --ty: 14px; }
   .packbtn .tag { min-height: 52px; padding: 0 24px; font-size: 22px; gap: 9px; }
 }
-@media (min-width: 1500px) { .store { max-width: 1560px; } .booster .bshow .pack { --pw: 250px; } }
+@media (min-width: 1500px) { .store { max-width: 1560px; } .booster .bshow .pack { --pw: 236px; } }

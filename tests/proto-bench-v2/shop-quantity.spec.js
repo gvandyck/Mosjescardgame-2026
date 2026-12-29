@@ -110,7 +110,7 @@ test('Typed numbers are kept between 1 and what you can pay, at most 99', async 
 
 test('The shelf shows only one price per pack; the x5 deal is one tap in the popup', async ({ page }) => {
   const errors = await player(page, 1350);
-  await expect(page.locator('#screen .booster button')).toHaveCount(3);
+  await expect(page.locator('#screen .booster button')).toHaveCount(4);
   await expect(page.locator('#screen .shop-packs')).not.toContainText('save');
   await expect(page.locator('#screen .shop-packs')).not.toContainText('1250');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-shelf-phone.png' });

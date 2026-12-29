@@ -110,8 +110,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page);
       const foil = (f) => page.locator('[data-foil=' + f + ']');
       const picked = () => page.locator('[data-foil][aria-pressed=true]').evaluateAll((l) => l.map((b) => b.dataset.foil));
-      await expect(page.locator('[data-foil]')).toHaveText(['Holo', 'Confetti', 'Wavey', 'Fuzzy']);
-      expect(await picked()).toEqual(['confetti', 'wavey', 'dubbel']);   // as it always was
+      await expect(page.locator('[data-foil]')).toHaveText(['Holo', 'Woozy', 'Grinna', 'Confetti', 'Wavey', 'Fuzzy']);
+      expect(await picked()).toEqual(['woozy', 'grinna', 'confetti', 'wavey', 'dubbel']);   // as it always was, with the two foils of 29 Dec
       await button(page).click();
       await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(10);   // a Holo does not stop it
       await foil('holo').click();   // picked while it runs: the next Holo does
@@ -119,7 +119,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.ao-hit .ao-card').first()).toContainText('Holo');
       await page.screenshot({ path: info.outputPath('foils.png') });
 
-      for (const f of ['holo', 'confetti', 'wavey']) await foil(f).click();
+      for (const f of ['holo', 'woozy', 'grinna', 'confetti', 'wavey']) await foil(f).click();
       expect(await picked()).toEqual(['dubbel']);
       await finish(page, 'wavey');
       await expect(button(page)).toBeEnabled();
@@ -133,7 +133,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(await picked()).toEqual([]);   // none is allowed: it never stops for a foil
       await foil('holo').click();
       await page.reload();
-      await expect(page.locator('[data-foil]')).toHaveCount(4);
+      await expect(page.locator('[data-foil]')).toHaveCount(6);
       expect(await picked()).toEqual(['holo']);
       expect(await page.evaluate(() => window.MosjesAutoRun.rare({ id: 'gym', finish: 'holo' }))).toBe(false);   // the players' Auto button keeps its own stops
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

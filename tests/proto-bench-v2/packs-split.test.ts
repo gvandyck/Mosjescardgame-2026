@@ -11,9 +11,10 @@ const pack = (id: string) => P.packs.find((p: any) => p.id === id);
 const BASIC = ['energy-physical', 'energy-digital', 'energy-creative'];
 
 describe('Three boosters', () => {
-  it('Eclipse, Frosty and Duure, plus the free daily pack', () => {
+  it('Eclipse, Frosty and Duure, the Alt Art Booster (29 Dec), plus the free daily pack', () => {
     expect(P.packs.map((p: any) => [p.id, p.name, p.price, p.look || null])).toEqual([
       ['obby-crew', 'Eclipse Booster', 300, 'eclipse'], ['frosty', 'Frosty Booster', 300, 'frost'], ['duure', 'Duure Booster', 500, 'gold'],
+      ['alt-art', 'Alt Art Booster', 500, 'alt'],
       ['free-weekly', 'Free Daily Pack', 0, null]]);
     expect(pack('duure').bestOf).toBe(2);
     expect(P.booster.flavour).toBeUndefined();

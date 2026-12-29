@@ -8,10 +8,10 @@
   const esc = Shell.esc;
   const Pop = () => global.MosjesPop;
   // Gandalf, 20 Dec (later): "too confusing, let's just keep amount of 10's per foil". Only the 10s, per finish.
-  const FIN = [['normal', 'Common'], ['holo', 'Holo'], ['confetti', 'Confetti'], ['wavey', 'Wavey'], ['dubbel', 'Fuzzy'], ['wavey_ruil', 'Traded Slab']];
+  const FIN = [['normal', 'Common'], ['holo', 'Holo'], ['woozy', 'Woozy'], ['grinna', 'Grinna'], ['confetti', 'Confetti'], ['wavey', 'Wavey'], ['dubbel', 'Fuzzy'], ['wavey_ruil', 'Traded Slab']];
   const num = (n) => Number(n || 0).toLocaleString('nl-NL');
   /* [{ v, name, n }] the 10s of this card per finish; a Traded Slab only when there is one. */
-  const tensOf = (cards, id) => FIN.map(([v, name]) => ({ v, name, n: Pop().of(cards, id, v).tens })).filter((x) => x.v !== 'wavey_ruil' || x.n);
+  const tensOf = (cards, id) => FIN.map(([v, name]) => ({ v, name, n: Pop().of(cards, id, v).tens })).filter((x) => ['wavey_ruil', 'woozy', 'grinna'].indexOf(x.v) < 0 || x.n);
 
   const box = (s) => '<section class="glass report pop-box" data-pop-card="' + esc(s.cardId) + '" data-pop-ver="' + esc(Pop().version(s)) +
     '"><div class="rp-head"><h3>Grade 10s</h3><small>every player’s slabs</small></div><p class="pop-wait">Counting…</p></section>';

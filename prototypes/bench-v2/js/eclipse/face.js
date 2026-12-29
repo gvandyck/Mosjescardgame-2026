@@ -22,8 +22,8 @@
 
   /* The face only (one clipped layer stack). opts.cls: extra classes.
      9 Dec 2026 (PACKS-SPLIT): a booster shows its own name (ECLIPSE, FROSTY, DUURE) over BOOSTER PACK, in its own colours
-     (pk.look: eclipse / frost / gold); no flavour line, no pill. A pack may add pk.perk: one short line on the lower part (Duure: "2× CHANCE OF A 10"). The free daily pack keeps its own face. */
-  const ART = { eclipse: '', frost: '-frost', gold: '-gold' };
+     (pk.look: eclipse / frost / gold / alt); no flavour line, no pill. A pack may add pk.perk: one short line on the lower part (Duure: "2× CHANCE OF A 10"). The free daily pack keeps its own face. */
+  const ART = { eclipse: '', frost: '-frost', gold: '-gold', alt: '-alt' };
   function face(pk, opts) {
     opts = opts || {};
     const look = pk.free ? 'eclipse' : pk.look || 'eclipse', sfx = ART[look] || '';

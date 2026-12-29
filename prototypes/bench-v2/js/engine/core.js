@@ -32,8 +32,16 @@
     E.deck = deck;
     E.defs = {};
     deck.cards.forEach((c) => { E.defs[c.id] = c; });
+    E.faces = {};
+    deck.cards.forEach((c) => { if (c.altOf) E.faces[c.id] = Object.assign({}, c, { id: c.altOf }); });
   };
-  E.def = (instOrId) => E.defs[typeof instOrId === 'string' ? instOrId : instOrId.id];
+  /* An Alt Art (29 Dec 2026) is in a game as its normal card, so every rule and the bot treat them the same: { id: the normal card,
+     alt: the Alt Art's id }. Only what you see differs: E.def(card) then has the Alt Art's picture. */
+  E.faces = {};
+  E.cardOf = (id) => (E.faces[id] ? { id: E.faces[id].id, alt: id } : { id });
+  E.altOn = (from, to) => { if (from.alt) to.alt = from.alt; return to; };   // a card that changes place keeps its picture
+  E.faceId = (inst) => inst.alt || inst.id;   // the card you own and see
+  E.def = (instOrId) => (typeof instOrId === 'string' ? E.defs[instOrId] : (instOrId.alt && E.faces[instOrId.alt]) || E.defs[instOrId.id]);
 
   E.other = (p) => 1 - p;
   E.clone = (s) => JSON.parse(JSON.stringify(s));
@@ -60,7 +68,7 @@
 
   /* Display name: "Jeffrey" for Mosjes, card name otherwise. */
   E.nm = (inst) => E.def(inst).name;
-  E.full = (inst) => { const d = E.def(inst); return d.epithet ? d.name + ', ' + d.epithet : d.name; };
+  E.full = (inst) => { const f = E.def(inst), d = (f.altOf && E.defs[f.altOf]) || f; return d.epithet ? d.name + ', ' + d.epithet : d.name; };
   E.shuffleDeck = (s, p) => { E.shuffle(s, s.players[p].deck); };
 
   /* Log entry: tagged with turn and player so the UI can build a recap of a turn. */

@@ -39,12 +39,14 @@
     pack: (id) => P.packs.find((p) => p.id === id),
     card: (id) => DECK.cards.find((c) => c.id === id),
     /* The cards a pack can give (9 Dec 2026): its "cards" list, else every card. Foil-only cards keep their own rule (roll). */
-    pool: (pk) => (pk && pk.cards ? DECK.cards.filter((c) => pk.cards.indexOf(c.id) >= 0) : DECK.cards.filter((c) => !c.foilOnly)),
+    pool: (pk) => (pk && pk.cards ? DECK.cards.filter((c) => pk.cards.indexOf(c.id) >= 0) : DECK.cards.filter((c) => !c.foilOnly && !c.altOf)),
+    /* The Alt Arts (29 Dec 2026): only an "alt" slot of a pack holds them, and now and then one more slot (pk.extraAltPct). */
+    altPool: (pk) => (pk && pk.slots.some((s) => s.alt) ? DECK.cards.filter((c) => c.altOf) : []),
     art: (path) => (path ? '../../' + path : null),
     /* Every card a pack can give, in card-number order: its pool, and the foil-only cards if it has a shiny slot (roll). */
     cardsIn(pk) {
-      const shiny = pk.slots.some((s) => s.holo || s.confetti);
-      return DECK.cards.filter((c) => (c.foilOnly ? shiny : !pk.cards || pk.cards.indexOf(c.id) >= 0)).sort((a, b) => a.number - b.number);
+      const shiny = pk.slots.some((s) => !s.alt && (s.holo || s.confetti)), alt = pk.slots.some((s) => s.alt);
+      return DECK.cards.filter((c) => (c.altOf ? alt : c.foilOnly ? shiny : !pk.cards || pk.cards.indexOf(c.id) >= 0)).sort((a, b) => a.number - b.number);
     },
 
     /* Local YYYY-MM-DD, and the Monday that starts the week of a date (the free pack resets then). */
@@ -139,7 +141,7 @@
         let lo = 0.2, hi = 5;
         for (let i = 0; i < 40; i++) {
           const k = (lo + hi) / 2, w = pool.map((c) => Store.weight(c.id) * (c.kind === 'mosje' ? k : 1));
-          const mosjes = chances(w, pk.slots.length).reduce((s, p, j) => s + (pool[j].kind === 'mosje' ? p : 0), 0);
+          const mosjes = chances(w, Store.plainSlots(pk)).reduce((s, p, j) => s + (pool[j].kind === 'mosje' ? p : 0), 0);
           if (mosjes < pk.mosjesPerPack) lo = k; else hi = k;
         }
         boosts[pk.id] = lo;
@@ -158,16 +160,25 @@
     chance(packId, id) {
       const pk = Store.pack(packId);
       if (!pk || !Store.card(id)) return 0;
-      if (Store.card(id).foilOnly) return pk.slots.some((s) => s.holo || s.confetti) ? Store.foilShare() : 0;
+      if (Store.card(id).foilOnly) return pk.slots.some((s) => !s.alt && (s.holo || s.confetti)) ? Store.foilShare() : 0;
+      if (Store.card(id).altOf) return Store.altChance(pk, id);
       if (pk.cards && pk.cards.indexOf(id) < 0) return 0;
       const pool = Store.pool(pk), i = pool.findIndex((c) => c.id === id), w = pool.map((c) => Store.packWeight(pk, c));
-      const any = chances(w, pk.slots.length)[i], last = pk.slots[pk.slots.length - 1];
+      const any = chances(w, Store.plainSlots(pk))[i], last = pk.slots[pk.slots.length - 1];
       if (pk.shinyMosjePct === undefined) return any;
       /* Duure: a shiny last card comes from its group (Mosje or not), the other slots as always. */
       const mosje = pool[i].kind === 'mosje', group = w.reduce((s, x, j) => s + ((pool[j].kind === 'mosje') === mosje ? x : 0), 0);
       const shiny = ((last.holo || 0) + (last.confetti || 0) + (last.confetti ? P.waveyPct || 0 : 0)) / 100;
       const before = chances(w, pk.slots.length - 1)[i], part = (mosje ? pk.shinyMosjePct : 100 - pk.shinyMosjePct) / 100;
       return (1 - shiny) * any + shiny * (before + (1 - before) * part * w[i] / group);
+    },
+    /* How many of a pack's slots hold a normal card, on average. */
+    plainSlots: (pk) => pk.slots.filter((s) => !s.alt).length - (pk.extraAltPct || 0) / 100,
+    altChance(pk, id) {
+      const pool = Store.altPool(pk), i = pool.findIndex((c) => c.id === id), n = pk.slots.filter((s) => s.alt).length;
+      if (i < 0) return 0;
+      const w = pool.map((c) => Store.packWeight(pk, c)), x = (pk.extraAltPct || 0) / 100;
+      return (1 - x) * chances(w, n)[i] + x * chances(w, n + 1)[i];
     },
     /* A shiny Mosje from a pack with "shinyMosjeTenPct" (Duure) is a 10 at least that % of the time; 0 = no such rule.
        Not for a Fuzzy or a foil-only card. */
@@ -183,17 +194,20 @@
        Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that version, whatever
        the card (only the last slot has them: BUILD-DECISIONS.md). One roll per slot for the card, one for the version. */
     /* Dubbel zien (Gandalf, 7 Dec) is only for substance cards, and only once they have art (there is nothing to double without). */
-    dubbelCards: () => DECK.cards.filter((c) => c.substance && c.art && !c.foilOnly),
+    dubbelCards: () => DECK.cards.filter((c) => c.substance && c.art && !c.foilOnly && !c.altOf),
     /* opts.noDubbel: a trader's booster (js/market/npcs.js). Only a player's own pack gives a Dubbel zien, or follows the
        Duure rule for shiny Mosjes (data/packs.json shinyMosjePct). */
     roll(packId, opts) {
-      const pk = Store.pack(packId), taken = {}, pool = Store.pool(pk);
+      const pk = Store.pack(packId), taken = {}, normal = Store.pool(pk), alts = Store.altPool(pk);
+      /* The surprise of the Alt Art Booster (Gandalf, 29 Dec 2026: "some randomizer"): one of the normal slots is an extra Alt Art, always a foil. */
+      const plain = pk.slots.filter((s) => !s.alt).length, extra = pk.extraAltPct && Store.rng() * 100 < pk.extraAltPct ? Math.floor(Store.rng() * plain) : -1;
       const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length * Store.foilShare();
-      const cards = pk.slots.map((slot) => {
+      const cards = pk.slots.map((own, at) => {
+        const slot = at === extra ? pk.slots.find((s) => s.alt) : own, pool = slot.alt ? alts : normal;
         const shiny = !!(slot.holo || slot.confetti);
         let r = Store.rng(), c = null;
         /* Foil-only cards (data/packs.json foilOnly): the top of the shiny slot's card roll. */
-        if (shiny && share) {
+        if (shiny && share && !slot.alt) {
           if (r >= 1 - share) c = rare[Math.min(rare.length - 1, Math.floor((r - (1 - share)) / share * rare.length))];
           else r /= 1 - share;
         }
@@ -203,13 +217,15 @@
           const N = P.foilOnly.oneIn, f = Store.rng() * Store.foilShare();   // which version: each by its own 1 in N
           finish = f < 1 / N.wavey ? 'wavey' : f < 1 / N.wavey + 1 / N.confetti ? 'confetti' : 'holo';
         } else if (shiny) {
-          const f = Store.rng() * 100;
-          // One version per card, the rarest first: Dubbel zien (P.dubbelPct), Wavey (P.waveyPct), Confetti, Holo.
+          const all = (P.waveyPct || 0) + (slot.confetti || 0) + (slot.grinna || 0) + (slot.woozy || 0) + (slot.holo || 0);
+          const f = Store.rng() * (at === extra ? all : 100);   // the extra Alt Art: only the foil part of the roll
+          // One version per card, the rarest first: Dubbel zien (P.dubbelPct), Wavey (P.waveyPct), Confetti, Grinna and Woozy (Alt Arts only), Holo.
           // A Dubbel zien hit swaps this slot's card for a random substance card: one roll per pack, since only this slot has versions.
-          const subs = slot.confetti && !(opts && opts.noDubbel) ? Store.dubbelCards().filter((x) => !taken[x.id] && pool.indexOf(x) >= 0) : [];
+          // An Alt Art is never a Dubbel zien (it would beat The Protector's price); it has Woozy and Grinna instead.
+          const subs = slot.confetti && !slot.alt && !(opts && opts.noDubbel) ? pool.filter((x) => x.substance && x.art && !x.foilOnly && !taken[x.id]) : [];
           const z = subs.length ? P.dubbelPct || 0 : 0;
-          const v = z + (slot.confetti ? P.waveyPct || 0 : 0), c1 = v + (slot.confetti || 0);
-          finish = f < z ? 'dubbel' : f < v ? 'wavey' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
+          const v = z + (slot.confetti ? P.waveyPct || 0 : 0), c1 = v + (slot.confetti || 0), g = c1 + (slot.grinna || 0), w = g + (slot.woozy || 0);
+          finish = f < z ? 'dubbel' : f < v ? 'wavey' : f < c1 ? 'confetti' : f < g ? 'grinna' : f < w ? 'woozy' : f < w + (slot.holo || 0) ? 'holo' : 'normal';
           if (finish === 'dubbel') c = subs[Math.floor(f / z * subs.length)];
           else if (finish !== 'normal' && pk.shinyMosjePct !== undefined && !(opts && opts.noDubbel)) {
             // Duure (Gandalf, 15 Dec 2026): a shiny card is a Mosje this often; the same card roll then picks inside that group.
@@ -222,7 +238,9 @@
       });
       // Easiest to pull first, so the best comes last; the shiny copy (Holo, Confetti, Wavey, Dubbel zien) is always last.
       const top = (c) => global.MosjesCopies.rank(c.id, c.finish);
-      return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
+      // An Alt Art comes after every normal card.
+      const alt = (c) => (Store.card(c.id).altOf ? 1 : 0);
+      return cards.map((c, i) => ({ c, i })).sort((a, b) => alt(a.c) - alt(b.c) || top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
         a.i - b.i).map((x) => x.c);
     },
     /* Open one of your packs: it is removed, its cards go into your collection (saved right away). A full save: nothing. */
@@ -256,7 +274,7 @@
   };
 
   /* ---------- The Store screen ---------- */
-  const BOOSTERS = P.packs.filter((p) => !p.free);   // Eclipse, Frosty, Duure (9 Dec 2026)
+  const BOOSTERS = P.packs.filter((p) => !p.free);   // Eclipse, Frosty, Duure (9 Dec 2026), Alt Art (29 Dec)
   /* One pack tile (Gandalf, 9 Dec 2026): just the pack, no title (the pack has its own name). Tapping the pack asks how many (js/app/buy-pop.js, the x5 deal is
      in there too: Gandalf, 14 Dec, "keep the pack UI clean"); its price tag is part of that button. The "Cards in this pack" list is hidden on purpose for now: Gandalf
      wants to hear whether players like being surprised (the old list is in git history, commit before this one). */

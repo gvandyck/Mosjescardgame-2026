@@ -10,7 +10,7 @@
     const cards = [];
     Object.keys(list.cards).forEach((id) => {
       const fin = (list.finishes && list.finishes[id]) || [];   // your own deck: which copies are foil (deck-finishes.js)
-      for (let i = 0; i < list.cards[id]; i++) cards.push(Object.assign({ uid: 'p' + p + '-' + cards.length, id }, fin[i] && fin[i] !== 'normal' ? { finish: fin[i] } : {}));
+      for (let i = 0; i < list.cards[id]; i++) cards.push(Object.assign({ uid: 'p' + p + '-' + cards.length }, E.cardOf(id), fin[i] && fin[i] !== 'normal' ? { finish: fin[i] } : {}));
     });
     return cards;
   }
@@ -89,7 +89,7 @@
     /* Lasting Piecies (Shhh, popo komt!) end "at the end of your next turn" and go to their owner's discard pile. */
     s.lasting = (s.lasting || []).filter((l) => {
       if (l.until > s.turn) return true;
-      s.players[l.owner].discard.push({ uid: l.uid, id: l.id });
+      s.players[l.owner].discard.push(E.altOn(l, { uid: l.uid, id: l.id }));
       E.log(s, E.nm(l) + ' ends.', { p: l.owner });
       return false;
     });
@@ -112,7 +112,7 @@
 
   /* Put a Mosje card into play. boosts: [[label, n]] for this turn. shieldOn / chillOn: the turn a protection works.
      lock: { name, turn } = can't use that attack on that turn. nextBoost: { turn, n } (Scroll Gokken). */
-  E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, finish: inst.finish, damage: 0, energy: [], tools: [], subs: [], boosts: [], movedUp: false, cantRetreatOn: -1,
+  E.toPlay = (inst) => E.altOn(inst, { uid: inst.uid, id: inst.id, finish: inst.finish, damage: 0, energy: [], tools: [], subs: [], boosts: [], movedUp: false, cantRetreatOn: -1,
     shieldOn: -1, chillOn: -1, chillN: 0, lock: null, nextBoost: null, abilityOn: -1,
     hyperOn: -1, extraAttack: false, crashOn: -1, tiredOn: -1, endDamage: 0, endFrom: '' });
 

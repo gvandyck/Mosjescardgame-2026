@@ -23,7 +23,7 @@
     const group = (id) => (P.rarities.find((r) => r.id === P.rarity[id]) || {}).name || '–';   // the price group
     return global.MOSJES_DECK.cards.slice().sort((a, b) => a.number - b.number).map((c) => ({
       id: c.id,
-      no: '#' + String(c.number).padStart(3, '0'),
+      no: '#' + (c.no || String(c.number).padStart(3, '0')),
       name: c.name, epithet: c.epithet || '',
       kind: KIND[c.kind] || c.kind,
       type: c.kind === 'mosje' ? c.type : '',

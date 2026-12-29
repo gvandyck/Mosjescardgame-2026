@@ -14,7 +14,7 @@ const MIME = { '.png': 'image/png', '.webp': 'image/webp' };
 const thumbName = (art) => art.replace(/^assets\//, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.webp';
 
 (async () => {
-  const cards = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/deck.json'), 'utf8')).cards;
+  const cards = require('./with-alts.cjs')(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/deck.json'), 'utf8'))).cards;
   const arts = [...new Set(cards.map((c) => c.art).filter(Boolean))].sort();
   const before = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')) : {}, now = {};
   fs.mkdirSync(DIR, { recursive: true });

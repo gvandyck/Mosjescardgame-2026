@@ -52,12 +52,12 @@
       /* The cards are drawn once per roll, so a retry after a failed jackpot gives the same card. */
       const cards = () => global.MOSJES_DECK.cards;
       if (roll.prize.kind === 'card' && !roll.card) {
-        const pool = global.MOSJES_DECK.cards.filter((c) => !c.foilOnly);
+        const pool = global.MOSJES_DECK.cards.filter((c) => !c.foilOnly && !c.altOf);
         roll.card = R.holoCard(W.rng, pool, global.MosjesStore && global.MosjesStore.weight);
       }
       const inner = roll.prize.kind === 'bonus' ? roll.inner.prize : null;
       if (inner && inner.kind === 'card' && !roll.inner.card) {
-        const pool = inner.pool === 'dubbel' ? global.MosjesStore.dubbelCards() : cards().filter((c) => c.kind === 'mosje' && !c.foilOnly);
+        const pool = inner.pool === 'dubbel' ? global.MosjesStore.dubbelCards() : cards().filter((c) => c.kind === 'mosje' && !c.foilOnly && !c.altOf);
         roll.inner.card = (R.pickCard(W.rng, pool) || {}).id;
       }
       let wheel = null;

@@ -45,9 +45,9 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(127);   // + Affoe (20 Dec)   // + Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
-    deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
-    deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
+    expect(deck.cards.filter((c: any) => c.number > 25 && !c.altOf)).toHaveLength(127);   // + Affoe (20 Dec)   // + Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
+    deck.cards.forEach((c: any) => expect(packs.rarity[c.altOf || c.id], c.id).toBeTruthy());
+    deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.altOf || c.id], c.id).toBeTruthy());
   });
   it('the two starter decks follow the deck rules (6 Mosjes, 13 Energy, 7 Piecies, 2 Snelle, 2 Places)', () => {
     deck.decks.filter((d: any) => d.starter).forEach((d: any) => {

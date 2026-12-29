@@ -5,7 +5,7 @@
   'use strict';
   const esc = Shell.esc;
   const TYPES = ['Physical', 'Digital', 'Creative', 'Special'];
-  const FOIL = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const FOIL = { holo: 'Holo', woozy: 'Woozy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const typeOf = (c) => c.type || 'Special';
   const pip = (t) => global.MosjesCards.pip(t[0]);   // P, D, C or S
 

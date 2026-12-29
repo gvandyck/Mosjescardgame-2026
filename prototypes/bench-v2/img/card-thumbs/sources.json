@@ -135,6 +135,10 @@
   "art": "assets/mosje-art/gandoe-the-destroyer.jpg",
   "sha": "ecc26ac28ada362b7ca7516579cae3a077ddea89"
  },
+ "piecie-art-a-mili-jpeg.webp": {
+  "art": "assets/piecie-art/A Mili.jpeg",
+  "sha": "dc0e895bcbe8512f529ebf0ed2ba4217efa207a6"
+ },
  "piecie-art-affoe-drieluik-webp.webp": {
   "art": "assets/piecie-art/Affoe Drieluik.webp",
   "sha": "450079f1ba9c32b24cbc21e83fadc2d66144af61"
@@ -191,6 +195,10 @@
   "art": "assets/piecie-art/Dikke Jonko Drieluik.webp",
   "sha": "318e0eb78f92a8496b88d01473ddf61ae9e656a2"
  },
+ "piecie-art-dikke-jonko-jpeg.webp": {
+  "art": "assets/piecie-art/Dikke Jonko.jpeg",
+  "sha": "f091041d6260e4fd84a8f36bc7b5539766948b13"
+ },
  "piecie-art-dikke-taks-jpeg.webp": {
   "art": "assets/piecie-art/Dikke Taks.jpeg",
   "sha": "6bdbfd8a55acd73e0af6d8bd5b4c9c077880f807"
@@ -210,6 +218,10 @@
  "piecie-art-eendjes-voeren-jpeg.webp": {
   "art": "assets/piecie-art/Eendjes voeren.jpeg",
   "sha": "77964fb209f940e0ffd17234b0d90cf1e303c544"
+ },
+ "piecie-art-ff-haaltje-nemen-jpeg.webp": {
+  "art": "assets/piecie-art/FF Haaltje Nemen.jpeg",
+  "sha": "9a792aa66c8077e91350190c37817d48738de335"
  },
  "piecie-art-ff-haaltje-nemen-lips-webp.webp": {
   "art": "assets/piecie-art/Ff Haaltje Nemen Lips.webp",
@@ -279,6 +291,10 @@
   "art": "assets/piecie-art/Late Night clicks Pixie.webp",
   "sha": "825b7ab48591ce40f9532541163bf157d9a81105"
  },
+ "piecie-art-late-night-clicks-jpeg.webp": {
+  "art": "assets/piecie-art/Late Night clicks.jpeg",
+  "sha": "4eb7abc4580775043d6722083da4eaa0c122ad7a"
+ },
  "piecie-art-magicprompt-jpeg.webp": {
   "art": "assets/piecie-art/MagicPrompt.jpeg",
   "sha": "bfcad58c964c66eee2c9c45c737dd4f4c4249ba4"
@@ -307,6 +323,14 @@
   "art": "assets/piecie-art/Perfect stepchart Goud.webp",
   "sha": "a83986dc3c2af17550e52c4313a7ad94f0a120e3"
  },
+ "piecie-art-perfect-stepchart-jpeg.webp": {
+  "art": "assets/piecie-art/Perfect stepchart.jpeg",
+  "sha": "70055a73802d7d9f0a5ee3e0cba90d375af65142"
+ },
+ "piecie-art-piecie-animal-bowie-jpg.webp": {
+  "art": "assets/piecie-art/Piecie Animal Bowie.jpg",
+  "sha": "b2957f65048c9c76d778ce24a2ad9780d509fe66"
+ },
  "piecie-art-piecie-animal-tony-jpg.webp": {
   "art": "assets/piecie-art/Piecie Animal Tony.jpg",
   "sha": "39809ea84362686918d25f01c9421282913635a7"
@@ -331,6 +355,10 @@
   "art": "assets/piecie-art/Ronald Kip Goud.webp",
   "sha": "d62a134db8f233d054d77513053f7844419a42e9"
  },
+ "piecie-art-ronald-kip-jpeg.webp": {
+  "art": "assets/piecie-art/Ronald Kip.jpeg",
+  "sha": "5b291da9e4c6f8856f39e5b3b9bfa480acbf9dfd"
+ },
  "piecie-art-rugbybal-jpeg.webp": {
   "art": "assets/piecie-art/Rugbybal.jpeg",
   "sha": "cb9adf92a2bb97e1541bbf92a38a38ca34e5f040"
@@ -342,6 +370,10 @@
  "piecie-art-shadowboxen-shadow-webp.webp": {
   "art": "assets/piecie-art/Shadowboxen Shadow.webp",
   "sha": "437e0d7c1515be8d2b65e28b004170836b0eb4aa"
+ },
+ "piecie-art-shadowboxen-jpeg.webp": {
+  "art": "assets/piecie-art/Shadowboxen.jpeg",
+  "sha": "8265bed3fd8deb677212043199f64bfe892141de"
  },
  "piecie-art-shhh-popo-komt-png.webp": {
   "art": "assets/piecie-art/Shhh popo komt.png",
@@ -358,6 +390,10 @@
  "piecie-art-straffoe-drieluik-webp.webp": {
   "art": "assets/piecie-art/Straffoe Drieluik.webp",
   "sha": "2ebb3049aac7b7c7a6c3b285a555dce9f546d101"
+ },
+ "piecie-art-straffoe-jpeg.webp": {
+  "art": "assets/piecie-art/Straffoe.jpeg",
+  "sha": "d540658380001c520e684d96c3dabad83d16bd86"
  },
  "piecie-art-stripje-bennies-jpeg.webp": {
   "art": "assets/piecie-art/Stripje bennies.jpeg",
@@ -386,6 +422,10 @@
  "piecie-art-tikker-tafel-webp.webp": {
   "art": "assets/piecie-art/Tikker Tafel.webp",
   "sha": "d5754ff661e7baa1ba549c6cf251927b6347b694"
+ },
+ "piecie-art-tikker-jpeg.webp": {
+  "art": "assets/piecie-art/Tikker.jpeg",
+  "sha": "c3fb81388bfb5e0f665ec1819a5e6bf25a05a80c"
  },
  "piecie-art-toploader-jpeg.webp": {
   "art": "assets/piecie-art/Toploader.jpeg",
@@ -443,6 +483,10 @@
   "art": "assets/piecie-art/pot-of-weed.jpeg",
   "sha": "29c2be0c53f831385691ba5fbde28f7292f679c5"
  },
+ "piecie-art-varkenspootjes-jpeg.webp": {
+  "art": "assets/piecie-art/varkenspootjes.jpeg",
+  "sha": "eb4e912aa40621297e1cbca54c515fdae6808f2a"
+ },
  "place-art-circuit-zandvoort-jpeg.webp": {
   "art": "assets/place-art/Circuit Zandvoort.jpeg",
   "sha": "846f74a7ac35fc43d0d71700d8f862e0d3734a2e"
@@ -487,6 +531,10 @@
   "art": "assets/place-art/Perron Club.webp",
   "sha": "5f570ea812a9ae6f586ff77e5b395307b664534a"
  },
+ "place-art-perron-jpeg.webp": {
+  "art": "assets/place-art/Perron.jpeg",
+  "sha": "e6d142d0d7470440ba5b806d7655078f2c22ba8d"
+ },
  "place-art-place-tesla-jpeg.webp": {
   "art": "assets/place-art/Place Tesla.jpeg",
   "sha": "d235b1d1505a1f434d8fb092c20af7ad9484de95"
@@ -511,6 +559,10 @@
   "art": "assets/place-art/Ronnies Kitchen Chef.webp",
   "sha": "5409679082bc96acedc75955cd3cc492d215d6f2"
  },
+ "place-art-ronnies-kitchen-jpeg.webp": {
+  "art": "assets/place-art/Ronnies Kitchen.jpeg",
+  "sha": "32555a113c372b3a39893f4bbb18bf8bcf5fcec3"
+ },
  "place-art-rugby-training-jpeg.webp": {
   "art": "assets/place-art/Rugby Training.jpeg",
   "sha": "37d381c1dd7874dae8ec0e52792015ef731b9e4c"
@@ -519,9 +571,17 @@
   "art": "assets/place-art/Silverstone arcade.jpeg",
   "sha": "b7611c3ce5776c12729342248f7e305eb8cae1b6"
  },
+ "place-art-silverstone-jpeg.webp": {
+  "art": "assets/place-art/Silverstone.jpeg",
+  "sha": "8de0c66296ae84ee024aa9deabe1217d29c2c6f6"
+ },
  "place-art-terras-aad-woonkamer-webp.webp": {
   "art": "assets/place-art/Terras Aad Woonkamer.webp",
   "sha": "7ffb7c3005ea6237b7c3c1a02bc5da09505a46f3"
+ },
+ "place-art-terras-aad-jpeg.webp": {
+  "art": "assets/place-art/Terras Aad.jpeg",
+  "sha": "ac65516796fc9700b3eea4469512b50394e316cf"
  },
  "place-art-youris-woonkamer-jpeg.webp": {
   "art": "assets/place-art/Youris Woonkamer.jpeg",
@@ -603,8 +663,16 @@
   "art": "assets/snelle-art/Those Eyelashes Tho eye.jpeg",
   "sha": "b3ea4ddeba0b0f43531a6249a4314c32d38ac99c"
  },
+ "snelle-art-those-eyelashes-tho-jpeg.webp": {
+  "art": "assets/snelle-art/Those Eyelashes Tho.jpeg",
+  "sha": "944f3f5c57b26dd349c8b78304260b0c72fb9dc8"
+ },
  "snelle-art-thuiszorg-jpeg.webp": {
   "art": "assets/snelle-art/Thuiszorg.jpeg",
   "sha": "9590a6ee1fecf7ab875fab3f893ccfa04a5e6824"
+ },
+ "snelle-art-affoe-jpeg.webp": {
+  "art": "assets/snelle-art/affoe.jpeg",
+  "sha": "06efbdbbacb2a502f7a2a08941ad8a3508b7e901"
  }
 }

@@ -31,13 +31,13 @@
     supply: { on: true, normal: [[5, 1.3], [20, 1], [0, 0.8]], foil: [[1, 1.5], [3, 1.2], [0, 1]] },
     /* Top versions (7 Dec): the computer never makes a 10 in these (a deal, Trade offer or test bot gives a 9.5 instead).
        This is NOT the list of what gets a "No.": every 10 does (js/market/toppers.js). */
-    toppers: { wavey: true, confetti: true, dubbel: true },
+    toppers: { woozy: true, grinna: true, wavey: true, confetti: true, dubbel: true },
     /* A low "No." is worth more (Gandalf, 26 Dec; js/market/low-no.js): × this for the lowest number left of that card and
        foil, the second and the third. When No. 1 breaks, No. 2 takes the first one. */
     lowNo: { on: true, place: [1.5, 1.25, 1.1] },
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
-    finish: { normal: 1, holo: 1.8, confetti: 5, wavey: 15, dubbel: 30 },   // Wavey 15: placeholder (7 Dec). Dubbel zien 30: half as common as Wavey, twice the factor
-    finishMinGrade: { holo: 8, confetti: 8.5, wavey: 9.5, dubbel: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
+    finish: { normal: 1, holo: 1.8, woozy: 4, grinna: 4, confetti: 5, wavey: 15, dubbel: 30 },   // Wavey 15: placeholder (7 Dec). Dubbel zien 30: half as common as Wavey, twice the factor
+    finishMinGrade: { holo: 8, woozy: 8.5, grinna: 8.5, confetti: 8.5, wavey: 9.5, dubbel: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
     grailBonus: 2,                           // a Confetti 10: extra ×2
     trendingBonus: 1.5,
 
@@ -109,7 +109,7 @@
     /* Grading fee (Gandalf, 6 Dec, second call): a small step by rarity, the same for every finish
        (the first try, 200/500/1300 × 1.5 Holo × 3 Confetti, was far too expensive). prices.js gradingFee(). */
     gradingFee: { common: 50, uncommon: 100, rare: 200 },
-    gradingFinish: { normal: 1, holo: 1, confetti: 1, wavey: 1, dubbel: 1 },
+    gradingFinish: { normal: 1, holo: 1, woozy: 1, grinna: 1, confetti: 1, wavey: 1, dubbel: 1 },
     /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"; 7 Dec: half that): a sent card comes back after `hours`;
        Express: after `expressHours`, for `expressFee` × the fee. At most `slots` cards at the grader at once. js/app/slabs.js. */
     gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, fastMinutes: 0, slots: 3 },   // fastMinutes 0 = Instant (Gandalf, 22 Dec: "the fast tickets but 0min")

@@ -28,7 +28,9 @@ const PICKED = {
   'perron': 'Perron Club.webp',
   'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
 };
-const IDS = Object.keys(PICKED);
+/* Since 29 Dec 2026 a picture that took an older one's place is on the Alt Art of its card. */
+const ALT = ['ff-haaltje-nemen', 'a-mili', 'terras-aad', 'shadowboxen', 'bowie-stormey', 'dikke-jonko', 'affoe', 'tikker', 'straffoe', 'varkenspootjes', 'ronald-kip', 'late-night-clicks', 'perfect-stepchart', 'perron', 'ronnies-kitchen'];
+const IDS = Object.keys(PICKED), inGame = (id) => (ALT.includes(id) ? { id, alt: id + '-alt' } : { id });
 
 /* The picture with this file name is inside loc and has loaded. */
 const shows = (loc, file) => expect.poll(() => loc.evaluate((el, file) =>
@@ -58,10 +60,10 @@ for (const [name, use] of [
       const s = UI.st.g, me = s.players[0], opp = s.players[1];
       me.active = E.toPlay({ uid: 'act', id: 'flightsim-coert' }); me.bench = [];
       opp.active = E.toPlay({ uid: 'opp', id: 'jeffrey-strongman' }); opp.hand = [];
-      me.hand = ids.map((id) => ({ uid: 'h-' + id, id }));
-      s.place = { uid: 'pl', id: 'ronnies-kitchen', owner: 0 };
+      me.hand = ids.map((c) => ({ uid: 'h-' + c.id, ...c }));
+      s.place = { uid: 'pl', id: 'ronnies-kitchen', alt: 'ronnies-kitchen-alt', owner: 0 };
       UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
-    }, IDS);
+    }, IDS.map(inGame));
     for (let i = 0; i < 40 && await page.locator('#popup .popup').count(); i++) {
       await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {});
       await page.waitForTimeout(30);
@@ -71,7 +73,7 @@ for (const [name, use] of [
     await shot('board');
     for (const id of IDS) {
       // One card in hand: in a full hand the cards overlap and the click lands on the neighbour.
-      await page.evaluate((id) => { const UI = window.UI; UI.st.g.players[0].hand = [{ uid: 'h-' + id, id }]; UI.render(); }, id);
+      await page.evaluate((c) => { const UI = window.UI; UI.st.g.players[0].hand = [{ uid: 'h-' + c.id, ...c }]; UI.render(); }, inGame(id));
       await page.locator('#app .handbtn[data-uid="h-' + id + '"]').click();
       await shows(page.locator('#layer .panel').first(), PICKED[id]);
       await shot(id);

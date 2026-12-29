@@ -51,9 +51,9 @@
   const sub = (d) => (d.substance ? ' · Substance' : '');   // a Piecie has it in its subtype
   const kindLine = (d) => d.kind === 'mosje' ? (d.type || '') + ' Mosje' : d.kind === 'piecie' ? 'Piecie' + (d.subtype ? ' · ' + d.subtype : '')
     : d.kind === 'snelle' ? 'Snelle' + sub(d) : d.kind === 'place' ? 'Place' : basic(d) ? 'Energy' : 'Special Energy' + sub(d);
-  const no = (d) => '#' + String(d.number || 0).padStart(3, '0');
+  const no = (d) => '#' + (d.no || String(d.number || 0).padStart(3, '0'));
   /* What search looks through: name, epithet, effect text, subtype, number. */
-  const words = (d) => [d.name, d.epithet, txt(d), d.subtype, kindLine(d), no(d), String(d.number || ''),
+  const words = (d) => [d.name, d.epithet, txt(d), d.subtype, kindLine(d), no(d), d.no || String(d.number || ''),
     d.ability && (d.ability.text || d.ability), (d.attacks || []).map((a) => (a.name || '') + ' ' + (a.text || '')).join(' ')].filter(Boolean).join(' ').toLowerCase();
 
   global.MosjesMarketKinds = { KINDS, SUBS, TOOLS, friends, allFriends, isSet, kindLine, no, words, isTool };

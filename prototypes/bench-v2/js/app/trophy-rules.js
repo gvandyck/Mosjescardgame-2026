@@ -9,14 +9,14 @@
   'use strict';
   const C = () => g.MosjesSinks.flex.trophies;
   const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
-  const cards = () => (g.MOSJES_DECK && g.MOSJES_DECK.cards) || [];
+  const cards = () => ((g.MOSJES_DECK && g.MOSJES_DECK.cards) || []).filter((c) => !c.altOf);   // without the Alt Arts (29 Dec 2026): nobody loses a trophy they have
   const NUMBERS = {
     packs: (p) => g.MosjesPacksOpened.of(p),
     wins: (p) => ((p.stats && p.stats.wins) || 0) + ((p.stats && p.stats.auto && p.stats.auto.wins) || 0),
     graded: (p) => g.MosjesTrophyCount.graded(p),
     tycoon: (p) => (p.stats && p.stats.salesCoins) || 0
   };
-  const SHINE = [() => true, (f) => f !== 'normal', (f) => f === 'confetti' || f === 'wavey' || f === 'dubbel', (f) => f === 'wavey' || f === 'dubbel'];
+  const SHINE = [() => true, (f) => f !== 'normal', (f) => f !== 'normal' && f !== 'holo', (f) => f === 'wavey' || f === 'dubbel'];
   const TOP = { holo: 1, confetti: 2, wavey: 3 };
 
   /* The highest tier a trophy has: 4 (Platina) for a set, 3 (Goud) for the rest. */

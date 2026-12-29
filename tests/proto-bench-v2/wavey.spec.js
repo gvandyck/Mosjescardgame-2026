@@ -124,7 +124,7 @@ test('a forced Wavey pull: last, no glow face down, its own finish and tag, save
   expect(copies[0]).toBeGreaterThanOrEqual(9.5);
   await page.goto(URL + '#store');
   await page.reload();
-  await expect(page.locator('#screen .booster')).toHaveCount(3);
+  await expect(page.locator('#screen .booster')).toHaveCount(4);
   expect(await page.locator('#screen').textContent()).not.toContain('Wavey');
   expect(errors).toEqual([]);
 });

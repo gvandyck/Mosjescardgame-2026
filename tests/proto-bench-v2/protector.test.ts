@@ -75,8 +75,8 @@ describe('pulling the new card', () => {
   });
   it('ranks each of its foils above every Wavey and Dubbel zien, in the reveal and in the Collection sort', () => {
     const C = ctx.MosjesCopies;
-    expect(['normal', 'holo', 'confetti', 'wavey', 'dubbel'].map((f) => C.rank('gym', f))).toEqual([0, 1, 2, 3, 4]);
-    expect(['holo', 'confetti', 'wavey'].map((f) => C.rank(NEW, f))).toEqual([5, 6, 7]);
+    expect(['normal', 'holo', 'confetti', 'wavey', 'dubbel'].map((f) => C.rank('gym', f))).toEqual([0, 1, 4, 5, 6]);
+    expect(['holo', 'confetti', 'wavey'].map((f) => C.rank(NEW, f))).toEqual([7, 10, 11]);
     const p = { collection: { gym: 1, [NEW]: 1 }, copies: { gym: [copy('g', 'wavey')], [NEW]: [copy('n', 'holo')] } };
     const cards = ['gym', NEW].map((id) => ctx.MOSJES_DECK.cards.find((c: any) => c.id === id));
     expect(Array.from(ctx.MosjesCollSort.order(cards, p, 'rarity'), (c: any) => c.id)).toEqual([NEW, 'gym']);
@@ -99,7 +99,7 @@ describe('what the new card is worth', () => {
   it('beats every ordinary card in any version at the same grade, even one with the only copy', () => {
     ctx.MosjesSupply.source = () => ({ [NEW + '|holo']: 99, [NEW + '|confetti']: 99, [NEW + '|wavey']: 99 });   // ordinary cards at their dearest, this one at its cheapest
     for (let g = 1; g <= 10; g += 0.5) {
-      const dearest = Math.max(...others.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].concat(c.substance ? ['dubbel'] : []).map((f) => P.live(c.id, g, f, 1, false))));
+      const dearest = Math.max(...others.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].concat(c.altOf ? ['woozy', 'grinna'] : c.substance ? ['dubbel'] : []).map((f) => P.live(c.id, g, f, 1, false))));
       for (const f of ['holo', 'confetti', 'wavey']) expect(P.live(NEW, g, f, 1, false), f + ' ' + g).toBeGreaterThan(dearest);
     }
     ctx.MosjesSupply.source = null;

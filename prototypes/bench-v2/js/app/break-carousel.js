@@ -8,7 +8,7 @@
   'use strict';
   const EVERY = 3000;
   /* Gandalf, 20 Dec: "make them wavey/confetti etc, random! more fun": every card a random shiny finish, new on every visit. */
-  const FINISHES = ['holo', 'confetti', 'wavey', 'dubbel'];
+  const FINISHES = ['holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
   const finish = () => FINISHES[Math.floor(Math.random() * FINISHES.length)];
 
   /* 20 Dec, later: "i want all!": every card of the game, #1 to the last. */

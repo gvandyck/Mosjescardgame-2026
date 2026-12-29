@@ -156,7 +156,24 @@
     "obby-1":                  {strength: 22, weight: 704, p6: 130, p10: 1980},
     "obby-2":                  {strength: 22, weight: 704, p6: 130, p10: 1980},
     "minimap":                 {strength: 11, weight: 1298, p6: 30, p10: 430},
-    "blaze-grenade":           {strength: 22, weight: 704, p6: 130, p10: 1980}
+    "blaze-grenade":           {strength: 22, weight: 704, p6: 130, p10: 1980},
+    "shadowboxen-alt":         {strength: 6, weight: 222, p6: 80, p10: 1200},
+    "bowie-stormey-alt":       {strength: 18, weight: 84, p6: 210, p10: 3080},
+    "terras-aad-alt":          {strength: 17, weight: 88, p6: 190, p10: 2860},
+    "varkenspootjes-alt":      {strength: 10, weight: 141, p6: 100, p10: 1480},
+    "perfect-stepchart-alt":   {strength: 4, weight: 317, p6: 80, p10: 1200},
+    "late-night-clicks-alt":   {strength: 4.2, weight: 304, p6: 80, p10: 1200},
+    "ronald-kip-alt":          {strength: 14, weight: 105, p6: 150, p10: 2260},
+    "ronnies-kitchen-alt":     {strength: 22, weight: 70, p6: 260, p10: 3960},
+    "those-eyelashes-tho-alt": {strength: 20, weight: 77, p6: 230, p10: 3520},
+    "tikker-alt":              {strength: 31, weight: 52, p6: 200, p10: 3000},
+    "a-mili-alt":              {strength: 16, weight: 93, p6: 80, p10: 1260},
+    "ff-haaltje-nemen-alt":    {strength: 23, weight: 68, p6: 280, p10: 4180},
+    "silverstone-alt":         {strength: 22, weight: 70, p6: 260, p10: 3960},
+    "perron-alt":              {strength: 22, weight: 70, p6: 260, p10: 3960},
+    "dikke-jonko-alt":         {strength: 25, weight: 63, p6: 160, p10: 2400},
+    "affoe-alt":               {strength: 18, weight: 84, p6: 110, p10: 1580},
+    "straffoe-alt":            {strength: 21, weight: 73, p6: 130, p10: 1920}
   };
   /* Fill the market config (js/market/prices.js reads priceOverride); a hand-set entry there wins. */
   const C = global.MosjesMarketConfig;

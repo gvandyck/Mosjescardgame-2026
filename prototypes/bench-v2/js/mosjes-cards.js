@@ -39,6 +39,14 @@
     var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
     return '<i class="dz dz-red" style="' + pic + '" aria-hidden="true"></i><i class="dz dz-cyan" style="' + pic + '" aria-hidden="true"></i>';
   };
+  /* Woozy (29 Dec 2026, "Golfje" in the foil library): one copy of the art that css/finish-woozy.css bends with the filters in the page. */
+  FINISH.woozy = function (card, artUrl) {
+    if (!artUrl) return '';
+    var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
+    return '<i class="gf" aria-hidden="true"><b style="' + pic + '"></b></i>';
+  };
+  /* Grinna ("Korrel" there): the art in dots, drawn by js/foil-grinna.js (loaded before this file). */
+  FINISH.grinna = function (card, artUrl) { return global.MosjesFoilGrinna ? global.MosjesFoilGrinna.layer(card, artUrl) : ''; };
   function artLayer(card, artUrl, opts) {
     /* No art yet (Gandalf, 2 Dec): the plain pattern with a small "Art coming" label; Basic Energy never has art. */
     var soon = card.kind === 'energy' && card.energy === 'basic' ? '' : '<span class="soon">Art coming</span>';
@@ -61,7 +69,7 @@
 
   /* Kind line (in the black frame; a Mosje never has one, in any finish: Gandalf, 15 Dec) and the two edge labels:
      left reading up = kind · subtype, right reading down = OBBY CARD GAME · #number (+ ✦ on a foil copy). */
-  function num(card) { return card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
+  function num(card) { return card.no ? ' · #' + card.no : card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
   function edges(card, left, opts) {
     var foil = !!FINISH[opts.finish];
     return (card.kind !== 'mosje' ? '<div class="fline"></div>' : '') +

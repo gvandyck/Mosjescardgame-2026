@@ -9,6 +9,9 @@
 .pull-aura.pull-confetti { --pull-t: var(--dur-pull-confetti); --g0: transparent; --g1: var(--foil-1); --g2: var(--foil-2); --g3: var(--foil-3); --g4: var(--foil-4); }   /* rainbow */
 .pull-aura.pull-wavey { --pull-t: var(--dur-pull-wavey); --g0: var(--tease-wavey); --g1: var(--tease-gold); --g2: var(--tease-wavey); --g3: var(--tease-gold); --g4: var(--tease-wavey); }   /* gold and ice */
 
+.pull-aura.pull-woozy { --pull-t: var(--dur-pull-confetti); --g0: transparent; --g1: var(--foil-5); --g2: var(--dz-cyan); --g3: var(--foil-5); --g4: var(--dz-cyan); }   /* violet and cyan */
+.pull-aura.pull-grinna { --pull-t: var(--dur-pull-confetti); --g0: transparent; --g1: white; --g2: var(--foil-1); --g3: white; --g4: var(--foil-1); }   /* paper and pink */
+
 /* Every glow lies under every card and tag of the row (the row is the stacking context, the slots are not). */
 .rrow { position: relative; isolation: isolate; }
 .rslot.pfx-lit { position: relative; }

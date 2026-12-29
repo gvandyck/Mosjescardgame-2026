@@ -11,8 +11,9 @@
 
   function html(pk) {
     const cards = Store.cardsIn(pk);
-    return '<div class="pc-list" tabindex="0">' + KINDS.map(([kind, label]) => {
-      const list = cards.filter((c) => c.kind === kind);
+    const alts = cards.filter((c) => c.altOf);
+    return '<div class="pc-list" tabindex="0">' + (alts.length ? '<h4>Alt Arts</h4><ul>' + alts.map(pill).join('') + '</ul>' : '') + KINDS.map(([kind, label]) => {
+      const list = cards.filter((c) => c.kind === kind && !c.altOf);
       return list.length ? '<h4>' + label + '</h4><ul>' + list.map(pill).join('') + '</ul>' : '';
     }).join('') + '</div>';
   }

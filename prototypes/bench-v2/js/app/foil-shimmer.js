@@ -5,7 +5,7 @@
    A Dubbel zien sways instead of getting the drifting light (css/finish-dubbel.css). */
 (function (global) {
   'use strict';
-  const FOIL = ' .mc:is(.fin-holo, .fin-confetti, .fin-wavey, .fin-dubbel)';
+  const FOIL = ' .mc:is(.fin-holo, .fin-confetti, .fin-wavey, .fin-dubbel, .fin-woozy, .fin-grinna)';
   const SEL = ['.coll-grid', '.coll .vault', '.slabs-page .sh-slab', '.slabs-page .slab-grid', '.slabs-page .gr-card', '.hm-slab', '.dash .dslab', '.pf-show', '.vf']
     .map((where) => where + FOIL).join(', ');
   const screen = document.getElementById('screen');
