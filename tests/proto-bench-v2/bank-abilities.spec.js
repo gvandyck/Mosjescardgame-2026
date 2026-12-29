@@ -1,4 +1,4 @@
-// Bench v2, the abilities that work from de Bank (Gandalf, 25 Dec 2026) on screen: pressing one, picking a target, and the two
+// Bench v2, the abilities that work from de Bank (Gandalf, 25 Dec 2026) on screen: pressing one, picking a target, and the three
 // picks of Pakje Openen. Desktop and phone. SHOT_DIR=<folder> saves screenshots.
 import { test, expect } from '@playwright/test';
 
@@ -34,7 +34,7 @@ const state = (page) => page.evaluate(() => { const s = window.UI.st.g; return {
 [['desktop', { viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false }], ['phone', { viewport: { width: 390, height: 844 } }]].forEach(([size, use]) => {
   test.describe(size, () => {
     test.use(use);
-    test('Pakje Openen: pay, pick 2 of 5', async ({ page }) => {
+    test('Pakje Openen: pay, pick 3 of 5', async ({ page }) => {
       await board(page, { active: { id: 'coert-tech-savant', energy: [D, D] }, bench: [{ id: 'coert-kasteluck', energy: [P] }, { id: 'fps-coert', energy: [D] }, { id: 'flightsim-coert' }], deck: ['gym', 'koksmes', 'jensen', 'mouse', 'boxing-gloves', P, P] });
       await shot(page, size + '-digital-board');
       await expect(page.locator('#app [data-do=ability][data-key=checklist]').first()).toBeDisabled();
@@ -45,8 +45,11 @@ const state = (page) => page.evaluate(() => { const s = window.UI.st.g; return {
       await page.locator('#layer .pickbtn').nth(1).click();
       await expect(page.locator('#layer .pickbtn')).toHaveCount(4);
       await page.locator('#layer .pickbtn').nth(3).click();
+      await expect(page.locator('#layer .pickbtn')).toHaveCount(3);
+      await expect(page.locator('#layer')).toContainText('Pick the third one');
+      await page.locator('#layer .pickbtn').nth(0).click();
       await skip(page);
-      expect(await state(page)).toMatchObject({ hand: ['koksmes', 'boxing-gloves'], flow: null, mine: [0, 1, 0] });
+      expect(await state(page)).toMatchObject({ hand: ['koksmes', 'boxing-gloves', 'gym'], flow: null, mine: [0, 1, 0] });
     });
     test('Headshot: no question, 30 on their Active', async ({ page }) => {
       await board(page, { active: { id: 'coert-tech-savant' }, bench: [{ id: 'fps-coert', energy: [D] }] });

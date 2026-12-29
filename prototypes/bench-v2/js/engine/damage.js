@@ -31,7 +31,7 @@
   E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 50 : 30);
   /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
   E.BENCH_HIT = {
-    'Flank': () => 20
+    'Flank': () => 30
   };
   /* Attacks that do more for each Energy above their cost (Tech Savant, 26 Dec 2026). The bot reads it too (energyValue). */
   E.EXTRA_ENERGY = { 'Aloha Tech Support': 20 };
@@ -75,7 +75,7 @@
     const extra = E.extraEnergy(atk, att.energy);
     if (extra) add('extra Energy', extra);
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
-    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 40);
+    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 30) add('Alyssa', 40);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 40);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
@@ -89,7 +89,7 @@
     if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
     if (dice && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
-    if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
+    if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(80, 20 * pl.piecesPlayed));
     if (atk.name === 'Proefwerk' && pl && pl.hand.length) add('cards in hand', Math.min(40, 10 * pl.hand.length));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
     if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once
