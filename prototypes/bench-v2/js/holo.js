@@ -95,10 +95,13 @@
   function rest(it) { it.rx.t = 0; it.ry.t = 0; it.mx.t = 50; it.my.t = 50; it.o.t = 0; kick(); }
 
   /* Delegated pointer handling, so cards drawn later (hand re-renders) need no wiring. */
-  let cur = null, down = null, dragged = false;
+  let cur = null, down = null, dragged = false, finger = false;
   const hostOf = (t) => (t && t.closest ? t.closest('[data-holo]') : null);
+  /* A finger tilts the big card in a pop-up or Zoom (Gandalf, 29 Dec), where the CSS gives the card the whole touch (touch-action: none,
+     css/holo.css); beside it you scroll. Everywhere else (Home, Profile, grids, the hand) a finger swipes the page and tilts nothing. */
+  const fingerTilts = (h) => !!h && global.getComputedStyle(h).touchAction === 'none';
   function move(e) {
-    if (e.pointerType === 'touch') return;   // phones: a finger never tilts a card, so it can swipe the page (26 Dec)
+    if (e.pointerType === 'touch' && !finger) return;
     const h = hostOf(e.target);
     if (cur && cur !== h) { rest(item(cur)); cur = null; }
     if (!h) return;
@@ -107,7 +110,8 @@
   }
   function up() { down = null; if (cur) { rest(item(cur)); cur = null; } }
   document.addEventListener('pointermove', move, { passive: true });
-  document.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; dragged = false; }, { passive: true });
+  document.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; dragged = false;
+    if (e.pointerType === 'touch') { finger = fingerTilts(hostOf(e.target)); move(e); } }, { passive: true });
   document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') up(); else down = null; }, { passive: true });
   document.addEventListener('pointercancel', up, { passive: true });
   document.addEventListener('pointerout', (e) => { if (cur && !cur.contains(e.relatedTarget)) { rest(item(cur)); cur = null; } }, { passive: true });

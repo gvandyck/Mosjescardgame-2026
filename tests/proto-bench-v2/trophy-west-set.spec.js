@@ -49,7 +49,7 @@ test('a set trophy at Platina', async ({ page }) => {
   await page.locator('#screen [data-tr=set-west]').click();
   await expect(page.locator('.sc-sheet .sc-tier')).toHaveCount(4);
   await expect(page.locator('.sc-sheet .sc-tier').nth(3)).toContainText('Platina');
-  await expect(page.locator('.sc-sheet .sc-tier').nth(3)).toContainText('All Wavey 10s');
+  await expect(page.locator('.sc-sheet .sc-tier').nth(3)).toContainText('All Wavey or rarer');
   if (process.env.SHOT_DIR) await page.locator('.sc-sheet section').screenshot({ path: process.env.SHOT_DIR + '/west-set-platina-popup.png' });
   await page.locator('.sc-sheet [data-c=yes]').click();
   await expect.poll(() => page.evaluate(() => window.MosjesSave.me().flex.trophies['set-west'])).toBe(4);

@@ -136,15 +136,15 @@ button.vf-hole { cursor: pointer; }
   radial-gradient(ellipse 45% 80% at 55% 40%, #6b3fa0, transparent), #1b1630; background-position: center; background-size: cover; filter: blur(24px) saturate(170%); }
 .cab::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ui-gloss); box-shadow: var(--ui-gloss-edge); }
 .cab-top, .cab-cell { border-radius: var(--box); background: var(--ui-gloss-in); }
-.cab-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 8px 12px; text-align: center; font: 800 15px/1.25 var(--font-head); }
+.cab-top { appearance: none; border: 0; margin: 0; color: inherit; text-shadow: inherit; cursor: pointer; transition: background-color var(--dur-fast, 150ms); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 8px 12px; text-align: center; font: 800 15px/1.25 var(--font-head); }
 .cab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto); gap: 8px; }
 .cab-cell { appearance: none; border: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 12px 2px 10px;
   color: inherit; font: 700 12px/1.25 var(--font-body); text-align: center; text-wrap: balance; text-shadow: inherit; }
 button.cab-cell { cursor: pointer; transition: background-color var(--dur-fast, 150ms); }
-@media (hover: hover) { button.cab-cell:hover { background: rgba(255,255,255,.2); } }
+@media (hover: hover) { button.cab-cell:hover, .cab-top:hover { background: rgba(255,255,255,.2); } }
 .cab-cell.empty { background: rgba(255,255,255,.05); }
 .cab-cell small { display: inline-flex; font: 800 12px/1 var(--font-head); color: var(--night-coin); }
-.cab-cell:focus-visible { outline: 2px solid var(--night-text); outline-offset: 2px; }
+.cab-cell:focus-visible, .cab-top:focus-visible { outline: 2px solid var(--night-text); outline-offset: 2px; }
 .tr-art, .profile-page .cab .tr-art { width: 46px; height: auto; display: block; flex: none; overflow: visible; }
 .profile-page .cab .tr-art { width: 58px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
 .tr-art.ghost { fill: rgba(255,255,255,.13); }
@@ -170,6 +170,8 @@ button.cab-cell { cursor: pointer; transition: background-color var(--dur-fast, 
 .mk-confirm.sc-sheet section { width: 100%; max-width: 420px; max-height: 86dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--ui-modal); }
 .sc-sheet p { margin: 0; color: var(--ui-muted); font: 500 13.5px/1.45 var(--font-body); }
 .sc-sheet .row .btn { white-space: normal; line-height: 1.2; }
+.sc-sheet p.sc-about { color: var(--ui-text); font-size: 15px; text-wrap: balance; }
+.sc-sheet p.sc-hint { font-size: 12.5px; text-wrap: balance; }
 .sc-sheet p.sc-ready { color: var(--ui-text); font: 800 15px/1.3 var(--font-head); }
 .sc-sheet p.sc-short, .mk-confirm p.sc-short { color: var(--ui-them); font-weight: 700; }
 .sc-sheet p.sc-big { color: var(--ui-text); font-size: 28px; }
@@ -177,7 +179,7 @@ button.cab-cell { cursor: pointer; transition: background-color var(--dur-fast, 
 .sc-sheet .cab-mos.ghost i, .sc-sheet .cab-mos.ghost b { background: var(--ui-panel-strong); }
 .sc-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sc-tiers.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }   /* + Platina: a set (20 Dec), the casino (29 Dec) */
-@media (max-width: 480px) { .sc-tiers.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }   /* 100.000.000 and the prices do not fit in a quarter of a phone */
+@media (max-width: 480px) { .mk-confirm.sc-sheet section { max-height: 94dvh; } .sc-tiers.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }   /* 100.000.000 and the prices do not fit in a quarter of a phone */
 .sc-tier { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-muted); font: 700 12px/1.3 var(--font-body); }
 .sc-tier b { color: var(--ui-text); font: 800 13px/1.2 var(--font-head); }
 .sc-tier em { margin-top: auto; font-style: normal; color: var(--ui-text); }

@@ -42,7 +42,7 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
     test('a Holo Protector and every other card as Common: Brons is ready', async ({ page }) => {
       const tiers = await open(page, 0, true);
       await expect(page.locator('.sc-sheet .sc-ready')).toHaveText('Brons is ready.');
-      await expect(tiers.nth(0)).toContainText('Any version');
+      await expect(tiers.nth(0)).toContainText('any version');
     });
   });
 }

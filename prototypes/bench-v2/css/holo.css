@@ -16,8 +16,8 @@
 .holo-3d > .slab { position: relative; }
 .slab-hl { touch-action: none; }   /* a finger on the slab tilts it; scroll beside it */
 
-/* Where cards tilt. The hand scrolls sideways with a finger, so it only tilts with a mouse;
-   the sheet card tilts with a sideways finger drag and still scrolls up and down. */
-.panel .cardwrap .holo-host { touch-action: pan-y; }
+/* Where a finger tilts the card (js/holo.js reads this touch-action): the big card in a pop-up, a battle sheet or Zoom. Scroll beside it.
+   Everywhere else a finger scrolls, so those cards only tilt with a mouse. */
+.panel .cardwrap .holo-host, .czoom .holo-host { touch-action: none; }
 .coll-view .holo-host { touch-action: none; cursor: pointer; }
 .coll-grid .cell-btn.hl-away { visibility: hidden; }
