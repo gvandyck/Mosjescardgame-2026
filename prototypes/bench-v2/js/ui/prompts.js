@@ -58,7 +58,7 @@
   /* The reroll pop-up ("Roll again?") lives in reroll-sheet.js. */
 
   const CHOOSE = {
-    mouse: ['Mouse', 'Pick a Digital Mosje from your deck. It goes into your hand.'],
+    mouse: ['Mouse', 'Pick a Keyboard from your deck. It goes into your hand.'],
     keyboard: ['Keyboard', 'Pick a Digital Mosje from your deck. It goes into your hand.'],
     tempiecie: ['TemPiecie', 'Pick a Piecie from your discard pile. It goes back into your hand.'],
     jantje: ['Jantje jantje jantje...', 'Their hand. Pick 1 Piecie or Snelle: they discard it.'],

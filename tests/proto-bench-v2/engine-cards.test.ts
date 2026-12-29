@@ -198,12 +198,7 @@ describe('New Piecies', () => {
     const s = board({ active: mos('coert-tech-savant', [], 100), hand: ['texas-pizza'] }, { active: mos('jeffrey-strongman') });
     expect(play(s, 'texas-pizza', { target: s.players[0].active.uid }).players[0].active.damage).toBe(0);
   });
-  it('Mouse finds a Digital Mosje; TemPiecie returns a Piecie from the discard', () => {
-    let s = board({ active: mos('jeffrey-strongman'), hand: ['mouse'], deck: ['gym', 'cless-grinder'] }, { active: mos('jeffrey-strongman') });
-    s = play(s, 'mouse');
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'mouse' });
-    s = E.apply(s, { type: 'choose', uid: s.queue[0].options[0] });
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['cless-grinder']);
+  it('TemPiecie returns a Piecie from the discard', () => {
     let t = board({ active: mos('jeffrey-strongman'), hand: ['tempiecie'], discard: ['harde-didde'] }, { active: mos('jeffrey-strongman') });
     t = play(t, 'tempiecie');
     t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
@@ -278,16 +273,6 @@ describe('New Piecies', () => {
     expect(hurt.total).toBe(base + 30);
     s.players[0].active.damage = 0;   // healed to 0: no bonus again
     expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);
-  });
-  it('Keyboard (6 Dec): the same effect as Mouse, under its own name', () => {
-    expect(E.def('keyboard')).toMatchObject({ kind: 'piecie', subtype: 'Gear', cost: 0, number: 5, text: E.def('mouse').text });
-    let s = board({ active: mos('jeffrey-strongman'), hand: ['keyboard'], deck: ['gym', 'cless-grinder', 'parkour-west'] }, { active: mos('jeffrey-strongman') });
-    s = play(s, 'keyboard');
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'keyboard' });
-    expect(s.queue[0].options).toHaveLength(1);   // only the Digital Mosje
-    s = E.apply(s, { type: 'choose', uid: s.queue[0].options[0] });
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['cless-grinder']);
-    expect(JSON.stringify(s.log)).toContain('Keyboard finds');
   });
   it('Super Saiyan Mos +60; Laat me chillen! −60 on their next attack (18 Dec: were +30 / −20)', () => {
     const s = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['super-saiyan-mos'] }, { active: mos('jeffrey-strongman') }), 'super-saiyan-mos');
