@@ -1,8 +1,10 @@
-/* Bench v2: the two numbers the trophies need that the game did not keep yet (8 Dec 2026).
+/* Bench v2: the numbers the trophies need that the game did not keep yet (8 Dec 2026).
    - p.stats.graded: slabs you sent to grading. Starts once from what you still have: slabs without a price stamp (not
      bought) plus the cards at the grader. (slabVault.cert is no count: it never went up, js/app/slabs.js.)
    - p.stats.salesCoins: coins from sales to the shop. Starts at 0: older sales were never written down.
-   Both follow the ledger's reasons (sinks-config saleReasons / gradeReasons): listen() hears every coin change. */
+   - p.stats.casino { won, lost }: what every finished round in the ObbyCasino won or lost (29 Dec 2026). Starts once from
+     the ledger, which has one number a day: a day you went home with more is won, a day with less is lost.
+   The first two follow the ledger's reasons (sinks-config saleReasons / gradeReasons): listen() hears every coin change. */
 (function (g) {
   'use strict';
   const C = () => g.MosjesSinks.flex.trophies;
@@ -10,13 +12,30 @@
   const fromSlabs = (p) => ((p && p.slabs) || []).filter((s) => !s.paid && !s.ruil && !s.swapped).length + ((p && p.slabVault && p.slabVault.grading) || []).length;
   const graded = (p) => (saved(p) != null ? saved(p) : fromSlabs(p));
 
-  /* Write the starting count down once. True when it wrote. */
+  const whole = (n) => (Number.isFinite(n) && n > 0 ? Math.round(n) : 0);
+  const kept = (p) => (p && p.stats && p.stats.casino) || null;
+  function fromLedger(p) {
+    const days = (p && p.ledger && p.ledger.days) || {}, out = { won: 0, lost: 0 };
+    Object.keys(days).forEach((d) => { const n = days[d] && days[d].by && days[d].by.casino; out.won += whole(n); out.lost += whole(-n); });
+    return out;
+  }
+  const casino = (p) => { const c = kept(p); return c ? { won: whole(c.won), lost: whole(c.lost) } : fromLedger(p); };
+  /* Before the coins of a round go through the ledger: fromLedger must not see them too. */
+  const seedCasino = (p) => { if (!kept(p)) p.stats = Object.assign({}, p.stats, { casino: fromLedger(p) }); };
+  /* Rounds that are over: coins won and coins lost. */
+  function played(p, won, lost) {
+    const c = casino(p);
+    p.stats = Object.assign({}, p.stats, { casino: { won: c.won + whole(won), lost: c.lost + whole(lost) } });
+  }
+
+  /* Write the starting counts down once. True when it wrote. */
   function seed(p) {
-    if (saved(p) != null) return false;
-    p.stats = Object.assign({}, p.stats, { graded: fromSlabs(p) });
+    if (seeded(p)) return false;
+    seedCasino(p);
+    if (saved(p) == null) p.stats = Object.assign({}, p.stats, { graded: fromSlabs(p) });
     return true;
   }
-  const seeded = (p) => saved(p) != null;
+  const seeded = (p) => saved(p) != null && !!kept(p);
 
   /* A coin change that went through. */
   function coins(p, delta, reason) {
@@ -45,6 +64,6 @@
     return true;
   }
 
-  g.MosjesTrophyCount = { graded, seed, seeded, coins, cancelled, listen };
+  g.MosjesTrophyCount = { graded, casino, seedCasino, played, seed, seeded, coins, cancelled, listen };
   listen();   // ledger.js is loaded long before this file
 })(typeof window !== 'undefined' ? window : globalThis);

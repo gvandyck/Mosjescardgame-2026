@@ -80,7 +80,7 @@
       stage.classList.toggle('together', together); G.MGSeats.label(mode, together); look(); buttons();
     }
     const oops = (why) => { say(''); amount.textContent = why; amount.classList.add('on', 'oops'); setTimeout(() => { if (amount.classList.contains('oops')) amount.classList.remove('on', 'oops'); }, 4000); };
-    const refund = () => { c.give(stake); stake = 0; };                           // chips on the shared table that never got their cards
+    const refund = () => { if (stake) c.give(stake); stake = 0; };                           // chips on the shared table that never got their cards
     async function ready() {
       const price = c.price; if (!c.pay(price)) return;
       stake = price; clear(); bet.append(P.stack(price, 'Bet')); const t = await seats.ready({ ante: price, ...last });
@@ -118,7 +118,7 @@
     mode.onclick = () => { if (c.busy || hand) return; S.unlock(); together = !together; clear(); sit(); };
     c.onLeave(() => {
       clearInterval(timer); refund();
-      if (seats && hand && hand.did === T.RAISE && !hand.paid) c.give(R.result(hand.cards, hand.dealer, true).pay * hand.price);   // you raised and left: you still get what it won
+      if (seats && hand && !hand.paid) c.give(hand.did === T.RAISE ? R.result(hand.cards, hand.dealer, true).pay * hand.price : 0);   // you raised and left: you still get what it won
       if (seats) seats.close();
     });
 

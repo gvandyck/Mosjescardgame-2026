@@ -66,7 +66,7 @@
           };
           return b;
         });
-        c.onLeave(() => { if (left) { cards.forEach((b, i) => { if (left && !b.disabled) turnUp(b, i); }); G.MGWallet.add(sum); } });
+        c.onLeave(() => { if (left) { cards.forEach((b, i) => { if (left && !b.disabled) turnUp(b, i); }); c.give(sum); } });
         row.append(...cards); over.append(row); stage.append(over);
         cards.forEach((x, i) => x.animate([{ transform: 'translateY(60vh) rotate(20deg)' }, { transform: 'none' }], { duration: 420, delay: i * 80, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
       });
@@ -75,7 +75,7 @@
       const price = c.price;
       if (!c.pay(price)) return;
       const r = R.spin(rng);
-      c.give(r.pay * price);
+      if (r.pay || !r.pack) c.give(r.pay * price);                                // the pack still pays: the round is not over
       note.textContent = ''; amount.classList.remove('on'); lines.innerHTML = ''; win.classList.remove('won');
       await turn(r.grid);
       if (r.pay) {
