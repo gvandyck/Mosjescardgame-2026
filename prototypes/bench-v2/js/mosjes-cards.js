@@ -56,7 +56,7 @@
   }
 
   function nameBlock(card) {
-    var second = card.altOf ? card.title : card.epithet;   // an Alt Art says it with its mark (altMark), not here
+    var second = card.altOf ? card.title : card.epithet;   // an Alt Art says it on its left edge (edges), not here
     var len = card.name.length + (card.nameFit || 0);   // nameFit: extra letters for a wide name (Grip-schoenen, 9 Dec)
     var long = len > 18 ? ' long xlong xxlong' : len > 15 ? ' long xlong' : len > 13 ? ' long' : '';   // xlong: e.g. 'Jammertje Gepakt!' next to a cost (Gandalf 6 Dec: no '…')
     return '<div class="names"><div class="n1' + long + '">' + esc(card.name) + '</div>' +
@@ -70,16 +70,14 @@
 
   /* Kind line (in the black frame; a Mosje never has one, in any finish: Gandalf, 15 Dec) and the two edge labels:
      left reading up = kind · subtype, right reading down = OBBY CARD GAME · #number (+ ✦ on a foil copy). */
-  function num(card) { return card.no ? ' · #' + card.no : card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
+  function num(card) { return card.no ? ' · #' + card.no.replace(' Alt', '') : card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
   function edges(card, left, opts) {
     var foil = !!FINISH[opts.finish];
     return (card.kind !== 'mosje' ? '<div class="fline"></div>' : '') +
-      '<div class="elab l"><span>' + esc(left) + '</span></div>' +
-      '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>' + (card.altOf ? altMark() : '');
+      '<div class="elab l"><span>' + esc(left) + (card.altOf ? ' · <b class="altm">Alt Art</b>' : '') + '</span></div>' +
+      '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>';
   }
-  /* An Alt Art has its card's #number and this mark (Gandalf, 29 Dec 2026: "a special Alt text or icon on the card"). Look: .altm in css/mosjes-ui.css. */
-  function altMark() { return '<div class="altm" aria-hidden="true"><b>Alt</b></div>'; }
-
+  /* An Alt Art has its card's #number, and "Alt Art" on the left edge behind the kind (Gandalf, 29 Dec 2026, pinned there). */
   /* An ability with a name ("Kattenknuffel. Once during your turn: ...") shows the name bold, like an attack's name. */
   function abilityText(text) {
     var named = /^([^.:,]{2,30}\.) (?=[A-Z])/.exec(text);

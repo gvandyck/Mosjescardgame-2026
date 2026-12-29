@@ -1,5 +1,5 @@
 // Bench v2 Alt Art cards and their pack (Gandalf, 29 Dec 2026): 17 cards get their first picture back, 5 more got a new one, and the new picture is
-// a card of its own with the same #number and an Alt mark, that plays exactly the same. "4 normal cards + 1 Alt Art", now and then an extra Alt Art foil.
+// a card of its own with the same #number and Alt Art on its left edge, that plays exactly the same. "4 normal cards + 1 Alt Art", now and then an extra Alt Art foil.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,11 +33,11 @@ describe('Alt Art cards', () => {
       [a.art, c.art].forEach((p: string) => expect(fs.existsSync(path.resolve(ROOT, '../..', p)), p).toBe(true));
     });
   });
-  it('the face has the Alt mark, the shared #number and the card\'s own second line; a normal card has no mark', () => {
+  it('the left edge says Alt Art; the face has the shared #number and the card\'s own second line; a normal card has no mark', () => {
     const g = load(['js/deck.js', 'js/mosjes-cards.js']), face = (c: any) => g.MosjesCards.renderCard(c, {});
     alts.forEach((a) => {
-      expect(face(a)).toMatch(/class="altm"[^>]*><b>Alt</);
-      expect(face(a)).toContain('#' + a.no);
+      expect(face(a)).toMatch(/class="elab l"><span>[^<]+ · <b class="altm">Alt Art</);
+      expect(face(a)).toMatch(new RegExp('#' + a.no.slice(0, 3) + '( ✦)?<'));
       expect(face(a)).not.toMatch(/class="n2">[^<]*Alt Art/);
       expect(face(S.card(a.altOf))).not.toContain('altm');
     });

@@ -1,5 +1,5 @@
 /* Alt Art cards (Gandalf, 29 Dec 2026): the same card with another picture. It keeps the #number of its
-   card and has a mark on its face (Gandalf, 29 Dec, later: "the same #number as they had, but get like a special Alt text or icon"); its certs and No. 1s are its own.
+   card and says Alt Art on its left edge (Gandalf, 29 Dec, later: "the same #number as they had, but get like a special Alt text or icon"); its certs and No. 1s are its own.
    data/deck.json "alts" holds only what differs: { of: the card, art, artPos }. This turns each into a whole card, so an
    Alt Art always plays exactly like the card it is of. New one: add a line to "alts", then run
    make-deck-js, make-packs-js, make-card-values and make-card-thumbs.

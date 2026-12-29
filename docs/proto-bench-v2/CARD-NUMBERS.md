@@ -182,6 +182,6 @@ the test checks it.
 
 ## Alt Arts (29 Dec 2026)
 A card whose picture was replaced keeps its first picture; the newer picture is a card of its own that keeps the SAME
-#number ("#150 Alt") and has an "Alt" mark on its face (Gandalf, 29 Dec); its certs and No. 1s are its own. Only a truly new card
+#number ("#150 Alt") and says "Alt Art" on its left edge (Gandalf, 29 Dec); its certs and No. 1s are its own. Only a truly new card
 gets a new number. Alt Arts are one line each under `alts` in `prototypes/bench-v2/data/deck.json` (`of`, `art`, `artPos`). Then run `make-deck-js`, `make-packs-js`, `make-card-values` and `make-card-thumbs`. An Alt Art plays exactly like its
 card, shares its deck limit, and comes only out of the Alt Art Booster.
