@@ -178,7 +178,7 @@
     {"of": "ff-haaltje-nemen", "art": "assets/piecie-art/Ff Haaltje Nemen Lips.webp", "artPos": "50% 50%"},
     {"of": "dikke-jonko", "art": "assets/piecie-art/Dikke Jonko Blunt.webp", "artPos": "50% 0%"},
     {"of": "affoe", "art": "assets/piecie-art/Affoe Blunt.webp", "artPos": "50% 0%"},
-    {"of": "straffoe", "art": "assets/piecie-art/Straffoe Drieluik.webp", "artPos": "50% 55%"},
+    {"of": "straffoe", "art": "assets/piecie-art/Straffoe Blunt.webp", "artPos": "50% 0%"},
     {"of": "de-belt", "art": "assets/piecie-art/De Belt Kleuren.webp", "artPos": "50% 100%"},
     {"of": "boxing-gloves", "art": "assets/piecie-art/Boxing Gloves Donker.webp", "artPos": "50% 0%"},
     {"of": "de-box", "art": "assets/place-art/De Box Nacht.webp", "artPos": "50% 100%"},
