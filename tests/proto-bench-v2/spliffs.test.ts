@@ -55,13 +55,20 @@ describe('one run', () => {
     expect(add.transform.fieldTransforms[2]).toEqual({ fieldPath: 'comets', increment: { integerValue: '1' } });   // + one Comets boost
     expect(mark.update.fields.comets).toBe(1);
   });
-  it('the small one (Gandalf, 29 Dec): €1,37 adds 15 tickets and no Comets boost', async () => {
+  it('the small one (Gandalf, 29 Dec): €1,33 adds 15 tickets, no Comets boost, and writes 7 signatures on the order', async () => {
     const db = fakeDb([{ id: 'ORDER3', uid: 'u1', at: new Date(now - 60000), done: false }]);
-    expect((await run({ db, pay: { order: async () => order({ value: '1.37' }) }, now })).paid).toBe(1);
+    expect((await run({ db, pay: { order: async () => order({ value: '1.33' }) }, now })).paid).toBe(1);
     const [mark, add] = db.commits[0];
-    expect(mark.update.fields).toMatchObject({ result: 'paid', tickets: 15, comets: 0 });
+    expect(mark.update.fields).toMatchObject({ result: 'paid', tickets: 15, comets: 0, signs: 7 });
+    expect(mark.updateMask.fieldPaths).toContain('signs');
     expect(add.transform.fieldTransforms[0].increment).toEqual({ integerValue: '15' });
     expect(add.transform.fieldTransforms[2]).toEqual({ fieldPath: 'comets', increment: { integerValue: '0' } });
+  });
+  it('€1,37, the price of a few hours, still counts for a tab that was open, without the extra', async () => {
+    const db = fakeDb([{ id: 'ORDER4', uid: 'u1', at: new Date(now - 60000), done: false }]);
+    expect((await run({ db, pay: { order: async () => order({ value: '1.37' }) }, now })).paid).toBe(1);
+    expect(db.commits[0][0].update.fields).toMatchObject({ result: 'paid', tickets: 15, comets: 0 });
+    expect('signs' in db.commits[0][0].update.fields).toBe(false);
   });
   it('a fake claim: marked refused, no tickets', async () => {
     const db = fakeDb([{ id: 'FAKE123456', uid: 'u1', at: new Date(now), done: false }]);
@@ -100,7 +107,7 @@ it('the check and the game agree on every price, its tickets and its Comets boos
   const w: any = {};
   new Function('window', 'globalThis', readFileSync('prototypes/bench-v2/js/market/config.js', 'utf8'))(w, w);
   const c = w.MosjesMarketConfig.spliff;
-  const game = Object.fromEntries([c, c.small].map((p: any) => [p.euros, { tickets: p.tickets, comets: p.comets }]));
+  const game = Object.fromEntries([c, c.small].map((p: any) => [p.euros, Object.fromEntries(Object.entries(p).filter(([k]) => ['tickets', 'comets', 'signs', 'duure'].includes(k)))]));
   expect(game).toEqual(PACKS);
-  expect(PACKS).toEqual({ '4.20': { tickets: 50, comets: 1 }, '1.37': { tickets: 15, comets: 0 } });
+  expect(PACKS).toEqual({ '4.20': { tickets: 50, comets: 1 }, '1.33': { tickets: 15, comets: 0, signs: 7 } });
 });

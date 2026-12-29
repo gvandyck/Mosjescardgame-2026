@@ -134,7 +134,7 @@ test('Instant never takes a grading spot: with 3 cards at the grader a ticket st
   expect(errors).toEqual([]);
 });
 
-for (const small of [false, true]) for (const phone of [false, true]) test('A spliff: the leaf (or +50 on the Vault) opens PayPal in the game, a paid order is filed for the check, never tickets by itself (' + (small ? '€1,37' : '€4,20') + (phone ? ', phone)' : ')'), async ({ page }) => {
+for (const small of [false, true]) for (const phone of [false, true]) test('A spliff: the leaf (or +50 on the Vault) opens PayPal in the game, a paid order is filed for the check, never tickets by itself (' + (small ? '€1,33' : '€4,20') + (phone ? ', phone)' : ')'), async ({ page }) => {
   if (phone) await page.setViewportSize({ width: 390, height: 844 });
   const { errors } = await start(page, 0, true);
   await page.evaluate(() => {
@@ -157,17 +157,47 @@ for (const small of [false, true]) for (const phone of [false, true]) test('A sp
   await expect(page.locator('.mk-confirm')).toContainText('50 Instant gradings');
   await expect(page.locator('.mk-confirm')).toContainText('a Comets boost');
   await expect(page.locator('.mk-confirm [data-c]')).toHaveCount(1);   // only Close: PayPal's buttons pay
-  await expect(page.locator('.sp-pack')).toHaveText([/€4,20.*50 Instant gradings and a Comets boost/, /€1,37.*15 Instant gradings$/]);
+  await expect(page.locator('.sp-pack')).toHaveText([/€4,20.*50 Instant gradings and a Comets boost/, /€1,33.*7 free signatures and 15 Instant gradings$/]);
   await expect(page.locator('.sp-pack[aria-pressed=true]')).toContainText('€4,20');
-  if (small) await page.locator('.sp-pack', { hasText: '€1,37' }).click();
+  if (small) await page.locator('.sp-pack', { hasText: '€1,33' }).click();
   await expect(page.locator('.sp-pack[aria-pressed=true]')).toHaveCount(1);
-  await expect(page.locator('.sp-pack[aria-pressed=true]')).toContainText(small ? '€1,37' : '€4,20');
+  await expect(page.locator('.sp-pack[aria-pressed=true]')).toContainText(small ? '€1,33' : '€4,20');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/' + (phone ? 'phone' : 'desktop') + (small ? '-small' : '') + '.png' });
   await page.locator('.mk-confirm [data-fake-pp]').click();
-  await expect(page.locator('#toast')).toContainText(small ? 'Your 15 Instant gradings arrive soon' : 'Your 50 Instant gradings and a Comets boost arrive soon');
+  await expect(page.locator('#toast')).toContainText(small ? 'Your 7 free signatures and 15 Instant gradings arrive soon' : 'Your 50 Instant gradings and a Comets boost arrive soon');
   await expect(page.locator('.mk-confirm')).toHaveCount(0);
   expect(await page.evaluate(() => window.__claims)).toEqual(['ORDER12345678']);
-  expect(await page.evaluate(() => [window.__waits, window.__got, window.__paid])).toEqual([1, small ? 15 : 50, small ? '1.37' : '4.20']);
+  expect(await page.evaluate(() => window.MosjesSpliffExtras.waiting())).toEqual(small ? ['ORDER12345678'] : []);
+  expect(await page.evaluate(() => [window.__waits, window.__got, window.__paid])).toEqual([1, small ? 15 : 50, small ? '1.33' : '4.20']);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem(window.MosjesTicketStore.KEY)).bought)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('The small spliff: its extras come once the check says paid, once only, and a refused payment gives nothing', async ({ page }) => {
+  const { errors } = await start(page, 0, true);
+  const r = await page.evaluate(async () => {
+    const X = window.MosjesSpliffExtras, S = window.MosjesSave, docs = {}, have = () => [S.me().stats.freeSigns | 0, S.me().packs.duure | 0];
+    X.read = async (id) => { if (!docs[id]) throw new Error('denied'); return docs[id]; };
+    const out = [], base = have(), diff = () => have().map((n, i) => n - base[i]);
+    X.remember('A'); X.remember('B');
+    docs.B = { done: false };
+    await X.collect(); out.push([diff(), X.waiting()]);
+    docs.A = { done: true, result: 'paid', signs: 7 }; docs.B = { done: true, result: 'refused' };
+    await Promise.all([X.collect(), X.collect()]); await X.collect(); out.push([diff(), X.waiting()]);
+    X.remember('C'); docs.C = { done: true, result: 'paid', duure: 7 };
+    await X.collect(); out.push([diff(), X.waiting()]);
+    return out;
+  });
+  expect(r).toEqual([[[0, 0], ['A', 'B']], [[7, 0], []], [[7, 7], []]]);
+  await expect(page.locator('.gift-pop')).toContainText('Thank you for the spliff');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/present.png' });
+  await page.locator('.gift-pop .gift-btns [data-do=open]').click();
+  await expect(page.locator('.gift-pop h2')).toHaveText('7 free signatures');
+  await expect(page.locator('.gift-pop .gift-art')).toBeVisible();
+  if (SHOTS) { await page.waitForTimeout(1800); await page.screenshot({ path: SHOTS + '/present-open.png' }); }
+  await page.locator('.gift-pop [data-do=close]').click();
+  await page.locator('.gift-pop .gift-btns [data-do=open]').click();
+  await expect(page.locator('.gift-pop h2')).toHaveText('7 Duure packs');
+  if (SHOTS) { await page.waitForTimeout(1800); await page.screenshot({ path: SHOTS + '/present-duure.png' }); }
   expect(errors).toEqual([]);
 });

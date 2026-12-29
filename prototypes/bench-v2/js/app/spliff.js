@@ -1,5 +1,5 @@
 /* Bench v2: "Buy me a spliff" with PayPal inside the game (Gandalf, 22 Dec 2026: "i want to give some free gradings for
-   donating"). €4,20, or €1,37 for fewer gradings and no Comets boost (config spliff, spliff.small; 29 Dec), paid in PayPal's own window, with the player's account id on the payment
+   donating"). €4,20, or the small one with fewer gradings and its own extra (config spliff.small; 29 Dec), paid in PayPal's own window, with the player's account id on the payment
    (custom_id). After PayPal says paid, the game files spliffs/{orderId} { uid, at, done: false }; the 15-minute check
    (tools/paypal/spliffs.cjs) asks PayPal whether that payment is real, done, one of those prices and from this account, and only then adds
    `tickets` fast tickets (Instant grading). The game never adds tickets itself.
@@ -34,7 +34,7 @@
   }
   async function open() {
     const packs = [C(), C().small].filter(Boolean), money = (p) => '€' + String(p.euros).replace('.', ',');
-    const gets = (p) => p.tickets + ' Instant gradings' + (p.comets ? ' and a Comets boost' : '');
+    const gets = (p) => (p.signs ? p.signs + ' free signatures and ' : p.duure ? p.duure + ' Duure packs and ' : '') + p.tickets + ' Instant gradings' + (p.comets ? ' and a Comets boost' : '');
     let pick = packs[0], paying = pick;
     const shown = global.MosjesConfirm.open({ title: '🌿 Buy me a spliff', cancel: 'Close', safe: true,
       html: '<p class="sp-how">It keeps the game running. Thank you!</p><div class="sp-packs">' + packs.map((p, i) =>
@@ -55,6 +55,7 @@
           onApprove: async (d, actions) => {
             const done = await actions.order.capture();
             if (!done || done.status !== 'COMPLETED') { toast('PayPal did not finish the payment. Nothing was paid.'); return; }
+            if (paying.signs || paying.duure) global.MosjesSpliffExtras.remember(d.orderID);   // in the save first: it brings the extras later
             try { await global.MosjesSpliff.claim(d.orderID); } catch (e) { console.warn('[spliff]', e); }
             global.MosjesConfirm.close(false);
             toast('Thank you! Your ' + gets(paying) + ' arrive soon, mostly within 15 minutes.');
@@ -94,7 +95,7 @@
   /* The small one has no Comets boost: look the same way until the gradings are there, so the count on the Vault goes up. */
   let looking = 0;
   async function waitTickets() {
-    const Tk = global.MosjesTickets;
+    const Tk = global.MosjesTickets, Ex = global.MosjesSpliffExtras;
     if (!Tk || looking) return;
     looking = -1;
     const read = async () => { try { return await Tk.load(); } catch (e) { return null; } };
@@ -103,7 +104,8 @@
     looking = setInterval(async () => {
       tries++;
       const n = await read();
-      if ((before != null && n > before) || tries >= 12) { clearInterval(looking); looking = 0; }
+      await Ex.collect();
+      if ((before != null && n > before && !Ex.waiting().length) || tries >= 12) { clearInterval(looking); looking = 0; }
     }, 5 * 60 * 1000);
   }
 
