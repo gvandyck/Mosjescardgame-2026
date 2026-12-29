@@ -1,6 +1,7 @@
 /* Bench v2: what each trophy looks like and is called (design board 8): one shape per trophy, the tier is the material
    (Brons, Zilver, Goud). Tier 0 = the pale shape of a trophy not placed yet. De Gouden Mos is drawn by css (the Obby
-   mark in gold). MosjesTrophyArt: TIERS, name(id), about(id), step(id, tier), count(id, have, need), svg(id, tier). */
+   mark in gold). MosjesTrophyArt: TIERS, name(id), about(id), shiny(id), step(id, tier), count(id, have, need),
+   toward(id, tier, have, need), svg(id, tier). */
 (function (g) {
   'use strict';
   const TIERS = ['Brons', 'Zilver', 'Goud', 'Platina'];   // Platina: sets (20 Dec) and the casino (29 Dec)
@@ -8,22 +9,38 @@
   const friend = (id) => (id.indexOf('set-') === 0 ? id.slice(4, 5).toUpperCase() + id.slice(5) : '');
   const NAME = { packs: 'Packs opened', wins: 'Wins', graded: 'Slabs graded', collection: 'Collection', toptier: 'Top Tier', tycoon: 'Market tycoon',
     'casino-won': 'Casino winner', 'casino-lost': 'Casino loser' };
-  const ABOUT = { packs: 'Packs you opened.', wins: 'Vs bot and Auto battle wins.', graded: 'Slabs you had graded.',
-    collection: 'Every card in the game.', toptier: 'Own a Top Tier card.', tycoon: 'Coins from selling to the shop.',
-    'casino-won': 'Coins you won in the ObbyCasino.', 'casino-lost': 'Coins you lost in the ObbyCasino.' };
-  const UNIT = { packs: 'packs', wins: 'wins', graded: 'slabs', tycoon: 'coins', 'casino-won': 'coins', 'casino-lost': 'coins', collection: 'cards', toptier: '' };
-  const WORDS = { collection: ['Any version', 'All as Holo', 'All as Confetti'], toptier: ['In Holo', 'In Confetti', 'In Wavey'] };
-  const SET = ['All 10s', 'All shiny 10s', 'All Confetti 10s', 'All Wavey 10s'];
+  const cards = () => (g.MOSJES_DECK && g.MOSJES_DECK.cards) || [];
+  const cardName = (id) => { const c = cards().find((x) => x.id === id); return c ? c.name + (c.epithet ? '\u00a0· ' + c.epithet : '') : id; };
+  const list = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' : '') + l[l.length - 1];
+  const TT = () => g.MosjesMarketConfig.topTier.cards;
+  const topCards = () => TT().map(cardName).join(' or ');
+  /* What a trophy is for, in words a new player knows (Gandalf, 29 Dec: "now its hard to know"). */
+  const ABOUT = { packs: () => 'For opening packs.', wins: () => 'For winning against the bot, also in Auto battle. Games against friends do not count.',
+    graded: () => 'For getting your cards graded.', collection: () => 'For owning all ' + cards().length + ' cards in the game.',
+    toptier: () => 'For owning ' + topCards() + (TT().length > 1 ? '.' : ', the only Top Tier card.'), tycoon: () => 'For the coins you get from selling to the shop.',
+    'casino-won': () => 'For all the coins you won in the ObbyCasino. Losing does not lower it.',
+    'casino-lost': () => 'For all the coins you lost in the ObbyCasino. Winning does not lower it.' };
+  const UNIT = { packs: 'packs', wins: 'wins', graded: 'slabs', tycoon: 'coins', 'casino-won': 'coins', 'casino-lost': 'coins', collection: 'cards' };
+  const WORDS = { collection: ['Every card, any version', 'Every card as a Holo', 'Every card as a Confetti'], toptier: ['As a Holo', 'As a Confetti', 'As a Wavey'] };
+  const SET = ['Any version', 'All shiny', 'All Confetti or rarer', 'All Wavey or rarer'];
 
   const name = (id) => NAME[id] || friend(id) + ' set';
-  const about = (id) => ABOUT[id] || 'A grade 10 of every ' + friend(id) + ' Mosje.';
+  function about(id) {
+    if (ABOUT[id]) return ABOUT[id]();
+    const l = (g.MosjesSinks.flex.trophies.friends[id.slice(4)] || []).map(cardName);
+    return 'For a grade 10 slab of ' + (l.length > 1 ? 'each of these: ' : '') + list(l) + '.';
+  }
+  /* The words Holo, Confetti and Wavey mean nothing to a new player: one line, only where a tier uses them. */
+  const shiny = (id) => (WORDS[id] || !NAME[id] ? 'Shiny versions, rarest last: Holo, Confetti, Wavey' + (NAME[id] ? '' : ', Fuzzy') + '.' : '');
   /* What one tier asks. */
   function step(id, tier) {
     if (WORDS[id]) return WORDS[id][tier - 1];
     if (!NAME[id]) return SET[tier - 1];
     return num(g.MosjesSinks.flex.trophies.at[id][tier - 1]) + ' ' + UNIT[id];
   }
-  const count = (id, have, need) => (id === 'toptier' ? (have >= need ? 'You have it' : 'Not yet') : num(have) + ' of ' + num(need) + ' ' + (UNIT[id] || (need === 1 ? 'Mosje' : 'Mosjes')));
+  /* How far you are toward a tier. Top Tier is one card, you have it or not: what it asks says more than "0 of 1". */
+  const toward = (id, tier, have, need) => (id === 'toptier' ? TIERS[tier - 1] + ': ' + topCards() + ' ' + step(id, tier).replace(/^As/, 'as') : count(id, have, need) + ' for ' + TIERS[tier - 1]);
+  const count = (id, have, need) => num(have) + ' of ' + num(need) + ' ' + (UNIT[id] || (need === 1 ? 'Mosje' : 'Mosjes'));
 
   const SHAPE = {
     wins: 'M28 10h44v10h16c0 20-8 30-20 32-3 8-8 13-12 14v14h14v10H30V80h14V66c-4-1-9-6-12-14C20 50 12 40 12 20h16ZM22 30c1 7 4 11 8 12-1-4-2-8-2-12ZM72 30c0 4-1 8-2 12 4-1 7-5 8-12Z',
@@ -63,5 +80,5 @@
       (!m ? '<path fill-rule="evenodd" d="' + shape + '"/>' : friend(id) ? medal(m, friend(id)[0]) : solid(shape, m, 6)) + '</svg>';
   }
 
-  g.MosjesTrophyArt = { TIERS, name, about, step, count, svg };
+  g.MosjesTrophyArt = { TIERS, name, about, shiny, step, count, toward, svg };
 })(typeof window !== 'undefined' ? window : globalThis);
