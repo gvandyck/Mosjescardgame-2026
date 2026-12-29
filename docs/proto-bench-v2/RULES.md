@@ -91,11 +91,11 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Alyssa:** while she has 30+ damage (29 Dec 2026, was 50+), Charge! does +40 (always on).
 - **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.
-- **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 50 instead of 30 while you have a West in play.
+- **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 70 instead of 50 while you have a West in play.
 - **Abilities from de Bank (Gandalf, 25 Dec 2026):** Mosjes with weak attacks work from de Bank. Each of these is once during your turn, only while that Mosje is on de Bank, and costs 1 Energy of any kind from that Mosje (a Turblow pays it whole):
   - Coert, KasteLuck, Pakje Openen: 3 of the top 5 cards into your hand, the rest on the bottom. Not again during your next turn (that Coert).
-  - Flightsim Coert, Checklist: draw 2. FPS Coert, Headshot: 30 damage on their Active, 50 with a West in play. Binti, Binti Brandt: 40 damage on any of their Mosjes.
-  - Parkour West, Over Alle Daken: roll 1 die, 4+: your Active takes no damage from attacks during their next turn.
+  - Flightsim Coert, Checklist: draw 2. FPS Coert, Headshot: 50 damage on their Active, 70 with a West in play. Binti, Binti Brandt: 40 damage on any of their Mosjes.
+  - Parkour West, Over Alle Daken: your Active takes no damage from attacks during their next turn. Not again during your next turn, also not with a second Parkour West (30 Dec 2026).
   - Martin, Señor West, ¡Olé!: costs nothing, but once during the game for the player, also with two Martins. Their Active can't attack during their next turn; leaving the Active spot ends it.
 - **Tanks (25 Dec 2026):** Coert, The Hawaiian Tech Savant and Ronald, Dr. Phil-osoof have 140 HP and retreat 2. Coert's Aloha Tech Support does 20, +20 for each Energy on him above the 2 it costs, with no maximum; Turblow counts as 2 (Gandalf, 26 Dec 2026). While Ronald is the Active, the opponent can't put damage on his Bank with an attack, ability or Piecie. A Knock Out by Harde Didde is not damage and still works, and your own cards still hurt your own Bank.
 - **Coert's kit (25 Dec 2026):** Boosterpekkie shows the top 3: +30 for each Mosje or Special Energy, this turn, for the Mosje that is Active when it is played. Tezloezoe gives up to 2 Basic Energy back, once, when it goes on; the Energy that paid for it counts. Señor West's Sombrero also removes 20 damage at the end of your turn.
@@ -125,7 +125,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 13. Watch in the playtest
 - Michelle + Bowie & Stormey takes 40 less (10 + 30 since 18 Dec): too tanky?
-- Is Hocus Pocus (3 dice, 20 per 4+) fun or too swingy?
+- Is Hocus Pocus (3 dice, 40 per 4+) fun or too swingy?
 - Does paying Piecies with Energy feel too slow, or is it a good choice?
 - Is 12 Energy in 30 cards right (dead hands vs flooding)?
 - Is the Bench used now? Count retreats per game.

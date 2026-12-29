@@ -51,10 +51,10 @@ const state = (page) => page.evaluate(() => { const s = window.UI.st.g; return {
       await skip(page);
       expect(await state(page)).toMatchObject({ hand: ['koksmes', 'boxing-gloves', 'gym'], flow: null, mine: [0, 1, 0] });
     });
-    test('Headshot: no question, 30 on their Active', async ({ page }) => {
+    test('Headshot: no question, 50 on their Active', async ({ page }) => {
       await board(page, { active: { id: 'coert-tech-savant' }, bench: [{ id: 'fps-coert', energy: [D] }] });
       await page.locator('#app [data-do=ability][data-key=headshot]').first().click();
-      expect((await state(page)).them).toEqual([30]);
+      expect((await state(page)).them).toEqual([50]);
     });
     test('Binti Brandt: pick one of their Mosjes, de Bank too', async ({ page }) => {
       await board(page, { active: { id: 'ronald-dr-phill-osoof', energy: [C, C] }, bench: [{ id: 'binti-sharp-tongue', energy: [C, 'kannetje-melk'] }, { id: 'tuk-healing-spirit' }] }, { bench: [{ id: 'ming-natural' }] });

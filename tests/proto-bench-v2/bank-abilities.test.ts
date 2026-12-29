@@ -97,8 +97,8 @@ describe('the Digital tank: Coert, The Hawaiian Tech Savant', () => {
     expect(B.next(s, 0)).toMatchObject({ type: 'attach' });
     expect(B.energyValue(s.players[0].active, mos('coert-tech-savant', ['D', 'D', 'D']).energy)).toBe(40);
   });
-  it('FPS Coert, Headshot from de Bank: 30 on their Active, 50 with a West, and it can Knock Out', () => {
-    expect(press(onBank('fps-coert'), 'headshot').players[1].active.damage).toBe(30);
+  it('FPS Coert, Headshot from de Bank: 50 on their Active, 70 with a West, and it can Knock Out', () => {
+    expect(press(onBank('fps-coert'), 'headshot').players[1].active.damage).toBe(50);
     const west = board({ active: mos('parkour-west'), bench: [mos('fps-coert', ['D'])] }, { active: JEFF([], 80), bench: [mos('ming-natural')] });
     const s = press(west, 'headshot');
     expect(s.players[0].ko).toHaveLength(1);
@@ -138,9 +138,9 @@ describe('the Creative tank: Ronald, Dr. Phil-osoof', () => {
 });
 
 describe('Parkour West, Señor West, Flightsim Coert', () => {
-  it('Over Alle Daken: 4+ and your Active takes no damage during their next turn', () => {
+  it('Over Alle Daken: your Active takes no damage during their next turn, whatever the dice (30 Dec 2026)', () => {
     const go = (die: number) => withDice([die], () => { let s = onBank('parkour-west', ['P'], { active: JEFF(['P']) }); s = E.apply(press(s, 'alle-daken'), { type: 'endTurn' }); return attack(s, 0).players[0].active.damage; });
-    expect([go(4), go(3)]).toEqual([0, 20]);
+    expect([go(4), go(3)]).toEqual([0, 0]);
   });
   it('¡Olé!: free, once during the game, also with a second Señor West', () => {
     let s = board({ active: JEFF(), bench: [mos('martin-senor-west'), mos('martin-senor-west')] }, { active: JEFF(['P', 'P', 'P']) });

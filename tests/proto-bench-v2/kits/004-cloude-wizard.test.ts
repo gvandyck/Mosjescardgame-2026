@@ -4,13 +4,13 @@ import { describe, it, expect } from 'vitest';
 import { E, B, mos, board, play, attack, choose, withDice, handUid, log } from '../sets-load.mjs';
 
 const JEFF = () => mos('jeffrey-strongman');
-describe('Hocus Pocus: 30 for each 4+', () => {
-  it('2 hits = 60, and the card says so', () => {
+describe('Hocus Pocus: 40 for each 4+ (30 Dec 2026, was 30)', () => {
+  it('2 hits = 80, and the card says so', () => {
     const s = withDice([4, 1, 6], () => attack(board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']) }, { active: JEFF() }), 1));
-    expect(s.players[1].active.damage).toBe(60);
+    expect(s.players[1].active.damage).toBe(80);
     const atk = E.def('gandoe-cloude-wizard').attacks[1];
-    expect(atk.damage).toBe('30×');
-    expect(atk.text).toBe('Roll 3 dice. 30 damage for each 4+.');
+    expect(atk.damage).toBe('40×');
+    expect(atk.text).toBe('Roll 3 dice. 40 damage for each 4+.');
   });
 });
 describe('MagicPrompt: any card, for 1 Energy', () => {

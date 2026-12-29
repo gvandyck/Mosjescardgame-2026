@@ -16,11 +16,11 @@ describe('Draaitafels: 1 die of a Gandoe’s attack counts as a 6', () => {
   });
   it('it takes the worst die: three hits stay three', () => expect(dj([4, 5, 6]).players[1].active.damage).toBe(-200 + 3 * per));
   it('nothing without it', () => expect(dj([1, 2, 5], []).players[1].active.damage).toBe(-200 + per));
-  it('Drop de Beat (DJ 80/20 is a Gandoe): one own hit is enough for 90', () => {
+  it('Drop de Beat (DJ 80/20 is a Gandoe): one own hit is enough for 120', () => {
     let s = withDice([5, 2, 1], () => attack(board({ active: mos('dj-8020', ['C', 'C', 'C'], 0, ['draaitafels']) }, { active: MING() }), 0));
     expect(s.queue.map((q: any) => q.src || 'dj')).toEqual(['dj']);   // only DJ's own reroll
     s = E.apply(s, { type: 'reroll', die: null });
-    expect(log(s)).toMatch(/= 90 damage/);
+    expect(log(s)).toMatch(/= 120 damage/);
   });
   it('the preview starts at 1 hit, and the bot counts with it', () => {
     const s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D'], 0, ['draaitafels']) }, { active: mos('jeffrey-strongman') });
