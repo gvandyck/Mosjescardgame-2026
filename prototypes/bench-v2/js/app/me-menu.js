@@ -131,10 +131,10 @@
   doc.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && el()) { ev.preventDefault(); ev.stopImmediatePropagation(); close(true); }
   }, true);
-  /* Tabbing out of the menu closes it. */
+  /* Tabbing out of the menu closes it; the "you sure?" of a challenge (me-friends.js) lies on top of it and does not. */
   doc.addEventListener('focusin', (ev) => {
     const m = el();
-    if (m && !m.contains(ev.target) && !ev.target.closest('[data-me-menu]')) close();
+    if (m && !m.contains(ev.target) && !ev.target.closest('[data-me-menu], .mk-confirm')) close();
   });
   global.addEventListener('hashchange', () => close());
   global.addEventListener('resize', () => { if (global.matchMedia('(min-width: 1100px)').matches) close(); });   // a phone's address bar also "resizes"
