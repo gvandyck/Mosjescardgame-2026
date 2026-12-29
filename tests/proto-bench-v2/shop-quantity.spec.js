@@ -110,7 +110,7 @@ test('Typed numbers are kept between 1 and what you can pay, at most 99', async 
 
 test('The shelf shows only one price per pack; the x5 deal is one tap in the popup', async ({ page }) => {
   const errors = await player(page, 1350);
-  await expect(page.locator('#screen .booster button')).toHaveCount(4);
+  await expect(page.locator('#screen .booster button')).toHaveCount(3);
   await expect(page.locator('#screen .shop-packs')).not.toContainText('save');
   await expect(page.locator('#screen .shop-packs')).not.toContainText('1250');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-shelf-phone.png' });
@@ -140,16 +140,16 @@ test('The shelf shows only one price per pack; the x5 deal is one tap in the pop
   expect(errors).toEqual([]);
 });
 
-test('Duure has no 5-deal: 5 costs 2500', async ({ page }) => {
+test('The Alt Art Booster has no 5-deal: 5 costs 2500', async ({ page }) => {
   const errors = await player(page, 3000);
-  await openPop(page, 'duure');
+  await openPop(page, 'alt-art');
   await expect(deal(page)).toHaveCount(0);
   await field(page).fill('5');
   await expect(buyBtn(page)).toHaveText('Buy · 2500');
   await buyBtn(page).click();
   await expect.poll(() => route(page)).toBe('packs');
   expect((await me(page)).coins).toBe(500);
-  expect((await me(page)).packs).toEqual({ duure: 5 });
+  expect((await me(page)).packs).toEqual({ 'alt-art': 5 });
   expect(errors).toEqual([]);
 });
 
@@ -237,14 +237,14 @@ const notCut = (page) => page.locator('.pc-list li').evaluateAll((els) => els.fi
 test('See the cards: each booster lists exactly what it can give; Back returns to the same number', async ({ page }) => {
   const errors = await player(page, 5000);
   await expect(page.locator('#screen .shop-packs .see-cards')).toHaveCount(0);   // the shelf stays pack + price
-  for (const id of ['obby-crew', 'frosty', 'duure']) {
+  for (const id of ['obby-crew', 'frosty', 'alt-art']) {
     await openPop(page, id);
     await field(page).fill('3');
     await page.locator('.buy-pop .see-cards').click();
     await expect(page.locator('.pc-list')).toBeVisible();
     await expect(buyBtn(page)).toBeHidden();
     expect(await names(page)).toEqual(await canDrop(page, id));
-    await expect(page.locator('.pc-list li[data-card=protector]')).toContainText('The Protector ✦ only Holo, Confetti or Wavey');
+    if (id !== 'alt-art') await expect(page.locator('.pc-list li[data-card=protector]')).toContainText('The Protector ✦ only Holo, Confetti or Wavey');
     await expect(page.locator('.pc-list')).not.toContainText('%');
     expect(await notCut(page)).toEqual([]);
     await noSideScroll(page);
@@ -280,7 +280,7 @@ test.describe('Card list 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   test('Fits the screen and scrolls inside', async ({ page }) => {
     const errors = await player(page, 500);
-    await openPop(page, 'duure');
+    await openPop(page, 'alt-art');
     await page.locator('.buy-pop .see-cards').click();
     const box = await page.locator('.buy-pop section').boundingBox();
     expect(box.height).toBeLessThanOrEqual(1080);

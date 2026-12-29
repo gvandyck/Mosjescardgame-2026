@@ -10,12 +10,13 @@
   /* Worth stopping for on the players' Auto button (pack-auto.js; the admin's own picks: auto-foils.js): Woozy, Grinna, Confetti, Wavey, Fuzzy, and any shiny foil-only card. Not a Holo. */
   const rare = (c) => global.MosjesCopies.rank(c.id, c.finish) >= global.MosjesCopies.FINISH_RANK.woozy;
 
-  /* → { packs, spent, cards } or { stop: 'full' | 'coins' | 'error' }. Synchronous: stopping never leaves half a step. */
+  /* → { packs, spent, cards } or { stop: 'full' | 'gone' | 'coins' | 'error' }. Synchronous: stopping never leaves half a step. */
   function step(packId, left) {
     const pk = Store.pack(packId), me = Save.me();
     const have = me.packs[packId] || 0;
     let n = Math.min(PER_STEP, left, have || PER_STEP, Store.room(pk));   // js/app/store.js: the save's limit
     if (n < 1) return { stop: 'full' };
+    if (!have && !Store.onShelf(pk)) return { stop: 'gone' };
     if (!have) n = Math.min(n, Store.maxBuy(pk, me.coins));
     if (!n) return { stop: 'coins' };
     let packs = 0, spent = 0;

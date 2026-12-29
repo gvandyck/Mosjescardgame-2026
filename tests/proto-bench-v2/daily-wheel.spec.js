@@ -140,7 +140,7 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
       const bought = await page.evaluate(() => {
         const S = window.MosjesStore;
         window.MosjesSave.changeMe((p) => { p.coins = 3000; });
-        return [S.buy('obby-crew', 5).cost, S.buy('duure', 1).cost, S.buy('frosty', 2).cost, S.buy('duure', 50).error !== undefined];
+        return [S.buy('obby-crew', 5).cost, S.buy('alt-art', 1).cost, S.buy('frosty', 2).cost, S.buy('alt-art', 50).error !== undefined];
       });
       expect(bought).toEqual([1250, 500, 600, true]);   // the refused one adds nothing
       await fake(page, '2026-12-04T15:00:00', spin(ROLL.pot));

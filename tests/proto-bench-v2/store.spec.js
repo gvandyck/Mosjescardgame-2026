@@ -76,7 +76,7 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   await expect(page.locator('#screen .odds')).toHaveCount(0);   // no drop rates (Gandalf, 7 Dec)
   await expect(page.locator('#screen')).not.toContainText('%');
   await expect(page.locator('#screen')).not.toContainText(/1 in \d/);
-  await expect(page.locator('#screen .booster')).toHaveCount(4);   // Eclipse, Frosty, Duure, Alt Art side by side
+  await expect(page.locator('#screen .booster')).toHaveCount(3);   // Eclipse, Frosty, Alt Art side by side
   await expect(page.locator('#screen .inside')).toHaveCount(0);    // the "Cards in this pack" list is hidden for now (Gandalf, 9 Dec: players stay surprised)
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/store-phone.png', fullPage: true });
@@ -142,15 +142,14 @@ test('Phone: the free pack is 1 Duure pack (Gandalf, 25 Dec), once a day; a new 
 
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
-  test('Store: four fanned packs side by side, free pack right; no title, no explainer, no card list; no sideways scroll', async ({ page }) => {
+  test('Store: three fanned packs side by side, free pack right; no title, no explainer, no card list; no sideways scroll', async ({ page }) => {
     const errors = await player(page, 1550);
     const boxes = await page.locator('#screen .booster').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, w: r.width, y: r.y }; }));
-    expect(boxes).toHaveLength(4);
+    expect(boxes).toHaveLength(3);
     expect(boxes[1].x).toBeGreaterThan(boxes[0].x); expect(boxes[2].x).toBeGreaterThan(boxes[1].x);   // one row
-    expect(boxes[3].x).toBeGreaterThan(boxes[2].x);
-    expect(Math.abs(boxes[0].y - boxes[3].y)).toBeLessThan(2);
+    expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThan(2);
     const side = await page.locator('#screen .shop-side').boundingBox();
-    expect(side.x).toBeGreaterThan(boxes[3].x + boxes[3].w - 1);
+    expect(side.x).toBeGreaterThan(boxes[2].x + boxes[2].w - 1);
     expect((await page.locator('#screen .booster .pack').first().boundingBox()).width).toBeGreaterThanOrEqual(200);
     await expect(page.locator('#screen .booster h3, #screen .booster .eyebrow, #screen .booster .what, #screen .inside')).toHaveCount(0);
     await expect(page.locator('#screen')).not.toContainText('Tap the pack');

@@ -28,9 +28,20 @@ for (const [name, use] of [
     await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe(where.slice(1).split('/')[0]);
   }
 
-  test('the Shop sells it beside the other three; its list starts with the Alt Arts', async ({ page }) => {
+  test('Duure is off the shelf: not for sale, but the ones you have still open', async ({ page }) => {
+    await start(page, '#store', () => window.MosjesSave.changeMe((p) => { p.packs = { duure: 2 }; }));
+    await expect(page.locator('.booster[data-pack=duure]')).toHaveCount(0);
+    const r = await page.evaluate(() => {
+      const S = window.MosjesStore, coins = () => window.MosjesSave.me().coins, before = coins();
+      return { buy: S.buy('duure', 1).error, same: coins() === before, cards: S.open('duure').cards.length, auto: window.MosjesAutoRun.step('duure', 5).packs, then: window.MosjesAutoRun.step('duure', 5).stop, left: coins() === before };
+    });
+    expect(r).toEqual({ buy: 'That pack isn’t for sale.', same: true, cards: 5, auto: 1, then: 'gone', left: true });
+    expect(bad).toEqual([]);
+  });
+
+  test('the Shop sells it in the place of Duure; its list starts with the Alt Arts', async ({ page }) => {
     await start(page, '#store');
-    await expect(page.locator('.shop-packs .booster')).toHaveCount(4);
+    await expect(page.locator('.shop-packs .booster')).toHaveCount(3);
     await expect(page.locator('.booster[data-pack=alt-art] .ep-name')).toHaveText('ALT ART');
     const boxes = await page.locator('.shop-packs .packbtn .tag').evaluateAll((l) => l.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.right]; }));
     for (let i = 1; i < boxes.length; i++) expect(boxes[i][0]).toBeGreaterThanOrEqual(boxes[i - 1][1]);

@@ -37,6 +37,8 @@
     rng: Math.random,              // tests may swap this for a fixed roll
     now: () => new Date(),         // tests may swap this to try another week
     pack: (id) => P.packs.find((p) => p.id === id),
+    /* For sale now. The third place on the shelf rotates (Gandalf, 30 Dec 2026): "shop": false in data/packs.json takes a booster off it; copies players have still open. */
+    onShelf: (pk) => !pk.free && pk.shop !== false,
     card: (id) => DECK.cards.find((c) => c.id === id),
     /* The cards a pack can give (9 Dec 2026): its "cards" list, else every card. Foil-only cards keep their own rule (roll). */
     pool: (pk) => (pk && pk.cards ? DECK.cards.filter((c) => pk.cards.indexOf(c.id) >= 0) : DECK.cards.filter((c) => !c.foilOnly && !c.altOf)),
@@ -105,7 +107,7 @@
        same step (auto-run.js), so your other unopened packs don't keep their room free (Gandalf, 27 Dec 2026). */
     buy(packId, n, openNow) {
       const pk = Store.pack(packId), me = Save.me();
-      if (!pk || pk.free || !me) return { error: 'That pack isn’t for sale.' };
+      if (!pk || !Store.onShelf(pk) || !me) return { error: 'That pack isn’t for sale.' };
       if (!Number.isInteger(n) || n < 1 || n > MAX_BUY) return { error: 'You can buy 1 to ' + MAX_BUY + ' packs at a time.' };
       const cost = Store.price(pk, n);
       if (me.coins < cost) return { error: 'You need ' + (cost - me.coins) + ' more coins. Win games to earn coins.' };
@@ -274,7 +276,7 @@
   };
 
   /* ---------- The Store screen ---------- */
-  const BOOSTERS = P.packs.filter((p) => !p.free);   // Eclipse, Frosty, Duure (9 Dec 2026), Alt Art (29 Dec)
+  const BOOSTERS = P.packs.filter(Store.onShelf);   // Eclipse, Frosty, and Alt Art in the place of Duure (30 Dec 2026)
   /* One pack tile (Gandalf, 9 Dec 2026): just the pack, no title (the pack has its own name). Tapping the pack asks how many (js/app/buy-pop.js, the x5 deal is
      in there too: Gandalf, 14 Dec, "keep the pack UI clean"); its price tag is part of that button. The "Cards in this pack" list is hidden on purpose for now: Gandalf
      wants to hear whether players like being surprised (the old list is in git history, commit before this one). */
