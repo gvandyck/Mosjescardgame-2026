@@ -319,10 +319,6 @@
   "art": "assets/piecie-art/Larry - zegeltje.jpeg",
   "sha": "672a1bc3477af096a9c0ec92a3f72e0ce15fd94d"
  },
- "piecie-art-late-night-clicks-pixie-webp.webp": {
-  "art": "assets/piecie-art/Late Night clicks Pixie.webp",
-  "sha": "825b7ab48591ce40f9532541163bf157d9a81105"
- },
  "piecie-art-late-night-clicks-jpeg.webp": {
   "art": "assets/piecie-art/Late Night clicks.jpeg",
   "sha": "4eb7abc4580775043d6722083da4eaa0c122ad7a"
@@ -355,10 +351,6 @@
   "art": "assets/piecie-art/Night Vision.jpeg",
   "sha": "fd80fcc54f03582313d43bb34d1ca1a4725528b2"
  },
- "piecie-art-perfect-stepchart-goud-webp.webp": {
-  "art": "assets/piecie-art/Perfect stepchart Goud.webp",
-  "sha": "a83986dc3c2af17550e52c4313a7ad94f0a120e3"
- },
  "piecie-art-perfect-stepchart-jpeg.webp": {
   "art": "assets/piecie-art/Perfect stepchart.jpeg",
   "sha": "70055a73802d7d9f0a5ee3e0cba90d375af65142"
@@ -383,10 +375,6 @@
   "art": "assets/piecie-art/Roast-boekje.jpeg",
   "sha": "8d06fad39063399f4190b59a479c9dabf9e547a7"
  },
- "piecie-art-ronald-kip-goud-webp.webp": {
-  "art": "assets/piecie-art/Ronald Kip Goud.webp",
-  "sha": "d62a134db8f233d054d77513053f7844419a42e9"
- },
  "piecie-art-ronald-kip-jpeg.webp": {
   "art": "assets/piecie-art/Ronald Kip.jpeg",
   "sha": "5b291da9e4c6f8856f39e5b3b9bfa480acbf9dfd"
@@ -407,9 +395,9 @@
   "art": "assets/piecie-art/Shadowboxen Container.webp",
   "sha": "ad3109a9b536dfa18371854afc766939e35560d7"
  },
- "piecie-art-shadowboxen-jpeg.webp": {
-  "art": "assets/piecie-art/Shadowboxen.jpeg",
-  "sha": "8265bed3fd8deb677212043199f64bfe892141de"
+ "piecie-art-shadowboxen-shadow-webp.webp": {
+  "art": "assets/piecie-art/Shadowboxen Shadow.webp",
+  "sha": "437e0d7c1515be8d2b65e28b004170836b0eb4aa"
  },
  "piecie-art-shhh-popo-komt-png.webp": {
   "art": "assets/piecie-art/Shhh popo komt.png",
@@ -475,9 +463,9 @@
   "art": "assets/piecie-art/Turblow.jpeg",
   "sha": "1acd24dc2884f319ca1543fbbff9e6cc823019aa"
  },
- "piecie-art-varkenspootjes-goud-webp.webp": {
-  "art": "assets/piecie-art/Varkenspootjes Goud.webp",
-  "sha": "a2ed8f32b9a88c8f4b34ef702a0211df925093d7"
+ "piecie-art-varkenspootjes-lantaarn-webp.webp": {
+  "art": "assets/piecie-art/Varkenspootjes Lantaarn.webp",
+  "sha": "3d863804f195b384ba6800f7ccb439674081b197"
  },
  "piecie-art-viannapoes-jpeg.webp": {
   "art": "assets/piecie-art/ViannaPoes.jpeg",
