@@ -66,10 +66,18 @@
   };
 
   /* Choices: the run asks (E.ask), after() reads f.choice. */
-  /* Mouse and Keyboard (Gandalf, 6 Dec 2026): "same as Mouse, same exact effect, just different art". */
-  const digital = (id, from) => E.FX.searchPiecie({ from, what: 'Digital Mosje', kind: id, test: (c) => E.def(c).kind === 'mosje' && E.def(c).type === 'Digital' });
-  P['mouse'] = digital('mouse', 'Mouse');
-  P['keyboard'] = digital('keyboard', 'Keyboard');
+  /* Mouse → Keyboard → a Digital Mosje: a chain like Dikke Jonko → Affoe → Straffoe (Gandalf, 29 Dec 2026; both found a Digital Mosje before). */
+  P['keyboard'] = E.FX.searchPiecie({ from: 'Keyboard', what: 'Digital Mosje', kind: 'keyboard', test: (c) => E.def(c).kind === 'mosje' && E.def(c).type === 'Digital' });
+  const fetchKeyboard = E.FX.searchPiecie({ from: 'Mouse', what: 'Keyboard', kind: 'mouse', test: (c) => c.id === 'keyboard' });
+  P['mouse'] = {
+    check: fetchKeyboard.check,
+    run(s, f) {
+      const n = E.draw(s, f.p, 1);
+      log(s, f, s.players[f.p].name + ' draws ' + n + '.');
+      fetchKeyboard.run(s, f);
+    },
+    after: fetchKeyboard.after
+  };
   P['tempiecie'] = {
     check: (s, p) => (s.players[p].discard.some((c) => E.def(c).kind === 'piecie' && c.id !== 'tempiecie') ? '' : 'No Piecie in your discard pile'),
     run(s, f) {

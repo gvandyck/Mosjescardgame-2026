@@ -288,7 +288,7 @@ Remove 20 damage from one of your Mosjes. A Coert has 40 removed instead.
 Gear · cost 0 · ◆ Uncommon · draft, not in the deck
 *Art: `assets/piecie-art/Mouse.png` (Perchance, picked 1 Dec; 512×768, upscale before print).*
 
-Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck.
+Draw 1. Search your deck for a Keyboard, show it and put it into your hand. Shuffle your deck.
 
 ### Super Saiyan Mos · NEW
 Attack · cost 1 · ◆ Uncommon · draft, not in the deck
@@ -503,7 +503,7 @@ Damage can't be put on Benched Mosjes.
 - **Switching:** Parkour West's Muurtje Over, Bodyguard. (No card switches the opponent's Active: that is the strongest effect in Pokémon and not needed yet.)
 - **Hand disruption and reading:** Jantje Jantje... (you pick the discard), Stookerino (they pick), Jeffrey's Bluf (look).
 - **Finisher:** Harde Didde (Knock Out a Mosje with 30 HP or less left).
-- **Searching the deck:** Mouse (Digital Mosje), Ronald's Even Prepjes (Energy).
+- **Searching the deck:** Mouse (Keyboard), Keyboard (Digital Mosje), Ronald's Even Prepjes (Energy).
 - **Counters:** Jensen! (cancel a Piecie), Aansteker (hit back), Nog Niet Klaar (survive at 10 HP), Je Weet Niet (roll again), Dooie Boel (no Snelle), Shhh, popo komt! (lock the Place), Slecht Gezet (destroy the Place), Zo is Natuur (no Bench damage).
 - **Type support:** #Woonkamer and Het Podium give Digital and Creative their own Gym; Protein Shake, Mouse and the friend links (Coert, Ronald) lean on types and names.
 - **Pets:** ViannaPoes, Katten & Vogels, Ming's Daggoe and Tony join Bowie & Stormey: same text, each favours other friends. With Koksmes, Hawaiishirt and Dumbbells that makes 8 tools.
