@@ -8,6 +8,23 @@
 /* Which foils stop it: a small name above the four chips. */
 .ao-foils { display: flex; flex-direction: column; gap: 8px; }
 .ao-foils > span { color: var(--ui-muted); font: 600 13px/1.3 var(--font-body); }
+/* Any card, or only the chosen ones (js/app/auto-cards.js): a search box, its hits, then one row per card with its own foils. */
+.ao-seg { display: flex; align-self: center; }
+.ao-seg button { min-height: 40px; padding: 0 18px; white-space: nowrap; border-radius: var(--r-btn); }
+.ao-foils [hidden] { display: none; }
+.ao-cards { display: flex; flex-direction: column; gap: 10px; }
+.ao-cards .mk-search { flex: none; }
+.ao-found:empty, .ao-wants:empty { display: none; }
+.ao-found .chip { min-height: 40px; line-height: 1.25; }
+.ao-found p { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
+.ao-wants { display: grid; gap: 8px; max-height: 356px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.ao-want { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 6px 12px 14px; border-radius: 14px; background: var(--ui-panel-strong); text-align: left; }
+.ao-want b { font: 700 14px/1.3 var(--font-body); overflow-wrap: anywhere; }
+.ao-want small { display: block; margin-top: 2px; color: var(--ui-muted); font: 600 12px/1.3 var(--font-body); }
+.ao-want .pick { grid-column: 1 / -1; justify-content: flex-start; }
+.ao-drop { min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ui-muted); font: 700 14px/1 var(--font-body); cursor: pointer; }
+.ao-drop:hover { background: var(--btn-2-bg); }
+.ao-drop:focus-visible { outline: 3px solid var(--btn-focus); }
 /* The one button: Start = primary (white), Stop = danger. Same size and place in both. Colours: mosjes-ui.css. */
 .ao-go.btn { width: 100%; min-height: 112px; font: 800 34px/1 var(--font-head); letter-spacing: .02em; }
 .ao-note { margin: 0; min-height: 1.4em; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }

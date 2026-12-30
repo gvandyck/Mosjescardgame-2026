@@ -138,6 +138,66 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(await page.evaluate(() => window.MosjesAutoRun.rare({ id: 'gym', finish: 'holo' }))).toBe(false);   // the players' Auto button keeps its own stops
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
+
+    /* Gandalf, 30 Dec 2026: "make the autopacker be able to only stop on selected cards+foils (alyssa fissa fissa wavey only)". */
+    test('Chosen cards: it stops only on the cards and foils you picked, and remembers them', async ({ page }, info) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await shop(page, true);
+      const pull = (id, f) => page.evaluate(([i, x]) => {   // the last card of every pack is this one
+        const S = window.MosjesStore;
+        S._roll = S._roll || S.roll;
+        S.roll = (p) => S._roll(p).map((c, n, l) => (n === l.length - 1 ? { ...c, id: i, finish: x } : { ...c, finish: 'normal' }));
+      }, [id, f]);
+      await pull('alyssa-bulldozer', 'wavey');
+      await open(page);
+      await page.locator('[data-stop=cards]').click();
+      await expect(page.locator('[data-foil]:visible')).toHaveCount(0);
+      await expect(button(page)).toBeDisabled();   // nothing picked: it would never stop
+      await expect(why(page)).toHaveText('Pick a card first');
+      await page.locator('[data-ao-q]').fill('alyssa fissa');
+      await expect(page.locator('[data-add]')).toHaveCount(1);
+      await page.screenshot({ path: info.outputPath('search.png') });
+      await page.locator('[data-add=alyssa-fissa-fissa]').click();
+      await expect(page.locator('[data-add]')).toHaveCount(0);
+      const row = page.locator('.ao-want[data-want=alyssa-fissa-fissa]');
+      const on = () => row.locator('[data-want-foil][aria-pressed=true]');
+      await expect(row).toContainText('Fissa Fissa');
+      await expect(row.locator('[data-want-foil]')).toHaveText(['Holo', 'Confetti', 'Wavey']);   // no Fuzzy: this card never has it
+      await expect(on()).toHaveText(['Wavey']);   // its highest foil to begin with
+
+      await button(page).click();
+      await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(10);   // another card in Wavey does not stop it
+      await pull('protector', 'wavey');
+      const n = await packs(page);
+      await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(n + 10);   // nor The Protector
+      await pull('alyssa-fissa-fissa', 'holo');
+      const m = await packs(page);
+      await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(m + 10);   // nor the right card in another foil
+      await expect(button(page)).toHaveText('Stop');
+      await pull('alyssa-fissa-fissa', 'wavey');
+      await expect(why(page)).toHaveText('Wavey!');
+      await expect(page.locator('.ao-hit .ao-card').first()).toContainText('Wavey');
+      await page.screenshot({ path: info.outputPath('chosen.png') });
+
+      await page.locator('[data-pack=frosty]').click();   // Alyssa is an Eclipse card
+      await expect(row).toContainText('Not in Frosty');
+      await expect(why(page)).toHaveText('Not in this booster');
+      await expect(button(page)).toBeDisabled();
+      await page.locator('[data-ao-q]').fill('jonko');
+      await page.locator('[data-add]').first().click();
+      await page.screenshot({ path: info.outputPath('two.png') });
+      await page.reload();
+      await expect(page.locator('.ao-want')).toHaveCount(2);
+      await expect(on()).toHaveText(['Wavey']);
+      await row.locator('[data-drop]').click();
+      await expect(page.locator('.ao-want')).toHaveCount(1);
+      await page.locator('[data-stop=any]').click();   // back to any card: the four foils as before
+      await expect(page.locator('[data-foil]:visible')).toHaveCount(4);
+      await expect(button(page)).toBeEnabled();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(errors).toEqual([]);
+    });
   });
 }
 
