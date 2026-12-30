@@ -67,7 +67,7 @@
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
     let v = o.dmg + KO * o.ko + (EXTRA[E.attackKey(E.def(m), atk)] || 0);
     if (E.BENCH_HIT[atk.name] && opp.bench.some((b) => !E.bankSafe(s, b, p))) {
-      const n = E.BENCH_HIT[atk.name](s, p);
+      const n = E.BENCH_HIT[atk.name](s, p, m);
       v += n + (opp.bench.some((b) => hpLeft(b) <= n) ? KO : 0);
     }
     if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(s, m)) v -= 8;

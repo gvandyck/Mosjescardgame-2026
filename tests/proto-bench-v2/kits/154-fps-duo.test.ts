@@ -1,7 +1,7 @@
-// Bench v2, the FPS duo (30 Dec 2026): Headset, Airdrop, Perfect Shot and Tarkovia, through the real engine and the bot.
+// Bench v2, the FPS duo (30 Dec 2026): Headset, Airdrop, Perfect Shot, Tarkovia and Sniper, through the real engine and the bot.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
-import { E, B, mos, board, play, choose, handUid, log } from '../sets-load.mjs';
+import { E, B, mos, board, play, attack, choose, handUid, log } from '../sets-load.mjs';
 
 const tank = () => mos('jeffrey-strongman');
 const attach = (s: any, id: string, target: string) => E.apply(s, { type: 'attach', uid: handUid(s, 0, id), target });
@@ -105,6 +105,27 @@ describe('Tarkovia', () => {
     const s = E.apply(field(last), { type: 'endTurn' });
     expect(s.players[1].ko.map((m: any) => m.id)).toEqual(['fps-west']);
     expect(round(field(mos('parkour-west'))).players[0].active.damage).toBe(0);
+  });
+});
+
+describe('Sniper', () => {
+  const field = (tools: string[]) => board({ active: mos('fps-west', ['D', 'D'], 0, tools) }, { active: tank(), bench: [mos('gandoe-destroyer'), mos('ming-natural')] });
+  it('Flank puts 60 on de Bank instead of 30; the hit on the Active stays the same', () => {
+    const hit = (tools: string[]) => { const s = field(tools), f = attack(s, 0, { target: s.players[1].bench[0].uid }); return [f.players[1].active.damage, f.players[1].bench[0].damage]; };
+    expect(hit([])[1]).toBe(30);
+    expect(hit(['sniper'])).toEqual([hit([])[0], 60]);
+  });
+  it('goes on FPS West only', () => {
+    const s = board({ active: mos('parkour-west', ['D']), bench: [mos('fps-west')], hand: ['sniper'] }, { active: tank() });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[0].bench[0].uid]);
+    s.players[0].bench = [];
+    expect(E.playInfo(s, 0, s.players[0].hand[0])).toMatchObject({ ok: false, reason: 'No FPS West has room for it' });
+  });
+  it('the bot: worth more with somebody on their Bank, and it plays it on FPS West', () => {
+    const gain = (bench: any[]) => { const s = board({ active: mos('fps-west', ['D', 'D']), hand: ['sniper'] }, { active: tank(), bench }); return B.toolGain(s, 0, s.players[0].hand[0], s.players[0].active, null); };
+    expect(gain([mos('ming-natural')])).toBeGreaterThan(gain([]));
+    const s = board({ active: mos('fps-west', ['D', 'D', 'D', 'D']), hand: ['sniper'] }, { active: tank(), bench: [mos('ming-natural')] });
+    expect(B.piecieMove(s, 0)).toMatchObject({ type: 'play', target: s.players[0].active.uid });
   });
 });
 

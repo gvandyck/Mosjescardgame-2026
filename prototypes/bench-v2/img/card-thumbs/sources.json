@@ -423,6 +423,10 @@
   "art": "assets/piecie-art/Slecht Gezet.webp",
   "sha": "4f0409b2ac0a6f941eff71f1e7a0c703ab294ff4"
  },
+ "piecie-art-sniper-webp.webp": {
+  "art": "assets/piecie-art/Sniper.webp",
+  "sha": "c2f5e8cb61220ff3573b02ba902d3ebdaab5949b"
+ },
  "piecie-art-stookerino-jpeg.webp": {
   "art": "assets/piecie-art/Stookerino.jpeg",
   "sha": "583feb1036b1f93588329230609b35a92a241b15"

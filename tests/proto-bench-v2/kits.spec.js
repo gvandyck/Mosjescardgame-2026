@@ -100,6 +100,15 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="opb0"]').click();
       expect(await game(page, () => window.UI.st.g.players[1].active.id)).toBe('ming-natural');
     });
+    test('Sniper: FPS West picks their Mosje on de Bank for 60 with Flank', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital', 'energy-digital'], tools: ['sniper'] } }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
+      expect(await page.evaluate(() => window.MosjesEngine.BENCH_HIT.Flank(window.UI.st.g, 0))).toBe(60);
+      await page.evaluate(() => window.UI.flow.attack(0));
+      await expect(page.locator('body')).toContainText('Flank: pick their Mosje on de Bank (60 damage)');
+      await shot(page, size + '-sniper');
+      await page.locator('#app [data-mos="opb1"]').click();
+      await expect.poll(() => game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 60]);
+    });
     test('the FPS duo: Airdrop asks for a tool and an Energy, Perfect Shot for their Mosje on de Bank', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['airdrop'], deck: ['headset', 'perfect-shot', 'energy-digital'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
       await page.evaluate(() => window.UI.flow.playHand('meh0'));

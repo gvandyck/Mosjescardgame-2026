@@ -29,9 +29,10 @@
   const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
   /* FPS Coert's Headshot (bank-abilities.js): 50 on their Active, 70 while player p has a West in play (30 Dec 2026, was 30 / 50). */
   E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 70 : 50);
-  /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
+  /* Attacks that also put damage on one of their Mosjes on de Bank: how much, for player p (m = the attacker, p's Active when left out).
+     The target pick, the bot and the prompt read it. Flank: 60 with the Sniper (30 Dec 2026). */
   E.BENCH_HIT = {
-    'Flank': () => 30
+    'Flank': (s, p, m) => ((m || s.players[p].active).tools.some((t) => t.id === 'sniper') ? 60 : 30)
   };
   /* Attacks that do more for each Energy above their cost (Tech Savant, 26 Dec 2026). The bot reads it too (energyValue). */
   E.EXTRA_ENERGY = { 'Aloha Tech Support': 20 };
