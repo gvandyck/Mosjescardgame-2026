@@ -27,7 +27,7 @@
 | `PUT_DAMAGE` | Put X damage on [target]. | **Piecie:** Kleine Taks, Dikke Taks, Warm Kannetje Melk, Baffoe<br>**Ability:** Headshot, Binti Brandt<br>**Attack:** Flank<br>**Tool:** Rugbybal | 8 |  | attack.js, damage.js, legal.js, piecies-2.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets.js | Not an attack: no Weakness, no reductions. |
 | `SELF_DAMAGE` | Put X damage on [your own Mosje]. (a price) | **Piecie:** Te Hard Gaan, Sloepoe, Blikje Monsteros, Stripje Bennies<br>**Attack:** Charge!, Tot De Ochtend | 6 |  | attack.js, damage.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, substance-ticks.js | Always written after the reward on Bench cards. |
 | `KO` | Target 1 opponent Mosje with X HP or less left. It is Knocked Out. | **Piecie:** Harde Didde | 1 |  | piecies.js |  |
-| `HP_UP` | It gets +X HP. | **Tool:** Dumbbells, ChestPress | 2 |  | core.js, piecies-2.js |  |
+| `HP_UP` | It gets +X HP. | **Tool:** Dumbbells, ChestPress, Glute Day | 3 |  | core.js, piecies-2.js |  |
 | `NO_WEAKNESS` | It has no Weakness. | **Tool:** Firewall | 1 |  | damage.js, piecies-2.js |  |
 
 ## Healing
@@ -142,7 +142,7 @@ These are the same effect with the same numbers on more than one card. They are 
 
 | Same text | Cards | Why it stays |
 |---|---|---|
-| "30×. Roll 3 dice. 30 damage for each 4+." | Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, ChestPress, Perfect stepchart). |
+| "30×. Roll 3 dice. 30 damage for each 4+." | Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, Glute Day, Perfect stepchart). |
 | "90. Discard 1 Energy from this Mosje." | Lichten Uit (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | Different types and different kits. |
 | "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey. |
 

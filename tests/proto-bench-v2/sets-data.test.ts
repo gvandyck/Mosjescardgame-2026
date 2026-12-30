@@ -40,7 +40,7 @@ const CARDS: Record<string, any[]> = {
   'youris-beta': ['piecie', T, 1, 'Youri', 'Attach to a Youri. When he moves from de Bank to Active: draw 1 (once per turn).'],
   'youris-woonkamer': ['place', undefined, undefined, null, 'A Youri that moved from de Bank to Active this turn: his attacks do +30.'],
   'perron': ['place', undefined, undefined, null, "At the start of each player's turn, remove 30 damage from their Active."],
-  'chestpress': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
+  'glute-day': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
   'kanji-flashcards': ['snelle', undefined, 0, null, 'When your opponent plays a Piecie: if you have a Cless in play, draw 1.'],
   'homeschool': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom."],
   'tezloezoe': ['piecie', T, 1, 'Coert', 'Attach to a Coert. When you attach this: attach up to 2 Basic Energy from your discard pile to him.'],
@@ -77,8 +77,8 @@ const WEAK: any = { Physical: 'Creative', Digital: 'Physical', Creative: 'Digita
 describe('Sets plan (9 Dec): the cards', () => {
   it('7 new Mosjes and 51 new cards, 150 in all; Bagga of Greed is not built', () => {
     expect(Object.keys(MOSJES)).toHaveLength(7);
-    expect(Object.keys(CARDS)).toHaveLength(51);
-    expect(deck.cards.filter((c: any) => !c.altOf)).toHaveLength(152);   // + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#152, no gaps
+    expect(Object.keys(CARDS)).toHaveLength(51);   // since 30 Dec Glute Day stands here for ChestPress, which is for every Physical Mosje now (kits/077)
+    expect(deck.cards.filter((c: any) => !c.altOf)).toHaveLength(153);   // + Glute Day (30 Dec), + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#153, no gaps
     expect(deck.cards.some((c: any) => /bagga/i.test(c.id + c.name))).toBe(false);
   });
   it.each(Object.keys(CARDS))('%s: approved text, kind, cost and friend rule', (id) => {

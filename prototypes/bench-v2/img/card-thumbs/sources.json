@@ -199,10 +199,6 @@
   "art": "assets/piecie-art/Chefs Special.jpeg",
   "sha": "9333c48951631b56e15a37f7ce59fb092169c6a2"
  },
- "piecie-art-chestpress-squat-webp.webp": {
-  "art": "assets/piecie-art/ChestPress Squat.webp",
-  "sha": "68898c1c6bbace3c60a3b29ceda16fe844b9d969"
- },
  "piecie-art-chestpress-jpeg.webp": {
   "art": "assets/piecie-art/ChestPress.jpeg",
   "sha": "1eb53be79d4bf84088d0898c17dff5b81936b11e"
@@ -266,6 +262,10 @@
  "piecie-art-gekke-vogels-jpeg.webp": {
   "art": "assets/piecie-art/Gekke Vogels.jpeg",
   "sha": "79cb94a7835c57a64306181f5b71a8153db0d428"
+ },
+ "piecie-art-glute-day-webp.webp": {
+  "art": "assets/piecie-art/Glute Day.webp",
+  "sha": "68898c1c6bbace3c60a3b29ceda16fe844b9d969"
  },
  "piecie-art-grip-schoenen-tenen-webp.webp": {
   "art": "assets/piecie-art/Grip-schoenen Tenen.webp",

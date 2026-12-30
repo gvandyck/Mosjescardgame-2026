@@ -99,7 +99,7 @@
   E.isTool = (inst) => { const d = E.def(inst); return d.kind === 'piecie' && /^Tool/.test(d.subtype || ''); };
   E.isPet = (inst) => /Pet/.test(E.def(inst).subtype || '');
   /* HP_UP: the tools that add HP (the pop-up and the bot read it). "HP left" = that minus the damage. */
-  E.TOOL_HP = { 'dumbbells': 20, 'chestpress': 40 };
+  E.TOOL_HP = { 'dumbbells': 20, 'chestpress': 30, 'glute-day': 40 };
   E.maxHp = (m) => m.tools.reduce((n, t) => n + (E.TOOL_HP[t.id] || 0), E.def(m).hp);
   E.hpLeft = (m) => E.maxHp(m) - m.damage;
   E.placeIs = (s, id) => !!(s.place && s.place.id === id);

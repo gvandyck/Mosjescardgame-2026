@@ -144,7 +144,7 @@
     {"id": "youris-beta", "number": 74, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyFriend": ["Youri"], "name": "Youri's Beta", "text": "Attach to a Youri. When he moves from de Bank to Active: draw 1 (once per turn).", "art": "assets/piecie-art/Youris Beta.jpeg", "artPos": "50% 40%"},
     {"id": "youris-woonkamer", "number": 75, "kind": "place", "name": "Youri's Woonkamer", "text": "A Youri that moved from de Bank to Active this turn: his attacks do +30.", "art": "assets/place-art/Youris Woonkamer.jpeg", "artPos": "50% 40%"},
     {"id": "perron", "number": 146, "kind": "place", "name": "Perron", "text": "At the start of each player's turn, remove 30 damage from their Active.", "art": "assets/place-art/Perron Club.webp", "artPos": "50% 65%"},
-    {"id": "chestpress", "number": 79, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyFriend": ["Cless"], "name": "ChestPress", "text": "Attach to a Cless. He gets +40 HP.", "art": "assets/piecie-art/ChestPress.jpeg", "artPos": "50% 40%"},
+    {"id": "chestpress", "number": 79, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyType": "Physical", "name": "ChestPress", "text": "Attach to a Physical Mosje. It gets +30 HP.", "art": "assets/piecie-art/ChestPress.jpeg", "artPos": "50% 40%"},
     {"id": "kanji-flashcards", "number": 81, "kind": "snelle", "cost": 0, "name": "Kanji Flashcards", "text": "When your opponent plays a Piecie: if you have a Cless in play, draw 1.", "art": "assets/snelle-art/Kanji Flashcards.jpeg", "artPos": "50% 40%"},
     {"id": "homeschool", "number": 82, "kind": "place", "name": "Homeschool", "text": "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom.", "art": "assets/place-art/Homeschool.jpeg", "artPos": "50% 40%"},
     {"id": "tezloezoe", "number": 84, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyFriend": ["Coert"], "name": "Tezloezoe", "text": "Attach to a Coert. When you attach this: attach up to 2 Basic Energy from your discard pile to him.", "art": "assets/place-art/Place Tesla.jpeg", "artPos": "50% 40%"},
@@ -165,7 +165,8 @@
     {"id": "obby-1", "number": 147, "kind": "place", "name": "Obby #1", "text": "Attacks by a West, Ronald or Gandoe do +30.", "art": "assets/place-art/Obby 1.jpeg", "artPos": "50% 40%"},
     {"id": "obby-2", "number": 148, "kind": "place", "name": "Obby #2", "text": "A Chris or Gandoe takes 30 less damage from attacks.", "art": "assets/place-art/Obby 2.jpeg", "artPos": "50% 40%"},
     {"id": "minimap", "number": 92, "kind": "piecie", "subtype": "Gear", "cost": 0, "playWith": ["West", "Coert"], "name": "Minimap", "text": "Play only with a West and a Coert in play. Switch your opponent's Active with one of their Mosjes on de Bank.", "art": "assets/piecie-art/Minimap.jpeg", "artPos": "50% 40%"},
-    {"id": "blaze-grenade", "number": 93, "kind": "snelle", "cost": 1, "name": "Blaze Grenade", "text": "When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack.", "art": "assets/snelle-art/Blaze Grenade.jpeg", "artPos": "50% 40%"}
+    {"id": "blaze-grenade", "number": 93, "kind": "snelle", "cost": 1, "name": "Blaze Grenade", "text": "When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack.", "art": "assets/snelle-art/Blaze Grenade.jpeg", "artPos": "50% 40%"},
+    {"id": "glute-day", "number": 153, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyFriend": ["Cless"], "name": "Glute Day", "text": "Attach to a Cless. He gets +40 HP.", "art": "assets/piecie-art/Glute Day.webp", "artPos": "50% 0%"}
   ],
   "alts": [
     {"of": "shadowboxen", "art": "assets/piecie-art/Shadowboxen Container.webp", "artPos": "50% 100%"},
@@ -187,7 +188,6 @@
     {"of": "night-vision", "art": "assets/piecie-art/Night Vision Donker.webp", "artPos": "50% 100%"},
     {"of": "ming-natural", "art": "assets/mosje-art/Ming The Natural Police.webp", "artPos": "50% 100%"},
     {"of": "ronald-dr-phill-osoof", "art": "assets/mosje-art/Ronald Dr Phil-osoof Shotje.webp", "artPos": "50% 100%"},
-    {"of": "chestpress", "art": "assets/piecie-art/ChestPress Squat.webp", "artPos": "50% 0%"},
     {"of": "fps-west", "art": "assets/mosje-art/FPS West Sniper.webp", "artPos": "50% 100%"},
     {"of": "het-podium", "art": "assets/place-art/Het Podium Park.webp", "artPos": "50% 100%"}
   ],

@@ -28,10 +28,11 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
         page.on('pageerror', (e) => errors.push(String(e)));
         await page.goto(URL);
         expect(await setUp(page, how)).toBe('held');
+        const all = await page.evaluate(() => window.MOSJES_DECK.cards.length);   // every card and every Alt Art
         await page.goto(URL + '#profile');
-        await expect(page.locator('.pf-stat[data-k=owned] b')).toHaveText('152 / 152');
+        await expect(page.locator('.pf-stat[data-k=owned] b')).toHaveText(all + ' / ' + all);
         await page.goto(URL + '#collection');
-        await expect(page.locator('.coll-counts [data-n=owned]')).toContainText('152 / 152');
+        await expect(page.locator('.coll-counts [data-n=owned]')).toContainText(all + ' / ' + all);
         const cell = page.locator('.cell.cased', { has: page.locator('[data-cell-held]') });
         await expect(cell.locator('.count-badge')).toHaveText(label);
         if (process.env.SHOT_DIR && how === 'slab') { await cell.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT_DIR + '/held-' + name + '.png' }); }
@@ -49,9 +50,9 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
 test('swapped away: it no longer counts', async ({ page }) => {
   await page.goto(URL);
   await setUp(page, 'slab');
-  const n = await page.evaluate(() => {
+  const missing = await page.evaluate(() => {
     window.MosjesMarketWorld.load().swapPosts.length = 0;
-    return window.MosjesOwned.count(window.MosjesSave.me(), window.MOSJES_DECK.cards);
+    return window.MOSJES_DECK.cards.length - window.MosjesOwned.count(window.MosjesSave.me(), window.MOSJES_DECK.cards);
   });
-  expect(n).toBe(151);
+  expect(missing).toBe(1);
 });
