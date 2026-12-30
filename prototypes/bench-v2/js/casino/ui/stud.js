@@ -80,7 +80,7 @@
       stage.classList.toggle('together', together); G.MGSeats.label(mode, together); look(); buttons();
     }
     const oops = (why) => { say(''); amount.textContent = why; amount.classList.add('on', 'oops'); setTimeout(() => { if (amount.classList.contains('oops')) amount.classList.remove('on', 'oops'); }, 4000); };
-    const refund = () => { if (stake) c.give(stake); stake = 0; };                           // chips on the shared table that never got their cards
+    const refund = () => { if (stake) c.refund(stake); stake = 0; };                           // chips on the shared table that never got their cards
     async function ready() {
       const price = c.price; if (!c.pay(price)) return;
       stake = price; clear(); bet.append(P.stack(price, 'Bet')); const t = await seats.ready({ ante: price, ...last });

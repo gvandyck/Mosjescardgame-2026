@@ -17,6 +17,7 @@
     set sound(v) { home.sound(v); },
     get level() { return home.level(); },
     add: (n) => home.wallet.add(n),
-    result: (n) => home.wallet.result(n)
+    result: (n, game) => home.wallet.result(n, game),
+    results: () => home.wallet.results()
   };
 })(window);

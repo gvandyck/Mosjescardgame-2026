@@ -62,7 +62,7 @@
     let missed = null;
     const watch = ({ at }) => { if (c.busy) missed = at; else c.round(() => turn(at, {}, 0)); };
     /* Chips on the shared table that never got their spin come back. */
-    const refund = () => { c.give(stake); stake = 0; };
+    const refund = () => { if (stake) c.refund(stake); stake = 0; };
     c.onLeave(() => { refund(); if (seats) seats.close(); });
     mode.onclick = () => { if (c.busy) return; S.unlock(); together = !together; sit(); };
 

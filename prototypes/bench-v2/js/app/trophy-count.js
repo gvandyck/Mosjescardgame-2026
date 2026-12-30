@@ -4,6 +4,8 @@
    - p.stats.salesCoins: coins from sales to the shop. Starts at 0: older sales were never written down.
    - p.stats.casino { won, lost }: what every finished round in the ObbyCasino won or lost (29 Dec 2026). Starts once from
      the ledger, which has one number a day: a day you went home with more is won, a day with less is lost.
+     .games { <game>: { rounds, wins, losses, net } }: your results per game (30 Dec 2026). Starts at 0; a round that gave
+     your coins back is no win and no loss.
    The first two follow the ledger's reasons (sinks-config saleReasons / gradeReasons): listen() hears every coin change. */
 (function (g) {
   'use strict';
@@ -22,10 +24,16 @@
   const casino = (p) => { const c = kept(p); return c ? { won: whole(c.won), lost: whole(c.lost) } : fromLedger(p); };
   /* Before the coins of a round go through the ledger: fromLedger must not see them too. */
   const seedCasino = (p) => { if (!kept(p)) p.stats = Object.assign({}, p.stats, { casino: fromLedger(p) }); };
-  /* Rounds that are over: coins won and coins lost. */
-  function played(p, won, lost) {
-    const c = casino(p);
-    p.stats = Object.assign({}, p.stats, { casino: { won: c.won + whole(won), lost: c.lost + whole(lost) } });
+  const casinoGames = (p) => Object.assign({}, (kept(p) || {}).games);
+  /* A round that is over: n coins won (+) or lost (-) in all, in this game. */
+  function played(p, n, game) {
+    const c = casino(p), games = casinoGames(p), next = { won: c.won + whole(n), lost: c.lost + whole(-n) };
+    if (game) {
+      const g = games[game] || { rounds: 0, wins: 0, losses: 0, net: 0 };
+      games[game] = { rounds: g.rounds + 1, wins: g.wins + (n > 0 ? 1 : 0), losses: g.losses + (n < 0 ? 1 : 0), net: g.net + n };
+    }
+    if (Object.keys(games).length) next.games = games;
+    p.stats = Object.assign({}, p.stats, { casino: next });
   }
 
   /* Write the starting counts down once. True when it wrote. */
@@ -64,6 +72,6 @@
     return true;
   }
 
-  g.MosjesTrophyCount = { graded, casino, seedCasino, played, seed, seeded, coins, cancelled, listen };
+  g.MosjesTrophyCount = { graded, casino, casinoGames, seedCasino, played, seed, seeded, coins, cancelled, listen };
   listen();   // ledger.js is loaded long before this file
 })(typeof window !== 'undefined' ? window : globalThis);

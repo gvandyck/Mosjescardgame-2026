@@ -40,6 +40,21 @@ describe('what you won and lost, for the trophies (Gandalf, 29 Dec 2026)', () =>
     expect(p.stats.casino).toEqual({ won: 900, lost: 320 });
   });
 });
+describe('your results per game (Gandalf, 30 Dec 2026)', () => {
+  it('counts rounds, wins, losses and plus or minus per game; coins back is a round without a winner', () => {
+    const W = ctx.MosjesCasinoWallet;
+    W.add(120); W.result(140, 'blackjack'); W.result(-60, 'blackjack'); W.result(0, 'blackjack'); W.result(-20, 'reels'); W.flush();
+    expect(saves).toBe(1);
+    expect(p.stats.casino).toEqual({ won: 140, lost: 80, games: { blackjack: { rounds: 3, wins: 1, losses: 1, net: 80 }, reels: { rounds: 1, wins: 0, losses: 1, net: -20 } } });
+    W.result(500, 'reels'); W.flush();
+    expect(p.stats.casino.games.reels).toEqual({ rounds: 2, wins: 1, losses: 1, net: 480 }); expect(p.stats.casino.games.blackjack.rounds).toBe(3);
+  });
+  it('gives the results at once, also what is not saved yet, and keeps the older trophy totals', () => {
+    const W = ctx.MosjesCasinoWallet; p.stats = { casino: { won: 900, lost: 300 } };
+    expect(W.results()).toEqual({}); W.result(0, 'punto');
+    expect(W.results()).toEqual({ punto: { rounds: 1, wins: 0, losses: 0, net: 0 } }); expect(p.stats.casino).toMatchObject({ won: 900, lost: 300 });
+  });
+});
 describe('the shared table', () => {
   const now = 1e9, seat = (o = {}) => ({ name: 'A', bets: { zero: 20 }, n: 3, ready: false, readyAt: 0, at: now, ...o });
   const t = (seats) => ({ n: 3, at: 0, seats });

@@ -75,7 +75,7 @@
       const price = c.price;
       if (!c.pay(price)) return;
       const r = R.spin(rng);
-      if (r.pay || !r.pack) c.give(r.pay * price);                                // the pack still pays: the round is not over
+      if (r.pay || !r.pack) c.give(r.pay * price, !!r.pack);                      // the pack still pays: the round is not over
       note.textContent = ''; amount.classList.remove('on'); lines.innerHTML = ''; win.classList.remove('won');
       await turn(r.grid);
       if (r.pay) {

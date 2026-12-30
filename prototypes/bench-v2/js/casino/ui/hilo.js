@@ -43,7 +43,7 @@
     addEventListener('keydown', key); c.onLeave(() => removeEventListener('keydown', key));
     slot.append(C.make(run ? run.s.card : 12)); draw();
   }
-  G.MG.onCash(() => { const n = run ? Math.floor(run.s.pot * run.price) : 0; run = null; return n; });
+  G.MG.onCash('hoger', () => { const n = run ? Math.floor(run.s.pot * run.price) : 0; run = null; return n; });
   G.MG.add({ id: 'hoger', table: true, name: 'Hoger Lager', line: 'Is the next card higher or lower? Stop in time.', scene: 'blensen', back: 'blensen', returns: 'Every guess costs you about 2 of every 100 coins, however brave it is.', prizes, mount,
     how: 'An ace is the lowest, a king the highest, and those two are always right: 10% extra for free. Every right guess makes the pot bigger, and an unlikely one makes it much bigger. One wrong guess and it is gone. At 200 times your price you get paid by itself. The arrow keys work too.' });
 })(window);
