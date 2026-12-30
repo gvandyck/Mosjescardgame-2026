@@ -119,7 +119,7 @@ for (const [name, use] of [
     for (let i = 0; i < 40 && await page.locator('#popup .popup').count(); i++) { await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(30); }
     const src = (uid) => page.locator('#app .handbtn[data-uid="' + uid + '"] .art img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
     const tile = (uid) => page.locator('#app .tile[data-mos="' + uid + '"] .tart img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
-    expect(await tile('b1')).toBe('Gandoe The Destroyer Axe Kick.webp');
+    expect(await tile('b1')).toBe('Gandoe The Destroyer Back Kick.webp');
     expect(await tile('b2')).toBe('gandoe-the-destroyer.jpg');
     expect(await src('h1')).toBe('Affoe Blunt.webp');
     expect(await src('h2')).toBe('affoe.jpeg');

@@ -181,7 +181,7 @@
     {"of": "boxing-gloves", "art": "assets/piecie-art/Boxing Gloves Donker.webp", "artPos": "50% 0%"},
     {"of": "de-box", "art": "assets/place-art/De Box Nacht.webp", "artPos": "50% 100%"},
     {"of": "grip-schoenen", "art": "assets/piecie-art/Grip-schoenen Tenen.webp", "artPos": "50% 0%"},
-    {"of": "gandoe-destroyer", "art": "assets/mosje-art/Gandoe The Destroyer Axe Kick.webp", "artPos": "50% 100%"},
+    {"of": "gandoe-destroyer", "art": "assets/mosje-art/Gandoe The Destroyer Back Kick.webp", "artPos": "50% 100%"},
     {"of": "michelle-iron-tuk", "art": "assets/mosje-art/Michelle Iron Tuk Wave.webp", "artPos": "50% 100%"},
     {"of": "rugbybal", "art": "assets/piecie-art/Rugbybal Neon.webp", "artPos": "50% 40%"},
     {"of": "fps-coert", "art": "assets/mosje-art/FPS Coert Night.webp", "artPos": "50% 100%"},
