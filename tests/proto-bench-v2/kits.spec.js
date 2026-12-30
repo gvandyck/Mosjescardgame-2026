@@ -109,6 +109,18 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="opb1"]').click();
       await expect.poll(() => game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 60]);
     });
+    test('One Deag hits their Active, Hart van Goud asks which Gandoe', async ({ page }) => {
+      await board(page, { active: { id: 'fps-coert' }, hand: ['one-deag'] });
+      await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'meh0', target: 'me' }));
+      expect(await game(page, () => window.UI.st.g.players[1].active.damage)).toBe(30);
+      await board(page, { active: { id: 'michelle-iron-tuk', damage: 50 }, bench: [{ id: 'gandoe-destroyer', damage: 60 }, { id: 'gandoe-cloude-wizard', damage: 20 }], hand: ['hart-van-goud'] });
+      await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'meh0', target: 'me' }));
+      await skip(page);
+      await expect(page.locator('#layer .panel')).toContainText('Pick a Gandoe');
+      await shot(page, size + '-hart');
+      await page.locator('#layer [data-do=pick][data-uid=meb0]').click();
+      expect(await game(page, () => { const p = window.UI.st.g.players[0]; return [p.active.damage, ...p.bench.map((m) => m.damage)]; })).toEqual([10, 20, 20]);
+    });
     test('the FPS duo: Airdrop asks for a tool and an Energy, Perfect Shot for their Mosje on de Bank', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['airdrop'], deck: ['headset', 'perfect-shot', 'energy-digital'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
       await page.evaluate(() => window.UI.flow.playHand('meh0'));

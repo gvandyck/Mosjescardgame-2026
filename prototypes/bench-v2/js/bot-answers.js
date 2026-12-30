@@ -72,8 +72,9 @@
     /* The bigger heal, when a Mosje has that much damage or it is all there is. */
     if (q.kind === 'even-prepjes') return { type: 'choose', uid: ((mine.some((m) => m.damage >= 40) ? cards.find((c) => c.id === 'ronald-kip') : cards.find((c) => c.id === 'kannetje-melk')) || cards[0]).uid };
     if (q.kind === 'airdrop-tool') { const fit = cards.filter((c) => mine.some((m) => E.toolFits(m, c))); return { type: 'choose', uid: (fit.length ? B.bestTool(s, p, fit, mine) : cards[0]).uid }; }
-    if (q.kind === 'airdrop-energy') return { type: 'choose', uid: (cards.find((c) => E.def(c).onlyId) || cards.find((c) => mine.some((m) => E.friendFits(m, c))) || cards[0]).uid };
+    if (q.kind === 'airdrop-energy') return { type: 'choose', uid: (cards.find((c) => E.def(c).onlyId && mine.some((m) => E.friendFits(m, c))) || cards.find((c) => mine.some((m) => E.friendFits(m, c))) || cards[0]).uid };
     if (q.kind === 'perfect-shot') return { type: 'choose', uid: cards.slice().sort((a, b) => hpLeft(a) - hpLeft(b))[0].uid };
+    if (q.kind === 'hart-van-goud') return { type: 'choose', uid: B.top(cards, (m) => m.damage).uid };
     if (q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };
     if (q.kind === 'sleuteltje-mosje') return { type: 'choose', uid: (B.toolTarget(s, p, findCard(s, s.flow.keyTool), cards, null) || cards[0]).uid };
     if (q.kind === 'place-from-deck') return { type: 'choose', uid: B.top(cards, (c) => B.placeGain(s, p, c)).uid };

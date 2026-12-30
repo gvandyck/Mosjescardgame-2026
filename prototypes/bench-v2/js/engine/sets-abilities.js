@@ -81,10 +81,32 @@
   }
   E.ABILITY_AFTER['perfect-shot'] = (s, f) => E.FX.benchDamage(s, f.p, f.choice, E.SHOT_N, 'Perfect Shot');
 
+  /* One Deag (30 Dec 2026): FPS Coert's own, PUT_DAMAGE on their Active. */
+  E.deagTarget = (s, p) => { const t = s.players[E.other(p)].active; return t && !E.handsOff(s, s.players[E.other(p)]) ? t : null; };
+  function deag(s, p) {
+    const t = E.deagTarget(s, p);
+    if (!t || !E.putDamage(s, t, E.SHOT_N, p)) return;
+    E.log(s, 'One Deag: ' + E.nm(t) + ' takes ' + E.SHOT_N + ' damage.', { p, big: true });
+    E.checkKOs(s);
+  }
+
+  /* Hart van Goud (30 Dec 2026): 40 off her and 40 off a Gandoe; you pick when more than one is hurt. */
+  E.HART_N = 40;
+  const hart = (s, p, m) => { const n = E.heal(m, E.HART_N + (E.placeIs(s, 'ronnies-kitchen') ? 30 : 0)); if (n) E.log(s, 'Hart van Goud: ' + E.nm(m) + ' heals ' + n + '.', { p }); };
+  function golden(s, p, en, mos) {
+    hart(s, p, mos);
+    const hurt = friends(s.players[p], ['Gandoe']).filter((m) => m.damage > 0);
+    if (hurt.length > 1) ask(s, p, 'hart-van-goud', en, 'hart-van-goud', { options: hurt.map((m) => m.uid), from: 'field' });
+    else if (hurt.length) hart(s, p, hurt[0]);
+  }
+  E.ABILITY_AFTER['hart-van-goud'] = (s, f) => { const o = E.findMos(s, f.choice); if (o) hart(s, f.p, o.mos); };
+
   /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {
     if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { E.FX.energyBack(s, p, mos, 'Late Night clicks'); return true; }
     if (en.id === 'perfect-shot') { shoot(s, p, en); return true; }
+    if (en.id === 'one-deag') { deag(s, p); return true; }
+    if (en.id === 'hart-van-goud') { golden(s, p, en, mos); return true; }
     return false;
   };
 

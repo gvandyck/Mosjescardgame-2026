@@ -1,4 +1,12 @@
 {
+ "energy-art-hart-van-goud-webp.webp": {
+  "art": "assets/energy-art/Hart van Goud.webp",
+  "sha": "d0abb16a261193748b988ca28945d0285a2fa3c4"
+ },
+ "energy-art-one-deag-webp.webp": {
+  "art": "assets/energy-art/One Deag.webp",
+  "sha": "132813195643b54c90af607c85a178d6b25249bd"
+ },
  "energy-art-perfect-shot-webp.webp": {
   "art": "assets/energy-art/Perfect Shot.webp",
   "sha": "ec780ce7133119eddac4a172f49e69ddf64334cf"

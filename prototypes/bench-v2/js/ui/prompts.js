@@ -79,6 +79,7 @@
     'airdrop-tool': ['Airdrop', 'Pick a tool from your deck. It goes into your hand.'],
     'airdrop-energy': ['Airdrop', 'Pick a Special Energy from your deck. It goes into your hand.'],
     'perfect-shot': ['Perfect Shot', 'Pick their Mosje on de Bank. It takes 30 damage.'],
+    'hart-van-goud': ['Hart van Goud', 'Pick a Gandoe. It removes 40 damage from him.'],
     'dikke-jonko': ['Dikke Jonko', 'Pick an Affoe from your deck. It goes into your hand.'],
     affoe: ['Affoe', 'Pick a Baffoe from your deck. It goes into your hand.'],
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],

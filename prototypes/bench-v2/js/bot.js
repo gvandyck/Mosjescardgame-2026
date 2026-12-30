@@ -21,6 +21,8 @@
       if (heals && m.damage < 20) v -= 3;   // a Basic Energy does the same: keep the healing one
       if (c.id === 'late-night-clicks') v += pl.discard.some((x) => E.def(x).energy === 'basic') ? 15 : -30;   // it brings a Basic Energy back: better later than for nothing
       if (c.id === 'perfect-shot') v += E.shotTargets(s, p).length ? 15 + (E.shotTargets(s, p).some((t) => hpLeft(t) <= E.SHOT_N) ? 60 : 0) : -30;   // it waits for a target
+      if (c.id === 'one-deag') { const t = E.deagTarget(s, p); v += t ? 15 + (hpLeft(t) <= E.SHOT_N ? 60 : 0) : -30; }
+      if (c.id === 'hart-van-goud') { const off = Math.min(E.HART_N, m.damage) + Math.max(0, ...E.mosjesOf(pl).map((g) => (E.isFriend(g, ['Gandoe']) ? Math.min(E.HART_N, g.damage) : 0))); if (off < 20 && more <= 0) return; v += off / 2; }
       if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
       const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
       if (waits && more <= 0 && v < 20) return;
