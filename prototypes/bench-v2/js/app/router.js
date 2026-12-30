@@ -69,6 +69,7 @@
       screen.hidden = !!r.game;
       app.hidden = !r.game;
       document.body.dataset.route = name;
+      if (global.UI && global.UI.applyAnim) global.UI.applyAnim();   // the Shop and packs ignore the Animations setting (fx-settings.js)
       if (global.MosjesTheme) global.MosjesTheme.apply(name);   // battle and pack opening stay dark (theme.js)
       if (r.game) { if (global.MosjesLevelUp) global.MosjesLevelUp.check(name); screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
       screen.innerHTML = '';

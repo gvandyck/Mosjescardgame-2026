@@ -10,7 +10,10 @@
   const PEG = 12;                  // degrees between two ticks
   const TURNS = 6, INNER_TURNS = 6, WIND = 28; // whole turns, and how far the wheel is pulled back before the throw
   const SLOW = 0.62;               // from this part of the spin on: the room goes quiet
-  const reduce = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* The Animations setting (Gandalf, 30 Dec): Off = short turns like reduced motion, Fast = half the time. */
+  const picked = () => (global.UI && global.UI.animPicked ? global.UI.animPicked() : null);
+  const pace = () => (picked() === 'fast' ? 0.5 : 1);
+  const reduce = () => picked() === 'off' || !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const R = () => global.MosjesWheelRules, Face = () => global.MosjesWheelFace, Draw = () => global.MosjesWheelDraw, Snd = () => global.MosjesWheelSound;
   const doc = global.document;
   const POINTER_LEFT = 270;        // the desktop pointer is on the left (9 o'clock): the end turn is 270° more than the top pointer's
@@ -42,6 +45,8 @@
     el.className = 'wspin';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Daily spin');
     el.dataset.state = 'ready';
+    if (reduce()) el.classList.add('wspin-still');
+    el.style.setProperty('--wk', pace());
     if (wideNow()) el.classList.add('wspin-wide');   // desktop: the pointer on the left, the wheel on the right
     el.innerHTML = '<button type="button" class="wspin-x" data-wspin="close" aria-label="Close">×</button>' +
       '<div class="wspin-col"><h2 class="wspin-title">Daily spin</h2>' +
@@ -132,7 +137,7 @@
     const goal = R().angle(at, 0, wheel) + (wideNow() ? POINTER_LEFT : 0);
     return from + dir * (turns * 360 + mod(dir * (goal - from)));
   }
-  const wait = (ms) => new Promise((r) => global.setTimeout(r, reduce() ? Math.min(ms, 60) : ms));
+  const wait = (ms) => new Promise((r) => global.setTimeout(r, reduce() ? Math.min(ms, 60) : ms * pace()));
 
   async function spin() {
     const c = cur;
@@ -153,7 +158,7 @@
     c.spinning = true;
     c.el.dataset.state = 'spinning';
     const outer = c.el.querySelector('.wspin-outer .wheel-disc');
-    const still = reduce(), total = still ? Math.min(global.MosjesWheel.SPIN_MS, 400) : global.MosjesWheel.SPIN_MS;
+    const still = reduce(), total = still ? Math.min(global.MosjesWheel.SPIN_MS, 400) : global.MosjesWheel.SPIN_MS * pace();
     if (Snd() && !still) Snd().whoosh();
     await turnTo(outer, 0, endFor(0, got.at, 'outer', still ? 1 : TURNS, 1), total, 1, c, true);
     if (cur !== c) return;
@@ -187,7 +192,7 @@
     c.el.querySelector('.wspin-word').classList.remove('on');
     c.el.dataset.state = 'bonus-spin';
     const innerEl = c.el.querySelector('.wspin-inner .wheel-disc');
-    await turnTo(innerEl, 0, endFor(0, got.inner.at, 'inner', still ? 1 : INNER_TURNS, -1), still ? 300 : global.MosjesWheel.INNER_MS, -1, c, true);
+    await turnTo(innerEl, 0, endFor(0, got.inner.at, 'inner', still ? 1 : INNER_TURNS, -1), still ? 300 : global.MosjesWheel.INNER_MS * pace(), -1, c, true);
     if (cur !== c) return;
     c.el.dataset.state = 'bonus';
     await wait(450);

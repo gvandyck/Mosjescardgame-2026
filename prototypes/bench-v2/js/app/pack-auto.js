@@ -7,10 +7,9 @@
 (function (global, Save, Store) {
   'use strict';
   /* ms, about 4 seconds a pack together with the rip, the deal and the flips. dealt: the first card has landed. haul: from the
-     last card turned. shiny: a Holo stays up longer. card: you turned one yourself. still: reduced motion has no deal and no
-     flips one by one, so it waits that long twice instead and is no faster. */
-  const T = { sealed: 150, dealt: 650, card: 700, haul: 1100, shiny: 900, still: 950, poll: 250, guard: 700 };
-  const still = () => (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? T.still : 0);
+     last card turned. shiny: a Holo stays up longer. card: you turned one yourself. Reduced motion
+     keeps the same pace in rip.js and reveal.js, so it needs nothing extra here. */
+  const T = { sealed: 150, dealt: 650, card: 700, haul: 1100, shiny: 900, poll: 250, guard: 700 };
   /* The speed (js/app/auto-speed.js): a multiplier divides each wait between the steps. Now (1) keeps the timing exactly.
      poll (the look-again pause) and guard (the tap after an auto stop) stay as they are. */
   const mult = () => (global.MosjesAutoSpeed ? global.MosjesAutoSpeed.mult(global.MosjesSave.me()) : 1);
@@ -110,7 +109,7 @@
     off() { on = false; mine = false; next(0); awake(false); btn = null; setK(1); },
     paint,
     sealed() { mine = false; paint(); next(wait(T.sealed)); },
-    dealt() { mine = false; paint(); next(wait(T.dealt + still())); },
+    dealt() { mine = false; paint(); next(wait(T.dealt)); },
     /* Any card turned, by Auto or by you. */
     flipped(card) {
       if (!on) return paint();
@@ -118,7 +117,7 @@
       if (global.MosjesAutoRun.rare(card)) return stop();   // the cards after it still turn: Reveal all goes on
       const st = state(), done = st.step === 'summary';
       if (done) mine = false;
-      next(!done ? wait(T.card) : wait(T.haul + still() + (st.res.cards.some((c) => c.finish !== 'normal') ? T.shiny : 0)));
+      next(!done ? wait(T.card) : wait(T.haul + (st.res.cards.some((c) => c.finish !== 'normal') ? T.shiny : 0)));
       paint();
     },
     /* A card turned a moment ago while Auto runs: your tap was meant for what was there before it (flip, not the close-up). */

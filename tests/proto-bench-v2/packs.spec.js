@@ -214,22 +214,24 @@ test('Phone: a holo copy has no glow face down, says so when flipped, gets the f
   expect(errors).toEqual([]);
 });
 
-test('Reduced motion: the finish and the deal are instant, flips are instant, no glow', async ({ page }) => {
+test('Reduced motion: nothing moves, but a pack takes as long as always (30 Dec: no setting opens packs faster)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = await player(page, { 'obby-crew': 1 });
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; });
   await touchDrag(page, 0.02, 0.8);
-  // No 1.25 s wait: the row is there as soon as the rip finishes, and the pack is gone.
-  expect(await step(page)).toBe('reveal');
+  // The same 1.25 s as with motion, then the row is there at once and the pack is gone.
+  expect(await step(page)).toBe('opening');
+  await expect.poll(() => step(page)).toBe('reveal');
   await expect(page.locator('body > .rip-pack')).toHaveCount(0);
   const card = page.locator('#screen .rcard').last();
   await expect(card.locator('.rglow')).toHaveCount(0);   // no face-down glow (6 Dec 2026)
   expect(await card.locator('.flip').evaluate((e) => getComputedStyle(e).transitionDuration)).toBe('0s');
   await card.click();
   expect(await card.locator('.flip').evaluate((e) => getComputedStyle(e).transform)).toMatch(/matrix\(1, 0, 0, 1, 0, 0\)|none|matrix3d\(1, 0, 0, 0, 0, 1/);
-  // Reveal all flips the rest at once (no 160 ms stagger).
+  // Reveal all: one after another, 160 ms apart, each without turning.
   await page.locator('#screen [data-do=all]').click();
-  expect(await page.locator('#screen .rcard.up').count()).toBe(5);
+  expect(await page.locator('#screen .rcard.up').count()).toBeLessThan(5);
+  await expect(page.locator('#screen .rcard.up')).toHaveCount(5);
   expect(await step(page)).toBe('summary');
   expect(errors).toEqual([]);
 });

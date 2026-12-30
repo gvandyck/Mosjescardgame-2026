@@ -35,7 +35,7 @@ async function start(page, packs, { quick = true, finishes = [], anim = 'off' } 
     const St = window.MosjesStore, buy = St.buy;
     St.buy = (...a) => { window.__bought += 1; return buy(...a); };
     St.roll = () => { const f = fin[window.__opened++]; return ids.map((id, i) => ({ id, finish: f && i === 4 ? f : 'normal' })); };
-    if (q) Object.assign(window.MosjesPackAuto.T, { sealed: 50, dealt: 50, card: 60, shiny: 60, haul: 60, still: 0, poll: 40 });
+    if (q) Object.assign(window.MosjesPackAuto.T, { sealed: 50, dealt: 50, card: 60, shiny: 60, haul: 60, poll: 40 });
   }, [PLAIN, finishes, quick]);
 }
 

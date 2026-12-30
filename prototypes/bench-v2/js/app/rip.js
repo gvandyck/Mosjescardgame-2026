@@ -109,11 +109,12 @@
       stack.innerHTML = res.cards.map((c, i) => '<span class="rip-sc" style="--i:' + i + '"><img src="' + global.MosjesHolo.BACK_SRC + '" alt="" draggable="false"></span>').join('');
       hooks.opened(res);
       const stackEls = Array.prototype.slice.call(stack.children);
-      if (rm) { flap.style.display = 'none'; stack.classList.add('up', 'now'); hooks.deal(wrap, stackEls, res); return; }
+      const live = (global.UI && global.UI.autoK) || 1;   // Auto's speed (fx-settings.js)
+      if (rm) { flap.style.display = 'none'; stack.classList.add('up', 'now');
+        global.setTimeout(() => hooks.deal(wrap, stackEls, res), T.dealAt / live); return; }   // no motion, the same pace: it never opens packs faster (30 Dec)
       void flap.offsetWidth;
       flap.classList.add('fly');
       flap.style.transform = 'translate(45%,-70%) rotate(32deg)';
-      const live = (global.UI && global.UI.autoK) || 1;   // Auto's speed (fx-settings.js)
       global.setTimeout(() => stack.classList.add('up'), T.stackAt / live);
       global.setTimeout(() => hooks.deal(wrap, stackEls, res), T.dealAt / live);
     }
