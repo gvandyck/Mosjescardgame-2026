@@ -86,6 +86,9 @@ for (const [name, use] of [
     await cell.scrollIntoViewIfNeeded(); await cell.click();
     await expect(page.locator('.coll-view')).toContainText(await page.evaluate(() => '#' + window.MOSJES_DECK.cards.find((c) => c.id === 'affoe').number + ' Alt'));
     await expect(page.locator('.coll-view .mc .altm')).toBeVisible();
+    /* 30 Dec 2026, Gandalf: "exact same" look as the words in front of it, no rainbow. */
+    const looks = await page.locator('.coll-view .mc .altm').first().evaluate((b) => [b, b.parentNode].map((e) => { const c = getComputedStyle(e); return [c.color, c.fontWeight, c.fontSize, c.backgroundImage, c.opacity === '1' || e !== b].join('|'); }));
+    expect(looks[0]).toBe(looks[1]);
     await expect(page.locator('.coll-view')).toContainText('Grinna');
     await drawn(page.locator('.coll-view canvas.fxc').first());
     await shot(page, 'viewer');
