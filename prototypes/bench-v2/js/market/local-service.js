@@ -181,7 +181,7 @@
       if (!moved) return fail('That slab is not in your vault.');
       q.n += 1;
       st.stock.push(W.listed(Object.assign(forShelf(moved), { inAt: W.now() }), N().pick(W.rng)));
-      W.sale({ kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: p.id, sellerName: p.name, buyer: 'market' });
+      W.sale({ kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: p.id, sellerName: p.name, buyer: 'market', ref: moved.id });
       W.heatSale(s.cardId, 'sell');
       W.save();
       return ok({ coins: pay });

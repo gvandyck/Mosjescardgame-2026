@@ -1,7 +1,7 @@
 /* Bench v2 "Ask for a card" on the screens (Gandalf, 26 Dec 2026; what an ask is: js/market/asks.js).
-   MosjesAskUI.bars(most) = the banners "Gandoe is looking for …" for Home and Trades (the alert bar, css/alert-bar.css);
-   own(asks) = your own asks on Trades, each with Take down; click(ev) = a tap on a banner opens the Swap picker with your copies of
-   that card (js/app/swap-pick.js), true when it was one; open() = the box where you ask: a card, then grade, version and No. */
+   MosjesAskUI.bars(most) = the banners "Gandoe is looking for …" for Home (the alert bar, css/alert-bar.css);
+   have(ask) = do you have exactly this, free to offer; click(ev) = a tap on a banner opens the trade pop-up with your copy of
+   that card in it (js/app/swap-pick.js), true when it was one; open() = the box where you ask: a card, then grade, version and No. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -23,9 +23,6 @@
     return (most ? mine.concat(all.filter((a) => mine.indexOf(a) < 0)).slice(0, most) : all).map((a) => U().bar('ask', 'button', 'data-ask="' + esc(a.id) + '"',
       esc(a.name) + ' is looking for ' + esc(U().cardName(a.cardId)), sub(a, have(a) ? '<em>You have it</em>' : ''))).join('');
   }
-  const own = (asks) => asks.map((a) => '<section class="glass mk-banner ask" aria-label="Your ask"><b>You are looking for ' + esc(U().cardName(a.cardId)) + '</b><span>' + sub(a) +
-    '<button class="btn small" data-ask-drop="' + esc(a.id) + '">Take down</button></span></section>').join('');
-  const button = (asks) => '<button class="btn big" data-ask-new' + (asks.length < A().most() ? '>Ask for a card' : ' disabled>' + A().most() + ' asks up') + '</button>';
   function click(ev) {
     const b = ev.target.closest('[data-ask]');
     if (!b) return false;
@@ -96,5 +93,5 @@
     return r;
   }
 
-  global.MosjesAskUI = { bars, own, button, click, open };
+  global.MosjesAskUI = { bars, have, click, open };
 })(window, window.Shell, window.MosjesSave);

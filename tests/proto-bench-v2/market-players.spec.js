@@ -1,7 +1,6 @@
-// Gandalf, 14 Dec 2026: players' slabs for sale get their own row on #market. 21 Dec (option A · Rij): "From players", right
-// under Today: every slab or raw card a player put up, for coins or for a trade (a "Trade" tag), yours first ("Your slab"),
-// then newest first. A tap opens the Look dialog: Buy, Offer a trade or Take down. A friend's slab also shows on its card's
-// tile ("1 slab", the "Slab for sale" filter) and on the card's page.
+// What players sell: New on the market (Gandalf, 30 Dec 2026), one big slab in the middle, newest first, together with what the
+// Market just bought. Trades stand under Trades. A friend's slab also shows on its card's tile ("1 slab", the "Slab for sale"
+// filter) and on the card's own page.
 // Run: BENCH_PORT=5591 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs market-players
 // Screenshots: SHOT_DIR=<folder>.
 import { test, expect } from '@playwright/test';
@@ -36,7 +35,7 @@ async function seeded(page, { listings = true, trade = false } = {}) {
     W.save();
   }, { listings, trade });
   await page.evaluate(() => { location.hash = 'market'; });
-  await expect(page.locator('#screen .mk-today')).toBeVisible();
+  await expect(page.locator('#screen .mh-stage')).toBeVisible();
   return errors;
 }
 const tags = (page, id) => page.locator('#screen .mk-cell:has([data-card="' + id + '"]) .mk-tags');
@@ -47,75 +46,63 @@ const noSideScroll = async (page) => {
   expect(sw).toBeLessThanOrEqual(cw);
 };
 
-const from = (page) => page.locator('#screen .mk-from .mk-from-it');
+const it = (page) => page.locator('#screen .mh-it');
+const cap = (page) => page.locator('#screen .mh-cap');
 
 for (const [label, use] of [['phone', {}], ['desktop', DESK]]) {
   test.describe(label, () => {
     test.use(use);
 
-    test("From players: friends' slabs newest first, under Today; look, then buy; the tile counts them too", async ({ page }) => {
+    test("New on the market: friends' slabs newest first, the biggest in the middle; look, buy; the tile counts them too", async ({ page }) => {
       const errors = await seeded(page);
-      await expect(page.locator('#screen .mk-today + .mk-from')).toBeVisible();   // right under Today
-      await expect(page.locator('#screen .mk-from h2')).toHaveText('From players');
-      await expect(page.locator('#screen .mk-from .mk-hd small')).toHaveCount(0);   // no help text under the title
-      await expect(from(page)).toHaveCount(2);
-      await expect(from(page).nth(0)).toContainText('Binti Langenaam');   // listed last = newest = first
-      await expect(from(page).nth(1)).toContainText('Coert');
-      await expect(from(page).nth(1)).toContainText('1.200');
-      await expect(page.locator('#screen .mk-from .btn')).toHaveCount(0);   // no buttons on the tiles: a tap opens the Look
+      await expect(it(page)).toHaveCount(3);   // Binti's, Coert's and the one the Market holds
+      await expect(cap(page)).toContainText('New on the market');
+      await expect(cap(page)).toContainText('Binti Langenaam');   // listed last = newest = first
+      await expect(page.locator('#screen .mh-it[data-d="0"]')).toHaveAttribute('data-new', 'l:l1');
       await noSideScroll(page);
-      if (SHOTS) await page.screenshot({ path: SHOTS + '/market-from-' + label + '.png', style: NO_DEV });
-      await from(page).nth(1).click();
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/market-new-' + label + '.png', style: NO_DEV });
+      await page.locator('#screen .mh-it[data-new="l:l0"]').dispatchEvent('click');   // the next one comes to the middle
+      await expect(cap(page)).toContainText('Coert');
+      await expect(cap(page)).toContainText('1.200');
+      await page.locator('#screen .mh-it[data-d="0"]').click();   // the one in the middle opens big
       const look = page.locator('.mk-look');
       await expect(look).toContainText('Coert');
-      await expect(look).toContainText('Listed');
       await look.locator('[data-look=go]').click();
       await expect(page.locator('.mk-confirm')).toContainText('Buy from Coert?');
       await page.locator('.mk-confirm [data-c=yes]').click();
       await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
       expect(await page.evaluate(() => window.MosjesSave.me().slabs.some((s) => s.cardId === 'coert-tech-savant'))).toBe(true);
-      await expect(from(page)).toHaveCount(1);   // a sold slab leaves the row
+      await expect(it(page)).toHaveCount(2);   // a sold slab leaves
       await slabsOnly(page);
       await expect(page.locator('#screen .mk-count')).toHaveText('2 cards');   // Binti's and the Market's own slab
       await expect(tags(page, 'binti-sharp-tongue')).toContainText('1 slab');
       expect(errors).toEqual([]);
     });
 
-    test('From players: your own listing comes first ("Your slab", mint) and Take down puts it back in your vault', async ({ page }) => {
+    test('New on the market: your own listing says so, and Take down puts it back in your vault', async ({ page }) => {
       const errors = await seeded(page);
       await page.evaluate(() => window.MarketService.listForPlayers('g1', 500, 1));
       await page.evaluate(() => { location.hash = 'dashboard'; });
       await page.evaluate(() => { location.hash = 'market'; });
-      await expect(from(page)).toHaveCount(3);
-      await expect(from(page).nth(0)).toHaveClass(/mine/);
-      await expect(from(page).nth(0)).toContainText('Your slab');
-      await expect(page.locator('#screen .mk-mine')).toHaveCount(0);   // no separate "Your listings" block any more
-      await from(page).nth(0).click();
-      await page.locator('.mk-look [data-look=go]', { hasText: 'Take down' }).click();
+      await expect(it(page)).toHaveCount(4);
+      const at = await page.evaluate(async () => { const M = window.MarketService, [b, st] = [await M.getBoard(), await M.getStock()]; return window.MosjesMarketNew.items(st.stock, b, (await M.getHistory()).sales).findIndex((x) => x.mine); });
+      for (let i = 0; i < at; i++) await page.locator('#screen .mh-stage').press('ArrowRight');
+      await page.locator('#screen [data-new-down]').click();
       await page.locator('.mk-confirm [data-c=yes]').click();
       await expect(page.locator('#screen .mk-msg')).toContainText('back in your vault');
-      await expect(from(page)).toHaveCount(2);
-      await expect(page.locator('#screen .mk-from .mine')).toHaveCount(0);
+      await expect(it(page)).toHaveCount(3);
       expect(await page.evaluate(() => window.MosjesSave.me().slabs.find((s) => s.id === 'g1').listing || null)).toBe(null);
       await noSideScroll(page);
       expect(errors).toEqual([]);
     });
 
-    test('From players: a Swap post shows a Trade tag; Offer a trade opens the Swap picker for it', async ({ page }) => {
+    test('a slab up for trade stands under Trades with Offer, which opens the trade pop-up', async ({ page }) => {
       const errors = await seeded(page, { trade: true });
-      const post = page.locator('#screen .mk-from [data-from="w:w1"]');
-      await expect(post.locator('.mk-from-tag')).toHaveText('Trade');
-      await expect(post).toContainText('Binti Langenaam');
-      await post.click();
-      await expect(page.locator('.mk-look')).toContainText('Up for trade');
-      await page.locator('.mk-look [data-look=go]', { hasText: 'Offer a trade' }).click();
-      await expect(page.locator('#screen .sw-target')).toContainText('Binti Langenaam');
-      expect(errors).toEqual([]);
-    });
-
-    test('nobody is selling or trading: no From players section at all', async ({ page }) => {
-      const errors = await seeded(page, { listings: false });
-      await expect(page.locator('#screen .mk-from')).toHaveCount(0);
+      await page.locator('.mh-tab[href="#market-swap"]').click();
+      const post = page.locator('#screen .mh-ln[data-line="w1"]');
+      await expect(post).toContainText('Binti Langenaam trades this');
+      await post.locator('[data-offer]').click();
+      await expect(page.locator('.tp h2')).toHaveText('Trade with Binti Langenaam');
       expect(errors).toEqual([]);
     });
   });
@@ -127,7 +114,7 @@ const postUp = (page, who, slab) => page.evaluate(([w, s]) => {
   st.swapPosts = (st.swapPosts || []).concat([{ id: 'w-' + s.id, owner, ownerName: w === 'me' ? 'Gandalf' : w, slab: Object.assign({ holo: s.finish !== 'normal', scores: window.MosjesCopies.scoresFor(s.grade, Math.random), cert: 1, at: 1, inAt: 1 }, s), at: W.now(), status: 'open' }]);
   W.save();
 }, [who, slab]);
-const reopen = async (page) => { await page.evaluate(() => { location.hash = 'dashboard'; }); await page.evaluate(() => { location.hash = 'market'; }); await expect(page.locator('#screen .mk-today')).toBeVisible(); };
+const reopen = async (page) => { await page.evaluate(() => { location.hash = 'dashboard'; }); await page.evaluate(() => { location.hash = 'market-deals'; }); await expect(page.locator('#screen .mk-today')).toBeVisible(); };
 
 test("a card's Market page lists its trade posts under For trade; Offer a trade opens the Swap picker", async ({ page }) => {
   const errors = await seeded(page, { trade: true });
@@ -137,7 +124,7 @@ test("a card's Market page lists its trade posts under For trade; Offer a trade 
   await expect(box.locator('li')).toHaveCount(1);
   await expect(box).toContainText('Binti Langenaam');
   await box.locator('[data-tradeoffer]').click();
-  await expect(page.locator('#screen .sw-target')).toContainText('Binti Langenaam');
+  await expect(page.locator('.tp h2')).toHaveText('Trade with Binti Langenaam');
   await page.evaluate(() => window.MosjesMarketScreens.open('coert-tech-savant'));
   await expect(page.locator('#screen .mk-forsale h2', { hasText: 'For sale' })).toBeVisible();
   await expect(page.locator('#screen .mk-fortrade')).toHaveCount(0);   // nothing up for trade: no section
@@ -169,6 +156,6 @@ test("a friend's trade post worth more than any slab for sale is the Prime slab:
   await prime.click();
   await expect(page.locator('.mk-look')).toContainText('Coert');
   await page.locator('.mk-look [data-look=go]', { hasText: 'Offer a trade' }).click();
-  await expect(page.locator('#screen .sw-target')).toContainText('Coert');
+  await expect(page.locator('.tp h2')).toHaveText('Trade with Coert');
   expect(errors).toEqual([]);
 });

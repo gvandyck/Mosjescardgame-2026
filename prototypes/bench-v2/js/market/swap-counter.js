@@ -54,6 +54,23 @@
     return !!a && JSON.stringify(ids) === JSON.stringify(a.slabs.slice().sort()) && has(o) === (a.cards && has(o))
       && S().coinsOf(o) === a.coins && topUpOf(o) === a.topUp && JSON.stringify(moreOf(o).slice().sort()) === JSON.stringify(a.more.slice().sort());
   }
+  /* A post may ask one friend for something at once (Gandalf, 30 Dec 2026: "ask for slabs from their vault as extras"):
+     post.wish = { to: their id, want: [ids of their slabs], give: [ids of the owner's extra slabs], coins: they add, topUp: the
+     owner adds }. It moves nothing. Their yes is a normal offer that is exactly the wish (wishMet), which the owner's own game
+     accepts by itself, like a counter that got a yes. Others write these records: null when it can't be used. */
+  function wishOf(post, to) {
+    const w = post && post.wish;
+    if (!w || typeof w !== 'object' || typeof w.to !== 'string' || (to && w.to !== to) || !Array.isArray(w.want)) return null;
+    const want = Array.from(new Set(w.want.filter((id) => typeof id === 'string'))).slice(0, S().cfg().maxSlabs);
+    const out = { to: w.to, want, give: ids(w.give), coins: whole(w.coins), topUp: whole(w.topUp) };
+    return want.length || out.coins ? out : null;
+  }
+  const same = (a, b) => JSON.stringify(a.slice().sort()) === JSON.stringify(b.slice().sort());
+  function wishMet(o, post) {
+    const w = o && o.from && wishOf(post, o.from);
+    return !!w && !has(o) && same((o.slabs || []).concat(S().postSlabs(o)).map((s) => s.id), w.want) && S().coinsOf(o) === w.coins
+      && topUpOf(o) === w.topUp && same(moreOf(o), w.give);
+  }
   /* The owner's extra slabs out of their save, for a yes: { slabs } or { error }. stored(id) as in reshape. */
   function giveMore(p, o, now, stored) {
     const out = [];
@@ -76,7 +93,7 @@
   /* The offerer's offer changes to these slab ids (held now or from the vault), raw cards kept or sent home.
      stored(id): the slab exactly as the database has it (online), or from the save. ups: your own open posts (a slab that is
      up joins the offer by name, it stays in its post). → { slabs, cards, add, back, cardsBack, postSlabs, postIds } | { error } */
-  function reshape(p, o, ids, now, keepCards, stored, ups) {
+  function reshape(p, o, ids, now, keepCards, stored, ups, coins) {
     const want = Array.from(new Set(ids || [])), held = o.slabs || [], heldIds = held.map((s) => s.id);
     const add = [], postSlabs = [], postIds = [];
     const open = (ups || []).filter((x) => x && x.slab && (x.status || 'open') === 'open');
@@ -94,7 +111,7 @@
     const cards = keepCards ? (o.cards || []) : [];
     const slabs = held.filter((s) => want.indexOf(s.id) >= 0).concat(add);
     const n = slabs.length + cards.length + postSlabs.length, most = S().cfg().maxSlabs;
-    if (!n) return { error: 'Pick a slab first.' };
+    if (!n && !(coins > 0)) return { error: 'Pick a slab first.' };
     if (n > most) return { error: 'An offer holds at most ' + most + ' things.' };
     if (postSlabs.length > S().MAX_POSTED) return { error: 'At most ' + S().MAX_POSTED + ' slabs that are up in one offer.' };
     return { slabs, cards, add, back: held.filter((s) => want.indexOf(s.id) < 0), cardsBack: keepCards ? [] : (o.cards || []), postSlabs, postIds };
@@ -115,5 +132,5 @@
   /* Seen-marks: a counter counts as new for the offerer until they look. */
   const askKey = (o) => 'c:' + o.id + ':' + (o.askAt || 0);
 
-  global.MosjesSwapCounter = { topUpOf, vaultOf, askOf, matches, askSlabs, reshape, applyReshape, askKey, SHOWN, moreOf, ownerVault, giveMore, moreSlabs, ids };
+  global.MosjesSwapCounter = { topUpOf, vaultOf, askOf, matches, askSlabs, reshape, applyReshape, askKey, SHOWN, moreOf, ownerVault, wishOf, wishMet, giveMore, moreSlabs, ids };
 })(typeof window !== 'undefined' ? window : globalThis);

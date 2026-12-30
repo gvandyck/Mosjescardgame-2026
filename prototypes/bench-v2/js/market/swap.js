@@ -58,8 +58,9 @@
   const things = (o) => ((o && o.slabs) || []).concat(postSlabs(o), (o && o.cards) || []);
   const finishOf = (x) => (isCard(x) ? x.copy.finish : x.finish) || 'normal';
 
-  /* The slabs and raw cards of these picks, or { error }. most: how many are allowed. mine: your own open posts (for 'post|' picks). */
-  function pick(p, ids, now, most, mine) {
+  /* coins: what goes with it; with coins an offer may hold no slab at all (Gandalf, 30 Dec 2026).
+     The slabs and raw cards of these picks, or { error }. most: how many are allowed. mine: your own open posts (for 'post|' picks). */
+  function pick(p, ids, now, most, mine, coins) {
     const all = Array.from(new Set(ids || []));
     const ups = all.filter((id) => String(id).indexOf(POST) === 0);
     const raws = all.filter((id) => String(id).indexOf(RAW) === 0), slabIds = all.filter((id) => raws.indexOf(id) < 0 && ups.indexOf(id) < 0);
@@ -67,7 +68,7 @@
     if (posted.some((x) => !x)) return { error: 'That slab is not up any more.' };
     if (posted.length > MAX_POSTED) return { error: 'At most ' + MAX_POSTED + ' slabs that are up in one offer.' };
     const list = slabIds.map((id) => ((p && p.slabs) || []).find((s) => s.id === id) || null);
-    if (!all.length) return { error: 'Pick a slab or a card first.' };
+    if (!all.length && !(coins > 0)) return { error: 'Pick a slab or a card first.' };
     if (all.length > most) return { error: 'You can offer at most ' + most + ' things.' };
     const bad = list.map((s) => why(s, now)).find(Boolean) || raws.map((id) => { const r = parse(id); return whyCard(p, r.cardId, r.uid); }).find(Boolean);
     if (bad) return { error: bad };

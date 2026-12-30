@@ -239,10 +239,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.hero-copy')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);
       await page.evaluate(() => window.Shell.go('market'));
-      await expect(page.locator('.mk-tabs')).toBeVisible();
+      await expect(page.locator('.mh-tabs')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);   // 21 Dec: his own tab, no banner
       await shot(page, 'trader-market-away-' + name);
-      await page.locator('.mk-tabs a[href="#trader"]').click();
+      await page.locator('.mh-tab[href="#trader"]').click();
       await expect(page.locator('.tr-who')).toContainText('He is not in town');
       await expect(page.locator('.tr-big')).toContainText('day');
       await expect(page.locator('[data-pick], [data-sign]')).toHaveCount(0);

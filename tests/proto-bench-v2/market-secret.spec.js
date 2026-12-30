@@ -32,7 +32,7 @@ async function seeded(page) {
 }
 async function market(page) {
   await page.evaluate(() => { location.hash = 'market'; });
-  await expect(page.locator('#screen .mk-today')).toBeVisible();   // 20 Dec: the filters are in a sheet (pick)
+  await expect(page.locator('#screen .mh-stage')).toBeVisible();   // 20 Dec: the filters are in a sheet (pick)
 }
 // The Filters sheet (20 Dec): one option per group, then "Show N cards". '' = Any.
 async function pick(page, f, v) {

@@ -12,8 +12,10 @@
 
   const page = (title, back, body) => '<div class="shell-page trader-page">' +
     global.MosjesHead.bar({ title, back, cls: 'slab-bar', coins: Save.me().coins }) +
-    (back === 'market' && global.MosjesMarketScreens ? global.MosjesMarketScreens.tabs('trader', 0) : '') + body + '</div>';   // his own tab in the Market row (20 Dec)
-  const who = (title, line) => '<div class="tr-who"><span class="tr-ava" aria-hidden="true">art to come</span><div><b>' + title + '</b><i>“' + line + '”</i></div></div>';
+    body + '</div>';
+  /* His own page is a tab of the Market's hero (Gandalf, 30 Dec 2026); picking and signing keep their own page. */
+  const scene = (el, body, white) => { el.innerHTML = global.MosjesMarketHero.page('trader', '<div class="trader-page mh-dag">' + body + '</div>', { primary: !white }); global.MosjesMarketScreens.ui.msg = ''; global.MosjesMarketHero.wire(el, 'trader'); };
+  const who = (title, line) => '<div class="tr-who"><img class="tr-ava" src="img/pics/daggoe.webp" alt=""><div><b>' + title + '</b><i>“' + line + '”</i></div></div>';
 
   /* What you get, before you have it: the weekend's card as a Traded Slab. Its cert is not made yet ("New cert"); its No.
      is the next free one of its list, when `no` is known (9 Dec: the label reads like any slab's: cert and No.). */
@@ -61,18 +63,18 @@
     '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">' + esc(when()).replace(' ', '<br>').replace(' ', '&nbsp;') + '<br>' + global.MosjesRuil.told(M().now ? M().now() : Date.now()) + '</div></section>';
 
   async function render(el) {
-    el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-loading">Looking for him…</p>');
+    global.MosjesMarketHero.loading(el, 'trader');
     el.onclick = null;
     const v = await M().ruilVisit();
     const info = v.open ? await M().signInfo(null) : null;
     if (Shell.current() !== 'trader') return;
     const failed = v.error || (info && info.error);
     if (failed) {
-      el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-msg" role="status">' + esc(failed) + '</p><button class="btn big" data-retry>Try again</button>');
+      scene(el, '<p class="mk-msg" role="status">' + esc(failed) + '</p><button class="btn big" data-retry>Try again</button>');
       el.onclick = (ev) => { if (ev.target.closest('[data-retry]')) render(el); };
       return;
     }
-    if (!v.open) { el.innerHTML = page('Daggoe Van Obby', 'market', away()); return; }
+    if (!v.open) return scene(el, '<div class="tr-cols one"><div class="tr-col">' + away() + '</div></div>');
     const p = Save.me(), todo = v.requests.map((r, slot) => ({ r, slot })).filter((x) => v.done.indexOf(x.slot) < 0);
     const nos = {};   // the No. each prize would get now; a failed look just leaves it out
     if (!v.broken && M().nextNo) await Promise.all(todo.map(async (x) => { const n = await M().nextNo(prizeSlab(x.r.prize)).catch(() => ({})); if (n && n.no) nos[x.r.prize] = n.no; }));
@@ -80,10 +82,10 @@
     /* v.broken: the stored request failed MosjesRuil.clean (js/market/ruil-fire.js); autographs still work. */
     const asks = v.broken ? '<section class="glass tr-panel tr-broken"><p class="tr-note">Something is wrong with what he asks this weekend. Gandalf can reset it.</p></section>'
       : todo.map((x) => ask(x.r, x.slot, p, nos)).join('');
-    el.innerHTML = page('Daggoe Van Obby', 'market',
+    scene(el,
       (asks ? who('In town until Sunday 23:59', 'Mooie slabs heb je daar.') : who('Done for this weekend', 'Tot ziens.')) +
       '<div class="tr-cols' + (asks ? '' : ' one') + '">' + (asks ? '<div class="tr-col">' + asks + '</div>' : '') +
-      '<div class="tr-col">' + autograph(p, info) + '</div></div>');
+      '<div class="tr-col">' + autograph(p, info) + '</div></div>', !v.broken && todo.some((x) => p.slabs.some((s) => global.MosjesRuil.fits(s, x.r))));
     el.onclick = (ev) => {
       const pick = ev.target.closest('[data-pick]');
       if (pick) global.MosjesTraderPick.open(+pick.dataset.pick);

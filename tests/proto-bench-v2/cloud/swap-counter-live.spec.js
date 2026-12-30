@@ -98,18 +98,17 @@ test('his Gandoe for 3 of my slabs + coins, online: he counters, I say yes, his 
   // Coert counters through the screen: g1 + g2 + g3, and 300 coins from Gandalf
   await go(b, 'market-swap');
   await b.locator('#screen [data-counter]').click({ timeout: 20000 });
-  await b.locator('#screen [data-slab=g2]').click();
-  await b.locator('#screen [data-slab=g3]').click();
-  await b.locator('#screen [data-go-counter]').click();
-  await b.locator('.mk-confirm [data-swap-theirs]').fill('300');
-  await yes(b);
+  await b.locator('.tp [data-slab=g2]').click();
+  await b.locator('.tp [data-slab=g3]').click();
+  await b.locator('.tp [data-coin]').fill('300');
+  await b.locator('.tp .tp-acts .primary').click();
   await expect(b.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.', { timeout: 20000 });
   expect((await docs(request, 'swapOffers'))[0]).toMatchObject({ turn: 'from', ask: { slabs: ['g1', 'g2', 'g3'], coins: 300, topUp: 0, cards: false } });
   expect(await everywhere(request)).toEqual(all);
 
   // Gandalf says yes; Coert's open game finishes the swap, then Gandalf's collects the Gandoe
   await go(a, 'market-swap');
-  await expect(a.locator('#screen .sw-mine', { hasText: 'Coert counters' })).toContainText('You add 300 coins', { timeout: 20000 });
+  await expect(a.locator('#screen .sw-offer', { hasText: 'Coert sends a counter offer' }).locator('[data-side-of=give] .mh-and')).toContainText('300', { timeout: 20000 });
   await a.locator('#screen [data-ask-yes]').click();
   await yes(a);
   await expect(a.locator('.mk-msg')).toContainText('You said yes', { timeout: 20000 });
@@ -198,16 +197,16 @@ test('a big real-looking vault: the offer, a counter and the answer all go throu
   expect(off.error).toBeUndefined();
   await saved(c);
   await go(g, 'market-swap');
-  await expect(g.locator('#screen .sw-offer')).toContainText('Coert offers', { timeout: 20000 });
+  await expect(g.locator('#screen .sw-offer')).toContainText('Coert makes you an offer', { timeout: 20000 });
   const ctr = await call(g, 'swapCounter', off.offer.id, { slabs: ['s1', 's73', 's74'], cards: false, coins: 0, topUp: 0 });
   expect(ctr).toEqual({ countered: true });
   await go(c, 'market-swap');
-  await expect(c.locator('#screen .sw-mine', { hasText: 'Gandalf counters' })).toBeVisible({ timeout: 20000 });
+  await expect(c.locator('#screen .sw-offer', { hasText: 'Gandalf sends a counter offer' })).toBeVisible({ timeout: 20000 });
   const back = await call(c, 'swapReoffer', off.offer.id, ['s1', 's72'], 0, 0, true, false);
   expect(back.error).toBeUndefined();
   await go(g, 'market-swap');
-  await expect(g.locator('#screen .sw-offer')).toContainText('Coert offers', { timeout: 20000 });
-  await expect(g.locator('#screen .sw-offer figure')).toHaveCount(3);   // every card shows, his own slab that is up too
+  await expect(g.locator('#screen .sw-offer')).toContainText('Coert makes you an offer', { timeout: 20000 });
+  await expect(g.locator('#screen .sw-offer .mh-thing')).toHaveCount(3);   // every card shows, his own slab that is up too
   expect(g.errors).toEqual([]); expect(c.errors).toEqual([]);
 });
 
@@ -232,15 +231,14 @@ test('the owner with 0 coins counters through the screens on a full vault; the o
 
   await go(c, 'market-swap');
   await c.locator('#screen [data-counter]').click({ timeout: 20000 });
-  await c.locator('#screen [data-slab=v68]').click();
-  await c.locator('#screen [data-slab=v67]').click();
-  await c.locator('#screen [data-go-counter]').click();
-  await c.locator('.mk-confirm [data-swap-theirs]').fill('500');
-  await yes(c);
+  await c.locator('.tp [data-slab=v68]').click();
+  await c.locator('.tp [data-slab=v67]').click();
+  await c.locator('.tp [data-coin]').fill('500');
+  await c.locator('.tp .tp-acts .primary').click();
   await expect(c.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.', { timeout: 20000 });
   expect((await docs(request, 'swapOffers'))[0]).toMatchObject({ turn: 'from', ask: { slabs: ['v69', 'v68', 'v67'], coins: 500 } });
   await go(g, 'market-swap');
-  await expect(g.locator('#screen .sw-mine', { hasText: 'Coert counters' })).toBeVisible({ timeout: 20000 });
+  await expect(g.locator('#screen .sw-offer', { hasText: 'Coert sends a counter offer' })).toBeVisible({ timeout: 20000 });
   expect(g.errors).toEqual([]); expect(c.errors).toEqual([]);
 });
 
@@ -267,19 +265,18 @@ test('both sides online: I ask for his post + another slab of his, he says yes, 
   // through the screens: You give g1 + g2, You get the Gandoe + c1
   await go(a, 'market-swap');
   await a.locator('#screen [data-offer]').click({ timeout: 20000 });
-  await a.locator('#screen [data-slab=g1]').click();
-  await a.locator('#screen [data-slab=g2]').click();
-  await a.locator('#screen [data-side=get]').click();
-  await a.locator('#screen [data-more=c1]').click();
-  await expect(a.locator('#screen [data-go-swap]')).toHaveText('Offer 2 for 2');
-  await a.locator('#screen [data-go-swap]').click();
-  await yes(a);
+  await a.locator('.tp [data-slab=g1]').click();
+  await a.locator('.tp [data-slab=g2]').click();
+  await a.locator('.tp [data-side=get]').click();
+  await a.locator('.tp [data-slab=c1]').click();
+  await expect(a.locator('.tp .tp-acts .primary')).toHaveText('Send: 2 for 2');
+  await a.locator('.tp .tp-acts .primary').click();
   await expect(a.locator('.mk-msg')).toContainText('Offer sent', { timeout: 20000 });
   expect((await docs(request, 'swapOffers'))[0].more).toEqual(['c1']);
 
   await go(b, 'market-swap');
-  const card = b.locator('#screen .sw-offer', { hasText: 'Gandalf offers' });
-  await expect(card.locator('figure')).toHaveCount(4, { timeout: 20000 });
+  const card = b.locator('#screen .sw-offer', { hasText: 'Gandalf makes you an offer' });
+  await expect(card.locator('.mh-thing')).toHaveCount(4, { timeout: 20000 });
   await b.locator('#screen [data-yes]').click();
   await yes(b);
   await expect.poll(() => certs(request, 'Coert'), { timeout: 40000 }).toEqual([101, 102]);
@@ -296,7 +293,7 @@ test('both sides in an online counter: he adds his own slab, I say yes, his game
   const all = await everywhere(request);
   expect((await call(b, 'swapCounter', offer, { slabs: ['g1', 'g2'], cards: false, coins: 0, topUp: 0, more: ['c1'] })).countered).toBe(true);
   await go(a, 'market-swap');
-  await expect(a.locator('#screen .sw-mine', { hasText: 'Coert counters' }).locator('figure')).toHaveCount(4, { timeout: 20000 });
+  await expect(a.locator('#screen .sw-offer', { hasText: 'Coert sends a counter offer' }).locator('.mh-thing')).toHaveCount(4, { timeout: 20000 });
   await a.locator('#screen [data-ask-yes]').click();
   await yes(a);
   await expect(a.locator('.mk-msg')).toContainText('You said yes', { timeout: 20000 });
@@ -338,8 +335,8 @@ test('a counter slab list that misses a slab he gives is filled in by his own ga
   }, offer);
   expect(denied).toBe('permission-denied');
   await go(a, 'market-swap');
-  const card = a.locator('#screen .sw-mine', { hasText: 'Coert counters' });
-  await expect(card.locator('figure')).toHaveCount(3, { timeout: 20000 });   // g1, and his Gandoe + c1
+  const card = a.locator('#screen .sw-offer', { hasText: 'Coert sends a counter offer' });
+  await expect(card.locator('.mh-thing')).toHaveCount(3, { timeout: 20000 });   // g1, and his Gandoe + c1
   await expect(card.locator('[data-ask-yes]')).toBeEnabled();
   expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
 });

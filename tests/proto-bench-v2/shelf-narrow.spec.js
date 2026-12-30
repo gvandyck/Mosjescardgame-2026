@@ -18,7 +18,7 @@ test('a shelf row with a long name and a big price stays inside a 390 px phone',
     W.save();
     location.hash = 'market';
   });
-  await expect(page.locator('#screen .mk-today')).toBeVisible();
+  await expect(page.locator('#screen .mh-stage')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   for (const id of ['gandoe-cloude-wizard', 'martin-precision-driver']) {
     await page.evaluate((x) => window.MosjesMarketScreens.open(x), id);

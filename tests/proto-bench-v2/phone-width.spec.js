@@ -43,7 +43,7 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
     await page.waitForTimeout(500);
     const nav = page.locator('nav.dnav:visible');
     await expect(nav, route).toHaveCount(1);
-    await expect(nav.locator('.dnav-i.here'), route).toHaveText(tab);
+    await expect(nav.locator('.dnav-i.here'), route).toHaveText(new RegExp('^' + tab + '\\d*$'));   // the count beside it may show
     const r = await page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);
       const navTop = document.querySelector('nav.dnav:not([hidden])').getBoundingClientRect().top;
@@ -110,7 +110,7 @@ const tall = (loc) => loc.evaluateAll((l) => l.filter((e) => e.offsetParent).map
 
 test('One header on every screen: your picture (inside a section: ‹ back) · the whole title · coins, nothing else on the phone (Gandalf, 4 Dec)', async ({ page }) => {
   await gandalf(page);
-  const ROOT = ['collection', 'deck', 'store', 'slabs', 'market', 'market-trades', 'autobattle'];   // market-trades is the Swap tab
+  const ROOT = ['collection', 'deck', 'store', 'slabs', 'market', 'market-trades', 'market-history', 'autobattle'];   // the tabs of the Market's hero (30 Dec)
   for (const route of ['collection', 'deck', 'store', 'packs', 'slabs', 'slabs-grade', 'slab', 'market', 'market-trades', 'market-history', 'autobattle']) {
     if (route === 'slab') await page.evaluate(() => window.MosjesSlabs.open(window.MosjesSave.me().slabs[0].id));
     else await page.evaluate((x) => window.Shell.showNow(x), route);
@@ -189,7 +189,7 @@ test('Market on a phone: the 3 deals on the Today card in one row you swipe, wit
   await gandalf(page);
   for (const width of [412, 360]) {
     await page.setViewportSize({ width, height: width === 412 ? 915 : 740 });
-    await page.evaluate(() => window.Shell.showNow('market'));
+    await page.evaluate(() => window.Shell.showNow('market-deals'));
     const deals = page.locator('#screen .mk-t-deal'), row = page.locator('#screen .mk-t-row');
     await expect(deals).toHaveCount(3);
     const third = await deals.nth(2).boundingBox();
@@ -221,7 +221,7 @@ test('Long pages are shorter and taps are 44px: Market, Collection, Shop, slab p
   await expect(page.locator('#screen .mk-tile').first()).toBeVisible();
   expect(await page.locator('#screen .mk-tile').count()).toBeLessThanOrEqual(12);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(5100);   // about 4400 px since 15 Dec (the deals in one row, 4 on the shelf)
-  for (const [, h] of await tall(page.locator('#screen .mk-tabs .chip'))) expect(h).toBeGreaterThanOrEqual(44);
+  for (const [, h] of await tall(page.locator('#screen .mh-tab'))) expect(h).toBeGreaterThanOrEqual(44);
   while (await page.locator('#screen [data-more]').count()) await page.locator('#screen [data-more]').click();   // Show more, 12 at a time
   await expect(page.locator('#screen .mk-tile')).toHaveCount(await page.evaluate(() => window.MOSJES_DECK.cards.length));
   await page.evaluate(() => window.Shell.showNow('market-history'));

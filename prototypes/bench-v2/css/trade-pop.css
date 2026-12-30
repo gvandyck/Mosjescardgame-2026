@@ -1,0 +1,52 @@
+/* Bench v2: the trade pop-up (Gandalf, 30 Dec 2026). js/app/trade-pop.js. The two sides on top and the buttons at the bottom stay in
+   view; only the slabs scroll under them. No borders: fill and space. */
+.tp { --tp-w: 104px; position: fixed; inset: 0; z-index: 49; display: flex; justify-content: center; align-items: flex-start; padding: 24px 12px; background: var(--ui-scrim); }
+body.tp-on { overflow: hidden; }
+body.tp-on #usage-watch { display: none; }   /* the admin's box would lie over the buttons */
+.tp-box { box-sizing: border-box; width: 100%; max-width: 940px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 24px 26px 0; border-radius: 26px;
+  background: #221f2c; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); color: var(--ui-text); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+.tp-box header h2 { margin: 0; font: 800 24px/1.2 var(--font-head); overflow-wrap: anywhere; }
+.tp-box header p { margin: 6px 0 0; color: var(--ui-muted); font: 500 15px/1.4 var(--font-body); }
+.tp-top:not(:empty) { position: sticky; top: -24px; z-index: 12; margin: 0 -26px; padding: 12px 26px; background: #221f2c; }
+.tp-top:empty, [data-tp-coins]:empty, [data-tp-tools]:empty { display: none; }
+.tp-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tp-side { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px; border-radius: 20px; background: rgba(0, 0, 0, .3); }
+.tp-side[aria-selected="true"] { background: rgba(255, 255, 255, .18); }
+.tp-side > b { font: 800 17px/1.2 var(--font-head); }
+.tp-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 58px; }
+.tp-in > span { line-height: 0; pointer-events: none; }
+.tp-c { padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, .3); font: 800 15px/1 var(--font-head); display: inline-flex; align-items: center; gap: 5px; }
+.tp-side > small, .tp-total > small { color: var(--ui-muted); font: 500 13px/1.3 var(--font-body); }
+.tp-total { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tp-coin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tp-coin label { font: 700 15px/1.2 var(--font-body); min-width: 96px; }
+.tp-coin > span { display: flex; gap: 8px; flex: 0 1 300px; min-width: 0; }
+.tp-coin input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .12); color: var(--ui-text); font: 800 18px/1 var(--font-head); }
+.tp-coin input:focus-visible, .tp-side:focus-visible, .tp-it:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 2px; }
+.tp-seg { align-self: flex-start; margin-bottom: 10px; }
+.st-tools { display: flex; flex-direction: column; gap: 10px; }
+.st-tools :is(.coll-sort, .vault-show) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.st-tools .coll-sort > span { min-width: 46px; color: var(--ui-muted); font: 500 14px/1 var(--font-body); }
+.st-tools .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; white-space: nowrap; flex: none; }
+.st-tools .coll-search { flex: none; margin: 0; width: 100%; max-width: none; min-height: 48px; box-sizing: border-box; }
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--tp-w) + 24px), 1fr)); gap: 8px; }
+.tp-it { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 12px 8px; border-radius: 18px; background: rgba(255, 255, 255, .06); text-align: center; }
+.tp-it.on { background: rgba(124, 255, 176, .24); }
+.tp-it.dim { cursor: default; } .tp-it.dim > :first-child { opacity: .4; }
+.tp-it > small, .tp-none { color: var(--ui-muted); font: 500 12.5px/1.35 var(--font-body); }
+.tp-it .mk-price { font-size: 14px; } .tp-it .mk-coin { width: 14px; height: 14px; }
+.tp-none { margin: 0; padding: 18px 0; font-size: 15px; }
+.tp-more { display: block; margin: 14px auto 0; }
+.tp-box footer { position: sticky; bottom: 0; z-index: 12; display: flex; flex-direction: column; gap: 10px; margin: auto -26px 0; padding: 14px 26px 20px; background: #221f2c; }
+.tp-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.tp-box .sw-worth { margin: 0; }
+@media (max-width: 700px) {
+  .tp { --tp-w: min(88px, 24vw); padding: 0; }
+  .tp-box { height: 100%; border-radius: 0; padding: 18px 14px 0; }
+  .tp-top:not(:empty) { top: -18px; margin: 0 -14px; padding: 10px 14px; }
+  .tp-box footer { margin: auto -14px 0; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .tp-coin > span { flex: 1 1 200px; }
+  .tp-in { min-height: 0; }
+  .tp-acts .btn { flex: 1 1 auto; padding-left: 12px; padding-right: 12px; }
+  .st-tools :is(.coll-sort, .vault-show) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 2px 14px; }
+}

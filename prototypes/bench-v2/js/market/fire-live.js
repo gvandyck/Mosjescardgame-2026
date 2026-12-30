@@ -12,7 +12,7 @@
   const F = global.MosjesFire;
   if (!F) return;
   const SALES = 50, AGAIN = 60 * 1000;
-  const ROUTES = ['market', 'market-card', 'market-swap', 'market-trades', 'market-history', 'swap-pick', 'trader', 'trader-pick', 'trader-sign', 'slab-sell'];
+  const ROUTES = ['market', 'market-deals', 'market-card', 'market-swap', 'market-trades', 'market-history', 'swap-pick', 'trader', 'trader-pick', 'trader-sign', 'slab-sell'];
   const route = () => String((global.Shell && global.Shell.current && global.Shell.current()) || '');
   F.onMarket = () => ROUTES.indexOf(route()) >= 0;
   const Clean = () => global.MosjesClean;

@@ -60,10 +60,10 @@ for (const [name, viewport, mobile] of [['phone', { width: 395, height: 731 }, t
         }
         Shell.go('market-swap');
       });
-      const sides = page.locator('.mk-trade .mk-side');
+      const sides = page.locator('.sw-offer .mh-side');
       await expect(sides).toHaveCount(2);
-      await expect(sides.nth(0).locator('small').last()).toContainText('No. 1');
-      await expect(sides.nth(1).locator('small').last()).toContainText('No. 1');
+      await expect(sides.nth(0).locator('.sw-g')).toContainText('No. 1');
+      await expect(sides.nth(1).locator('.sw-g')).toContainText('No. 1');
       await sides.nth(1).scrollIntoViewIfNeeded();
       await page.waitForTimeout(700);
       if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '-trade.png' });

@@ -50,9 +50,8 @@ async function putUp(page, id) {
 async function offer(page, slabIds) {
   await go(page, 'market-swap');
   await page.locator('#screen [data-offer]').first().click();
-  for (const id of slabIds) await page.locator('#screen [data-slab="' + id + '"]').click();
-  await page.locator('#screen [data-go-swap]').click();
-  await yes(page);
+  for (const id of slabIds) await page.locator('.tp [data-slab="' + id + '"]').click();
+  await page.locator('.tp .tp-acts .primary').click();
   await expect(page.locator('.mk-msg')).toContainText('Offer sent');
 }
 
@@ -73,31 +72,30 @@ test('put up, offer, swap: both get told, the slabs keep everything, no coins an
   await as(page, 'Coert');
   xp.Coert = (await me(page)).xp.total;
   await go(page, 'market-swap');
-  await expect(page.locator('#screen .sw-tile')).toContainText('from Gandalf');
+  await expect(page.locator('#screen .mh-ln:has([data-offer])')).toContainText('Gandalf trades this');
   await shot(page, 'swap-2-board-phone');
   await page.locator('#screen [data-offer]').click();
-  await page.locator('#screen [data-slab=c]').click();
-  await page.locator('#screen [data-slab=d]').click();
-  await expect(page.locator('#screen [data-go-swap]')).toHaveText('Offer these 2');
+  await page.locator('.tp [data-slab=c]').click();
+  await page.locator('.tp [data-slab=d]').click();
+  await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Send: 2 for 1');
   await shot(page, 'swap-3-pick-phone');
-  await page.locator('#screen [data-go-swap]').click();
-  await yes(page);
+  await page.locator('.tp .tp-acts .primary').click();
   await expect(page.locator('.mk-msg')).toContainText('Offer sent to Gandalf');
   expect(await ids(page)).toEqual(['e']);
-  await expect(page.locator('#screen .sw-mine')).toContainText('Your offer to Gandalf');
+  await expect(page.locator('#screen .sw-offer')).toContainText('Your offer is with Gandalf');
   await expect(page.locator('#screen [data-offer]')).toHaveCount(0);   // one offer per slab
 
   await as(page, 'Gandalf');
   await go(page, 'market');
-  await expect(page.locator('.mk-tabs a[href="#market-swap"] .mk-dot')).toHaveText('1');
+  await expect(page.locator('.mh-tab[href="#market-swap"] .mk-dot')).toHaveText('1');
   await go(page, 'market-swap');
-  await expect(page.locator('#screen .sw-offer')).toContainText('Coert offers');
+  await expect(page.locator('#screen .sw-offer')).toContainText('Coert makes you an offer');
   await shot(page, 'swap-4-offer-phone');
   await page.locator('#screen [data-yes]').click();
   await expect(page.locator('.mk-confirm')).toContainText('You give');
   await yes(page);
-  await expect(page.locator('.mk-msg')).toContainText('Swapped!');
-  await expect(page.locator('#screen .sw-news')).toContainText('Swapped with Coert');
+  await expect(page.locator('.mk-msg')).toContainText('Traded!');
+  await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('Traded with Coert');
   expect(await ids(page)).toEqual(['b', 'c', 'd', 'r']);
   let p = await me(page);
   expect(p.coins).toBe(3000);
@@ -107,7 +105,7 @@ test('put up, offer, swap: both get told, the slabs keep everything, no coins an
 
   await as(page, 'Coert');
   await go(page, 'market-swap');
-  await expect(page.locator('#screen .sw-news')).toContainText('Swapped with Gandalf');
+  await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('Traded with Gandalf');
   expect(await ids(page)).toEqual(['a', 'e']);
   p = await me(page);
   expect(p.coins).toBe(3000);
@@ -126,7 +124,7 @@ test('take back and "no thanks" give every slab back; a Traded Slab swaps but ne
   await as(page, 'Coert');
   await offer(page, ['c']);
   await page.locator('#screen [data-withdraw]').click();
-  await expect(page.locator('.mk-msg')).toContainText('back in your vault');
+  await expect(page.locator('.mk-msg')).toContainText('back with you');
   expect(await ids(page)).toEqual(['c', 'd', 'e']);
 
   // an offer, turned down by the owner
@@ -139,7 +137,7 @@ test('take back and "no thanks" give every slab back; a Traded Slab swaps but ne
   await as(page, 'Coert');
   expect(await ids(page)).toEqual(['c', 'd', 'e']);
   await go(page, 'market-swap');
-  await expect(page.locator('#screen .sw-news')).toContainText('Gandalf said no');
+  await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('Gandalf said no');
 
   // the owner takes the slab back: the offer on it comes home too
   await offer(page, ['c']);
@@ -181,9 +179,9 @@ test('a listed slab can not be swapped, and a slab that is up can not be sold', 
   const tried = await page.evaluate(async () => [(await MarketService.quickSell('a')).error, (await MarketService.listForPlayers('a', 500, 1)).error]);
   expect(tried).toEqual(['That slab is not in your vault.', 'That slab is not in your vault.']);
   await go(page, 'market-swap');
-  await page.locator('#screen [data-up]').click();
-  await expect(page.locator('#screen [data-slab=b]')).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.locator('#screen [data-slab=b]')).toContainText('Listed for players');
+  await page.locator('#screen [data-mh-sell]').click();
+  await expect(page.locator('.tp [data-slab=b]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('.tp [data-slab=b]')).toContainText('Listed for players');
   expect(errors).toEqual([]);
 });
 
@@ -191,18 +189,13 @@ test('put several slabs up at once: each is its own post, the room is kept to, a
   const errors = await twoPlayers(page);
   await page.evaluate(() => { window.MosjesMarketConfig.swap.maxUp = 2; });   // room for two, to see the limit
   await go(page, 'market-swap');
-  await page.locator('#screen [data-up]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-route', 'swap-pick');
-  const go1 = page.locator('#screen [data-go-swap]');
+  await page.locator('#screen [data-mh-sell]').click();
+  const go1 = page.locator('.tp [data-act="0"]');
   await expect(go1).toBeDisabled();
-  await expect(go1).toHaveText('Pick what to put up');
-  await page.locator('#screen [data-slab="a"]').click();
-  await page.locator('#screen [data-slab="b"]').click();
-  await expect(go1).toHaveText('Put 2 slabs up');
-  await page.locator('#screen [data-slab="r"]').click();                       // the third one: no room
-  await expect(page.locator('.mk-msg')).toContainText('2 things up');
-  await expect(page.locator('#screen [data-slab="r"]')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#screen [data-slab="a"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(go1).toHaveText('Put up for trade');
+  await page.locator('.tp [data-slab="a"]').click();
+  await page.locator('.tp [data-slab="b"]').click();
+  await expect(page.locator('.tp [data-slab="a"]')).toHaveAttribute('aria-pressed', 'true');
   await shot(page, 'swap-multi-pick');
   await go1.click();
   await yes(page);
@@ -212,10 +205,13 @@ test('put several slabs up at once: each is its own post, the room is kept to, a
   const posts = await page.evaluate(() => window.MarketService.getSwaps().then((d) => d.mine.map((x) => x.slab.id).sort()));
   expect(posts).toEqual(['a', 'b']);
   // the board is full now: the picker says so and takes no more
-  await page.locator('#screen [data-up]').click();
-  await page.locator('#screen [data-slab="r"]').click();
-  await expect(page.locator('.mk-msg')).toContainText('Take one back first');
-  await expect(page.locator('#screen [data-go-swap]')).toBeDisabled();
+  await page.locator('#screen [data-mh-sell]').click();
+  await page.locator('.tp [data-slab="r"]').click();
+  await go1.click();
+  await yes(page);
+  await expect(page.locator('.tp .mk-msg')).toContainText('Take one back first');
+  expect(await ids(page)).toEqual(['r']);
+  await page.locator('.tp [data-tp-x]').click();
   // one comes back alone, the other stays up
   await go(page, 'market-swap');
   const first = await page.evaluate(() => window.MarketService.getSwaps().then((d) => d.mine.find((x) => x.slab.id === 'a').id));
@@ -225,12 +221,12 @@ test('put several slabs up at once: each is its own post, the room is kept to, a
   expect(errors).toEqual([]);
 });
 
-test('the four Market tabs (Trades, Sales, Daggoe) keep to one row on a small phone', async ({ page }) => {
+test('the five Market tabs keep to one row on a small phone', async ({ page }) => {
   await twoPlayers(page);
   await page.setViewportSize({ width: 360, height: 780 });
   await go(page, 'market-swap');
-  await expect(page.locator('.mk-tabs .chip')).toHaveText(['Board', /^Trades/, 'Sales', 'Daggoe']);   // Swap and Trade offers are one tab (22 Dec)
-  const tops = await page.locator('.mk-tabs .chip').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+  await expect(page.locator('.mh-tab-t > b')).toHaveText(['New', 'Daggoe', /^Trades/, 'Sales', /^Deals/]);   // the hero's tabs (30 Dec)
+  const tops = await page.locator('.mh-tab').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 });
 
@@ -243,7 +239,7 @@ test.describe('computer 1920x1080', () => {
     await offer(page, ['c', 'd']);
     await as(page, 'Gandalf');
     await go(page, 'market-swap');
-    await expect(page.locator('#screen .sw-offer')).toContainText('Coert offers');
+    await expect(page.locator('#screen .sw-offer')).toContainText('Coert makes you an offer');
     await shot(page, 'swap-6-computer');
     // the vault: "For trade" sits under the buttons on the left, your other slabs keep the right-hand side
     await go(page, 'slabs');
@@ -268,11 +264,12 @@ test('coins on top from both sides: held with the slab, back after a no, across 
   const offerFor = async (slab, n) => {
     await go(page, 'market-swap');
     await page.locator('#screen [data-offer]').click();
-    await page.locator('#screen [data-slab=' + slab + ']').click();
-    await page.locator('#screen [data-go-swap]').click();
-    await field.fill(String(n));
+    await page.locator('.tp [data-slab=' + slab + ']').click();
+    await page.locator('.tp [data-coin]').fill(String(n));
+    await page.locator('.tp [data-coin-set]').click();
+    await expect(page.locator('.tp [data-side=give] .tp-c')).toContainText(String(n));   // the coins stand with the slabs, in the total
     await shot(page, 'swap-coins-offer-phone');
-    await yes(page);
+    await page.locator('.tp .tp-acts .primary').click();
   };
 
   // more than you have: nothing is put up
@@ -285,7 +282,7 @@ test('coins on top from both sides: held with the slab, back after a no, across 
 
   await as(page, 'Coert');
   await go(page, 'market-swap');
-  await expect(page.locator('#screen .sw-tile .sw-coins')).toContainText('200');
+  await expect(page.locator('#screen .mh-ln:has([data-offer])')).toContainText('200');
   await offerFor('c', 300);
   await expect(page.locator('.mk-msg')).toContainText('Offer sent');
   expect(await coins()).toBe(2700);
@@ -307,7 +304,7 @@ test('coins on top from both sides: held with the slab, back after a no, across 
   await expect(page.locator('.mk-confirm')).toContainText('300 coins');
   await expect(page.locator('.mk-confirm')).toContainText('200 coins');
   await yes(page);
-  await expect(page.locator('#screen .sw-news')).toContainText('300 coins');
+  await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('300 coins');
   expect(await coins()).toBe(3100);
   await as(page, 'Coert');
   expect(await coins()).toBe(2900);
@@ -329,29 +326,27 @@ test('the worth meter: the picker updates as you tap, a fair and a lopsided trad
   expect(up).toBeGreaterThan(e * 1.2);   // the test's lopsided pick really is
   await go(page, 'market-swap');
   await page.locator('#screen [data-offer]').click();
-  const line = page.locator('#screen .sw-worth');
+  const line = page.locator('.tp .sw-worth');
   await expect(line).toHaveText('You give ≈ 0 · You get ≈ ' + num(up) + ' · You get more');
-  await page.locator('#screen [data-slab=e]').click();
+  await page.locator('.tp [data-slab=e]').click();
   await expect(line).toHaveText('You give ≈ ' + num(e) + ' · You get ≈ ' + num(up) + ' · You get more');
-  await page.locator('#screen [data-slab=e]').click();
-  await page.locator('#screen [data-slab=f]').click();
+  await page.locator('.tp [data-slab=e]').click();
+  await page.locator('.tp [data-slab=f]').click();
   await expect(line).toHaveText('You give ≈ ' + num(up) + ' · You get ≈ ' + num(up) + ' · Fair');
   await expect(line.locator('b')).toHaveCount(2);
-  await page.locator('#screen [data-slab=d]').click();
+  await page.locator('.tp [data-slab=d]').click();
   await expect(line).toHaveAttribute('data-worth', 'You give more');
-  await page.locator('#screen [data-slab=d]').click();
-  await page.locator('#screen [data-go-swap]').click();
-  await yes(page);
-  await expect(page.locator('#screen .sw-mine .sw-worth')).toHaveText('You give ≈ ' + num(up) + ' · You get ≈ ' + num(up) + ' · Fair');
+  await page.locator('.tp [data-slab=d]').click();
+  await page.locator('.tp .tp-acts .primary').click();
+  await expect(page.locator('#screen .sw-offer .sw-worth')).toHaveText('You give ≈ ' + num(up) + ' · You get ≈ ' + num(up) + ' · Fair');
 
   await as(page, 'Gandalf');
   await go(page, 'market-swap');
   await expect(page.locator('#screen .sw-offer .sw-worth')).toHaveAttribute('data-worth', 'Fair');
   await page.locator('#screen [data-counter]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-route', 'swap-counter');
-  await expect(page.locator('#screen .sw-worth')).toHaveAttribute('data-worth', 'Fair');
-  await page.locator('#screen [data-slab=c]').click();   // ask for more: they give more, so you get more
-  await expect(page.locator('#screen .sw-worth')).toHaveAttribute('data-worth', 'You get more');
+  await expect(page.locator('.tp .sw-worth')).toHaveAttribute('data-worth', 'Fair');
+  await page.locator('.tp [data-slab=c]').click();   // ask for more: they give more, so you get more
+  await expect(page.locator('.tp .sw-worth')).toHaveAttribute('data-worth', 'You get more');
   expect(errors).toEqual([]);
 });
 
@@ -372,32 +367,30 @@ test('a slab that is up goes into an offer; on the yes its own post comes down a
   const coertPost = await page.evaluate(async () => (await MarketService.getSwaps()).mine[0].id);
   await as(page, 'Martin');
   await go(page, 'market-swap');
-  await page.locator('#screen .sw-tile', { hasText: 'from Coert' }).locator('[data-offer]').click();
-  await page.locator('#screen [data-slab=m]').click();
-  await page.locator('#screen [data-go-swap]').click();
-  await yes(page);
+  await page.locator('#screen .mh-ln', { hasText: 'Coert trades' }).locator('[data-offer]').click();
+  await page.locator('.tp [data-slab=m]').click();
+  await page.locator('.tp .tp-acts .primary').click();
   await expect(page.locator('.mk-msg')).toContainText('Offer sent to Coert');
 
   await as(page, 'Coert');
   await go(page, 'market-swap');
-  await page.locator('#screen .sw-tile', { hasText: 'from Gandalf' }).locator('[data-offer]').click();
-  const up = page.locator('#screen [data-slab="post|' + coertPost + '"]');
+  await page.locator('#screen .mh-ln', { hasText: 'Gandalf trades' }).locator('[data-offer]').click();
+  const up = page.locator('.tp [data-slab="post|' + coertPost + '"]');
   await expect(up).toContainText('Up for trade');
   await up.click();
-  await page.locator('#screen [data-slab=d]').click();
-  await expect(page.locator('#screen [data-go-swap]')).toHaveText('Offer these 2');
-  await page.locator('#screen [data-go-swap]').click();
-  await yes(page);
+  await page.locator('.tp [data-slab=d]').click();
+  await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Send: 2 for 1');
+  await page.locator('.tp .tp-acts .primary').click();
   await expect(page.locator('.mk-msg')).toContainText('Offer sent to Gandalf');
   expect(await ids(page)).toEqual(['e']);                                     // c is still in its post, d is held
-  await expect(page.locator('#screen .sw-tile', { hasText: 'Take back' })).toHaveCount(1);   // Coert's post is still up
+  await expect(page.locator('#screen .mh-ln', { hasText: 'Take down' })).toHaveCount(1);   // Coert's post is still up
 
   await as(page, 'Gandalf');
   await go(page, 'market-swap');
   await expect(page.locator('#screen .sw-offer')).toContainText('Gandoe');      // the slab that is up shows in the offer
   await page.locator('#screen [data-yes]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toContainText('Swapped!');
+  await expect(page.locator('.mk-msg')).toContainText('Traded!');
   expect(await ids(page)).toEqual(['b', 'c', 'd', 'r']);
 
   await as(page, 'Coert');
@@ -408,7 +401,7 @@ test('a slab that is up goes into an offer; on the yes its own post comes down a
   await as(page, 'Martin');
   expect(await ids(page)).toEqual(['m']);                                     // Martin's offer on it came home
   await go(page, 'market-swap');
-  await expect(page.locator('#screen .sw-news')).toContainText('is not up any more');
+  await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('is not up any more');
   const left = await page.evaluate(() => { const w = window.MosjesMarketWorld.load(); return { posts: w.swapPosts.length, offers: w.swapOffers.length }; });
   expect(left).toEqual({ posts: 0, offers: 0 });
   expect(errors).toEqual([]);

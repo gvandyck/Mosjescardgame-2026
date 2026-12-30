@@ -103,9 +103,8 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       const errors = await seeded(page);
       await page.evaluate(() => window.MosjesMarketWorld.tick());
       await page.evaluate(() => { location.hash = 'market'; });
-      const mine = page.locator('#screen .mk-from .mine');
-      await expect(mine).toHaveCount(1);
-      await expect(mine.first()).not.toContainText(TIME_WORDS);
+      await expect(page.locator('#screen .mh-it')).toHaveCount(2);   // New on the market: yours and Coert's
+      await expect(page.locator('#screen .mh-cap')).not.toContainText(/\bleft\b|until|ends|expire/i);
       await page.evaluate(() => window.MosjesMarketScreens.open('coert-tech-savant'));   // a friend's listing: on the card's own page (20 Dec)
       const theirs = page.locator('#screen .mk-forsale li', { hasText: 'Coert' });
       await expect(theirs).toHaveCount(1);

@@ -60,6 +60,7 @@
     /* The first free place; an ask that ran out (DAYS) or can't be drawn does not hold one. */
     const at = Array.from({ length: most() }, (_, i) => id + '_' + (i + 1)).find((x) => !up.some((y) => y.id === x));
     const row = Object.assign({ id: at, owner: id }, a);
+    global.MosjesSwapVaults.share(true);   // friends who have it can ask for your slabs (30 Dec 2026)
     if (online()) {
       try { await F().fs().setDoc(F().ref('swapAsks/' + at), a); } catch (e) { console.warn('[asks]', e); return { error: 'Your ask did not go up. Try again later.' }; }
       read = read.filter((x) => x.id !== at).concat(row);
@@ -76,6 +77,25 @@
       read = read.filter((x) => x.id !== id);
     } else { W().load().swapAsks = local().filter((x) => x.id !== id); W().save(); }
     return {};
+  }
+
+  /* No to what a friend asked for your card (post.wish, js/market/swap-counter.js): kept on your ask, so they see it (30 Dec 2026). */
+  const saidNo = (a, postId) => !!a && Array.isArray(a.said) && a.said.indexOf(postId) >= 0;
+  async function sayNo(post) {
+    const t = S().thing(post), a = mine().find((x) => t && x.cardId === t.cardId);
+    if (!a) return {};
+    const said = (a.said || []).concat(post.id).slice(-20);
+    if (online()) {
+      try { await F().fs().setDoc(F().ref('swapAsks/' + a.id), { said }, { merge: true }); } catch (e) { console.warn('[asks]', e); return { error: 'That did not work. Try again later.' }; }
+      read = read.map((x) => (x.id === a.id ? Object.assign({}, x, { said }) : x));
+    } else { W().load().swapAsks = local().map((x) => (x.id === a.id ? Object.assign({}, x, { said }) : x)); W().save(); }
+    return {};
+  }
+  /* The friend a post of yours waits for: { name } while their ask is up and they did not say no. */
+  function waitsFor(post) {
+    const w = global.MosjesSwapCounter.wishOf(post), t = S().thing(post);
+    const a = w && t && others().find((x) => x.owner === w.to && x.cardId === t.cardId);
+    return a ? { name: a.name, no: saidNo(a, post.id) } : null;
   }
 
   /* Is this slab or raw card exactly what is asked? */
@@ -113,9 +133,10 @@
       const seen = online() ? (F().me || {}).seen || {} : (W().load().seen || {})[myId()] || {};
       d.found = found(d.myAsks, d.posts).map((x) => Object.assign(x, { isNew: !seen[seenKey(x)] }));
       d.fresh += d.found.filter((x) => x.isNew).length;
+      if (d.myAsks.length) global.MosjesSwapVaults.share();
       return d;
     };
   });
 
-  global.MosjesAsks = { GRADES, FINISHES, MAX_NO, list, now, most, mine, others, put, drop, fits, text, found, got, seenKey };
+  global.MosjesAsks = { GRADES, FINISHES, MAX_NO, list, now, most, mine, others, put, drop, fits, text, found, got, seenKey, saidNo, sayNo, waitsFor };
 })(window, window.MosjesSave);

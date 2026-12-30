@@ -26,7 +26,7 @@ async function seeded(page) {
 
 test('a Daily Deal opens big with its grade report; Buy inside goes to the same confirm; Esc closes', async ({ page }) => {
   const errors = await seeded(page);
-  await page.evaluate(() => { location.hash = 'market'; });
+  await page.evaluate(() => { location.hash = 'market-deals'; });
   const deal = page.locator('#screen .mk-t-deal').first();   // the Today card (20 Dec)
   await deal.click();
   const look = page.locator('.mk-look');
@@ -54,11 +54,11 @@ test('a Market slab on the card page and both sides of a Trade offer open big to
   await page.locator('.mk-look [data-look=close]').first().click();
   await expect(page.locator('.mk-look')).toHaveCount(0);
   await page.evaluate(() => { location.hash = 'market-trades'; });
-  await page.locator('#screen [data-lookget]').first().click();
-  await expect(page.locator('.mk-look')).toContainText('You get');
+  await page.locator('#screen [data-side-of=get] [data-look]').first().click();
+  await expect(page.locator('.mk-look')).toContainText('Trades');
   await page.locator('.mk-look').click({ position: { x: 5, y: 5 } });   // the backdrop closes it
   await expect(page.locator('.mk-look')).toHaveCount(0);
-  await page.locator('#screen [data-lookgive]').first().click();
-  await expect(page.locator('.mk-look')).toContainText('You give');
+  await page.locator('#screen [data-side-of=give] [data-look]').first().click();
+  await expect(page.locator('.mk-look')).toContainText('Trades');
   expect(errors).toEqual([]);
 });

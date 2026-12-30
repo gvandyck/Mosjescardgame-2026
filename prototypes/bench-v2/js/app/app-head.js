@@ -7,7 +7,7 @@
   const esc = Shell.esc;
   const backIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   const coinIcon = global.MosjesCoin.icon();
-  const NAMES = { dashboard: 'Home', store: 'the Shop', slabs: 'the Slab Vault', slab: 'the slab', market: 'the Market', collection: 'your Collection', trader: 'Daggoe Van Obby', 'market-swap': 'Swap' };
+  const NAMES = { dashboard: 'Home', store: 'the Shop', slabs: 'the Slab Vault', slab: 'the slab', market: 'the Market', collection: 'your Collection', trader: 'Daggoe Van Obby', 'market-swap': 'Trades' };
 
   /* Your coins as a chip; <b data-k="coins"> is what a screen updates. */
   const coins = (n) => '<span class="chip coins head-coins" aria-label="' + n + ' coins">' + coinIcon + '<b data-k="coins">' + n + '</b></span>';

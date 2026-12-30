@@ -9,7 +9,7 @@
     { label: 'Collection', href: '#collection', routes: ['collection'] },
     { label: 'Shop', href: '#store', routes: ['store', 'packs', 'looks'] },
     { label: 'Vault', href: '#slabs', routes: ['slabs', 'slab', 'slabs-grade', 'slab-sell'] },
-    { label: 'Market', href: '#market', routes: ['market', 'market-card', 'market-trades', 'market-history', 'market-swap', 'swap-pick', 'trader', 'trader-pick', 'trader-sign'] }
+    { label: 'Market', href: '#market', routes: ['market', 'market-deals', 'market-card', 'market-trades', 'market-history', 'market-swap', 'swap-pick', 'trader', 'trader-pick', 'trader-sign'] }
   ];
   const HOUR = 3600000;
   const NO_NAV = ['game', 'login', 'starter'];   // and the casino, a page of its own
