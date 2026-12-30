@@ -220,23 +220,38 @@ describe('New Piecies', () => {
     expect(info.total).toBe(without + 90);   // a Coert: +90
     expect(info.parts.some((x: any) => x[0] === 'Yoke & Pedals' && x[1] === 90)).toBe(true);
   });
-  it('Boxing Gloves (9 Dec): in the Destroyer set; only on a Physical Mosje; +30, a Gandoe or Michelle +60 (18 Dec: was +10 / +20)', () => {
+  it('Boxing Gloves (30 Dec: protection, was +30 / +60): only on a Physical Mosje; after it attacks, it takes 30 less damage in the next turn only', () => {
     expect(E.def('boxing-gloves')).toMatchObject({ kind: 'piecie', subtype: 'Tool · Gear', cost: 1, onlyType: 'Physical', number: 8 });
     const s = board({ active: mos('cless-grinder', ['D']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);   // Cless is Digital: no Physical Mosje to attach to
-    for (const [id, plus] of [['parkour-west', 30], ['gandoe-destroyer', 60], ['michelle-iron-tuk', 60]] as [string, number][]) {
-      let d = board({ active: mos(id, ['P', 'P', 'P', 'P']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
-      const base = E.attackInfo(d, 0)[0].calc.total;
-      d = play(d, 'boxing-gloves', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
-      const info = E.attackInfo(d, 0)[0].calc;
-      expect(info.total, id).toBe(base + plus);
-      expect(info.parts.some((x: any) => x[0] === 'Boxing Gloves' && x[1] === plus)).toBe(true);
+    let d = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P', 'P']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P', 'P']) });
+    const base = E.attackInfo(d, 0)[0].calc.total;
+    d = play(d, 'boxing-gloves', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
+    expect(E.attackInfo(d, 0)[0].calc.total).toBe(base);   // no extra damage any more
+    const me = d.players[0].active, foe = d.players[1].active;
+    const cut = (turn: number) => { d.turn = turn; const x = E.calcAttack(d, foe, me, 0, {}).parts.find((q: any) => q[0] === 'Boxing Gloves'); return x ? x[1] : 0; };
+    const t = d.turn;
+    expect(cut(t + 1)).toBe(0);   // did not attack: no guard
+    d.turn = t; d.flow = { kind: 'attack', stage: 'effects', index: 0, target: null, attacker: me.uid };
+    E.ATTACK_STEPS.effects(d, d.flow);
+    expect([cut(t + 1), cut(t + 2), cut(t + 3)]).toEqual([-30, 0, 0]);
+    me.tools = [];
+    expect(cut(t + 1)).toBe(0);   // De Belt took the gloves away
+  });
+  it('De Box (30 Dec: stamina, was +60 for a Gandoe): attacks discard no Energy from the attacking Mosje, for both players', () => {
+    for (const [id, i, place, left] of [['gandoe-destroyer', 1, 'de-box', 4], ['gandoe-destroyer', 1, 'gym', 3], ['jeffrey-maple', 1, 'de-box', 4]] as [string, number, string, number][]) {
+      const d = board({ active: mos(id, ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman') });
+      d.place = { id: place, uid: 'pl1', owner: 1 };
+      d.flow = { kind: 'attack', stage: 'effects', index: i, target: null, attacker: d.players[0].active.uid };
+      E.ATTACK_STEPS.effects(d, d.flow);
+      expect(d.players[0].active.energy.length, id + ' ' + place).toBe(left);
+      if (place === 'de-box') expect(d.log.map((l: any) => l.text).join(' ')).toContain('De Box: ');
     }
   });
-  it('De Box and Eendjes Voeren, 9 Dec: Places; attacks by a Gandoe / a Michelle do +60 (18 Dec: was +20), others nothing', () => {
+  it('De Box and Eendjes Voeren, 9 Dec: Places; attacks by a Michelle do +60 at Eendjes Voeren (18 Dec: was +20), De Box adds no damage (30 Dec)', () => {
     expect(E.def('de-box')).toMatchObject({ kind: 'place', number: 9 });
     expect(E.def('eendjes-voeren')).toMatchObject({ kind: 'place', number: 16 });
-    for (const [place, id, plus] of [['de-box', 'gandoe-destroyer', 60], ['de-box', 'michelle-iron-tuk', 0], ['eendjes-voeren', 'michelle-iron-tuk', 60], ['eendjes-voeren', 'gandoe-destroyer', 0]] as [string, string, number][]) {
+    for (const [place, id, plus] of [['de-box', 'gandoe-destroyer', 0], ['de-box', 'michelle-iron-tuk', 0], ['eendjes-voeren', 'michelle-iron-tuk', 60], ['eendjes-voeren', 'gandoe-destroyer', 0]] as [string, string, number][]) {
       const d = board({ active: mos(id, ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman') });
       const base = E.attackInfo(d, 0)[0].calc.total;
       d.place = { id: place, uid: 'pl1', owner: 0 };
@@ -250,11 +265,11 @@ describe('New Piecies', () => {
     expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('Eendjes Voeren');
     expect(E.petReduction('bowie-stormey', mos('tuk-healing-spirit'))).toBe(30);
   });
-  it('DJ 80/20 is Gandoe (Gandalf, 9 Dec): De Box and Bowie & Stormey work on him too', () => {
+  it('DJ 80/20 is Gandoe (Gandalf, 9 Dec): Obby #1 and Bowie & Stormey work on him too', () => {
     expect(E.isFriend(mos('dj-8020'), ['Gandoe'])).toBe(true);
     const d = board({ active: mos('dj-8020', ['C', 'C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
-    d.place = { id: 'de-box', uid: 'pl1', owner: 0 };
-    expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('De Box');
+    d.place = { id: 'obby-1', uid: 'pl1', owner: 0 };
+    expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain(E.nm({ id: 'obby-1' }));
     expect(E.petReduction('bowie-stormey', mos('dj-8020'))).toBe(30);
   });
   it('Martin is West (Gandalf, 9 Dec): "a West" cards count him', () => {

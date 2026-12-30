@@ -70,10 +70,9 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(board({ active: mos('coert-tech-savant', [], 0, ['yoke-pedals']) }, { active: FOE() }), 'Yoke')).toBe(90);
     expect(text('yoke-pedals')).toContain('its attacks do +60. A Coert does +90 instead.');
   });
-  it('Boxing Gloves: +30, a Gandoe or Michelle +60', () => {
-    expect(part(board({ active: mos('jeffrey-strongman', [], 0, ['boxing-gloves']) }, { active: FOE() }), 'Boxing')).toBe(30);
-    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['boxing-gloves']) }, { active: FOE() }), 'Boxing')).toBe(60);
-    expect(text('boxing-gloves')).toContain('its attacks do +30. A Gandoe or Michelle does +60 instead.');
+  it('Boxing Gloves and De Box (30 Dec): protection and stamina, no extra damage', () => {
+    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['boxing-gloves']) }, { active: FOE() }, place('de-box')), 'Box')).toBe(undefined);
+    expect([text('boxing-gloves'), text('de-box')]).toEqual(["Attach to a Physical Mosje. After it attacks, it takes 30 less damage during your opponent's next turn.", "Attacks don't discard Energy from the attacking Mosje."]);
   });
   it('Malibu Cola (19 Dec): +30 during one of its 3 turns, once it has damage', () => {
     const on = (dmg: number) => { const m = mos('gandoe-destroyer', [], dmg, ['malibu-cola']); m.tools[0].onTurn = 3; return m; };
@@ -93,12 +92,11 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(board({ active: mos('binti-sharp-tongue') }, { active: FOE() }, place('het-podium')), 'Het Podium')).toBe(30);
     expect([text('gym'), text('woonkamer'), text('het-podium')]).toEqual(['Attacks by Physical Mosjes do +30.', 'Attacks by Digital Mosjes do +30.', 'Attacks by Creative Mosjes do +30.']);
   });
-  it('De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30', () => {
+  it('Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30', () => {
     const at = (who: string, pl: string) => part(board({ active: mos(who) }, { active: FOE() }, place(pl)), E.nm({ id: pl }));
-    expect([at('gandoe-destroyer', 'de-box'), at('michelle-iron-tuk', 'eendjes-voeren')]).toEqual([60, 60]);
+    expect(at('michelle-iron-tuk', 'eendjes-voeren')).toBe(60);
     expect([at('cless-grinder', 'silverstone'), at('parkour-west', 'de-daken'), at('ronald-master-chef', 'obby-1')]).toEqual([30, 30, 30]);
-    expect([text('de-box'), text('eendjes-voeren'), text('silverstone'), text('de-daken'), text('obby-1')]).toEqual(['Attacks by a Gandoe do +60.',
-      'Attacks by a Michelle do +60.', 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.', 'Attacks by a West do +30.', 'Attacks by a West, Ronald or Gandoe do +30.']);
+    expect([text('eendjes-voeren'), text('silverstone'), text('de-daken'), text('obby-1')]).toEqual(['Attacks by a Michelle do +60.', 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.', 'Attacks by a West do +30.', 'Attacks by a West, Ronald or Gandoe do +30.']);
   });
   it("Youri's Woonkamer: a Youri that moved up +30", () => {
     const s = board({ active: mos('youri-speedrunner') }, { active: FOE() }, place('youris-woonkamer'));

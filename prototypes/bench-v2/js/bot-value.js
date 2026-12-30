@@ -70,7 +70,7 @@
       const n = E.BENCH_HIT[atk.name](s, p);
       v += n + (opp.bench.some((b) => hpLeft(b) <= n) ? KO : 0);
     }
-    if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(m)) v -= 8;
+    if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(s, m)) v -= 8;
     if (SELF[atk.name]) v -= hpLeft(m) <= SELF[atk.name] ? 150 : 5;   // never Knock Out your own Mosje for a hit
     return v;
   }

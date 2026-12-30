@@ -17,10 +17,10 @@
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `DAMAGE_UP` | [who]’s attacks do +X. | **This turn:** Te Hard Gaan, Super Saiyan Mos, Sloepoe, Dobbeltje, Ronald's Fles Fireman, Scroll Gokken<br>**While attached:** Koksmes, Yoke & Pedals, Boxing Gloves, Racestuur, Jeffrey's Plates, Shadowboxen, Malibu Cola<br>**Place:** Gym, #Woonkamer, Het Podium, De Box, Eendjes Voeren, De Daken, Silverstone, Obby #1, Youri's Woonkamer | 22 | Links voor (new Place); new Place for attacks that roll dice | attack.js, costs.js, damage.js, piecies-2.js, piecies-3.js, piecies.js, sets-piecies.js, sets.js, setup.js, substance-ticks.js | One handler. The friend, the type and the amount are parameters. |
+| `DAMAGE_UP` | [who]’s attacks do +X. | **This turn:** Te Hard Gaan, Super Saiyan Mos, Sloepoe, Dobbeltje, Ronald's Fles Fireman, Scroll Gokken<br>**While attached:** Koksmes, Yoke & Pedals, Racestuur, Jeffrey's Plates, Shadowboxen, Malibu Cola<br>**Place:** Gym, #Woonkamer, Het Podium, Eendjes Voeren, De Daken, Silverstone, Obby #1, Youri's Woonkamer | 20 | Links voor (new Place); new Place for attacks that roll dice | attack.js, costs.js, damage.js, piecies-2.js, piecies-3.js, piecies.js, sets-piecies.js, sets.js, setup.js, substance-ticks.js | One handler. The friend, the type and the amount are parameters. |
 | `DAMAGE_UP_IF` | If [condition]: +X. | **Attack:** Op Slot, World Record Run, Zwoele Ming Power (attack)<br>**Ability:** Alyssa, The Bulldozer, FPS West, FPS Coert<br>**While attached:** Perfect stepchart (every die is 4+) | 8 |  | attack-2.js, damage.js, react.js, sets-piecies.js, sets.js | Ironman is a plain 50 since the kits. |
 | `DAMAGE_UP_PER` | +X for each [thing] (max +Y). | **Piecie:** Boosterpekkie (the top 3 cards)<br>**Attack:** Crescendo, Proefwerk (each card in your hand), Aloha Tech Support (each extra Energy)<br>**Place:** Terras Aad (each tool attached) | 4 |  | actions.js, attack.js, damage.js, react.js, sets-attacks.js |  |
-| `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade | 14 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
+| `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade, Boxing Gloves (after its attack) | 15 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
 | `PREVENT` | [who] takes no damage from [source]. | **Card:** The Protector, Zo is Natuur, Toploader, Afblijven!, Nog Niet Klaar (and it heals 60)<br>**Ability:** Over Alle Daken (your Active), Ronald, Dr. Phil-osoof (your Bank) | 7 |  | attack.js, core.js, damage.js, piecies-2.js, piecies-4.js, piecies.js, react.js, sets.js |  |
 | `REDIRECT` | … takes that damage instead. | **Snelle:** The Protector, Bodyguard | 2 |  | attack.js, react.js |  |
 | `THORNS` | Put X damage on the attacking Mosje. | **Snelle:** Aansteker | 1 |  | react.js |  |
@@ -67,7 +67,7 @@
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `ENERGY_BACK` | Attach 1 Basic Energy from your discard pile to [target]. | **Attack:** Aloha Tech Support, Grinden<br>**When attached:** Late Night clicks, Tezloezoe (up to 2) | 4 |  | effects-lib.js (FX.energyBack) |  |
-| `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
+| `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool)<br>**Switched off for every Mosje:** De Box (Place) | 6 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
 | `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
@@ -144,7 +144,7 @@ These are the same effect with the same numbers on more than one card. They are 
 |---|---|---|
 | "30×. Roll 3 dice. 30 damage for each 4+." | Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, Glute Day, Perfect stepchart). |
 | "90. Discard 1 Energy from this Mosje." | Lichten Uit (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | Different types and different kits. |
-| "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey. |
+| "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey, De Box for every Mosje. |
 
 The five pets (Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony) and the Places that give a type +30 are one effect with a different friend each. That is on purpose.
 
