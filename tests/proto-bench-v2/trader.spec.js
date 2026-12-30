@@ -46,13 +46,14 @@ async function seed(page, extra = 0) {
     window.MosjesSave.changeMe((p) => {
       for (let i = 0; i <= r.count; i++) p.slabs.push(slab('t' + i, dear[i % dear.length], 10, finish));
       const odd = slab('t9', unfit ? unfit.id : r.cards[0], unfit ? 10 : 5, 'normal');
-      if (r.upTo) odd.listing = 'l1';
       p.slabs.push(odd);
       for (let i = 0; i < more; i++) p.slabs.push(slab('x' + i, dear[i % dear.length], 10, finish));
       p.coins = 400000;
       window.MosjesLevel.settle(p);
       p.xp.seen = window.MosjesLevel.of(p);
     });
+    /* Really for sale: a mark without a listing is taken off again by the Market itself. */
+    if (r.upTo) { const out = await M.listForPlayers('t9', 100); if (out.error) throw new Error(out.error); }
     return { label: r.label, count: r.count, prize: r.prize };
   }, extra);
   await page.goto(URL + '#dashboard');
