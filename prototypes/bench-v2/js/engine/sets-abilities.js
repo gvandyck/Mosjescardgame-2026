@@ -71,9 +71,20 @@
     }
   };
 
+  /* Perfect Shot (30 Dec 2026): PUT_DAMAGE on de Bank, on the one you pick (one there: no question). */
+  E.SHOT_N = 30;
+  E.shotTargets = (s, p) => (E.handsOff(s, s.players[E.other(p)]) ? [] : s.players[E.other(p)].bench.filter((m) => !E.bankSafe(s, m, p)));
+  function shoot(s, p, en) {
+    const ts = E.shotTargets(s, p).map((m) => m.uid);
+    if (ts.length > 1) { ask(s, p, 'perfect-shot', en, 'perfect-shot', { options: ts, from: 'field' }); return; }
+    if (ts.length) { E.FX.benchDamage(s, p, ts[0], E.SHOT_N, 'Perfect Shot'); E.checkKOs(s); }
+  }
+  E.ABILITY_AFTER['perfect-shot'] = (s, f) => E.FX.benchDamage(s, f.p, f.choice, E.SHOT_N, 'Perfect Shot');
+
   /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {
     if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { E.FX.energyBack(s, p, mos, 'Late Night clicks'); return true; }
+    if (en.id === 'perfect-shot') { shoot(s, p, en); return true; }
     return false;
   };
 

@@ -100,6 +100,7 @@
       if (m.endDamage && E.putDamage(s, m, m.endDamage, p)) E.log(s, m.endFrom + ': ' + E.nm(m) + ' takes ' + m.endDamage + ' damage.', { p });
       m.endDamage = 0;
     });
+    E.tarkovia(s, p);   // sets.js; last, so it knows if he survives
     E.mosjesOf(s.players[p]).forEach((m) => { m.boosts = []; });
     s.afterQueue = null;
     E.checkKOs(s);

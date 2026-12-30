@@ -1,0 +1,134 @@
+// Bench v2, the FPS duo (30 Dec 2026): Headset, Airdrop, Perfect Shot and Tarkovia, through the real engine and the bot.
+import { describe, it, expect } from 'vitest';
+// @ts-ignore: plain .mjs helper
+import { E, B, mos, board, play, choose, handUid, log } from '../sets-load.mjs';
+
+const tank = () => mos('jeffrey-strongman');
+const attach = (s: any, id: string, target: string) => E.apply(s, { type: 'attach', uid: handUid(s, 0, id), target });
+const total = (s: any, att: any, def: any) => E.calcAttack(s, att, def, 0).total;
+
+describe('Headset', () => {
+  const field = (west: boolean) => {
+    const s = board({ active: tank() }, { active: mos('fps-coert', [], 0, ['headset']), bench: west ? [mos('fps-west')] : [mos('ming-natural')] });
+    return { s, att: s.players[0].active, coert: s.players[1].active, bench: s.players[1].bench[0] };
+  };
+  it('FPS Coert and FPS West both take 20 less while both are in play', () => {
+    const a = field(true), bare = board({ active: tank() }, { active: mos('fps-coert'), bench: [mos('fps-west')] });
+    expect(total(a.s, a.att, a.coert)).toBe(total(bare, bare.players[0].active, bare.players[1].active) - 20);
+    expect(total(a.s, a.att, a.bench)).toBe(total(bare, bare.players[0].active, bare.players[1].bench[0]) - 20);
+  });
+  it('does nothing without FPS West', () => {
+    const a = field(false), b = field(false); b.coert.tools = [];
+    expect(total(a.s, a.att, a.coert)).toBe(total(b.s, b.att, b.coert));
+  });
+  it('goes on FPS Coert only, not on another Coert', () => {
+    const s = board({ active: mos('flightsim-coert', ['D']), bench: [mos('fps-coert')], hand: ['headset'] }, { active: tank() });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[0].bench[0].uid]);
+    s.players[0].bench = [];
+    expect(E.playInfo(s, 0, s.players[0].hand[0])).toMatchObject({ ok: false, reason: 'No FPS Coert has room for it' });
+  });
+});
+
+describe('Airdrop', () => {
+  const field = (deck: string[], bench = ['fps-west']) => board({ active: mos('fps-coert'), bench: bench.map((b) => mos(b)), hand: ['airdrop'], deck }, { active: tank() });
+  const ids = (s: any) => s.players[0].hand.map((c: any) => c.id).sort();
+  it('fetches a tool, then a Special Energy', () => {
+    let s = play(field(['energy-digital', 'headset', 'dumbbells', 'perfect-shot', 'coerts-bong']), 'airdrop');
+    expect(s.queue[0]).toMatchObject({ kind: 'airdrop-tool' }); expect(s.queue[0].options).toHaveLength(2);
+    s = choose(s, s.players[0].deck.find((c: any) => c.id === 'headset').uid);
+    expect(s.queue[0]).toMatchObject({ kind: 'airdrop-energy' }); expect(s.queue[0].options).toHaveLength(2);
+    s = choose(s, s.players[0].deck.find((c: any) => c.id === 'perfect-shot').uid);
+    expect(ids(s)).toEqual(['headset', 'perfect-shot']);
+    expect([s.flow, s.queue.length, s.players[0].deck.length]).toEqual([null, 0, 3]);
+    expect(s.players[0].discard.map((c: any) => c.id)).toEqual(['airdrop']);
+  });
+  it('still gives the one that is there', () => {
+    let s = play(field(['energy-digital', 'perfect-shot']), 'airdrop');
+    s = choose(s, s.queue[0].options[0]);
+    expect(ids(s)).toEqual(['perfect-shot']);
+    s = play(field(['energy-digital', 'dumbbells']), 'airdrop');
+    s = choose(s, s.queue[0].options[0]);
+    expect(ids(s)).toEqual(['dumbbells']); expect(s.flow).toBe(null);
+  });
+  it('needs both of them in play', () => {
+    const s = field(['headset'], ['parkour-west']);
+    expect(E.playInfo(s, 0, s.players[0].hand[0])).toMatchObject({ ok: false, reason: 'Play only with FPS Coert and FPS West in play' });
+  });
+});
+
+describe('Perfect Shot', () => {
+  const field = (bench: any[]) => board({ active: mos('fps-west', ['D']), bench: [mos('parkour-west')], hand: ['perfect-shot'] }, { active: tank(), bench });
+  it('goes on an FPS Mosje only and pays any part of a cost', () => {
+    const s = field([]);
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[0].active.uid]);
+    expect(E.canPayAttack(attach(s, 'perfect-shot', s.players[0].active.uid).players[0].active.energy, ['D', '*'])).toBe(true);
+  });
+  it('puts 30 on the Mosje you pick on de Bank', () => {
+    let s = field([mos('ming-natural'), mos('youri-speedrunner')]);
+    s = attach(s, 'perfect-shot', s.players[0].active.uid);
+    expect(s.queue[0]).toMatchObject({ kind: 'perfect-shot', from: 'field' });
+    s = choose(s, s.players[1].bench[1].uid);
+    expect(s.players[1].bench.map((m: any) => m.damage)).toEqual([0, 30]);
+    expect([s.flow, s.phase]).toEqual([null, 'main']);
+  });
+  it('one on de Bank: no question, and it can Knock Out', () => {
+    let s = field([mos('ming-natural', [], E.def('ming-natural').hp - 30)]);
+    s = attach(s, 'perfect-shot', s.players[0].active.uid);
+    expect([s.queue.length, s.players[1].bench.length, s.players[0].ko.length]).toEqual([0, 0, 1]);
+  });
+  it('does nothing when de Bank is safe', () => {
+    let s = field([mos('ming-natural')]); s.place = { uid: 'z', id: 'zo-is-natuur', owner: 1 };
+    s = attach(s, 'perfect-shot', s.players[0].active.uid);
+    expect([s.queue.length, s.players[1].bench[0].damage]).toEqual([0, 0]);
+  });
+});
+
+describe('Tarkovia', () => {
+  const field = (active: any, id = 'tarkovia') => board({ active, bench: [mos('fps-coert')] }, { active: tank() }, { place: { uid: 'pl', id, owner: 1 } });
+  const round = (s: any) => { s = E.apply(s, { type: 'endTurn' }); return E.apply(s, { type: 'endTurn' }); };
+  it('10 damage and +20 for your Active FPS Mosje at the end of your turn, whoever played the Place', () => {
+    const s0 = field(mos('fps-west', ['D', 'D'])), before = total(s0, s0.players[0].active, s0.players[1].active), s = round(s0);
+    expect(s.players[0].active.damage).toBe(10);
+    expect(s.players[0].bench[0].damage).toBe(0);
+    expect(total(s, s.players[0].active, s.players[1].active)).toBe(before + 20);
+  });
+  it('after 3 times: +60 for good, no damage left, and it stops', () => {
+    let s = field(mos('fps-west', ['D', 'D'], 20)); const before = total(s, s.players[0].active, s.players[1].active);
+    s = round(round(s)); expect(s.players[0].active.damage).toBe(40);
+    s = round(s); expect(s.players[0].active.damage).toBe(0);
+    s = round(s); expect(s.players[0].active.damage).toBe(0);
+    s.place = null;
+    expect(total(s, s.players[0].active, s.players[1].active)).toBe(before + 60);
+  });
+  it('can Knock Out, also the third time; another West gets nothing', () => {
+    const last = mos('fps-west', [], E.def('fps-west').hp - 10); last.raids = 2;
+    const s = E.apply(field(last), { type: 'endTurn' });
+    expect(s.players[1].ko.map((m: any) => m.id)).toEqual(['fps-west']);
+    expect(round(field(mos('parkour-west'))).players[0].active.damage).toBe(0);
+  });
+});
+
+describe('The bot and the FPS duo', () => {
+  it('plays the Headset on FPS Coert, and the Airdrop', () => {
+    const s = board({ active: mos('fps-coert', ['D', 'D', 'D', 'D']), bench: [mos('fps-west')], hand: ['headset'] }, { active: tank() });
+    expect(B.piecieMove(s, 0)).toMatchObject({ type: 'play', target: s.players[0].active.uid });
+    let a = board({ active: mos('fps-coert'), bench: [mos('fps-west')], hand: ['airdrop'], deck: ['headset', 'perfect-shot', 'energy-digital'] }, { active: tank() });
+    a = E.apply(a, B.piecieMove(a, 0));
+    a = E.apply(a, B.answer(a, 0)); a = E.apply(a, B.answer(a, 0));
+    expect(a.players[0].hand.map((c: any) => c.id).sort()).toEqual(['headset', 'perfect-shot']);
+  });
+  it('Perfect Shot: finishes the Mosje it can Knock Out', () => {
+    let s = board({ active: mos('fps-west', ['D']), hand: ['perfect-shot'] }, { active: tank(), bench: [mos('ming-natural'), mos('youri-speedrunner', [], E.def('youri-speedrunner').hp - 20)] });
+    s = attach(s, 'perfect-shot', s.players[0].active.uid);
+    expect(B.answer(s, 0)).toMatchObject({ uid: s.players[1].bench[1].uid });
+  });
+  it('Tarkovia: plays it with an FPS Mosje as Active, not without', () => {
+    const gain = (id: string) => { const s = board({ active: mos(id), hand: ['tarkovia'] }, { active: tank() }); return B.placeGain(s, 0, s.players[0].hand[0]); };
+    expect(gain('fps-west')).toBeGreaterThan(0);
+    expect(gain('parkour-west')).toBeLessThanOrEqual(0);
+  });
+  it('the log names what happened', () => {
+    const s = E.apply(board({ active: mos('fps-west') }, { active: tank() }, { place: { uid: 'pl', id: 'tarkovia', owner: 0 } }), { type: 'endTurn' });
+    expect(log(s)).toMatch(/Tarkovia: FPS West takes 10 damage and his attacks do \+20/);
+  });
+});

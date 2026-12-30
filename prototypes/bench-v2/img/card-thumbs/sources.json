@@ -1,4 +1,8 @@
 {
+ "energy-art-perfect-shot-webp.webp": {
+  "art": "assets/energy-art/Perfect Shot.webp",
+  "sha": "5e69b9c751d23854b9fb3da48272b54b2a7c7f48"
+ },
  "energy-art-ronalds-fles-fireman-jpeg.webp": {
   "art": "assets/energy-art/Ronalds Fles Fireman.jpeg",
   "sha": "cfca27317ce01d788d29c09c83c4a09794b39920"
@@ -163,6 +167,10 @@
   "art": "assets/piecie-art/Affoe Blunt.webp",
   "sha": "28ef782059e55f198c7726bfa0895e35dade15a9"
  },
+ "piecie-art-airdrop-webp.webp": {
+  "art": "assets/piecie-art/Airdrop.webp",
+  "sha": "445185d682a5bdeeaf001bd2959e8b302204c67d"
+ },
  "piecie-art-autoclicker-jpeg.webp": {
   "art": "assets/piecie-art/Autoclicker.jpeg",
   "sha": "3aa8a2a99769eeca5f6b775b60296626116b4023"
@@ -282,6 +290,10 @@
  "piecie-art-hawaiishirt-png.webp": {
   "art": "assets/piecie-art/Hawaiishirt.png",
   "sha": "a604a7dd3c58f52a5b058cdd2410df028aec536b"
+ },
+ "piecie-art-headset-webp.webp": {
+  "art": "assets/piecie-art/Headset.webp",
+  "sha": "1b45f08a9c7fb75ba562b02cb841349cb8b97dc0"
  },
  "piecie-art-jantje-jantje-whisper-webp.webp": {
   "art": "assets/piecie-art/Jantje Jantje Whisper.webp",
@@ -602,6 +614,10 @@
  "place-art-silverstone-arcade-jpeg.webp": {
   "art": "assets/place-art/Silverstone arcade.jpeg",
   "sha": "b7611c3ce5776c12729342248f7e305eb8cae1b6"
+ },
+ "place-art-tarkovia-webp.webp": {
+  "art": "assets/place-art/Tarkovia.webp",
+  "sha": "d62b744819b68957dcbbf12536347a77ac3568c2"
  },
  "place-art-terras-aad-woonkamer-webp.webp": {
   "art": "assets/place-art/Terras Aad Woonkamer.webp",

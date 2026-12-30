@@ -182,6 +182,8 @@ the test checks it.
 
 **30 Dec 2026:** #153 Glute Day, a tool for Cless (+40 HP, what ChestPress did before). ChestPress (#079) is now for every Physical Mosje, +20 HP, the same as Dumbbells (Gandalf, 30 Dec).
 
+**30 Dec 2026, the FPS duo:** #154 Headset, #155 Airdrop, #156 Perfect Shot, #157 Tarkovia, for FPS Coert and FPS West. All four are in the Frosty Booster; Dubbele Dosis and Aansteker moved to Eclipse, so both boosters stay the same size.
+
 ## Alt Arts (29 Dec 2026)
 A card whose picture was replaced keeps its first picture; the newer picture is a card of its own that keeps the SAME
 #number ("#150 Alt") and says "Alt Art" on its left edge (Gandalf, 29 Dec); its certs and No. 1s are its own. Only a truly new card

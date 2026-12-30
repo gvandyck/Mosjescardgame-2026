@@ -44,6 +44,7 @@
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
       else if (t.id === 'firewall') out.push(fact('No Weakness: Physical attacks do not get +20', 'Firewall'));   // 19 Dec 2026
       else if (t.id === 'boxing-gloves') out.push(fact(m.guardOn >= s.turn ? 'Takes ' + E.GLOVES_N + ' less damage from attacks ' + (m.guardOn === s.turn ? 'this turn' : 'next turn') : 'After an attack: takes ' + E.GLOVES_N + ' less damage next turn', 'Boxing Gloves'));
+      else if (t.id === 'headset') { if (!E.headsets(s, m)) out.push(fact('With FPS West in play: both take ' + E.HEADSET_N + ' less damage from attacks', 'Headset')); }
       else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +30 this turn' : 'Attacks do +30 this turn once it has damage') : 'Attacks do +30 on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (E.TOOL_HP[t.id]) out.push(fact('+' + E.TOOL_HP[t.id] + ' HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
@@ -52,6 +53,8 @@
     });
     /* 19 Dec 2026: Substances working over 3 turns (substance-ticks.js). */
     (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left', E.nm(c))));
+    if (E.headsets(s, m)) out.push(fact('Takes ' + E.HEADSET_N * E.headsets(s, m) + ' less damage from attacks', 'Headset'));
+    if (m.raids) out.push(fact('Attacks do +' + E.RAID.up * m.raids, 'Tarkovia'));
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
@@ -80,6 +83,7 @@
       if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));
       if (s.place.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(s.place)));
       const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
+      if (s.place.id === 'tarkovia' && !onBench && E.canRaid(m)) out.push(fact('Takes 10 damage at the end of its player’s turn, then its attacks do another +20', 'Tarkovia'));
       if (s.place.id === 'de-box' && E.dropsEnergy(m)) out.push(fact('Attacks don’t discard Energy', 'De Box'));
       if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
       if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));

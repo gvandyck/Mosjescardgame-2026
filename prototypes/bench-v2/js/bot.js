@@ -20,6 +20,7 @@
       if (heals) v += Math.min(heals, m.damage) / 2;
       if (heals && m.damage < 20) v -= 3;   // a Basic Energy does the same: keep the healing one
       if (c.id === 'late-night-clicks') v += pl.discard.some((x) => E.def(x).energy === 'basic') ? 15 : -30;   // it brings a Basic Energy back: better later than for nothing
+      if (c.id === 'perfect-shot') v += E.shotTargets(s, p).length ? 15 + (E.shotTargets(s, p).some((t) => hpLeft(t) <= E.SHOT_N) ? 60 : 0) : -30;   // it waits for a target
       if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
       const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
       if (waits && more <= 0 && v < 20) return;
@@ -117,6 +118,7 @@
     const fp = E.FRIEND_PLACE[id];
     if (TYPE_PLACE[id]) return per((m) => E.def(m).type === TYPE_PLACE[id], E.TYPE_PLACE_N);
     if (id === 'terras-aad') return all.reduce((v, m) => v + (E.isFriend(m, ['Aad']) ? 20 * Math.max(1, m.tools.length) * (m === a ? 1 : 0.2) : 0), 0);
+    if (id === 'tarkovia') return E.canRaid(a) && hpLeft(a) > E.RAID.damage ? 30 : 0;
     if (id === 'de-box') return per((m) => E.dropsEnergy(m), 35);   // an Energy a turn, as Autoclicker
     if (fp) return per((m) => E.isFriend(m, fp.who), fp.n);
     if (E.GUARD_PLACE[id]) return per((m) => E.isFriend(m, E.GUARD_PLACE[id]), E.GUARD_N);

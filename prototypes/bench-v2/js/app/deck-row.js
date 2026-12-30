@@ -17,7 +17,7 @@
     if (c.kind === 'mosje') return ['<span class="dr-type">' + pip(c.type) + esc(c.type) + '</span>', '<span>' + c.hp + ' HP</span>'];
     const out = c.cost ? ['<span>Cost ' + c.cost + '</span>'] : [], who = global.MosjesMarketKinds.friends(c);
     if (c.fans) out.push('<span>Favourite of ' + esc(/^Everyone/.test(c.fans) ? 'everyone' : c.fans) + '</span>');
-    else if (c.onlyFriend) out.push('<span>Only for ' + esc(c.onlyFriend.join(' and ')) + '</span>');
+    else if (c.onlyFriend) out.push('<span>Only for ' + esc(c.onlyId ? c.onlyId.map((id) => global.MosjesEngine.def(id).name).join(' and ') : c.onlyFriend.join(' and ')) + '</span>');
     else if (who.length && who.length <= 2) out.push('<span>For ' + esc(who.join(' and ')) + '</span>');
     return out;
   }

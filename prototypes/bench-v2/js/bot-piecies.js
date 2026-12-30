@@ -6,7 +6,7 @@
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
   const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'glute-day', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
+    'chestpress', 'glute-day', 'headset', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
 
   /* Worth healing n: it takes off most of that, or it saves a Mosje that would be Knocked Out next turn. */
   const heals = (s, p, m, n) => m.damage >= n * 0.65 || (m === s.players[p].active && m.damage >= 20 && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(n, m.damage));
@@ -80,6 +80,7 @@
       case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && B.dosisGain(s, p, att) >= 20 ? {} : null; }
       /* 9 Dec set cards */
       case 'magicprompt': return {};
+      case 'airdrop': return pl.deck.some((x) => E.isTool(x) || (E.def(x).kind === 'energy' && !E.FX.isBasic(x))) ? {} : null;
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 || (c.id === 'night-vision' && opp.hand.length && E.hasMosje(pl, 'fps-coert') && pl.deck.length > 6) ? {} : null;
       case 'track-highscore': return pl.deck.length >= 3 ? {} : null;

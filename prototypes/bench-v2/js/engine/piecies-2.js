@@ -12,7 +12,7 @@
     check(s, p, res, inst) {
       const d = E.def(inst), en = E.energyCount(s.players[p]);
       const ok = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst) && E.toolCost(s, inst, m) <= en);
-      if (!ok.length) return d.onlyFriend ? 'No ' + d.onlyFriend[0] + ' has room for it' : E.isPet(inst) ? 'No Mosje has room for a Pet' : d.onlyType ? 'No ' + d.onlyType + ' Mosje has room for it' : 'No Mosje has room for a tool';
+      if (!ok.length) return d.onlyFriend ? 'No ' + (d.onlyId ? E.onlyName(d) : d.onlyFriend[0]) + ' has room for it' : E.isPet(inst) ? 'No Mosje has room for a Pet' : d.onlyType ? 'No ' + d.onlyType + ' Mosje has room for it' : 'No Mosje has room for a tool';
       res.targets = ok.map((m) => m.uid);
       res.costs = {};   // Jeffrey, The Strongman: the cost can depend on who gets it
       ok.forEach((m) => { res.costs[m.uid] = E.toolCost(s, inst, m); });
@@ -28,7 +28,7 @@
   };
   ['bowie-stormey', 'koksmes', 'hawaiishirt', 'dumbbells', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'glute-day', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
+    'chestpress', 'glute-day', 'headset', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
 
   /* ENERGY_STRIP or TOOL_DESTROY. a.toolUid = the attached card picked: a tool or an Energy. */
   P['bong-hit-demolition'] = {

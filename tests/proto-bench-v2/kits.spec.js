@@ -100,6 +100,23 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="opb0"]').click();
       expect(await game(page, () => window.UI.st.g.players[1].active.id)).toBe('ming-natural');
     });
+    test('the FPS duo: Airdrop asks for a tool and an Energy, Perfect Shot for their Mosje on de Bank', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['airdrop'], deck: ['headset', 'perfect-shot', 'energy-digital'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
+      await page.evaluate(() => window.UI.flow.playHand('meh0'));
+      await skip(page);
+      await shot(page, size + '-airdrop');
+      await page.locator('#layer [data-do=pick][data-uid=med0]').click();
+      await skip(page);   // "Airdrop finds Headset"
+      await page.locator('#layer [data-do=pick][data-uid=med1]').click();
+      expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['headset', 'perfect-shot']);
+      await skip(page);
+      await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'med1', target: 'me' }));
+      await skip(page);
+      await expect(page.locator('#layer .panel')).toContainText('It takes 30 damage');
+      await shot(page, size + '-perfect-shot');
+      await page.locator('#layer [data-do=pick][data-uid=opb1]').click();
+      expect(await game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 30]);
+    });
     test('a tool on The Strongman is free, on another Mosje it asks for its Energy', async ({ page }) => {
       const me = { active: { id: 'jeffrey-strongman', energy: ['energy-physical'] }, bench: [{ id: 'gandoe-destroyer', energy: ['energy-physical', 'energy-digital'] }], hand: ['boxing-gloves', 'boxing-gloves'] };
       await board(page, me);

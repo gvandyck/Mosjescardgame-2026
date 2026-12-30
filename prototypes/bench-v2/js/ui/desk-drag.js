@@ -108,7 +108,7 @@
     if (tile && tile.closest('.dact.you, .dbench.you')) {
       const f = E.findMos(s, tile.dataset.mos);
       if (f && f.mos.energyAttached) return 'That Mosje already has Energy this turn';
-      if (E.def(c).onlyFriend) return 'Attach only to ' + E.aFriend(E.def(c).onlyFriend[0]);
+      if (E.def(c).onlyFriend) return 'Attach only to ' + E.onlyName(E.def(c));
       return 'That Mosje can’t take this Energy';
     }
     return 'Drop Energy on one of your Mosjes';

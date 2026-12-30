@@ -7,13 +7,15 @@
   const draws = E.FX.draw;
 
   /* "Attach to a Gandoe" (tools, Special Energy: onlyFriend) and "Play only with a Gandoe in play" (playWith: every friend listed; playWithId: that one Mosje). */
-  E.friendFits = (m, inst) => { const only = E.def(inst).onlyFriend; return !only || E.isFriend(m, only); };
+  E.friendFits = (m, inst) => { const d = E.def(inst); return d.onlyId ? d.onlyId.indexOf(m.id) >= 0 : !d.onlyFriend || E.isFriend(m, d.onlyFriend); };
+  /* onlyId: one or two Mosjes' own card (Headset, Perfect Shot, 30 Dec 2026). onlyName: who it goes on, in words. */
+  E.onlyName = (d) => (d.onlyId ? d.onlyId.map((id) => E.def(id).name).join(' or ') : E.aFriend(d.onlyFriend[0]));
   E.hasMosje = (pl, id) => E.mosjesOf(pl).some((m) => m.id === id);
   E.playWithMissing = function (pl, inst) {
     const need = E.def(inst).playWith || [];
     const miss = need.filter((f) => !E.mosjesOf(pl).some((m) => E.isFriend(m, [f])));
-    const one = E.def(inst).playWithId;   // one Mosje's own card: Night Vision (FPS West), Minimap (FPS Coert)
-    if (one) return E.hasMosje(pl, one) ? '' : 'Play only with ' + E.def({ id: one }).name + ' in play';
+    const own = [].concat(E.def(inst).playWithId || []);   // their own card: Night Vision (FPS West), Minimap (FPS Coert), Airdrop (both)
+    if (own.length) return own.every((id) => E.hasMosje(pl, id)) ? '' : 'Play only with ' + own.map((id) => E.def(id).name).join(' and ') + ' in play';
     return miss.length ? 'Play only with ' + need.map(E.aFriend).join(' and ') + ' in play' : '';
   };
   E.aFriend = (f) => (/^[AEIOU]/.test(f) ? 'an ' : 'a ') + f;
@@ -35,6 +37,25 @@
   E.PLACE_FRIENDS = { 'punto-banco': ['Jeffrey'], 'homeschool': ['Cless'], 'circuit-zandvoort': ['West'],
     'pre-order-market': ['Coert'], 'youris-woonkamer': ['Youri'] };
 
+  /* The FPS duo (30 Dec 2026). headsets: how many Headsets protect m: the ones on FPS Coert himself, all of his for FPS West. */
+  E.HEADSET_N = 20;
+  E.headsets = function (s, m) {
+    const f = E.findMos(s, m.uid), pl = f && s.players[f.p];
+    if (!pl || !E.hasMosje(pl, 'fps-west')) return 0;
+    return m.id === 'fps-coert' ? has(m, 'headset') : m.id === 'fps-west' ? E.mosjesOf(pl).reduce((n, x) => n + (x.id === 'fps-coert' ? has(x, 'headset') : 0), 0) : 0;
+  };
+  /* Tarkovia, at the end of p's turn. m.raids: how often he came back; it stays with him when the Place goes. */
+  E.RAID = { who: ['fps-west', 'fps-coert'], damage: 10, up: 20, max: 3 };
+  E.canRaid = (m) => !!m && E.RAID.who.indexOf(m.id) >= 0 && (m.raids || 0) < E.RAID.max;
+  E.tarkovia = function (s, p) {
+    const m = s.players[p].active;
+    if (!E.placeIs(s, 'tarkovia') || !E.canRaid(m) || !E.putDamage(s, m, E.RAID.damage, p)) return;
+    const alive = E.hpLeft(m) > 0;
+    if (alive) m.raids = (m.raids || 0) + 1;
+    E.log(s, 'Tarkovia: ' + E.nm(m) + ' takes ' + E.RAID.damage + ' damage' + (alive ? ' and his attacks do +' + E.RAID.up * m.raids : '') + '.', { p });
+    if (alive && m.raids === E.RAID.max) E.log(s, 'Tarkovia: ' + E.nm(m) + ' made it out and heals ' + E.heal(m, m.damage) + '.', { p });
+  };
+
   /* Damage maths (damage.js calls these). add / sub: (label, n). */
   E.setBoosts = function (s, att, pl, add) {
     att.tools.forEach((t) => {
@@ -43,10 +64,13 @@
     });
     if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 30);
     if (E.def(att).id === 'fps-west' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Coert']))) add('Coert in play', 30);   // 19 Dec 2026: was +10
+    if (att.raids) add('Tarkovia', E.RAID.up * att.raids);
     if (E.placeIs(s, 'youris-woonkamer') && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
   };
   E.setGuards = function (s, def, sub) {
     def.tools.forEach((t) => { if (t.id === 'senor-wests-sombrero' && E.isFriend(def, ['West'])) sub("Señor West's Sombrero", 30); });
+    const sets = E.headsets(s, def);
+    if (sets) sub('Headset', E.HEADSET_N * sets);
     if (def.guardOn === s.turn && has(def, 'boxing-gloves')) sub('Boxing Gloves', E.GLOVES_N);
     if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };
