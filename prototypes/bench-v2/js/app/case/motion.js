@@ -1,4 +1,4 @@
-/* The quiet life around a nature frame: sparks, a breeze, a drop, a wisp, some pollen. One small 2D drawing, 30 times a second, only while you can see it. */
+/* The quiet life around a nature frame: a breeze, a drop, a wisp, some pollen. One small 2D drawing, 30 times a second, only while you can see it. */
 window.MosjesCaseMotion = (() => {
   const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
   /* always the same leaves in the same places */
@@ -33,12 +33,6 @@ window.MosjesCaseMotion = (() => {
     WORLDS.forEach((w, i) => { const p = path(o, w.at + t * w.go / (4 * (o.bx + o.by) / o.u)), side = Math.sin(t * .07 + w.beat), k = side * w.sway * o.u, z = w.size * o.u * (o.room ? Math.min(1, Math.min(...o.room) / .29) : 1) * (1 + .10 * Math.cos(t * .07 + w.beat)) / .92; x.globalAlpha = 1; x.drawImage(worldArt[i], p.x + p.nx * k - z, p.y + p.ny * k - z, z * 2, z * 2); }); };
 
   const KINDS = {
-    /* now and then a spark lets go of the hot stone, floats up and goes out */
-    lava(o) { const art = dot([[0, 'rgba(255,240,200,1)'], [.16, 'rgba(255,205,110,1)'], [.34, 'rgba(255,110,28,.5)'], [1, 'rgba(255,50,0,0)']]), max = Math.round(5 + (o.bx + o.by) / o.u * 1.6), all = [];
-      const born = (age) => { const p = spot(o, Math.random()); return { x: p.x + p.nx * rnd(-.05, .08) * o.u, y: p.y + p.ny * rnd(-.05, .08) * o.u, vx: (p.nx * .10 + rnd(-.05, .05)) * o.u, vy: -rnd(.16, .42) * o.u, t: age, life: rnd(1.5, 3.6), size: rnd(.034, .072) * o.u, beat: rnd(0, 6) }; };
-      for (let i = 0; i < max; i++) all.push(born(-rnd(0, 4)));
-      return (x, t, dt) => { x.globalCompositeOperation = 'lighter'; all.forEach((s, i) => { s.t += dt; if (s.t < 0) return; const k = s.t / s.life; if (k >= 1) { all[i] = born(-rnd(.2, 2.6)); return; }
-        s.x += (s.vx + Math.sin(t * 2.3 + s.beat) * .07 * o.u) * dt; s.y += s.vy * (1 - k * .5) * dt; const z = s.size * (1 - k * .55); x.globalAlpha = Math.min(1, k * 8) * Math.pow(1 - k, .6) * (.8 + .2 * Math.sin(t * 17 + s.beat)); x.drawImage(art, s.x - z, s.y - z, z * 2, z * 2); }); x.globalCompositeOperation = 'source-over'; }; },
     /* a breeze runs through the leaves; once in a while one lets go */
     vine(o) { const all = leaves(o); let fly = null, wait = 3;
       return (x, t, dt) => { all.forEach((l) => { const gust = .5 + .5 * Math.sin(t * .55 - l.x / o.u * .55); l.now = l.turn + (.035 + .085 * gust * gust) * Math.sin(t * 1.7 + l.beat - l.x / o.u * .8) + .05 * gust; leaf(x, l, l.now, l.x, l.y, l.size); });

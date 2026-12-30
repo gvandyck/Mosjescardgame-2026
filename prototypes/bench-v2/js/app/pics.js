@@ -92,7 +92,7 @@
     const src = look && art(look.pic), x = look && item(look.frame), frame = x && x.kind === 'frame' ? x.look : '';
     const letter = (String(name || '?').trim()[0] || '?').toUpperCase();
     return '<span class="av' + (cls ? ' ' + cls : '') + (frame ? ' fr fr-' + frame : '') + '" aria-hidden="true">' +
-      (src ? '<img class="av-in" src="' + url(src) + '" alt="" draggable="false" data-letter="' + esc(letter) + '">' : '<span class="av-in av-plain">' + esc(letter) + '</span>') + (frame === 'orbit' ? ORBIT : frame === 'birds' ? BIRDS : '') + '</span>';
+      (src ? '<img class="av-in" src="' + url(src) + '" alt="" draggable="false" data-letter="' + esc(letter) + '">' : '<span class="av-in av-plain">' + esc(letter) + '</span>') + (frame === 'orbit' ? ORBIT : frame === 'birds' ? BIRDS : frame === 'fire' ? global.MosjesEmbers.FRAME : '') + '</span>';
   }
 
   const myLook = () => (Shop() && Save.current() && Save.me() ? Shop().worn(Save.me()) : {});

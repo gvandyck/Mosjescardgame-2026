@@ -15,6 +15,12 @@
 .pf-ban::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,18,.05), rgba(12,9,18,.62) 45%, rgba(12,9,18,.9)); transition: opacity var(--dur-fast, 150ms); }
 @media (hover: hover) { a.pf-ban:hover::after { opacity: .85; } }
 .pf-ban:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: -4px; }
+/* The Fire playmat as banner: a glow from below that breathes, and embers (js/app/fire-run.js). */
+.pf-fire, .pf-hero > canvas.fire { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.pf-fire { background: radial-gradient(70% 90% at 55% 112%, #ff7a1ecc, #ff4a0a55 45%, transparent 75%); mix-blend-mode: screen; opacity: .6; animation: pf-fire 5s ease-in-out infinite alternate; }
+@keyframes pf-fire { from { opacity: .4; } to { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .pf-fire { animation: none; } }
+html[data-anim=off] .pf-fire { animation: none; }
 /* The text lets a tap through to the banner behind it. */
 .pf-hero > a, .pf-hero button { pointer-events: auto; }
 .pf-pic { display: block; border-radius: 28%; }
@@ -181,3 +187,5 @@ button.pf-level { cursor: pointer; }
   .pf-show .slab-hl { touch-action: pan-x pan-y; }   /* a swipe on a slab scrolls the page */
 }
 
+/* The Fire frame sticks out over the picture: the name keeps its distance. */
+.pf-hero > :is(.pf-pic:has(.fr-fire), .av.fr-fire) { margin-right: 12px; }

@@ -773,7 +773,7 @@ service cloud.firestore {
           'pic-mat-dragon-waves', 'pic-mat-leaf-dragon', 'pic-mat-overgrown-city',
           'pic-mat-nebula', 'pic-mat-milky-way', 'pic-mat-galaxy', 'pic-mat-water', 'pic-mat-fire']
         && d.get('frame', '') in ['', 'frame-holo', 'frame-confetti', 'frame-wavey',
-          'frame-lightning', 'frame-smoke', 'frame-gold', 'frame-frost', 'frame-glitch', 'frame-orbit', 'frame-birds'];
+          'frame-lightning', 'frame-smoke', 'frame-gold', 'frame-frost', 'frame-glitch', 'frame-orbit', 'frame-birds', 'frame-fire'];
     }
     // The banner on your Profile: a playmat you have (24 Dec 2026), left out while it is the same as your playmat.
     function validBanner(d) {

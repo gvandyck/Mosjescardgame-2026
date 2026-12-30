@@ -10,7 +10,7 @@ it('every reward says the level it really comes at', () => {
   const { g } = load();
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/app/level-track-config.js'), 'utf8'), g, { filename: 'level-track-config.js' });
   const track: Record<string, number> = {};
-  g.MosjesSinks.levelTrack.forEach((e: any) => { if (e.mat) track[e.mat] = e.level; if (e.case) track[e.case] = e.level; });
+  g.MosjesSinks.levelTrack.forEach((e: any) => { if (e.mat) track[e.mat] = e.level; if (e.case) track[e.case] = e.level; if (e.frame) track[e.frame] = e.level; });
   const items = g.MosjesSinks.flex.items;
   const rewards = Object.keys(items).filter((id) => items[id].reward);
   expect(rewards.length).toBeGreaterThan(30);

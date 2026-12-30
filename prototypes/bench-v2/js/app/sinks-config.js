@@ -208,7 +208,9 @@
         'frame-glitch': frame('Glitch', 'glitch'),
         'frame-orbit': frame('Orbit', 'orbit'),
         /* Gandalf, 26 Dec: three small polygon birds (js/app/birds.js). */
-        'frame-birds': frame('Birds', 'birds')
+        'frame-birds': frame('Birds', 'birds'),
+        /* Gandalf, 30 Dec: burning stone with embers, given with the Fire case (js/app/fire.js). Not for rent. */
+        'frame-fire': { kind: 'frame', name: 'Fire frame', look: 'fire', minLevel: 74, reward: true }
       },
       /* Bought before the playmat went to the level track (Gandalf, 22 Dec): whoever bought it gets the coins back once they reach
          the level. Only a bought one: a playmat given with your level (grant) has no refund. flex-shop.js refund(). */
