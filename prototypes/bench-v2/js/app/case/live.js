@@ -92,41 +92,26 @@ void main() {
   col *= .72 + .56 * fbm(p * .8 + 8.);
   gl_FragColor = vec4(pow(1. - exp(-col * 1.5), vec3(.82)) + DITHER, 1.);
 }`;
-  const FIRE = `
-/* rolling, curling air: each turn bends the place a little more, finer every time */
-vec2 swirl(vec2 p, float amount) { float f = 1.5; mat2 m = R;
-  for (int i = 0; i < 7; i++) { vec2 d = m * p * f; p += amount * (.55 + .9 * noise(m * p * .9 + float(i) * 7.1)) * sin(d.y + float(i) * 2.4 + seed) * vec2(m[0][0], m[1][0]) / f; m = m * R; f *= 1.48; } return p; }
-/* one sheet of flames: x = heat, y = fine bright threads. tall: how high the tongues reach, wide: how many next to each other */
-vec2 sheet(vec2 p, float y, float wide, float tall, float k) {
-  vec2 q = swirl(vec2(p.x * wide, y * wide * .50) + k * 11.3 + seed, .40 + .15 * min(y, 2.5));
-  float reach = tall * (.34 + 1.2 * noise(vec2(q.x * .95, k * 5. + q.y * .16)));
-  float up = y / reach, body = fbm(vec2(q.x * 1.9, q.y * .62) + k), fold = ridge(vec2(q.x * 1.7, q.y * .50) + k * 3.);
-  float hair = ridge(vec2(q.x * 4.2, q.y * .85) + k * 7.);
-  float h = smoothstep(.0, .85, body * 1.5 + fold * .62 - .44 - up * .60 - .022 * y * y);
-  return vec2(h * (.10 + 1.15 * fold * fold + .35 * hair * fold), h * pow(hair, 3.) * (.5 + fold)); }
-/* glowing sparks: round, a little longer upward, each one whole inside its own cell */
-vec3 sparks(vec2 p, float cells, float chance, float r) {
-  vec3 c = vec3(0); vec2 g = p * cells, id = floor(g);
-  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-    vec2 n = id + vec2(i, j); vec3 k = h3(n + seed * 3. + cells), t = h3(n + 47.3 + cells); if (t.x > chance) continue;
-    vec2 d = (g - n - .2 - k.xy * .6) / cells; float a = (t.y - .5) * 1.1; d = mat2(cos(a), -sin(a), sin(a), cos(a)) * d; d.y *= mix(1., .42, t.z * t.z);
-    float m = .25 + .75 * k.z * k.z, rr = max(r * (.45 + .55 * m), .7 / unit), l = length(d), edge = smoothstep(.75 / cells, 0., l);
-    c += m * (mix(vec3(1.5, .34, .05), vec3(2.2, 1.25, .45), m) * exp(-l * l / (rr * rr)) * 1.5 + vec3(.55, .12, .02) * exp(-l / (rr * 3.2)) * .42 * edge);
-  }
-  return c; }
-void main() {
-  vec2 p = (gl_FragCoord.xy - size * .5) / unit; float v = gl_FragCoord.y / size.y, y = gl_FragCoord.y / unit;
-  vec2 a = sheet(p, y, .62, 4.6, 1.), b = sheet(p, y, .95, 3.0, 2.), c = sheet(p, y, 1.5, 1.7, 3.);
-  float heat = a.x * .62 + b.x * .56 + c.x * .46, thread = a.y * .55 + b.y * .5 + c.y * .35; heat = heat * 1.05 + thread * .85; heat = heat / (1. + .10 * heat * heat);
-  vec3 col = vec3(1.55 * pow(heat, 1.35), .80 * pow(heat, 2.5), .30 * pow(heat, 4.6)) * 1.35;
-  /* smoke above, lit from below */
-  vec2 s = swirl(p * vec2(.62, .50) + 47., .55); float smoke = fbm(R * s * 1.5), wisps = ridge(R * s * vec2(1.9, 1.5) + 5.);
-  float lit = exp(-v * 1.15), thick = smoothstep(.26, .80, smoke);
-  col += (vec3(.50, .120, .036) * thick * (.22 + 2.7 * wisps * wisps) + vec3(.050, .011, .006)) * lit * (1. - .6 * clamp(heat, 0., 1.));
-  float rise = 1. - .55 * v;
-  col += (sparks(p + 2.2, 1.9, .42, .019) + sparks(p + 5.3, 3.1, .24, .011) + sparks(p + 9.1, 5.3, .13, .007) * .8) * rise * smoothstep(.02, .3, v);
-  gl_FragColor = vec4(pow(1. - exp(-col * 1.35), vec3(.90)) + DITHER, 1.);
-}`;
+  const COAL = `
+uniform float glow;
+/* burnt wood: plates in two sizes with deep cracks, a fine grain and a little ash. x = height, y = distance to a crack, z = one number per plate */
+vec3 cell(vec2 p, float s) { vec2 g = p / s, i = floor(g), f = g - i; float a = 9., b = 9., id = 0.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(x, y); vec3 r = h3(i + o + seed); float d = length(o + .1 + r.xy * .8 - f); if (d < a) { b = a; a = d; id = r.z; } else if (d < b) b = d; }
+  return vec3(b - a, a, id); }
+vec3 coal(vec2 p) {
+  vec2 w = vec2(fbm(p * 1.9 + seed), fbm(p * 1.9 + seed + 7.)) - .5; vec2 q = (p + w * .34) * vec2(1., 1.25);
+  vec3 big = cell(q, .36), small = cell(q + w * .1 + 4., .115); float cut = min(big.x * 1.15, small.x * .52 + .16 * big.x + .05);
+  float h = (1. - exp(-big.x * 7.)) * .060 + (1. - exp(-small.x * 6.)) * .022 + big.z * .025 + fbm(p * 9. + seed) * .040 + ridge(p * vec2(17., 6.) + seed) * .012 + noise(p * 90.) * .0015;
+  return vec3(h, cut, fract(big.z * 7. + small.z)); }
+void main() { vec2 p = (gl_FragCoord.xy - size * .5) / unit; const float e = .005; vec3 s = coal(p);
+  float patchy = smoothstep(.42, .70, fbm(p * .85 + seed + 40.)), low = smoothstep(.9, -1.0, p.y);
+  float hot = exp(-s.y * 34.) * (.10 + .90 * patchy) * (.45 + .55 * low);
+  if (glow > .5) { vec3 g = vec3(.95, .13, .02) * hot + vec3(1., .45, .10) * hot * hot * .55; gl_FragColor = vec4(min(g, 1.), 1.); return; }
+  vec3 n = normalize(vec3(s.x - coal(p + vec2(e, 0)).x, s.x - coal(p + vec2(0, e)).x, e * 1.5)); float l = max(dot(n, normalize(vec3(-.42, .70, .58))), 0.);
+  float ash = smoothstep(.52, .8, fbm(p * 4.6 + seed + 20.)) * l;
+  vec3 c = mix(vec3(.050, .013, .012), vec3(.105, .028, .022), s.z) * (.30 + 1.75 * l) + vec3(.15, .085, .075) * ash * .55;
+  c *= .30 + .70 * smoothstep(.0, .10, s.y); c += vec3(.30, .022, .008) * exp(-s.y * 7.) * patchy * .34 * (.4 + .6 * low);
+  gl_FragColor = vec4(pow(c, vec3(.82)) + DITHER, 1.); }`;
   const AIR = `
 float h31(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
 float noise3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0, 1);
@@ -239,7 +224,7 @@ vec4 stone(vec2 p) {
 void main() { PLACE
   const float e = .0045; vec4 s = stone(p); if (s.y > 1.1) { gl_FragColor = vec4(0); return; }
   vec3 n = normalize(vec3(s.x - stone(p + vec2(e, 0)).x, s.x - stone(p + vec2(0, e)).x, e * 1.15)); float a = smoothstep(1., 1. - px * 14., s.y);
-  float heat = smoothstep(.40, .66, fbm(p * 1.25 + seed + 60.)), hot = heat * (exp(-s.z * 26.) * .85 + exp(-s.z * s.z * 2600.) * 1.3) * smoothstep(1.02, .72, s.y);
+  float heat = glow > 1.5 ? 1. : smoothstep(.40, .66, fbm(p * 1.25 + seed + 60.)), hot = heat * (exp(-s.z * 26.) * .85 + exp(-s.z * s.z * 2600.) * 1.3) * smoothstep(1.02, .72, s.y);
   if (glow > .5) { vec3 g = vec3(1., .30, .05) * hot * 1.1 + vec3(1., .62, .22) * hot * hot * .5; g = min(g * a, 1.); gl_FragColor = vec4(g, max(g.r, max(g.g, g.b))); return; }
   float l = max(dot(n, normalize(SUN)), 0.), spec = pow(max(dot(n, normalize(SUN + vec3(0, 0, 1))), 0.), 26.);
   vec3 c = mix(vec3(.050, .044, .046), vec3(.115, .096, .092), s.w) * (.35 + 2.0 * l) + vec3(.62, .58, .58) * spec * .24; c *= smoothstep(.0, .075, s.z) * .72 + .28; c += vec3(.55, .13, .02) * heat * .10 * exp(-s.z * 9.);
@@ -398,7 +383,7 @@ void main() { vec2 p = gl_FragCoord.xy / size * 2. - 1.; float y = (p.y + .94) /
     nebula: { frag: SPACE, seed: 11.6, amount: .78, band: 0, deep: [.010, .008, .032], colA: [.12, .14, .62], colB: [.62, .10, .42], hot: [1., .56, .44] },
     milky: { frag: SPACE, seed: 23.4, amount: 1.5, band: 1, deep: [.005, .009, .024], colA: [.13, .20, .42], colB: [.44, .30, .34], hot: [.95, .74, .52] },
     water: { frag: WATER, seed: 8.2, bend: .066 },
-    fire: { frag: FIRE, seed: 2.1 },
+    coal: { frag: COAL, seed: 6.4 },
     air: { frag: AIR, seed: 17.2 },
     grass: { frag: GRASS, seed: 1.9 },
     land: { frag: LAND, seed: 8.4 },

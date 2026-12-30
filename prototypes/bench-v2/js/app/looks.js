@@ -20,7 +20,7 @@
      Anything not on the track keeps its place in front of them. */
   function byLevel(list) {
     const at = {};
-    (global.MosjesSinks.levelTrack || []).forEach((e) => { if (e.mat) at[e.mat] = e.level; if (e.case) at[e.case] = e.level; });
+    (global.MosjesSinks.levelTrack || []).forEach((e) => { if (e.mat) at[e.mat] = e.level; if (e.case) at[e.case] = e.level; if (e.frame) at[e.frame] = e.level; });
     const level = (x) => at[x.mat || x.id] || 0;
     return list.slice().sort((a, b) => level(a) - level(b));
   }
@@ -110,7 +110,7 @@
       section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(byLevel(Shop().matPics(me)).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Banners', 'banners', bannerWares(me)) +
       section('Display cases', 'cases', caseWares(me)) +
-      section('Frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
+      section('Frames', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Playmats', 'playmats',forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
   }
 

@@ -60,6 +60,18 @@ html[data-anim=off] .av.fr-birds canvas.bk { animation-name: av-birds-still; }
 @keyframes av-birds { to { opacity: 1; } }
 @keyframes av-birds-still { to { opacity: 1; } }
 
+/* Fire (30 Dec): burning stone over the edge of the picture, a glow that creeps along its cracks, and embers behind and in front of the face.
+   js/app/fire-run.js draws on every canvas.fire; like with Birds, the animation only tells it that there is one. */
+canvas.fire { pointer-events: none; animation: fire-on 1ms; }
+html[data-anim=off] canvas.fire { animation-name: fire-still; }
+@keyframes fire-on { to { visibility: visible; } }
+@keyframes fire-still { to { visibility: visible; } }
+.av.fr-fire { overflow: visible; box-shadow: 0 0 calc(var(--a) * .3) #ff5a0066; }
+.av.fr-fire :is(.stone, canvas) { position: absolute; left: -21.875%; top: -21.875%; z-index: 1; width: 143.75%; height: 143.75%; pointer-events: none; }
+.av.fr-fire .stone { background: url("../img/frames/fire-stone.webp") 0 0 / 100% 100% no-repeat; }
+.av.fr-fire canvas { mix-blend-mode: screen; }
+.av.fr-fire canvas[data-fire=pic-embers] { left: -40%; top: -75%; width: 180%; height: 200%; mix-blend-mode: normal; }
+
 html[data-anim=off] .av.fr :is(.av-in, b) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .av.fr:is(.fr-lightning, .fr-smoke, .fr-gold, .fr-frost, .fr-glitch)::before, .av.fr:is(.fr-lightning, .fr-smoke, .fr-gold, .fr-frost, .fr-glitch)::after,
