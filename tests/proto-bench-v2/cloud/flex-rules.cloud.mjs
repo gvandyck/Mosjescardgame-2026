@@ -103,6 +103,9 @@ describe('benchDecks carry the look', () => {
   it('with or without it; only known ids', async () => {
     await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck()));
     await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: 'sleeve-obby', mat: '', pic: 'pic-snow', frame: 'frame-wavey' })));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: '', mat: 'mat-fire', pic: '', frame: 'frame-fire' })));   // the Fire frame, 30 Dec
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ frame: 'frame-fire' })));
+    await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ frame: 'frame-firee' })));
     await assertFails(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: 'my-own-photo' })));
   });
 });
