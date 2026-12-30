@@ -99,7 +99,7 @@ describe('Batch 5: Snelle', () => {
     let s = attack(board({ active: mos('cless-grinder', ['D']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { current: 1 }), 1);
     expect(s.queue[0]).toMatchObject({ kind: 'attack', options: ['blaze-grenade'] });
     s = respond(s, 'blaze-grenade');
-    expect(s.players[0].active.damage).toBe(0);   // Deadlift 60 − 60
+    expect(s.players[0].active.damage).toBe(20);   // Deadlift 60 + 20 weak − 60
     for (const [id, e] of [['ming-natural', 'C'], ['parkour-west', 'P']]) {
       const n = attack(board({ active: mos(id, [e]), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
       expect(n.queue, id).toHaveLength(0);

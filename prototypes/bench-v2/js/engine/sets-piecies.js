@@ -21,6 +21,7 @@
     run(s, f) {
       log(s, f, s.players[f.p].name + ' looks at ' + opp(s, f.p).name + '’s hand.');
       f.stage = 'chosen'; E.ask(s, f.p, 'night-vision', { show: opp(s, f.p).hand.map((c) => c.uid), from: 'oppHand', optional: true });
+      if (E.hasMosje(s.players[f.p], 'fps-coert')) draws(s, f, 1);   // 30 Dec 2026: the FPS duo
     },
     after() {}
   };
@@ -79,6 +80,10 @@
       if (E.handsOff(s, opp(s, p))) return 'Afblijven!: their Mosjes can’t be touched';
       res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
     },
-    run(s, f) { E.FX.switchOpp(s, f.p, f.a.target, 'Minimap'); }
+    run(s, f) {
+      E.FX.switchOpp(s, f.p, f.a.target, 'Minimap');
+      const a = s.players[f.p].active;   // 30 Dec 2026: FPS Coert calls the target, FPS West hits it
+      if (a && a.id === 'fps-west') { a.boosts.push(['Minimap', 30]); log(s, f, E.nm(a) + '’s attacks do +30 this turn.'); }
+    }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

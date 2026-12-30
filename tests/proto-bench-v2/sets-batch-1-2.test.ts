@@ -59,17 +59,20 @@ describe('Batch 2', () => {
     expect(E.abilities(bench, 0).some((a: any) => a.key === 'dancepad')).toBe(false);
   });
   it('Night Vision: look at the opponent’s hand (nothing else happens)', () => {
-    let s = board({ active: mos('flightsim-coert'), hand: ['night-vision'] }, { active: JEFF(), hand: ['gym', 'jensen'] });
+    let s = board({ active: mos('fps-west'), hand: ['night-vision'], deck: ['gym', 'gym'] }, { active: JEFF(), hand: ['gym', 'jensen'] });
     s = play(s, 'night-vision');
     expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'night-vision', from: 'oppHand' });
     expect(s.queue[0].show).toHaveLength(2);
     s = choose(s, null);
     expect(s.players[1].hand).toHaveLength(2);
   });
-  it('Night Vision (30 Dec, Gandalf: "give this to some fps too"): a Coert or a West is enough, on de Bank too; without either it stays in hand', () => {
-    const ok = (active: string, bench: any[] = []) => { const s = board({ active: mos(active), bench, hand: ['night-vision'] }, { active: JEFF(), hand: ['gym'] }); return E.playInfo(s, 0, s.players[0].hand[0]); };
-    expect([ok('fps-west').ok, ok('fps-coert').ok, ok('jeffrey-strongman', [mos('fps-west')]).ok]).toEqual([true, true, true]);
-    expect(ok('jeffrey-strongman')).toMatchObject({ ok: false, reason: 'Play only with a Coert or a West in play' });
+  it('Night Vision (30 Dec, FPS West\'s own): needs FPS West; with FPS Coert in play too you draw 1', () => {
+    const at = (active: string, bench: any[] = []) => board({ active: mos(active), bench, hand: ['night-vision'], deck: ['gym', 'gym'] }, { active: JEFF(), hand: ['gym'] });
+    const info = (s: any) => E.playInfo(s, 0, s.players[0].hand[0]);
+    expect([info(at('fps-west')).ok, info(at('jeffrey-strongman', [mos('fps-west')])).ok]).toEqual([true, true]);
+    for (const id of ['fps-coert', 'parkour-west']) expect(info(at(id))).toMatchObject({ ok: false, reason: 'Play only with FPS West in play' });
+    expect(play(at('fps-west'), 'night-vision').players[0].hand).toHaveLength(0);
+    expect(play(at('fps-west', [mos('fps-coert')]), 'night-vision').players[0].hand).toHaveLength(1);
   });
   it('De Cockpit: a Coert takes 30 less damage from attacks (18 Dec: was 10)', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('coert-kasteluck') }, { place: { uid: 'pl', id: 'de-cockpit', owner: 1 } });

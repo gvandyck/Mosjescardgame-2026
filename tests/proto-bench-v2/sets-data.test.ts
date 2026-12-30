@@ -23,7 +23,7 @@ const CARDS: Record<string, any[]> = {
   'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.'],
   'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
   'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: attach 1 Basic Energy from your discard pile to him.'],
-  'night-vision': ['piecie', 'Gear', 0, ['Coert', 'West'], "Play only with a Coert or a West in play. Look at your opponent's hand."],
+  'night-vision': ['piecie', 'Gear', 0, 'West', "Play only with FPS West in play. Look at your opponent's hand. If FPS Coert is in play too: draw 1."],
   'de-cockpit': ['place', undefined, undefined, null, 'A Coert takes 30 less damage from attacks.'],
   'jeffreys-plates': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks do +60. He can't attack during the turn you attach this."],
   'punto-banco': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Jeffrey in play may discard 1 card. If they do, they draw 1."],
@@ -59,7 +59,7 @@ const CARDS: Record<string, any[]> = {
   'gevalletje-klakkeloos': ['snelle', undefined, 1, null, 'When your opponent plays a Piecie that makes them draw cards: you draw the same number.'],
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
-  'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Switch your opponent\'s Active with one of their Mosjes on de Bank.'],
+  'minimap': ['piecie', 'Gear', 0, 'Coert', "Play only with FPS Coert in play. Switch your opponent's Active with one of their Mosjes on de Bank. If FPS West is your Active: his attacks do +30 this turn."],
   'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks one of your Digital Mosjes: it takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
@@ -154,7 +154,7 @@ describe('Sets plan (9 Dec): set cards work only for their friend', () => {
       expect(info.kind).toBe(kind === 'energy' ? 'attach' : 'piecie');
     });
   });
-  const playWith = Object.keys(CARDS).filter((id) => card(id).playWith && !card(id).playWithAny);
+  const playWith = Object.keys(CARDS).filter((id) => card(id).playWith && !card(id).playWithId);
   it.each(playWith)('%s: "Play only with ... in play", for every Mosje of that friend', (id) => {
     const need = card(id).playWith;
     const other = otherMosjes(need)[0];
