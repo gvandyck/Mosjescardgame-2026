@@ -152,5 +152,7 @@ test('reaching level 74 shows the frame on the level-up screen', async ({ page }
   await expect(tile).toContainText('Fire');
   await tile.scrollIntoViewIfNeeded();
   await expect.poll(() => least(page, '#lvl-up .lvl-gift-frame canvas')).toBeGreaterThan(20);
+  /* the picture never lies over the words */
+  expect(await tile.evaluate((t) => { const box = t.querySelector('.av').getBoundingClientRect(); return [...t.querySelectorAll('b, span:not(.av)')].every((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().right < box.left; }); })).toBe(true);
   if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/level-up.png' }); }
 });

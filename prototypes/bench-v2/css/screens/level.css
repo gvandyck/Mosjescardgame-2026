@@ -64,6 +64,7 @@
 .lvl-gift-mat span { color: var(--ui-muted); }.lvl-gift-soon { background: var(--ui-panel); box-shadow: none; }
 .lvl-gift-speed::after { display: none; }   /* an Auto opener speed: no picture, the same featured tile as a playmat */
 .lvl-gift-frame .av { position: absolute; right: 34px; top: 50%; margin-top: -30px; }
+@media (max-width: 719px) { .lvl-gift-frame { grid-column: 1 / -1; } }   /* the text beside the picture, not under it */
 .lvl-gift-soon::after { display: none; }
 .lvl-tag { align-self: flex-start; padding: 5px 10px; border-radius: 99px; background: rgba(12, 11, 17, .6); color: var(--ui-text); font: 800 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; font-style: normal; }
 .lvl-gift-soon .lvl-tag { background: var(--ui-panel-strong); color: var(--ui-muted); }
