@@ -195,7 +195,10 @@ globalThis.MOSJES_DECK = {
     {"id":"ming-natural-alt","number":54.5,"kind":"mosje","type":"Creative","name":"Ming","epithet":"The Natural · Alt Art","hp":90,"weakness":"Digital","retreat":1,"ability":"Once during your turn, while Ming is your Active: you may play a Place while a Place is in play. Destroy that Place first.","attacks":[{"name":"Natuurtalent","cost":["C"],"damage":20},{"name":"Zwoele Ming Power","cost":["C","*","*"],"damage":"50+","text":"If you played a Place this turn: +40."}],"art":"assets/mosje-art/Ming The Natural Police.webp","artPos":"50% 100%","altOf":"ming-natural","no":"054 Alt","title":"The Natural"},
     {"id":"ronald-dr-phill-osoof-alt","number":57.5,"kind":"mosje","type":"Creative","name":"Ronald","epithet":"Dr. Phil-osoof · Alt Art","hp":140,"weakness":"Digital","retreat":2,"ability":"While Ronald is your Active: your opponent can't put damage on your Mosjes on de Bank.","attacks":[{"name":"Nog Eén Shotje","cost":["C"],"damage":20},{"name":"Ongevraagd Advies","cost":["C","*"],"damage":20,"text":"The Defending Mosje can't retreat during your opponent's next turn."}],"art":"assets/mosje-art/Ronald Dr Phil-osoof Shotje.webp","artPos":"50% 100%","altOf":"ronald-dr-phill-osoof","no":"057 Alt","title":"Dr. Phil-osoof"},
     {"id":"fps-west-alt","number":91.5,"kind":"mosje","type":"Digital","name":"FPS West","friend":"West","hp":110,"weakness":"Physical","retreat":1,"ability":"While a Coert is in play: this Mosje's attacks do +30.","attacks":[{"name":"Flank","cost":["D","*"],"damage":40,"text":"Also put 30 damage on one of your opponent's Mosjes on de Bank."},{"name":"Rush A","cost":["D","*","*"],"damage":60}],"art":"assets/mosje-art/FPS West Tower.webp","artPos":"50% 100%","altOf":"fps-west","no":"091 Alt","title":"","epithet":"Alt Art"},
-    {"id":"het-podium-alt","number":95.5,"kind":"place","name":"Het Podium","text":"Attacks by Creative Mosjes do +30.","art":"assets/place-art/Het Podium Park.webp","altOf":"het-podium","no":"095 Alt","title":"","epithet":"Alt Art","artPos":"50% 100%"}
+    {"id":"het-podium-alt","number":95.5,"kind":"place","name":"Het Podium","text":"Attacks by Creative Mosjes do +30.","art":"assets/place-art/Het Podium Park.webp","altOf":"het-podium","no":"095 Alt","title":"","epithet":"Alt Art","artPos":"50% 100%"},
+    {"id":"energy-physical-alt","number":97.5,"kind":"energy","energy":"basic","type":"Physical","name":"Physical Energy","art":"assets/energy-art/Physical Nebula.webp","artPos":"50% 100%","altOf":"energy-physical","no":"097 Alt","title":"","epithet":"Alt Art"},
+    {"id":"energy-digital-alt","number":98.5,"kind":"energy","energy":"basic","type":"Digital","name":"Digital Energy","art":"assets/energy-art/Digital Nebula.webp","artPos":"50% 100%","altOf":"energy-digital","no":"098 Alt","title":"","epithet":"Alt Art"},
+    {"id":"energy-creative-alt","number":99.5,"kind":"energy","energy":"basic","type":"Creative","name":"Creative Energy","art":"assets/energy-art/Creative Nebula.webp","artPos":"50% 100%","altOf":"energy-creative","no":"099 Alt","title":"","epithet":"Alt Art"}
   ],
   "alts": [
     {"of":"shadowboxen","art":"assets/piecie-art/Shadowboxen Container.webp","artPos":"50% 100%"},
@@ -218,7 +221,10 @@ globalThis.MOSJES_DECK = {
     {"of":"ming-natural","art":"assets/mosje-art/Ming The Natural Police.webp","artPos":"50% 100%"},
     {"of":"ronald-dr-phill-osoof","art":"assets/mosje-art/Ronald Dr Phil-osoof Shotje.webp","artPos":"50% 100%"},
     {"of":"fps-west","art":"assets/mosje-art/FPS West Tower.webp","artPos":"50% 100%"},
-    {"of":"het-podium","art":"assets/place-art/Het Podium Park.webp","artPos":"50% 100%"}
+    {"of":"het-podium","art":"assets/place-art/Het Podium Park.webp","artPos":"50% 100%"},
+    {"of":"energy-physical","art":"assets/energy-art/Physical Nebula.webp","artPos":"50% 100%"},
+    {"of":"energy-digital","art":"assets/energy-art/Digital Nebula.webp","artPos":"50% 100%"},
+    {"of":"energy-creative","art":"assets/energy-art/Creative Nebula.webp","artPos":"50% 100%"}
   ],
   "decks": [
     {"id":"obby-crew","name":"Obby Crew","starter":false,"cards":{"jeffrey-strongman":1,"michelle-iron-tuk":1,"alyssa-bulldozer":1,"gandoe-cloude-wizard":1,"youri-speedrunner":1,"coert-tech-savant":1,"ronald-dr-phill-osoof":1,"binti-sharp-tongue":1,"energy-physical":3,"energy-digital":3,"energy-creative":2,"kannetje-melk":1,"ronald-kip":1,"dikke-jonko":1,"varkenspootjes":1,"te-hard-gaan":1,"kleine-taks":1,"rebouleh":1,"kan-het":1,"bowie-stormey":1,"bodyguard":1,"ff-haaltje-nemen":1,"gym":1,"arcade":1,"bank-chilling":1}},

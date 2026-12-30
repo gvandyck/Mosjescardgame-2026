@@ -135,4 +135,42 @@ for (const [name, use] of [
     await shot(page, 'battle-card');
     expect(bad).toEqual([]);
   });
+
+  test('an Alt Art Basic Energy shows its own picture in the hand and pays like its card', async ({ page }) => {
+    await start(page, '#dashboard');
+    const before = await page.evaluate(() => {
+      const UI = window.UI, E = window.__bench.E, B = window.MosjesBot;
+      window.__bench.start('altenergy', 'bot');
+      for (let i = 0; i < 400; i++) {
+        const s = UI.st.g;
+        if (s.turn >= 3 && s.current === 0 && s.phase === 'main' && !s.queue.length && !s.flow) break;
+        UI.closeSheet();
+        const a = B.next(s, E.actor(s)) || { type: 'endTurn' };
+        if (!UI.dispatch(a.type === 'attack' ? { type: 'endTurn' } : a)) UI.dispatch({ type: 'endTurn' });
+      }
+      const s = UI.st.g, me = s.players[0];
+      me.active = E.toPlay({ uid: 'act', id: 'gandoe-destroyer' }); me.bench = [];
+      me.hand = ['physical', 'digital', 'creative'].map((t, i) => ({ uid: 'n' + i, id: 'energy-' + t, alt: 'energy-' + t + '-alt' })).concat([{ uid: 'n3', id: 'energy-physical' }]);
+      s.place = null; UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
+      const legal = E.legal ? JSON.stringify(E.legal(s, 0) || []) : '';
+      return { pays: E.canPayAttack([me.hand[0]], ['P']) === E.canPayAttack([me.hand[3]], ['P']), legal: legal.length };
+    });
+    expect(before.pays).toBe(true);
+    for (let i = 0; i < 40 && await page.locator('#popup .popup').count(); i++) { await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(30); }
+    const src = (uid) => page.locator('#app .handbtn[data-uid="' + uid + '"] .art img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
+    expect(await src('n0')).toBe('Physical Nebula.webp');
+    expect(await src('n1')).toBe('Digital Nebula.webp');
+    expect(await src('n2')).toBe('Creative Nebula.webp');
+    expect(await src('n3')).not.toContain('Nebula');
+    await shot(page, 'battle-energies');
+    const energy = await page.evaluate(() => {
+      const UI = window.UI, E = window.__bench.E, me = () => UI.st.g.players[0];
+      const types = ['attachEnergy', 'energy', 'attach'];
+      const ok = types.some((type) => { try { return UI.dispatch({ type, uid: 'n0', target: 'act' }); } catch (e) { return false; } });
+      return { ok, on: me().active.energy.map((x) => [x.id, x.alt]), actions: Object.keys(E.actions || {}) };
+    });
+    expect(energy.on, JSON.stringify(energy)).toContainEqual(['energy-physical', 'energy-physical-alt']);
+    await shot(page, 'battle-energy-on');
+    expect(bad).toEqual([]);
+  });
 });

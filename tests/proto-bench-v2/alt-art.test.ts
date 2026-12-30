@@ -85,6 +85,11 @@ describe('the Alt Art Booster', () => {
     });
     expect(S.dubbelCards().some((c: any) => c.altOf)).toBe(false);
   });
+  it('a Basic Energy is no more than 1 in 6 of the Alt Arts that come out, so the last card is mostly a real surprise', () => {
+    const last = packs.map((p) => S.card(p[4].id)), basic = last.filter((c) => c.energy === 'basic').length / last.length;
+    expect(basic).toBeGreaterThan(0.05);
+    expect(basic).toBeLessThan(1 / 6);
+  });
   it('Store.chance matches what comes out', () => {
     const n = (id: string) => packs.filter((p) => p.some((c) => c.id === id)).length / packs.length;
     ['affoe-alt', 'perron-alt'].forEach((id) => expect(Math.abs(S.chance('alt-art', id) - n(id))).toBeLessThan(0.012));
@@ -104,6 +109,15 @@ describe('Alt Arts in a deck', () => {
     expect(D.addCopy(p, 'u1')).toBe(false);
     p.deck = ['u0', 'u1', 'u2'];
     expect(D.check(p).reasons.join()).toMatch(/Too many Affoe/);
+  });
+});
+
+describe('Alt Art Basic Energies', () => {
+  it('no limit in a deck, like the normal Basic Energies', () => {
+    const p: any = { copies: { 'energy-physical-alt': [], 'energy-physical': [] }, deck: [] };
+    for (let i = 0; i < 12; i++) p.copies[i % 2 ? 'energy-physical' : 'energy-physical-alt'].push({ uid: 'e' + i, finish: 'normal', scores: { centering: 9, corners: 9, surface: 9, print: 9, v: 3 } });
+    for (let i = 0; i < 6; i++) { expect(D.add(p, 'energy-physical-alt')).toBe(true); expect(D.add(p, 'energy-physical')).toBe(true); }
+    expect(D.check(p).reasons.join()).not.toMatch(/Too many/);
   });
 });
 

@@ -185,7 +185,10 @@
     "ming-natural-alt":          {strength: 31, weight: 55, p6: 306, p10: 4849},
     "ronald-dr-phill-osoof-alt": {strength: 31, weight: 55, p6: 306, p10: 4849},
     "fps-west-alt":              {strength: 38, weight: 46, p6: 390, p10: 6253},
-    "het-podium-alt":            {strength: 22, weight: 73, p6: 260, p10: 3960}
+    "het-podium-alt":            {strength: 22, weight: 73, p6: 260, p10: 3960},
+    "energy-physical-alt":       {strength: 3, weight: 100, p6: 30, p10: 480},
+    "energy-digital-alt":        {strength: 3, weight: 100, p6: 30, p10: 480},
+    "energy-creative-alt":       {strength: 3, weight: 100, p6: 30, p10: 480}
   };
   /* Fill the market config (js/market/prices.js reads priceOverride); a hand-set entry there wins. */
   const C = global.MosjesMarketConfig;

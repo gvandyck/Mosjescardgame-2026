@@ -1,4 +1,12 @@
 {
+ "energy-art-creative-nebula-webp.webp": {
+  "art": "assets/energy-art/Creative Nebula.webp",
+  "sha": "233dc6fb4ce5c526590e6db778a835aa4c0f9f9d"
+ },
+ "energy-art-digital-nebula-webp.webp": {
+  "art": "assets/energy-art/Digital Nebula.webp",
+  "sha": "4b987a541d37ab175fa10d270a97e1a410af45ad"
+ },
  "energy-art-hart-van-goud-webp.webp": {
   "art": "assets/energy-art/Hart van Goud.webp",
   "sha": "d0abb16a261193748b988ca28945d0285a2fa3c4"
@@ -10,6 +18,10 @@
  "energy-art-perfect-shot-webp.webp": {
   "art": "assets/energy-art/Perfect Shot.webp",
   "sha": "ec780ce7133119eddac4a172f49e69ddf64334cf"
+ },
+ "energy-art-physical-nebula-webp.webp": {
+  "art": "assets/energy-art/Physical Nebula.webp",
+  "sha": "718526a0ca536ca7cd4889e84d5d835859cb2131"
  },
  "energy-art-ronalds-fles-fireman-jpeg.webp": {
   "art": "assets/energy-art/Ronalds Fles Fireman.jpeg",
