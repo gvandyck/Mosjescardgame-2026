@@ -60,7 +60,7 @@ const CARDS: Record<string, any[]> = {
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
   'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Switch your opponent\'s Active with one of their Mosjes on de Bank.'],
-  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack."]
+  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks one of your Digital Mosjes: it takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
 const MOSJES: Record<string, any[]> = {

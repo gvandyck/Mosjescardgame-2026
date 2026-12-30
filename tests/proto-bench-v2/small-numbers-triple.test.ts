@@ -136,12 +136,12 @@ describe('(b) less damage taken is 3× (Pets and Coert\'s Bong 2×)', () => {
     expect([at('alyssa-bulldozer', 'rugby-training'), at('coert-tech-savant', 'de-cockpit'), at('ronald-master-chef', 'obby-keuken'), at('chris-beatmaker', 'obby-2')]).toEqual([-30, -30, -30, -30]);
     ['rugby-training', 'de-cockpit', 'obby-keuken', 'obby-2'].forEach((id) => expect(text(id)).toContain('takes 30 less damage'));
   });
-  it('Blaze Grenade: the attack on a West or Coert does 60 less', () => {
-    const s0 = board({ active: mos('coert-tech-savant', ['D']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { current: 1 });
+  it('Blaze Grenade: the attack on a Digital Mosje does 60 less', () => {
+    const s0 = board({ active: mos('cless-grinder', ['D']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { current: 1 });
     const full = E.calcAttack(s0, s0.players[1].active, s0.players[0].active, 1, { hits: 0 }).total;
     const s = respond(attack(s0, 1), 'blaze-grenade', { pay: [s0.players[0].active.energy[0].uid] });
     expect(s.players[0].active.damage).toBe(full - 60);
-    expect(text('blaze-grenade')).toContain('he takes 60 less damage from that attack');
+    expect(text('blaze-grenade')).toContain('it takes 60 less damage from that attack');
   });
 });
 

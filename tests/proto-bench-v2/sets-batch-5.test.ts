@@ -95,13 +95,15 @@ describe('Batch 5: Snelle', () => {
     n = play(n, 'super-saiyan-mos');
     expect(n.queue).toHaveLength(0);
   });
-  it('Blaze Grenade: an attack on a West or a Coert does 60 less (18 Dec: was 20); not on others', () => {
-    let s = attack(board({ active: mos('parkour-west', ['P']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { current: 1 }), 1);
+  it('Blaze Grenade: an attack on any Digital Mosje does 60 less (30 Dec: was a West or a Coert); not on others, a Physical West included', () => {
+    let s = attack(board({ active: mos('cless-grinder', ['D']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { current: 1 }), 1);
     expect(s.queue[0]).toMatchObject({ kind: 'attack', options: ['blaze-grenade'] });
     s = respond(s, 'blaze-grenade');
     expect(s.players[0].active.damage).toBe(0);   // Deadlift 60 − 60
-    const n = attack(board({ active: mos('ming-natural', ['C']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
-    expect(n.queue).toHaveLength(0);
+    for (const [id, e] of [['ming-natural', 'C'], ['parkour-west', 'P']]) {
+      const n = attack(board({ active: mos(id, [e]), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
+      expect(n.queue, id).toHaveLength(0);
+    }
   });
 });
 
