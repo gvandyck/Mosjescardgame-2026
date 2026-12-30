@@ -80,8 +80,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(art);
 
       await page.fill('.ci-search', 'iron tuk');
-      await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(1);
-      await expect(page.locator('.ci-list tbody tr:visible')).toContainText('#012');   // Michelle, Iron Tuk since the sets plan (9 Dec)
+      await expect(page.locator('.ci-list tbody tr:visible .ci-no')).toHaveText(['#012', '#012 Alt']);   // Michelle, Iron Tuk since the sets plan (9 Dec), and her Alt Art
       await page.fill('.ci-search', 'zzzz');
       await expect(page.locator('.ci-empty')).toBeVisible();
       expect(errors).toEqual([]);

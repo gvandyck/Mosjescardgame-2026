@@ -170,6 +170,7 @@
     "de-box-alt":                {strength: 27, weight: 59, p6: 340, p10: 5120},
     "grip-schoenen-alt":         {strength: 8, weight: 172, p6: 80, p10: 1200},
     "gandoe-destroyer-alt":      {strength: 37, weight: 45, p6: 377, p10: 6058},
+    "michelle-iron-tuk-alt":     {strength: 29.5, weight: 54, p6: 286, p10: 4576},
     "rugbybal-alt":              {strength: 13, weight: 112, p6: 150, p10: 2200},
     "fps-coert-alt":             {strength: 30, weight: 54, p6: 293, p10: 4667},
     "night-vision-alt":          {strength: 11, weight: 130, p6: 60, p10: 860},
