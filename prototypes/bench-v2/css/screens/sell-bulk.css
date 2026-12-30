@@ -13,6 +13,7 @@
   font: 700 14px/1 var(--font-body); cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
 .bulk-chip.on { background: var(--seg-on-bg); color: var(--seg-on-text); }
 .bulk-chip:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
+.bulk-pop .bulk-stay { margin: 0; flex: none; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 .bulk-pop .bulk-sum { margin: 0; flex: none; padding: 4px 14px; border-radius: 14px; background: rgba(255,255,255,.05); }
 .bulk-pop .bulk-sum div { padding: 9px 0; border-bottom: 0; }
 .bulk-pop .bulk-sum .get dd { font-size: 28px; }
