@@ -100,7 +100,7 @@
   E.isPet = (inst) => /Pet/.test(E.def(inst).subtype || '');
   /* HP_UP: the tools that add HP (the pop-up and the bot read it). "HP left" = that minus the damage. */
   E.TOOL_HP = { 'dumbbells': 20, 'chestpress': 20, 'glute-day': 40 };
-  E.maxHp = (m) => m.tools.reduce((n, t) => n + (E.TOOL_HP[t.id] || 0), E.def(m).hp);
+  E.maxHp = (m) => m.tools.reduce((n, t) => n + (E.TOOL_HP[t.id] || 0), E.def(m).hp + E.RAID.hp * (m.ice || 0));   // m.ice: Tarkovia: Icebreaker (sets.js)
   E.hpLeft = (m) => E.maxHp(m) - m.damage;
   E.placeIs = (s, id) => !!(s.place && s.place.id === id);
   E.snelleAllowed = (s) => !E.placeIs(s, 'dooie-boel');

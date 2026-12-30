@@ -10,7 +10,7 @@ const SAYS = {
   packs: ['opening packs', '100 packs'],
   wins: ['against the bot', 'Auto battle', 'friends do not count', '50 wins'],
   graded: ['graded', '25 slabs'],
-  collection: ['all 161 cards', 'Every card, any version', 'Every card as a Holo', 'Every card as a Confetti', 'Shiny versions'],
+  collection: ['all 162 cards', 'Every card, any version', 'Every card as a Holo', 'Every card as a Confetti', 'Shiny versions'],
   toptier: ['The Protector, the only Top Tier card', 'As a Holo', 'As a Confetti', 'As a Wavey', 'Shiny versions'],
   tycoon: ['selling to the shop', '100.000 coins'],
   'casino-won': ['ObbyCasino', 'won', '100.000 coins'],

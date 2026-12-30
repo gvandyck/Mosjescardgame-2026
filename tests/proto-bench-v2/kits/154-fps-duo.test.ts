@@ -134,6 +134,20 @@ describe('Tarkovia: Woods', () => {
     expect(total(s, s.players[0].active, mos('ming-natural')) - total(s, mos('fps-west', ['D', 'D']), mos('ming-natural'))).toBeGreaterThanOrEqual(60);
     expect(taken(s)).toBe(before - 10); expect(hit).toBeGreaterThan(0);
   });
+  it('Icebreaker: 10 damage, then 20 more HP each time; after 3 times +60 for good and no damage left', () => {
+    for (const id of ['fps-coert', 'fps-west']) {
+      let s = field(mos(id, [], 20), 'tarkovia-icebreaker'); const hp = E.maxHp(s.players[0].active), left = E.hpLeft(s.players[0].active);
+      s = round(s);
+      expect([E.maxHp(s.players[0].active), E.hpLeft(s.players[0].active)]).toEqual([hp + 20, left + 10]);
+      expect(log(s)).toMatch(/Tarkovia: Icebreaker: FPS (Coert|West) takes 10 damage and now has \+20 HP/);
+      s = round(round(round(s))); s.place = null;
+      expect([E.maxHp(s.players[0].active), s.players[0].active.damage]).toEqual([hp + 60, 0]);
+    }
+    const last = mos('fps-west', [], E.def('fps-west').hp - 10);
+    expect(E.apply(field(last, 'tarkovia-icebreaker'), { type: 'endTurn' }).players[1].ko.map((m: any) => m.id)).toEqual(['fps-west']);
+    const gain = (id: string) => { const s = board({ active: mos(id), hand: ['tarkovia-icebreaker'] }, { active: tank() }); return B.placeGain(s, 0, s.players[0].hand[0]); };
+    expect(gain('fps-west')).toBeGreaterThan(0); expect(gain('parkour-west')).toBeLessThanOrEqual(0);
+  });
   it('another West gets nothing; the log names the map; the bot plays it with an FPS Mosje as Active only', () => {
     expect(round(field(mos('parkour-west'))).players[0].active.damage).toBe(0);
     expect(log(E.apply(field(mos('fps-west')), { type: 'endTurn' }))).toMatch(/Tarkovia: Woods: FPS West takes 10 damage, and attacks do 10 less to him/);

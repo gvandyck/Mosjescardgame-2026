@@ -161,17 +161,18 @@ const game = (page, fn) => page.evaluate(fn);
       await btn.click(); await page.locator('#app [data-mos="me"]').click(); await skip(page);
       expect(await active()).toBe('parkour-west');
     });
-    test('the two Tarkovia maps: a card opens with its own picture, and an FPS Mosje shows what he brought back', async ({ page }) => {
-      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, hand: ['tarkovia', 'tarkovia-woods'] });
+    test('the Tarkovia maps: a card opens with its own picture, and an FPS Mosje shows what he brought back', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, hand: ['tarkovia', 'tarkovia-woods', 'tarkovia-icebreaker'] });
       const src = (uid) => page.locator('#app .handbtn[data-uid="' + uid + '"] .art img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
-      expect([await src('meh0'), await src('meh1')]).toEqual(['Tarkovia Factory.webp', 'Tarkovia Woods.webp']);
+      expect([await src('meh0'), await src('meh1'), await src('meh2')]).toEqual(['Tarkovia Factory.webp', 'Tarkovia Woods.webp', 'Tarkovia Icebreaker.webp']);
       await page.evaluate(() => { window.UI.flow.playHand('meh1'); });
       await skip(page);
       expect(await game(page, () => { const p = window.UI.st.g.place; return p && p.id; })).toBe('tarkovia-woods');
-      await page.evaluate(() => { const s = window.UI.st.g; s.players[0].active.woods = 2; s.players[0].active.raids = 1; window.UI.render(); window.UI.inspectMos('me'); });
+      await page.evaluate(() => { const s = window.UI.st.g; s.players[0].active.woods = 2; s.players[0].active.raids = 1; s.players[0].active.ice = 1; window.UI.render(); window.UI.inspectMos('me'); });
       await expect(page.locator('#layer')).toContainText('Takes 20 less damage from attacks');
       await expect(page.locator('#layer')).toContainText('Attacks do +20');
       await expect(page.locator('#layer')).toContainText('it takes another 10 less from attacks');
+      await expect(page.locator('#layer')).toContainText('+20 HP (130 HP)');
       await shot(page, size + '-tarkovia');
     });
     test('Bong Hit Demolition: pick an Energy or a tool', async ({ page }) => {

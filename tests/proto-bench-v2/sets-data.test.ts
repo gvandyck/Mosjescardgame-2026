@@ -78,7 +78,7 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('7 new Mosjes and 51 new cards, 150 in all; Bagga of Greed is not built', () => {
     expect(Object.keys(MOSJES)).toHaveLength(7);
     expect(Object.keys(CARDS)).toHaveLength(51);   // since 30 Dec Glute Day stands here for ChestPress, which is for every Physical Mosje now (kits/077)
-    expect(deck.cards.filter((c: any) => !c.altOf)).toHaveLength(161);   // + the FPS duo (30 Dec), + Glute Day (30 Dec), + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#157, no gaps
+    expect(deck.cards.filter((c: any) => !c.altOf)).toHaveLength(162);   // + the FPS duo (30 Dec), + Glute Day (30 Dec), + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#157, no gaps
     expect(deck.cards.some((c: any) => /bagga/i.test(c.id + c.name))).toBe(false);
   });
   it.each(Object.keys(CARDS))('%s: approved text, kind, cost and friend rule', (id) => {
