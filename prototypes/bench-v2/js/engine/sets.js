@@ -6,11 +6,12 @@
   const has = (m, id) => m.tools.filter((t) => t.id === id).length;
   const draws = E.FX.draw;
 
-  /* "Attach to a Gandoe" (tools, Special Energy: onlyFriend) and "Play only with a Gandoe in play" (playWith: every friend listed). */
+  /* "Attach to a Gandoe" (tools, Special Energy: onlyFriend) and "Play only with a Gandoe in play" (playWith: every friend listed; playWithAny: one of them). */
   E.friendFits = (m, inst) => { const only = E.def(inst).onlyFriend; return !only || E.isFriend(m, only); };
   E.playWithMissing = function (pl, inst) {
     const need = E.def(inst).playWith || [];
     const miss = need.filter((f) => !E.mosjesOf(pl).some((m) => E.isFriend(m, [f])));
+    if (E.def(inst).playWithAny) return miss.length < need.length ? '' : 'Play only with ' + need.map(E.aFriend).join(' or ') + ' in play';   // Night Vision
     return miss.length ? 'Play only with ' + need.map(E.aFriend).join(' and ') + ' in play' : '';
   };
   E.aFriend = (f) => (/^[AEIOU]/.test(f) ? 'an ' : 'a ') + f;

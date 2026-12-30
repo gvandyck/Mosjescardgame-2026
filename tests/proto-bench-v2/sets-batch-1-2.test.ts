@@ -66,6 +66,11 @@ describe('Batch 2', () => {
     s = choose(s, null);
     expect(s.players[1].hand).toHaveLength(2);
   });
+  it('Night Vision (30 Dec, Gandalf: "give this to some fps too"): a Coert or a West is enough, on de Bank too; without either it stays in hand', () => {
+    const ok = (active: string, bench: any[] = []) => { const s = board({ active: mos(active), bench, hand: ['night-vision'] }, { active: JEFF(), hand: ['gym'] }); return E.playInfo(s, 0, s.players[0].hand[0]); };
+    expect([ok('fps-west').ok, ok('fps-coert').ok, ok('jeffrey-strongman', [mos('fps-west')]).ok]).toEqual([true, true, true]);
+    expect(ok('jeffrey-strongman')).toMatchObject({ ok: false, reason: 'Play only with a Coert or a West in play' });
+  });
   it('De Cockpit: a Coert takes 30 less damage from attacks (18 Dec: was 10)', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('coert-kasteluck') }, { place: { uid: 'pl', id: 'de-cockpit', owner: 1 } });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(30);   // Deadlift 60 − 30
