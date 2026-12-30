@@ -44,16 +44,18 @@
     if (!pl || !E.hasMosje(pl, 'fps-west')) return 0;
     return m.id === 'fps-coert' ? has(m, 'headset') : m.id === 'fps-west' ? E.mosjesOf(pl).reduce((n, x) => n + (x.id === 'fps-coert' ? has(x, 'headset') : 0), 0) : 0;
   };
-  /* Tarkovia, at the end of p's turn. m.raids: how often he came back; it stays with him when the Place goes. */
-  E.RAID = { who: ['fps-west', 'fps-coert'], damage: 10, up: 20, max: 3 };
-  E.canRaid = (m) => !!m && E.RAID.who.indexOf(m.id) >= 0 && (m.raids || 0) < E.RAID.max;
+  /* The two Tarkovia maps, at the end of p's turn. m[count]: how often he came back from that map; it stays with him when the
+     Place goes. Factory: his attacks do up more each time; Woods: he takes less from attacks each time. */
+  E.RAID = { who: ['fps-west', 'fps-coert'], damage: 10, up: 20, less: 10, max: 3, maps: { 'tarkovia': 'raids', 'tarkovia-woods': 'woods' } };
+  E.canRaid = (m, map) => !!m && !!E.RAID.maps[map] && E.RAID.who.indexOf(m.id) >= 0 && (m[E.RAID.maps[map]] || 0) < E.RAID.max;
   E.tarkovia = function (s, p) {
-    const m = s.players[p].active;
-    if (!E.placeIs(s, 'tarkovia') || !E.canRaid(m) || !E.putDamage(s, m, E.RAID.damage, p)) return;
-    const alive = E.hpLeft(m) > 0;
-    if (alive) m.raids = (m.raids || 0) + 1;
-    E.log(s, 'Tarkovia: ' + E.nm(m) + ' takes ' + E.RAID.damage + ' damage' + (alive ? ' and his attacks do +' + E.RAID.up * m.raids : '') + '.', { p });
-    if (alive && m.raids === E.RAID.max) E.log(s, 'Tarkovia: ' + E.nm(m) + ' made it out and heals ' + E.heal(m, m.damage) + '.', { p });
+    const m = s.players[p].active, map = s.place && s.place.id, count = E.RAID.maps[map];
+    if (!E.canRaid(m, map) || !E.putDamage(s, m, E.RAID.damage, p)) return;
+    const alive = E.hpLeft(m) > 0, name = E.nm(s.place);
+    if (alive) m[count] = (m[count] || 0) + 1;
+    const gets = count === 'woods' ? ', and attacks do ' + E.RAID.less * m.woods + ' less to him' : ' and his attacks do +' + E.RAID.up * m.raids;
+    E.log(s, name + ': ' + E.nm(m) + ' takes ' + E.RAID.damage + ' damage' + (alive ? gets : '') + '.', { p });
+    if (alive && m[count] === E.RAID.max) E.log(s, name + ': ' + E.nm(m) + ' made it out and heals ' + E.heal(m, m.damage) + '.', { p });
   };
 
   /* Damage maths (damage.js calls these). add / sub: (label, n). */
@@ -64,13 +66,14 @@
     });
     if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 30);
     if (E.def(att).id === 'fps-west' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Coert']))) add('Coert in play', 30);   // 19 Dec 2026: was +10
-    if (att.raids) add('Tarkovia', E.RAID.up * att.raids);
+    if (att.raids) add('Tarkovia: Factory', E.RAID.up * att.raids);
     if (E.placeIs(s, 'youris-woonkamer') && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
   };
   E.setGuards = function (s, def, sub) {
     def.tools.forEach((t) => { if (t.id === 'senor-wests-sombrero' && E.isFriend(def, ['West'])) sub("Señor West's Sombrero", 30); });
     const sets = E.headsets(s, def);
     if (sets) sub('Headset', E.HEADSET_N * sets);
+    if (def.woods) sub('Tarkovia: Woods', E.RAID.less * def.woods);
     if (def.guardOn === s.turn && has(def, 'boxing-gloves')) sub('Boxing Gloves', E.GLOVES_N);
     if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };

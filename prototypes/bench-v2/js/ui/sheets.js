@@ -54,7 +54,8 @@
     /* 19 Dec 2026: Substances working over 3 turns (substance-ticks.js). */
     (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left', E.nm(c))));
     if (E.headsets(s, m)) out.push(fact('Takes ' + E.HEADSET_N * E.headsets(s, m) + ' less damage from attacks', 'Headset'));
-    if (m.raids) out.push(fact('Attacks do +' + E.RAID.up * m.raids, 'Tarkovia'));
+    if (m.raids) out.push(fact('Attacks do +' + E.RAID.up * m.raids, 'Tarkovia: Factory'));
+    if (m.woods) out.push(fact('Takes ' + E.RAID.less * m.woods + ' less damage from attacks', 'Tarkovia: Woods'));
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
@@ -83,7 +84,7 @@
       if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));
       if (s.place.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(s.place)));
       const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
-      if (s.place.id === 'tarkovia' && !onBench && E.canRaid(m)) out.push(fact('Takes 10 damage at the end of its player’s turn, then its attacks do another +20', 'Tarkovia'));
+      if (!onBench && E.canRaid(m, s.place.id)) out.push(fact('Takes 10 damage at the end of its player’s turn, then ' + (s.place.id === 'tarkovia' ? 'its attacks do another +' + E.RAID.up : 'it takes another ' + E.RAID.less + ' less from attacks'), E.nm(s.place)));
       if (s.place.id === 'de-box' && E.dropsEnergy(m)) out.push(fact('Attacks don’t discard Energy', 'De Box'));
       if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
       if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));

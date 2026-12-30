@@ -120,7 +120,7 @@
     const fp = E.FRIEND_PLACE[id];
     if (TYPE_PLACE[id]) return per((m) => E.def(m).type === TYPE_PLACE[id], E.TYPE_PLACE_N);
     if (id === 'terras-aad') return all.reduce((v, m) => v + (E.isFriend(m, ['Aad']) ? 20 * Math.max(1, m.tools.length) * (m === a ? 1 : 0.2) : 0), 0);
-    if (id === 'tarkovia') return E.canRaid(a) && hpLeft(a) > E.RAID.damage ? 30 : 0;
+    if (E.RAID.maps[id]) return E.canRaid(a, id) && hpLeft(a) > E.RAID.damage ? 30 : 0;
     if (id === 'de-box') return per((m) => E.dropsEnergy(m), 35);   // an Energy a turn, as Autoclicker
     if (fp) return per((m) => E.isFriend(m, fp.who), fp.n);
     if (E.GUARD_PLACE[id]) return per((m) => E.isFriend(m, E.GUARD_PLACE[id]), E.GUARD_N);

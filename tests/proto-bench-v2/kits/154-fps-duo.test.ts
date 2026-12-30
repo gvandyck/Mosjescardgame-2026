@@ -83,7 +83,7 @@ describe('Perfect Shot', () => {
   });
 });
 
-describe('Tarkovia', () => {
+describe('Tarkovia: Factory', () => {
   const field = (active: any, id = 'tarkovia') => board({ active, bench: [mos('fps-coert')] }, { active: tank() }, { place: { uid: 'pl', id, owner: 1 } });
   const round = (s: any) => { s = E.apply(s, { type: 'endTurn' }); return E.apply(s, { type: 'endTurn' }); };
   it('10 damage and +20 for your Active FPS Mosje at the end of your turn, whoever played the Place', () => {
@@ -105,6 +105,41 @@ describe('Tarkovia', () => {
     const s = E.apply(field(last), { type: 'endTurn' });
     expect(s.players[1].ko.map((m: any) => m.id)).toEqual(['fps-west']);
     expect(round(field(mos('parkour-west'))).players[0].active.damage).toBe(0);
+  });
+});
+
+describe('Tarkovia: Woods', () => {
+  const field = (active: any, id = 'tarkovia-woods') => board({ active, bench: [mos('fps-west')] }, { active: mos('fps-west', ['D', 'D']) }, { place: { uid: 'pl', id, owner: 1 } });
+  const round = (s: any) => { s = E.apply(s, { type: 'endTurn' }); return E.apply(s, { type: 'endTurn' }); };
+  const taken = (s: any) => total(s, mos('gandoe-destroyer', ['P', 'P', 'P']), s.players[0].active);
+  it('10 damage and 10 less from attacks for your Active FPS Mosje at the end of your turn', () => {
+    for (const id of ['fps-coert', 'fps-west']) {
+      const s0 = field(mos(id)), before = taken(s0), s = round(s0);
+      expect(s.players[0].active.damage).toBe(10);
+      expect(s.players[0].bench[0].damage).toBe(0);
+      expect(taken(s)).toBe(before - 10);
+    }
+  });
+  it('after 3 times: 30 less for good, no damage left, and it stops', () => {
+    let s = field(mos('fps-west', [], 20)); const before = taken(s);
+    s = round(round(s)); expect(s.players[0].active.damage).toBe(40);
+    s = round(s); expect(s.players[0].active.damage).toBe(0);
+    s = round(s); expect(s.players[0].active.damage).toBe(0);
+    s.place = null;
+    expect(taken(s)).toBe(before - 30);
+  });
+  it('each map counts on its own: after Factory a Mosje can still go into Woods, and keeps both', () => {
+    let s = field(mos('fps-west', ['D', 'D']), 'tarkovia'); const hit = total(s, s.players[0].active, s.players[1].active), before = taken(s);
+    s = round(round(round(s))); s.place = { uid: 'pl2', id: 'tarkovia-woods', owner: 0 }; s = round(s);
+    expect(total(s, s.players[0].active, mos('ming-natural')) - total(s, mos('fps-west', ['D', 'D']), mos('ming-natural'))).toBeGreaterThanOrEqual(60);
+    expect(taken(s)).toBe(before - 10); expect(hit).toBeGreaterThan(0);
+  });
+  it('another West gets nothing; the log names the map; the bot plays it with an FPS Mosje as Active only', () => {
+    expect(round(field(mos('parkour-west'))).players[0].active.damage).toBe(0);
+    expect(log(E.apply(field(mos('fps-west')), { type: 'endTurn' }))).toMatch(/Tarkovia: Woods: FPS West takes 10 damage, and attacks do 10 less to him/);
+    const gain = (id: string) => { const s = board({ active: mos(id), hand: ['tarkovia-woods'] }, { active: tank() }); return B.placeGain(s, 0, s.players[0].hand[0]); };
+    expect(gain('fps-coert')).toBeGreaterThan(0);
+    expect(gain('parkour-west')).toBeLessThanOrEqual(0);
   });
 });
 
@@ -150,6 +185,6 @@ describe('The bot and the FPS duo', () => {
   });
   it('the log names what happened', () => {
     const s = E.apply(board({ active: mos('fps-west') }, { active: tank() }, { place: { uid: 'pl', id: 'tarkovia', owner: 0 } }), { type: 'endTurn' });
-    expect(log(s)).toMatch(/Tarkovia: FPS West takes 10 damage and his attacks do \+20/);
+    expect(log(s)).toMatch(/Tarkovia: Factory: FPS West takes 10 damage and his attacks do \+20/);
   });
 });
