@@ -1,4 +1,4 @@
-/* The "Woozy" foil (Gandalf, 29 Dec 2026; "Woozy" in the foil library of 22 Dec, strength Medium): straight lines look wavy,
+/* The foil shown as "Trippy" (Gandalf renamed it from "Woozy" on 30 Dec 2026; the id stays woozy; "Woozy" in the foil library of 22 Dec, strength Medium): straight lines look wavy,
    like warm air over a road, with a tiny red/cyan split. Only Alt Arts come in it. One copy of the art (FINISH.woozy in
    js/mosjes-cards.js) lies over the <img> inside .art, under the fades, so name, cost, text and frame stay sharp. The
    bending is an SVG filter in the page (index.html, cards.html):

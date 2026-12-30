@@ -97,7 +97,7 @@ describe('the odds', () => {
 });
 
 describe('rank and value', () => {
-  it('Common < Holo < Woozy < Grinna < Confetti < Wavey < Fuzzy < The Protector foils', () => {
+  it('Common < Holo < Trippy < Grinna < Confetti < Wavey < Fuzzy < The Protector foils', () => {
     expect(['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'].map((f) => Copies.rank('kan-het', f))).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(Math.min(...['holo', 'confetti', 'wavey'].map((f) => Copies.rank('protector', f)))).toBeGreaterThan(6);
     expect(Copies.NAMES.dubbel).toBe('Fuzzy');

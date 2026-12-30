@@ -110,7 +110,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page);
       const foil = (f) => page.locator('[data-foil=' + f + ']');
       const picked = () => page.locator('[data-foil][aria-pressed=true]').evaluateAll((l) => l.map((b) => b.dataset.foil));
-      await expect(page.locator('[data-foil]')).toHaveText(['Holo', 'Woozy', 'Grinna', 'Confetti', 'Wavey', 'Fuzzy']);
+      await expect(page.locator('[data-foil]')).toHaveText(['Holo', 'Trippy', 'Grinna', 'Confetti', 'Wavey', 'Fuzzy']);
       expect(await picked()).toEqual(['woozy', 'grinna', 'confetti', 'wavey', 'dubbel']);   // as it always was, with the two foils of 29 Dec
       await button(page).click();
       await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(10);   // a Holo does not stop it

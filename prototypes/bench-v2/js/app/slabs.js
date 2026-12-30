@@ -301,7 +301,7 @@
     return '<div class="cond-deck"><p>Not in your deck.</p><button class="btn small" data-swap="' + esc(out) + '" data-with="' + esc(c.uid) + '">Swap it into my deck</button>' + add +
       '<small class="cd-out">' + esc(articled(FIN_NAME[o.finish] || 'Plain')) + ' copy goes back to your collection.</small></div>';
   }
-  const FIN_NAME = { holo: 'Holo', woozy: 'Woozy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy', normal: 'Plain' };
+  const FIN_NAME = { holo: 'Holo', woozy: 'Trippy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy', normal: 'Plain' };
   const articled = (w) => (/^[AEIOU]/.test(w) ? 'An ' : 'A ') + w;
   /* The "looks like 8–10" guess per copy, the same one the Look closer view shows; memoised per draw. */
   function looks() {
@@ -393,7 +393,7 @@
       const [id, lo, hi, fin] = el.dataset.gc.split('|');
       global.MarketService.gradeCheck(id, +lo, +hi, fin).then((r) => {
         if (r.error || !el.isConnected) return;
-        const U = global.MosjesMarketUI, F = { holo: ' Holo', woozy: ' Woozy', grinna: ' Grinna', confetti: ' Confetti', wavey: ' Wavey', dubbel: ' Fuzzy' };
+        const U = global.MosjesMarketUI, F = { holo: ' Holo', woozy: ' Trippy', grinna: ' Grinna', confetti: ' Confetti', wavey: ' Wavey', dubbel: ' Fuzzy' };
         el.innerHTML = '<b>Grade check</b> A ' + lo + '–' + hi + (F[fin] || '') + ' slab sells for about ' + U.coins(r.average) + ' on the Market. Grading costs ' + U.coins(r.fee) + '.';
         el.classList.toggle('good', r.average >= r.fee);
       });

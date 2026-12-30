@@ -13,7 +13,7 @@
   const OPTS = {
     sale: [['any', 'Anything'], ['slab', 'Slab for sale'], ['loose', 'Loose for sale'], ['none', 'Not for sale']],
     works: [['any', 'Any card'], ['general', 'Any Mosje can use it'], ['set', 'Set card (one friend)']],
-    finish: [['any', 'Any'], ['normal', 'Common'], ['holo', 'Holo'], ['woozy', 'Woozy'], ['grinna', 'Grinna'], ['confetti', 'Confetti'], ['wavey', 'Wavey'], ['dubbel', 'Fuzzy']],
+    finish: [['any', 'Any'], ['normal', 'Common'], ['holo', 'Holo'], ['woozy', 'Trippy'], ['grinna', 'Grinna'], ['confetti', 'Confetti'], ['wavey', 'Wavey'], ['dubbel', 'Fuzzy']],
     grade: [['any', 'Any'], ['9', '9 and up'], ['9.5', '9.5 and up'], ['10', 'Only 10']],
     show: [[10, 'Grade 10'], [9, 'Grade 9'], [8, 'Grade 8'], [6, 'Grade 6']]
   };

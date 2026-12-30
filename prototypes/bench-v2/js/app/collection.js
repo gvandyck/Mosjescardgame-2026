@@ -206,7 +206,7 @@
   const slabFace = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
   /* big: the showcase slab, the only one that tilts here. The Comets boost moves there and stands still in the rows (js/app/comet-look.js). */
   const slabCard = (s, c, big) => (global.MosjesCometLook ? global.MosjesCometLook.on(slabFace(s, c), s, !!big) : slabFace(s, c));
-  const FIN_NAME = { holo: 'Holo', woozy: 'Woozy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const FIN_NAME = { holo: 'Holo', woozy: 'Trippy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const finTag = (copy) => (copy && FIN_NAME[copy.finish] ? '<span class="fin-tag fin-tag-' + copy.finish + '">' +
     FIN_NAME[copy.finish] + '</span>' : '');
 

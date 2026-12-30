@@ -66,7 +66,7 @@ describe('the Alt Art Booster', () => {
     const one = packs.filter((p) => p.filter((c) => isAlt(c.id)).length === 1);
     expect(one.filter((p) => p[4].finish === 'holo').length / one.length).toBeCloseTo(0.25, 1);
   });
-  it('Woozy and Grinna come only on an Alt Art, about 2% each on the last card; an Alt Art is never Fuzzy', () => {
+  it('Trippy and Grinna come only on an Alt Art, about 2% each on the last card; an Alt Art is never Fuzzy', () => {
     const one = packs.filter((p) => p.filter((c) => isAlt(c.id)).length === 1), share = (f: string) => one.filter((p) => p[4].finish === f).length / one.length * 100;
     ['woozy', 'grinna'].forEach((f) => { expect(share(f)).toBeGreaterThan(1.5); expect(share(f)).toBeLessThan(2.5); expect(shop.MosjesCopies.NAMES[f]).toBeTruthy(); });
     expect(packs.flat().some((c) => c.finish === 'dubbel')).toBe(false);

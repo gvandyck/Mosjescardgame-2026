@@ -10,7 +10,7 @@
   const FINISHES = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
   /* What a player reads (Gandalf, 7 Dec: every card comes in every version; the plain copy is "Common"). */
   /* 'dubbel' is shown as "Fuzzy" (renamed from "Dubbel zien", 8 Dec); saves and the online rules keep the id. */
-  const NAMES = { normal: 'Common', holo: 'Holo', woozy: 'Woozy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const NAMES = { normal: 'Common', holo: 'Holo', woozy: 'Trippy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const FINISH_RANK = { normal: 0, holo: 1, woozy: 2, grinna: 3, confetti: 4, wavey: 5, dubbel: 6 };   // Fuzzy is the top foil (Gandalf, 7 Dec)
   /* The whole ladder (Gandalf, 7 Dec): Common, Holo, Confetti, Wavey, Fuzzy (substance cards only), and above those the
      Holo, Confetti and Wavey of a foil-only card, each a tier of its own. For sorting and reveal order. */

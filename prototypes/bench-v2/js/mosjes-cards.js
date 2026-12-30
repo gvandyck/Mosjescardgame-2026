@@ -39,7 +39,7 @@
     var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
     return '<i class="dz dz-red" style="' + pic + '" aria-hidden="true"></i><i class="dz dz-cyan" style="' + pic + '" aria-hidden="true"></i>';
   };
-  /* Woozy (29 Dec 2026, "Golfje" in the foil library): one copy of the art that css/finish-woozy.css bends with the filters in the page. */
+  /* Trippy (29 Dec 2026, "Golfje" in the foil library): one copy of the art that css/finish-woozy.css bends with the filters in the page. */
   FINISH.woozy = function (card, artUrl) {
     if (!artUrl) return '';
     var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));

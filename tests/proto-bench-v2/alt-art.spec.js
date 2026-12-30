@@ -1,5 +1,5 @@
 // Bench v2 Alt Arts in the real game (Gandalf, 29 Dec 2026): the Alt Art Booster in the Shop and opened, the two new foils
-// (Woozy, Grinna) in the haul, the Collection, the Vault and close up, and an Alt Art played in a battle.
+// (Trippy, Grinna) in the haul, the Collection, the Vault and close up, and an Alt Art played in a battle.
 // SHOT_DIR=<folder> saves screenshots for a look by eye.
 // Run: BENCH_PORT=5539 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs alt-art --trace off
 import { test, expect } from '@playwright/test';
@@ -55,7 +55,7 @@ for (const [name, use] of [
     expect(bad).toEqual([]);
   });
 
-  test('opened: 4 normal cards, the Alt Art last, Woozy and Grinna with their own look', async ({ page }) => {
+  test('opened: 4 normal cards, the Alt Art last, Trippy and Grinna with their own look', async ({ page }) => {
     await start(page, '#packs', () => window.MosjesSave.changeMe((p) => { p.packs = { 'alt-art': 1 }; }));
     await shot(page, 'pack');
     await page.evaluate(() => { window.MosjesStore.roll = () => [{ id: 'de-belt', finish: 'normal' }, { id: 'mouse', finish: 'normal' }, { id: 'gym', finish: 'normal' }, { id: 'straffoe-alt', finish: 'woozy' }, { id: 'ronnies-kitchen-alt', finish: 'grinna' }]; });
@@ -63,7 +63,7 @@ for (const [name, use] of [
     await expect.poll(() => page.locator('#screen').getAttribute('data-step')).toBe('reveal');
     for (let i = 0; i < 5; i++) { await page.locator('.rcard[data-flip="' + i + '"]').click(); await expect(page.locator('.rcard[data-flip="' + i + '"]')).toHaveClass(/up/, { timeout: 8000 }); }
     await expect.poll(() => page.locator('#screen').getAttribute('data-step')).toBe('summary');
-    await expect(page.locator('.rslot .r-woozy')).toHaveText(/Woozy/);
+    await expect(page.locator('.rslot .r-woozy')).toHaveText(/Trippy/);
     await expect(page.locator('.rslot .r-grinna')).toHaveText(/Grinna/);
     await expect(page.locator('.rcard .mc.fin-woozy .gf b')).toHaveCount(1);
     await drawn(page.locator('.rcard .mc.fin-grinna canvas.fxc'));

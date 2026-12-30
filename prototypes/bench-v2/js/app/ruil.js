@@ -18,7 +18,7 @@
   const T = () => global.MosjesMarketTime;
   const P = () => global.MosjesMarketPrices;
   const FINISHES = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
-  const NAMES = { holo: 'Holo', woozy: 'Woozy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const NAMES = { holo: 'Holo', woozy: 'Trippy', grinna: 'Grinna', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const TYPES = ['Physical', 'Digital', 'Creative'];
   const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
 

@@ -221,9 +221,9 @@
         } else if (shiny) {
           const all = (P.waveyPct || 0) + (slot.confetti || 0) + (slot.grinna || 0) + (slot.woozy || 0) + (slot.holo || 0);
           const f = Store.rng() * (at === extra ? all : 100);   // the extra Alt Art: only the foil part of the roll
-          // One version per card, the rarest first: Dubbel zien (P.dubbelPct), Wavey (P.waveyPct), Confetti, Grinna and Woozy (Alt Arts only), Holo.
+          // One version per card, the rarest first: Dubbel zien (P.dubbelPct), Wavey (P.waveyPct), Confetti, Grinna and Trippy (Alt Arts only), Holo.
           // A Dubbel zien hit swaps this slot's card for a random substance card: one roll per pack, since only this slot has versions.
-          // An Alt Art is never a Dubbel zien (it would beat The Protector's price); it has Woozy and Grinna instead.
+          // An Alt Art is never a Dubbel zien (it would beat The Protector's price); it has Trippy and Grinna instead.
           const subs = slot.confetti && !slot.alt && !(opts && opts.noDubbel) ? pool.filter((x) => x.substance && x.art && !x.foilOnly && !taken[x.id]) : [];
           const z = subs.length ? P.dubbelPct || 0 : 0;
           const v = z + (slot.confetti ? P.waveyPct || 0 : 0), c1 = v + (slot.confetti || 0), g = c1 + (slot.grinna || 0), w = g + (slot.woozy || 0);

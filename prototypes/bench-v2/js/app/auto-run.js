@@ -7,7 +7,7 @@
 (function (global, Save, Store) {
   'use strict';
   const PER_STEP = 5;
-  /* Worth stopping for on the players' Auto button (pack-auto.js; the admin's own picks: auto-foils.js): Woozy, Grinna, Confetti, Wavey, Fuzzy, and any shiny foil-only card. Not a Holo. */
+  /* Worth stopping for on the players' Auto button (pack-auto.js; the admin's own picks: auto-foils.js): Trippy, Grinna, Confetti, Wavey, Fuzzy, and any shiny foil-only card. Not a Holo. */
   const rare = (c) => global.MosjesCopies.rank(c.id, c.finish) >= global.MosjesCopies.FINISH_RANK.woozy;
 
   /* → { packs, spent, cards } or { stop: 'full' | 'gone' | 'coins' | 'error' }. Synchronous: stopping never leaves half a step. */

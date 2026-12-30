@@ -43,7 +43,7 @@
     if (slab.ruil) return null;                                        // a Traded Slab (js/app/ruil.js) is not for trade
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
-    if (['dubbel', 'woozy', 'grinna'].indexOf(fin) >= 0) return null;  // nor for a Dubbel zien, Woozy or Grinna: only packs make one
+    if (['dubbel', 'woozy', 'grinna'].indexOf(fin) >= 0) return null;  // nor for a Dubbel zien, Trippy or Grinna: only packs make one
     const target = value * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
     const others = P().cards().filter((c) => c.id !== slab.cardId && !c.foilOnly && !c.altOf);
     /* The cards closest under the target, at any grade near yours; only if there is none, one grade lower at a time. */
