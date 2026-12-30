@@ -41,6 +41,7 @@
     home: () => Shell.go('dashboard'),
     calm: () => !!(G.UI && G.UI.animMode && G.UI.animMode() === 'off'),
     sound: (v) => (v === undefined ? G.MosjesSfx.on() : G.MosjesSfx.setting(v ? 'on' : 'off')),
+    level: () => G.MosjesSfx.level(),                                            // your Volume, 0-1
     look: () => (G.MosjesLiveSide && G.MosjesLiveSide.look()) || {},
     picture: (id) => (id && G.MosjesPics && G.MosjesPics.art(id)) || ''
   };

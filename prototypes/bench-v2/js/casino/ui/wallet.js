@@ -15,6 +15,7 @@
     set price(v) { price = v; try { localStorage.setItem(KEY, v); } catch (e) { /* same */ } },
     get sound() { return home.sound(); },
     set sound(v) { home.sound(v); },
+    get level() { return home.level(); },
     add: (n) => home.wallet.add(n),
     result: (n) => home.wallet.result(n)
   };

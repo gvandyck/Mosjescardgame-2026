@@ -20,7 +20,7 @@ async function seed(page) {
       window.MOSJES_DECK.cards.slice(0, 12).forEach((c) => { for (let i = 0; i < 3; i++) window.MosjesCopies.add(p, c.id, 'normal'); });
       p.slabs = window.MOSJES_DECK.cards.slice(0, 4).map((c, i) => ({ id: 's' + i, cardId: c.id, grade: 7 + i % 3, finish: 'normal', cert: i + 1, at: 0 }));
     });
-    ['theme', 'sound', 'anim', 'popups', 'botSpeed', 'autoSpeed'].forEach((k) => localStorage.removeItem('mosjes.bench.' + k));
+    ['theme', 'sound', 'volume', 'anim', 'popups', 'botSpeed', 'autoSpeed'].forEach((k) => localStorage.removeItem('mosjes.bench.' + k));
   });
   return errors;
 }
@@ -212,13 +212,12 @@ for (const [name, viewport, mobile] of SIZES) {
       await settings(page);
       await expect(menu(page).locator('.me-tabs button')).toHaveText(['Game', 'Battle', 'Cards', 'Showcase']);
       await expect(tab(page, 'Game')).toHaveAttribute('aria-pressed', 'true');
-      await expect(menu(page).locator('.me-set > span')).toHaveText(['Animations', 'Look', 'Sound']);
+      await expect(menu(page).locator('.me-set > span')).toHaveText(['Animations', 'Look', 'Volume']);
       await shot(page, 'menu-game-' + name);
       expect(await fits(page)).toEqual(OK);
       await menu(page).locator('[data-do=anim][data-v=fast]').click();
       await menu(page).locator('[data-do=theme][data-v=light]').click();
-      await menu(page).getByRole('switch', { name: 'Sound' }).click();
-      await expect(menu(page).getByRole('switch', { name: 'Sound' })).toHaveAttribute('aria-checked', 'false');
+      await menu(page).getByRole('slider', { name: 'Volume' }).fill('0');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
       await shot(page, 'menu-light-' + name);
       await tab(page, 'Battle').click();

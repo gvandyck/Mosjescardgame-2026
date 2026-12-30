@@ -6,7 +6,7 @@
    MosjesMove: pack(storage, hash) → text for the address after #mv=; unpack(text) → { keys, hash }; apply(storage, keys); waiting(storage). */
 (function (G) {
   'use strict';
-  const EXACT = ['mosjes.bench.theme', 'mosjes.bench.sound', 'mosjes.bench.anim', 'mosjes.bench.popups', 'mosjes.push.off',
+  const EXACT = ['mosjes.bench.theme', 'mosjes.bench.sound', 'mosjes.bench.volume', 'mosjes.bench.anim', 'mosjes.bench.popups', 'mosjes.push.off',
     'mosjes.bench.cardNotes', 'mosjes.bench.cardTicks', 'mosjes.benchv2.live.seen', 'mosjes.benchv2.friendProfile'];
   const PREFIX = ['mosjes.market.visit.'];
   const UNSENT = 'mosjes.benchv2.unsent.';

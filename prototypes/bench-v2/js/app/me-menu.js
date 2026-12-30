@@ -128,6 +128,9 @@
     if (!m) return;
     if (m.contains(ev.target)) tap(ev); else if (ev.target.isConnected) close();
   });
+  ['input', 'change'].forEach((t) => doc.addEventListener(t, (ev) => {
+    if (ev.target.matches('#' + ID + ' [data-me-volume]')) global.MosjesMeSettings.slide(ev.target, t === 'change');
+  }));
   doc.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && el()) { ev.preventDefault(); ev.stopImmediatePropagation(); close(true); }
   }, true);

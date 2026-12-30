@@ -91,6 +91,9 @@ html[data-theme=light] .me-menu { --seg-on-bg: var(--ui-text); --seg-on-text: va
 .me-sw[aria-checked=true] i { background: var(--ui-text); }
 .me-sw[aria-checked=true] i::after { background: var(--ui-bg-base); transform: translateX(22px); }
 @media (prefers-reduced-motion: reduce) { .me-sw i, .me-sw i::after { transition: none; } }
+.me-vol { flex-wrap: nowrap; gap: 14px; }   /* the bar and its knob: css/screens/trader.css */
+.me-vol output { flex: none; width: 30px; color: var(--ui-muted); font: 600 14px/1 var(--font-body); font-variant-numeric: tabular-nums; text-align: right; }
+.me-vol input:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: -3px; border-radius: 12px; }
 .me-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
 
 @media (min-width: 1100px) {
