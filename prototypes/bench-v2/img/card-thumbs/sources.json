@@ -403,6 +403,10 @@
   "art": "assets/piecie-art/Racestuur.jpeg",
   "sha": "73396631ade27b379ed1dfe7851c4de3f70b1c5c"
  },
+ "piecie-art-red-rebel-webp.webp": {
+  "art": "assets/piecie-art/Red Rebel.webp",
+  "sha": "78c80f5fe04f56c830e4c17f875460843bf8fb1c"
+ },
  "piecie-art-redbull-jpeg.webp": {
   "art": "assets/piecie-art/Redbull.jpeg",
   "sha": "e4a27ad86e9eae7bfcc9c20e32b60533d0c9b687"

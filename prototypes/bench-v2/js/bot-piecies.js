@@ -6,7 +6,7 @@
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
   const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'glute-day', 'headset', 'sniper', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
+    'chestpress', 'glute-day', 'headset', 'sniper', 'red-rebel', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
 
   /* Worth healing n: it takes off most of that, or it saves a Mosje that would be Knocked Out next turn. */
   const heals = (s, p, m, n) => m.damage >= n * 0.65 || (m === s.players[p].active && m.damage >= 20 && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(n, m.damage));

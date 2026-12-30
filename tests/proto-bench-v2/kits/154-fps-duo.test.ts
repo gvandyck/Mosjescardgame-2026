@@ -178,6 +178,23 @@ describe('Sniper', () => {
   });
 });
 
+describe('Red Rebel', () => {
+  it('FPS Coert and FPS West retreat for free with it', () => {
+    for (const id of ['fps-coert', 'fps-west']) {
+      const cost = (tools: string[]) => E.retreatCost(mos(id, [], 0, tools));
+      expect(cost([])).toBeGreaterThan(0);
+      expect(cost(['red-rebel'])).toBe(0);
+      const s = board({ active: mos(id, [], 0, ['red-rebel']), bench: [mos('ming-natural')] }, { active: tank() });
+      expect(E.retreatInfo(s, 0)).toMatchObject({ ok: true, cost: 0 });
+    }
+  });
+  it('goes on those two only, and the bot likes it on a Mosje that pays to retreat', () => {
+    const s = board({ active: mos('parkour-west', ['D']), bench: [mos('fps-west'), mos('fps-coert')], hand: ['red-rebel'] }, { active: tank() });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual(s.players[0].bench.map((m: any) => m.uid));
+    expect(B.toolGain(s, 0, s.players[0].hand[0], s.players[0].bench[0], null)).toBeGreaterThan(0);
+  });
+});
+
 describe('The bot and the FPS duo', () => {
   it('plays the Headset on FPS Coert, and the Airdrop', () => {
     const s = board({ active: mos('fps-coert', ['D', 'D', 'D', 'D']), bench: [mos('fps-west')], hand: ['headset'] }, { active: tank() });
