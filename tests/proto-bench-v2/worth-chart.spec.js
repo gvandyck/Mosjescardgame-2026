@@ -42,16 +42,36 @@ test('Two days of history sit on a week-long timeline', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('A month: every day on its date, and pointing at one shows its number and change', async ({ page }) => {
+/* Gandalf, 30 Dec: "do this per week for now (last 7 days +so much money or -so much)". */
+test('The change is over the last 7 days, plus or minus, and the line shows the same week', async ({ page }) => {
+  // 16 days of history: the days before last week count for nothing.
+  const errors = await home(page, [[16, 100], [10, 200], [7, 500000], [4, 600000], [1, 650000]]);
+  const sub = page.locator('#screen .hm-worth .hm-support');
+  const now = await page.evaluate(() => window.MosjesWorth.of(window.MosjesSave.me()).total);
+  const dots = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  await expect(sub).toHaveText('Last 7 days +' + dots(now - 500000));
+  await expect(page.locator('.wc-day')).toHaveCount(4);
+  await shot(page, 'week-up');
+  // Not played exactly 7 days ago: the last number before that is what it was worth then.
+  await home(page, [[12, 100], [9, now + 250000], [2, 900000]]);
+  await expect(sub).toHaveText('Last 7 days −250.000');
+  await expect(sub).toHaveClass(/down/);
+  await expect(page.locator('.wc-day')).toHaveCount(3);
+  await shot(page, 'week-down');
+  // The full history stays saved, only the view is a week.
+  expect(await page.evaluate(() => window.MosjesSave.me().worthLog.length)).toBe(4);
+  expect(errors).toEqual([]);
+});
+
+test('A month of history: the last week on its dates, and pointing at one shows its number and change', async ({ page }) => {
   const errors = await home(page, MONTH);
-  await expect(page.locator('.wc-day')).toHaveCount(MONTH.length + 1);
-  await expect(page.locator('.wc-row')).toHaveCount(4);
-  const day = page.locator('.wc-day').nth(8);
+  await expect(page.locator('.wc-day')).toHaveCount(7);   // 7 (carried from 8), 6, 5, 3, 2, 1, today
+  const day = page.locator('.wc-day').nth(1);
   await day.hover();
   // Desktop Home: no tooltip; pointing at a day changes the worth card's own title and number (handoff 08).
   await expect(page.locator('#screen .hm-worth .hm-card-title')).toContainText('Worth on');
-  await expect(page.locator('#screen .hm-worth .hm-big')).toContainText('890.000');
-  await expect(page.locator('#screen .hm-worth .hm-support')).toContainText('250.000');
+  await expect(page.locator('#screen .hm-worth .hm-big')).toContainText('1.350.000');
+  await expect(page.locator('#screen .hm-worth .hm-support')).toContainText('60.000');
   await shot(page, 'month');
   // The dots lie on the line, and nothing sticks out of the panel or pushes the Lobby off the screen.
   const m = await page.evaluate(() => {

@@ -2,7 +2,7 @@
    history was never saved). One number per day, the last 30 days; the caller only records complete numbers.
    Online: benchWorth/{uid} { days: { 'YYYY-MM-DD': total } }, only you read and write it (firestore.rules), live, so
    phone and PC draw the same line. ?local: in the save (me.worthLog).
-   MosjesWorthLog: list() → [[day, total]] oldest first · record(total) · follow(fn) = call fn when the history comes in
+   MosjesWorthLog: list() → [[day, total]] oldest first · week() → the same, only the last 7 days · record(total) · follow(fn) = call fn when the history comes in
    or changes (returns the stop function). */
 (function (global, Save) {
   'use strict';
@@ -28,6 +28,14 @@
     if (!cloud()) return (Save.me().worthLog || []).slice();
     listen();
     return Object.keys(days || {}).sort().map((d) => [d, days[d]]);
+  }
+
+  /* The last 7 days up to today (Gandalf, 30 Dec: "do this per week for now"). No number on the day a week ago: the last
+     one before it is what the account was worth then. A shorter history starts at its first day. */
+  function week() {
+    const from = new Date(Date.parse(today()) - 7 * 86400000).toISOString().slice(0, 10), log = list();
+    const inside = log.filter((x) => x[0] >= from), before = log.filter((x) => x[0] < from).pop();
+    return before && !(inside[0] && inside[0][0] === from) ? [[from, before[1]]].concat(inside) : inside;
   }
 
   function recordLocal(total, day) {
@@ -56,5 +64,5 @@
     return () => fns.delete(fn);
   }
 
-  global.MosjesWorthLog = { list, record, follow };
+  global.MosjesWorthLog = { list, week, record, follow };
 })(window, window.MosjesSave);
