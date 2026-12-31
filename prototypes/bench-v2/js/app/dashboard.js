@@ -154,11 +154,12 @@
 
   /* Desktop Home (handoff 08): the hero, the showcase, and three cards under them. */
   function renderWide(el, p, me, s) {
-    const hero = global.MosjesHomeHero.html({ art: 'img/lobby/lobby-hero-destroyer.jpg', name: p.name, xp: xpLine(), record: global.MosjesWinRecord.text(s.record),
+    const hero = global.MosjesHomeHero.html({ name: p.name, xp: xpLine(), record: global.MosjesWinRecord.text(s.record),
       deckName: s.deckName, deckSize: s.deckSize, deckOk: s.deckCheck.ok, cards: s.deckSize });
     el.innerHTML = '<div class="shell-page dash dash2 home2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + traderBar() + askBars() + '</div>' +
       '<div class="dash-main home-main">' + W().page(hero, me) + '</div></div>';
     global.MosjesHomeHero.bindRename(el, () => Shell.showNow('dashboard'));
+    global.MosjesHomeArt.start(el);
   }
 
   function render(el) {

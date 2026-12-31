@@ -7,11 +7,11 @@
   const esc = Shell.esc;
   const PENCIL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z"></path></svg>';
 
-  /* o: { art, name, xp, record, deckName, deckSize, deckOk, cards } */
+  /* o: { name, xp, record, deckName, deckSize, deckOk, cards }. The background pictures: js/app/home-art.js. */
   function html(o) {
     const deckLine = o.deckSize + ' cards · <a href="#deck">Change deck</a>';
     return '<section class="hm-hero" data-home-hero>' +
-      '<img class="hm-art" src="' + esc(o.art) + '" alt="">' +
+      global.MosjesHomeArt.html() +
       '<div class="hm-shade" aria-hidden="true"></div>' +
       '<div class="hm-top"><div class="hm-who"><h2>Hi, ' + esc(o.name) + '</h2>' + o.xp +
         '<p class="hm-support" data-k="record">' + o.record + '</p></div></div>' +
