@@ -57,6 +57,9 @@ describe('toppers: numbers are only ever added, with no limit', () => {
     await assertFails(setDoc(ref('san'), top('dubbel', ['b'])));
     await assertFails(setDoc(doc(as('gan'), 'toppers/kan-het_vissa'), top('dubbel', ['a'])));
   });
+  it('Trippy, Grinna and Elite have numbers too (31 Dec)', async () => {
+    for (const f of ['woozy', 'grinna', 'coderegen']) await assertSucceeds(setDoc(doc(as('gan'), 'toppers/elites_' + f), top(f, ['a'])));
+  });
   it('the finish must match the name of the list; signed out nothing', async () => {
     await assertFails(setDoc(doc(as('gan'), 'toppers/gym_vissa'), top('confetti', ['a'])));
     await assertFails(setDoc(doc(as('gan'), 'toppers/gym_holo'), top('normal', ['a'])));
