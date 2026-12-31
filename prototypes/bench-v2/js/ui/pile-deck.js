@@ -13,7 +13,8 @@
     let stack = '<span class="tile empty" style="--tw:var(--pw)">Deck</span>';
     if (n) {
       let layers = '';
-      for (let i = 0; i < Math.max(1, Math.ceil(n / 5)); i++) layers += '<i style="--i:' + i + '"></i>';
+      const sl = UI.sleeveBack(p);   // your play sleeves (js/ui/sleeved.js)
+      for (let i = 0; i < Math.max(1, Math.ceil(n / 5)); i++) layers += '<i' + (sl ? ' class="' + sl.cls + '"' : '') + ' style="--i:' + i + (sl ? ';' + sl.style : '') + '"></i>';
       stack = '<span class="pstk" style="' + UI.tiltStyle('player' + p, 'deck') + '">' + layers + '</span>';
     }
     const inner = stack + '<span class="plab" aria-hidden="true">Deck <b>' + n + '</b></span>';

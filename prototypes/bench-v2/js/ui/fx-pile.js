@@ -95,7 +95,7 @@
   UI.fxDetect(55, part('start', 'draw'));
 
   const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-  const BACK = '<i class="bk"></i>';
+  const back = (p) => { const sl = UI.sleeveBack(p); return '<i class="bk' + (sl ? ' ' + sl.cls + '" style="' + sl.style : '') + '"></i>'; };
 
   /* Start one flight on the new board. Returns false when it has nowhere to start or to land. */
   function launch(f, i, fx, dur, gap) {
@@ -121,7 +121,7 @@
     else if (f.to === 'wel') { w = dest.width * 1.25; s0 = .6; s1 = .8; }
     else { w = src.width; s0 = 1; s1 = f.to === 'them' ? .6 : 1.2; }
     const a = centre(src), b = centre(dest);
-    const el = fx.add('fx-pilefly' + (f.to === 'wel' ? ' to-wel' : '') + (fade ? ' fade' : ''), f.face ? UI.card(f.card, Math.round(w) + 'px') : BACK,
+    const el = fx.add('fx-pilefly' + (f.to === 'wel' ? ' to-wel' : '') + (fade ? ' fade' : ''), f.face ? UI.card(f.card, Math.round(w) + 'px') : back(f.p),
       { left: a.x - w / 2, top: a.y - w * .7, width: w, height: w * 1.4 });
     fx.vars(el, { '--dx': Math.round(b.x - a.x) + 'px', '--dy': Math.round(b.y - a.y) + 'px', '--s0': s0.toFixed(3), '--s1': s1.toFixed(3), '--rz': rz, '--wait': Math.round(i * gap) + 'ms' });
     const lands = i * gap + dur;

@@ -20,17 +20,19 @@
   /* A card instance with a foil finish (your own Holo / Confetti copy) shows it; anim: the foil moves (the big pop-up). */
   UI.card = (instOrId, width, anim) => {
     const d = E.def(instOrId), finish = instOrId && typeof instOrId === 'object' ? instOrId.finish : null;
-    return R.renderCard(d, { art: UI.art(d), width, finish: finish || undefined, anim: !!(finish && anim) });
+    return UI.sleeve((w) => R.renderCard(d, { art: UI.art(d), width: w, finish: finish || undefined, anim: !!(finish && anim) }), instOrId, width);
   };
 
   /* Holo (js/holo.js): a card that tilts toward the pointer and catches the light (no pop-out in the game).
      holoCard = card + its own hover host (the sheets), with the ability on it: a card you open says everything (Gandalf, 24 Dec); holoFace = just the tilting card, for a button that is the host (the hand). */
   UI.holoCard = (instOrId, width) => {
-    const d = E.def(instOrId), h = R.renderCard(d, { art: UI.art(d), width, ability: true });
-    return window.MosjesHolo ? window.MosjesHolo.card(h, d.id) : h;
+    const d = E.def(instOrId), one = (w) => R.renderCard(d, { art: UI.art(d), width: w, ability: true });
+    if (UI.sleeveOf(instOrId)) return window.MosjesHolo.wrap(UI.sleeve(one, instOrId, width));   // the light is on the plastic
+    return window.MosjesHolo ? window.MosjesHolo.card(one(width), d.id) : one(width);
   };
   UI.holoFace = (instOrId, width) => {
-    const d = E.def(instOrId), h = R.renderCard(d, { art: UI.art(d), width });
+    const d = E.def(instOrId), one = (w) => R.renderCard(d, { art: UI.art(d), width: w }), h = one(width);
+    if (UI.sleeveOf(instOrId)) return '<span class="holo-3d">' + UI.sleeve(one, instOrId, width) + '</span>';
     return window.MosjesHolo ? '<span class="holo-3d">' + window.MosjesHolo.layers(h, d.id) + '</span>' : h;
   };
 

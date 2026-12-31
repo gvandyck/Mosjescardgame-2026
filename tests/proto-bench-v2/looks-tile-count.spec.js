@@ -64,7 +64,7 @@ for (const [label, viewport, mobile] of SIZES) {
       page.on('pageerror', (e) => errors.push(String(e)));
       await seed(page);
       await page.evaluate(() => window.Shell.showNow('store'));
-      await page.locator('.lk-door').click();
+      await page.locator('.lk-door[href="#looks"]').click();
       await expect(page).toHaveURL(/#looks$/);
       await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await pictures(page));
 

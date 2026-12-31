@@ -27,10 +27,11 @@
   }
   function wear(list) {
     if (!list) return '';
-    if (!list.length) return '<p class="wear-note">Your cards came through this game without a scratch.</p>';
+    const sl = list.sleeves && window.MosjesSleevesUI ? window.MosjesSleevesUI.end(list.sleeves) : '';   // play sleeves, 31 Dec 2026
+    if (!list.length) return sl || '<p class="wear-note">Your cards came through this game without a scratch.</p>';
     const rest = list.slice(SHOWN);
     return '<div class="wear-note"><p class="end-label">Wear</p><ul class="wear-chips">' + list.slice(0, SHOWN).map(chip).join('') + '</ul>' +
-      (rest.length ? '<details class="wear-more"><summary>+' + rest.length + ' more</summary><ul class="wear-chips">' + rest.map(chip).join('') + '</ul></details>' : '') + '</div>';
+      (rest.length ? '<details class="wear-more"><summary>+' + rest.length + ' more</summary><ul class="wear-chips">' + rest.map(chip).join('') + '</ul></details>' : '') + '</div>' + sl;
   }
 
   const stats = (list) => '<dl class="end-stats">' + list.map(([k, v]) => '<div><dt>' + esc(k) + '</dt> <dd>' + esc(v) + '</dd></div>').join(' ') + '</dl>';

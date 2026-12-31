@@ -1,0 +1,98 @@
+// Bench v2 play sleeves (Gandalf, 31 Dec 2026): a sleeved card takes no damage, a worn sleeve is replaced by itself.
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
+function load() {
+  const g: any = vm.createContext({ console, Date, Math, JSON });
+  g.window = g; g.globalThis = g;
+  ['js/market/config.js', 'js/deck.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/copies.js', 'js/app/deck.js', 'js/app/sleeves.js', 'js/app/wear.js']
+    .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), g, { filename: f }));
+  return g;
+}
+const ten = () => ({ centering: 10, corners: 10, surface: 10, print: 10, v: 3 });
+const copy = (uid: string, finish = 'normal') => ({ uid, finish, scores: ten() });
+const player = (coins = 50000) => ({ coins, collection: {}, stats: { games: 0 }, deck: ['p1', 'm1', 'm2'], slabs: [],
+  copies: { protector: [copy('p1', 'wavey')], 'fps-coert': [copy('m1'), copy('m2')] } }) as any;
+const play = (g: any, p: any, cards: any = { a: 'protector', b: 'fps-coert' }) => g.MosjesWear.apply(p, () => 0, true, cards);   // the 1 in 10 always hits
+const grade = (g: any, p: any, id: string, i = 0) => g.MosjesCopies.gradeOf(p.copies[id][i].scores);
+
+describe('play sleeves', () => {
+  it('without sleeves a card wears as before, and nothing is added to the save', () => {
+    const g = load(), p = player();
+    expect(play(g, p)).toHaveLength(2);
+    expect(grade(g, p, 'protector')).toBe(9.5);
+    expect(p.stats.sleeves).toBeUndefined();
+  });
+
+  it('100 sleeves cost 10.000 and go on the whole deck at once', () => {
+    const g = load(), p = player();
+    expect(g.MosjesSleeves.buy(p, 1)).toEqual({ ok: true, cost: 10000 });
+    expect(p.coins).toBe(40000);
+    expect(g.MosjesSleeves.state(p)).toMatchObject({ box: 97, sleeved: 3, bare: 0 });
+    expect(g.MosjesSleeves.buy(player(9999), 1).error).toBe('You need 1 more coins.');
+  });
+
+  it('The Protector stays a 10 through 400 battles; worn sleeves are replaced by themselves', () => {
+    const g = load(), p = player();
+    g.MosjesSleeves.buy(p, 1);
+    let replaced = 0;
+    for (let i = 0; i < 400; i++) { const r = play(g, p, { a: 'protector' }); expect(r).toHaveLength(0); replaced += r.sleeves.replaced; }
+    expect(grade(g, p, 'protector')).toBe(10);
+    expect(replaced).toBe(8);   // one per 50 battles
+    expect(g.MosjesSleeves.state(p)).toMatchObject({ box: 89, sleeved: 3 });
+  });
+
+  it('too few sleeves: the best card keeps one, also when its own wears out', () => {
+    const g = load(), p = player();
+    g.MosjesSleeves.buy(p, 1);
+    p.stats.sleeves.box = 0; p.stats.sleeves.on = { m1: 0 };
+    const r = play(g, p);
+    expect(r.sleeves).toMatchObject({ held: 1, bare: 1, left: 0, short: 2 });
+    expect(grade(g, p, 'protector')).toBe(10);
+    p.stats.sleeves.on = { p1: 49, m1: 3 };
+    play(g, p, { a: 'protector' });
+    expect(p.stats.sleeves.on).toEqual({ p1: 3 });
+  });
+
+  it('buys a new pack by itself only when you switched that on and have the coins', () => {
+    const g = load();
+    [[true, 50000, 100], [true, 19999, 0], [false, 50000, 0]].forEach(([auto, coins, bought]: any) => {
+      const p = player(coins);
+      g.MosjesSleeves.buy(p, 1);
+      g.MosjesSleeves.change(p, (s: any) => { s.auto = auto; });
+      Object.assign(p.stats.sleeves, { box: 0, part: [], on: { p1: 49, m1: 0, m2: 0 } });
+      expect(play(g, p, { a: 'protector' }).sleeves.bought).toBe(bought);
+      expect(p.coins).toBe(coins - 10000 - (bought ? 10000 : 0));
+    });
+  });
+
+  it('a card that leaves the deck gives its sleeve back with its wear, so taking it off and on is no trick', () => {
+    const g = load(), p = player(), S = g.MosjesSleeves;
+    S.buy(p, 1);
+    for (let i = 0; i < 30; i++) play(g, p, { a: 'protector' });
+    S.change(p, (s: any) => { s.all = false; });
+    expect(p.stats.sleeves).toMatchObject({ on: {}, part: [30], box: 99 });
+    S.change(p, (s: any) => { s.pick = { p1: 1 }; });
+    expect(p.stats.sleeves).toMatchObject({ on: { p1: 30 }, part: [], box: 99 });
+    p.copies.protector = []; S.change(p, () => {});   // sold or put in a slab
+    expect(p.stats.sleeves).toMatchObject({ on: {}, part: [30], box: 99 });
+  });
+
+  it('never makes or loses a sleeve in a long run of random changes', () => {
+    const g = load(), p = player(1e6), S = g.MosjesSleeves;
+    S.buy(p, 1);
+    let worn = 0;
+    for (let i = 0; i < 2000; i++) {
+      const before = { ...p.stats.sleeves.on };
+      if (i % 7 === 0) S.change(p, (s: any) => { s.all = !s.all; s.pick = i % 2 ? { m1: 1 } : { p1: 1 }; });
+      else { play(g, p); Object.keys(before).forEach((u) => { if (before[u] === 49 && (p.stats.sleeves.on[u] ?? 0) !== 49) worn++; }); }
+      const s = S.state(p), total = s.box + s.part.length + Object.keys(s.on).length;
+      expect(total).toBeLessThanOrEqual(100);
+      expect(s.part.every((n: number) => n > 0 && n < 50)).toBe(true);
+    }
+    expect(worn).toBeGreaterThan(0);
+  });
+});

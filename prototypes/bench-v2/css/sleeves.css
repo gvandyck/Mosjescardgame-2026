@@ -1,0 +1,107 @@
+/* Bench v2: play sleeves (js/app/sleeve-look.js) and the Sleeve Studio, #sleeves (js/app/sleeves-ui.js). Gandalf, 31 Dec 2026.
+   --slc = the sleeve's colour, --slw = its width. The light on the plastic follows the pointer with js/holo.js (--mx --my --o). */
+.slv { --slr: calc(var(--slw) * .04); position: relative; display: block; width: var(--slw); aspect-ratio: 5 / 7; flex: none; border-radius: var(--slr); transform-style: preserve-3d; }
+.slv-front, .slv-turned, .slv-sheet, .slv-film { position: absolute; inset: 0; display: block; border-radius: var(--slr); }
+.slv-front, .slv-turned { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.slv-turned { transform: rotateY(180deg); }
+.slv-in { position: absolute; left: 3%; top: 3%; display: block; }
+.slv-film { overflow: hidden; pointer-events: none; }
+.slv .mc { --cw: calc(var(--slw) * .94) !important; }   /* the card follows its sleeve, whatever a screen says about card sizes */
+.panel .cardwrap .slv { --slw: min(78vw, 320px) !important; }
+.panel.md .cardwrap .slv { --slw: var(--card) !important; }
+
+.slv-sheet { background: linear-gradient(160deg, color-mix(in srgb, var(--slc) 84%, #fff), var(--slc) 45%, color-mix(in srgb, var(--slc) 72%, #000)); }
+.slv-film::before { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 8%, rgba(255,255,255,.15) 20%, rgba(255,255,255,.04) 33%, transparent 34%, transparent 62%, rgba(255,255,255,.07) 70%, transparent 80%); }
+.slv-film::after { content: ""; position: absolute; inset: 0; opacity: var(--o, 0); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.3), rgba(255,255,255,.06) 26%, transparent 48%); }
+
+.slv-f-clear .slv-sheet { background: color-mix(in srgb, var(--slc) 42%, rgba(200,198,214,.3)); }
+.slv-f-clear .slv-film { background: color-mix(in srgb, var(--slc) 6%, transparent); }
+.slv-f-matte .slv-sheet { background: linear-gradient(170deg, color-mix(in srgb, var(--slc) 82%, #8a8798), color-mix(in srgb, var(--slc) 82%, #14121c)); }
+.slv-f-matte .slv-film { background: rgba(214,212,228,.09); }
+.slv-f-matte .slv-film::before { background: none; }
+.slv-f-matte .slv-film::after { background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.14), transparent 75%); }
+.slv-f-rainbow { --slrb: repeating-linear-gradient(115deg, #ff5fc4 0, #ffd36e 9%, #6dffc9 18%, #62a0ff 27%, #c58bff 36%, #ff5fc4 45%); }
+.slv-f-rainbow .slv-sheet { background: var(--slrb) var(--bx, 40%) var(--by, 40%) / 220% 220%, var(--slc); background-blend-mode: overlay; }
+.slv-f-rainbow .slv-film::before { background: var(--slrb) var(--bx, 40%) var(--by, 40%) / 220% 220%; mix-blend-mode: soft-light; opacity: .45; }
+
+/* The back: colour, print, light. One element, so the deck pile's layers and a flying card can wear it too. */
+.slv-back { --print: linear-gradient(transparent, transparent); --slb: linear-gradient(160deg, color-mix(in srgb, var(--slc) 84%, #fff), var(--slc) 45%, color-mix(in srgb, var(--slc) 72%, #000));
+  overflow: hidden; background: var(--slbg) !important;   /* over the eclipse back of the pile and of a flying card */
+  --slbg: linear-gradient(112deg, transparent 8%, rgba(255,255,255,.17) 20%, rgba(255,255,255,.05) 33%, transparent 34%, transparent 62%, rgba(255,255,255,.08) 70%, transparent 80%), var(--slb); }
+.slv-back::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--slc) 40%, #fff); opacity: .5; -webkit-mask: var(--print); mask: var(--print); }
+:is(.slv-b-obby.slv-back, .slv-b-obby .slv-back)::before { --print: url("../img/card/obby-mark.svg") 50% 50% / 44% auto no-repeat; }
+:is(.slv-b-obbies.slv-back, .slv-b-obbies .slv-back)::before { --print: url("../img/card/sleeve-obbies.svg") 50% 50% / 34% auto repeat; opacity: .34; }
+:is(.slv-b-waves.slv-back, .slv-b-waves .slv-back)::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 25% auto repeat; opacity: .5; }
+:is(.slv-b-stripes.slv-back, .slv-b-stripes .slv-back)::before { --print: linear-gradient(125deg, transparent 34%, #000 34% 44%, transparent 44% 49%, #000 49% 52%, transparent 52% 57%, #000 57% 67%, transparent 67%); opacity: .42; }
+:is(.slv-b-eclipse.slv-back, .slv-b-eclipse .slv-back)::before { --print: radial-gradient(circle at 50% 50%, transparent 0 24%, #000 24.6%, rgba(0,0,0,.5) 27%, transparent 46%); opacity: .95; }
+:is(.slv-b-eclipse.slv-back, .slv-b-eclipse .slv-back)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: color-mix(in srgb, var(--slc) 26%, #050409); }
+:is(.slv-b-plain.slv-back, .slv-b-plain .slv-back)::before { content: none; }
+:is(.slv-f-matte.slv-back, .slv-f-matte .slv-back) { --slbg: linear-gradient(170deg, color-mix(in srgb, var(--slc) 82%, #8a8798), color-mix(in srgb, var(--slc) 82%, #14121c)); }
+:is(.slv-f-rainbow.slv-back, .slv-f-rainbow .slv-back) { --slbg: var(--slrb) var(--bx, 40%) var(--by, 40%) / 220% 220%, var(--slc); background-blend-mode: overlay; }
+
+/* Small (the pick buttons, the deck pile): bigger prints, or they turn to grain */
+:is(.slv-opt > i, .pstk > i).slv-b-waves.slv-back::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 50% auto repeat; }
+:is(.slv-opt > i, .pstk > i).slv-b-obbies.slv-back::before { --print: url("../img/card/sleeve-obbies.svg") 50% 50% / 60% auto repeat; }
+
+/* ---------- The Sleeve Studio ---------- */
+.sleeves-page { --slv-w: clamp(150px, min(52vw, calc((100dvh - 470px) / 1.4)), 250px); }
+.slv-cols { display: flex; flex-direction: column; gap: 14px; }
+.slv-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 0 4px; }
+.slv-stage .slv { transition: transform .7s cubic-bezier(.3,.8,.3,1); }
+.slv-stage :is(.slv-front, .slv-turned) { box-shadow: 0 14px 28px rgba(0,0,0,.45); }   /* never a filter on .slv: that flattens the turn */
+.slv-stage .slv.turned { transform: rotateY(180deg); }
+.slv-stage .holo-host { cursor: pointer; touch-action: none; }
+.slv-turn { all: unset; cursor: pointer; border-radius: 12px; }
+.slv-turn:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 6px; }
+.slv-stage .slv.slip .slv-in { animation: slv-slip calc(1s * var(--fx-k, 1)) cubic-bezier(.25,.8,.3,1) both; }
+@keyframes slv-slip { 0% { transform: translateY(-60%) rotate(-3deg); opacity: 0; } 25% { opacity: 1; transform: translateY(-55%); } 100% { transform: none; } }
+
+.slv-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.slv-panel { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.slv-panel h2 { margin: 0 0 8px; font: 800 15px/1.2 var(--font-head); }
+.slv-stock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.slv-stock p { flex: 1 1 165px; margin: 0; color: var(--ui-muted); font: 600 14px/1.35 var(--font-body); }
+.slv-stock b { display: block; color: var(--ui-text); font: 800 24px/1.15 var(--font-head); }
+.slv-stock .btn { flex: none; }
+.slv-warn { color: var(--warn-text); }
+
+.slv-row { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; }
+.slv-opt { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 9px 2px 8px; border: 0; border-radius: 14px; background: transparent; color: var(--ui-muted); font: 700 12.5px/1.2 var(--font-body); cursor: pointer; }
+.slv-opt[aria-pressed=true] { background: var(--ui-panel-strong); color: var(--ui-text); }
+.slv-opt > .slv, .slv-opt > i { box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+.slv-opt > i { position: relative; display: block; width: 44px; aspect-ratio: 5 / 7; border-radius: 4px; }
+.slv-opt .slv-art { display: block; width: calc(var(--slw) * .94); aspect-ratio: 5 / 7; border-radius: 3px; object-fit: cover; background: #0b0910; }
+.slv-cols-row { display: flex; flex-wrap: wrap; gap: 2px; }
+.slv-dot { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.slv-dot i { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(160deg, color-mix(in srgb, var(--slc) 70%, #fff), var(--slc) 60%); transition: transform .18s; }
+.slv-dot[aria-pressed=true] i { transform: scale(1.38); }
+.slv-dot.own i { background: conic-gradient(#e33, #ec3, #3c6, #3ad, #75f, #e4a, #e33); }
+.slv-dot.own[aria-pressed=true] i { background: var(--slc); }
+.slv-dot input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+:is(.slv-opt, .slv-dot):focus-visible, .slv-dot.own:focus-within { outline: 3px solid var(--ui-accent); outline-offset: 1px; }
+
+.slv-set { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ui-text); font: 700 15px/1.3 var(--font-body); text-align: left; cursor: pointer; }
+.slv-set small { display: block; color: var(--ui-muted); font: 500 13px/1.35 var(--font-body); }
+.slv-set > i { flex: none; position: relative; width: 48px; height: 28px; border-radius: 14px; background: var(--ui-panel-strong); transition: background .18s; }
+.slv-set > i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .18s; }
+.slv-set[aria-checked=true] > i { background: var(--brand-red); }
+.slv-set[aria-checked=true] > i::after { transform: translateX(20px); }
+.slv-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+.slv-pick { display: block; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; --slw: 100%; }
+.slv-pick .mc { width: 100%; }
+.slv-pick[aria-pressed=false] { filter: brightness(.5) saturate(.7); }
+.slv-pick:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 2px; }
+
+@media (min-width: 1100px) {
+  .sleeves-page { --slv-w: min(370px, calc((100vh - 260px) / 1.4)); }
+  .slv-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 56px; align-items: start; width: 100%; max-width: 1120px; margin: 0 auto; padding-top: 12px; }
+  .slv-stage { position: sticky; top: 90px; }
+  .slv-opt > i { width: 52px; }
+}
+@media (prefers-reduced-motion: reduce) { .slv-stage .slv, .slv-stage .slv .slv-in { transition: none; animation: none !important; } }
+html[data-anim=off] .slv-stage .slv { transition: none; } html[data-anim=off] .slv-stage .slv .slv-in { animation: none !important; }
+
+.dp-body .slv-door { margin-bottom: 12px; }
+
+/* Game over */
+.slv-end { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; }

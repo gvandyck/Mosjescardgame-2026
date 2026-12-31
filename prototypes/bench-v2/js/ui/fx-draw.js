@@ -48,7 +48,8 @@
     const small = slot.offsetWidth * (desk ? UI.deskScale(window.innerWidth, window.innerHeight) : 1);
     if (!from.width || !small) return false;
     const w = Math.round(small * BIG), h = w * 1.4, k = fx.k * K[speed], dur = UI.fxMs('draw') * K[speed], wait = (AFTER + i * 150) * k;
-    const el = fx.add('fx-draw', '<span class="turn"><i class="bk"></i><span class="fc">' + UI.card(f.card, w + 'px') + '</span></span>',
+    const sl = UI.sleeveBack(f.p);
+    const el = fx.add('fx-draw', '<span class="turn"><i class="bk' + (sl ? ' ' + sl.cls + '" style="' + sl.style : '') + '"></i><span class="fc">' + UI.card(f.card, w + 'px') + '</span></span>',
       { left: a.x - w / 2, top: a.y - h / 2, width: w, height: h });
     fx.vars(el, {
       '--dx': b.x - a.x + 'px', '--dy': b.y - a.y + 'px',

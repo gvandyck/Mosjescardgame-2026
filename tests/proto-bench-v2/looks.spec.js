@@ -47,7 +47,7 @@ for (const [name, viewport, mobile] of SIZES) {
     test('from the Shop: buy a picture, rent a frame around it, buy a playmat', async ({ page }) => {
       const errors = await seed(page);
       await open(page, 'store');
-      await page.locator('.lk-door').click();
+      await page.locator('.lk-door[href="#looks"]').click();
       await expect(page).toHaveURL(/#looks$/);
       await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await page.evaluate(() => 28 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length));     // your letter + 27 pictures
       await expect(page.locator('.lk-grid.frames .lk-ware')).toHaveCount(11);
@@ -97,7 +97,7 @@ for (const [name, viewport, mobile] of SIZES) {
         p.coins = 8250;
       }));
       await open(page, 'store');
-      await expect(page.locator('.lk-door small')).toHaveText('Rent due soon: not enough coins');
+      await expect(page.locator('.lk-door[href="#looks"] small')).toHaveText('Rent due soon: not enough coins');
       await open(page, 'looks');
       await expect(page.locator('.rentcard .rc-tag')).toHaveText(/^Rent due (today|tomorrow)$/);
       await expect(page.locator('.rc-warn')).toHaveText('You have 8.250. The next week costs 10.000.');

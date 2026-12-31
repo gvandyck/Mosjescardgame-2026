@@ -71,6 +71,11 @@
         names: { clear: 'Clear', frost: 'Frost White', midnight: 'Midnight Black', red: 'Obby Red', gold: 'Spiegelgoud' } }
     },
 
+    /* ---------- Play sleeves (js/app/sleeves.js; Gandalf, 31 Dec 2026) ----------
+       A sleeve takes every hit of a battle, so the card in it never wears. `lasts` = battles that card is played in, before the
+       sleeve is worn out. A pack is 100 sleeves for 10.000 (Gandalf). Colour and design are free to change. */
+    playSleeves: { count: 100, price: 10000, lasts: 50, maxPacks: 9 },
+
     /* ---------- Phase 5: autographs (js/app/signing.js) ----------
        Gandalf, 8 Dec: only at the Weekend Trader. `prices` is what writing your own name on a slab costs, per pen (Gandalf, 8 Dec: you choose); `perWeek` is for all players
        together; no level needed. `trader` is the autograph on the slab he gives for a trade, `player` a paid one.

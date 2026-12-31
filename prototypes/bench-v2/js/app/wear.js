@@ -8,6 +8,7 @@
      (only cards you own). Bot vs Bot never. A game you leave early doesn't count.
    - Which copy plays: with your own deck (deck-builder, 2 Dec) the copies in your deck; otherwise (a Random deck) your most worn loose copy.
    - A friend match (live PvP) wears your cards too, in either seat (note() + apply() with its own list).
+   - A card in a play sleeve takes no damage: its sleeve wears instead (js/app/sleeves.js, Gandalf 31 Dec 2026).
    UI.dispatch calls MosjesWear.track(prev, next, action, actor) for every move; UI.startGame calls reset(). */
 (function (global) {
   'use strict';
@@ -54,6 +55,7 @@
     cards = cards || played;
     rng = rng || W.rng;
     const Copies = global.MosjesCopies, used = {}, out = [];
+    const Sleeves = global.MosjesSleeves, held = Sleeves && Sleeves.battle(p);   // null: this player has no sleeves
     Copies.upgradeAll(p);   // an old save: flaws first (condition v2)
     Object.keys(cards).forEach((uid) => {
       const id = cards[uid], list = Copies.list(p, id);
@@ -63,6 +65,7 @@
       const i = order.find((k) => !(used[id] || []).includes(k));
       if (i === undefined) return;   // you don't own (enough of) this card: a random deck, nothing to wear
       (used[id] = used[id] || []).push(i);
+      if (held && held.hit(list[i].uid)) return;   // the sleeve took it
       if (rng() >= CHANCE) return;
       const part = WEARS[Math.floor(rng() * WEARS.length)], s = list[i].scores;
       if (s[part] <= 1) return;
@@ -71,6 +74,7 @@
       s[part] = to;
       out.push({ id, copy: i, part, from, to });
     });
+    if (held) out.sleeves = held.sum();   // for the end screen
     return out;
   };
 

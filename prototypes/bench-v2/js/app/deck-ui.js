@@ -47,7 +47,7 @@
     return '<details class="deck-panel glass"' + (open ? ' open' : '') + '><summary><span class="dp-head"><span class="dp-title">Your deck</span><span class="dp-sum">' + summary(p) + '</span></span>' +
       '<span class="dp-tog" aria-hidden="true"><span class="dp-show">Show ▴</span><span class="dp-hide">Hide ▾</span></span></summary><div class="dp-body">' +
       (k.reasons.length ? '<ul class="deck-reasons">' + k.reasons.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '') +
-      '<p class="deck-msg" role="status">' + esc(msg) + '</p>' +
+      (global.MosjesSleevesUI ? global.MosjesSleevesUI.door(p) : '') + '<p class="deck-msg" role="status">' + esc(msg) + '</p>' +
       '<div class="deck-list">' + (groups || '<p class="hint">No cards in your deck. Tap + under a card to add it.</p>') + '</div>' +
       '</div></details>';
   }
