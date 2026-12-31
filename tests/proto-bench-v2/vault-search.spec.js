@@ -37,7 +37,7 @@ test('finds names and texts, names first, with the count, Sort and Show; nothing
   await page.keyboard.type('strongman jeffrey');
   await expect.poll(() => shown(page)).toEqual(['h8', 'n9']);
   await expect(box(page)).toBeFocused();
-  await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Your slabs 2 of 8');
+  await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Slabs: 2');
   await page.locator('#screen .slab-shelf [data-sort=grade]').click();
   expect(await shown(page)).toEqual(['n9', 'h8']);
   await expect(box(page)).toHaveValue('strongman jeffrey');

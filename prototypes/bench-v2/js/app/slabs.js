@@ -501,7 +501,7 @@
     const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
     if (p.slabs.every(secret)) return '';
     const list = onShelf(p);   // the Show row (js/app/vault-filter.js, 20 Dec)
-    return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
+    return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Slabs: <span class="vs-count">' + list.length + '</span></h2>') +
       (p.slabs.length > 1 ? CS.bar(CS.VAULT_SORTS, now.key, now.turned) : '') + (VF() ? VF().bar(p.slabs) : '') +
       (list.length ? '<div class="slab-grid">' + list.map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>'
         : '<p class="slab-hint vf-none">' + (VS().now() ? 'No slabs found for “' + esc(VS().now()) + '”.' : 'No slabs match these filters.') + '</p>') + (Pk() ? Pk().bar(p) : '') + '</section>';
@@ -516,7 +516,7 @@
   function searched(el) {
     const p = Save.me(), t = document.createElement('template');
     t.innerHTML = shelf(p);
-    ['h2 small', '.slab-grid, .vf-none'].forEach((q) => el.querySelector('.slab-shelf').querySelector(q).replaceWith(t.content.querySelector(q)));
+    ['.vs-count', '.slab-grid, .vf-none'].forEach((q) => el.querySelector('.slab-shelf').querySelector(q).replaceWith(t.content.querySelector(q)));
     const bar = el.querySelector('.vs-bar');
     if (bar) bar.innerHTML = Pk().barIn(p);
   }
