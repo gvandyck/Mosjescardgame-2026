@@ -10,8 +10,8 @@ const SAYS = {
   packs: ['opening packs', '100 packs'],
   wins: ['against the bot', 'Auto battle', 'friends do not count', '50 wins'],
   graded: ['graded', '25 slabs'],
-  collection: ['all 165 cards', 'Every card, any version', 'Every card as a Holo', 'Every card as a Confetti', 'Shiny versions'],
-  toptier: ['The Protector, the only Top Tier card', 'As a Holo', 'As a Confetti', 'As a Wavey', 'Shiny versions'],
+  collection: ['all 166 cards', 'Every card, any version', 'Every card as a Holo', 'Every card as a Confetti', 'Shiny versions'],
+  toptier: ['The Protector or Elites', 'As a Holo', 'As a Confetti', 'As a Wavey', 'Shiny versions'],
   tycoon: ['selling to the shop', '100.000 coins'],
   'casino-won': ['ObbyCasino', 'won', '100.000 coins'],
   'casino-lost': ['ObbyCasino', 'lost', '100.000 coins'],
@@ -86,7 +86,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1920, height: 1080 
       await seed(page);
       await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.flex.trophies = { toptier: 1 }; }));
       await menuButton(page, 'Showcase', 'All trophies');
-      await expect(page.locator('.sc-sheet [data-tr-row=toptier]')).toContainText('Zilver: The Protector as a Confetti');
+      await expect(page.locator('.sc-sheet [data-tr-row=toptier]')).toContainText('Zilver: The Protector or Elites as a Confetti');
       await page.locator('.sc-sheet [data-tr-row=toptier]').click();
       await expect(pop(page)).toContainText('The coins put a reached tier in your cabinet');
       await expect(pop(page)).not.toContainText('Not yet');

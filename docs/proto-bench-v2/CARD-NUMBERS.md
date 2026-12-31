@@ -184,6 +184,10 @@ the test checks it.
 
 **30 Dec 2026, the FPS duo:** #154 Headset, #155 Airdrop, #156 Perfect Shot, #157 Tarkovia: Factory, #158 Sniper, #159 One Deag, for FPS Coert and FPS West. All six are in the Frosty Booster; Dubbele Dosis, Aansteker and Stookerino moved to Eclipse, so both boosters stay the same size. #160 Hart van Goud (Michelle's own Energy) is in Eclipse. #161 Tarkovia: Woods is the second map (one per FPS Mosje, both work for both; also in Frosty). #162 Tarkovia: Icebreaker is the third map (+20 HP each time), in Frosty; Bodyguard moved to Eclipse. #163 Red Rebel (tool for either FPS Mosje: his retreat costs 0) is in Frosty. #164 Instant Dining (Place, a Ronald or Ming do +30) and #165 Hospitality Awards (Ming's own Energy, +30 while a Place is in play) are in Eclipse.
 
+**31 Dec 2026:** #1337 Elites (Special Energy, Top Tier like The Protector, foil only). Its number is on purpose (Gandalf): it stays the
+last card of the Collection and is the ONE gap. The next new card still gets the next number after #165. Its odds are its own
+(`foilOnly.own` in `data/packs.json`), and the Weekend Trader never has it (`noPrize`). Effect and odds are a proposal.
+
 ## Alt Arts (29 Dec 2026)
 A card whose picture was replaced keeps its first picture; the newer picture is a card of its own that keeps the SAME
 #number ("#150 Alt") and says "Alt Art" on its left edge (Gandalf, 29 Dec); its certs and No. 1s are its own. Only a truly new card

@@ -10,7 +10,13 @@
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 120, small: 40 }   // DJ 80/20 (30 Dec 2026, was 90 / 10): 2+ hits = 120, otherwise 40
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
-  E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
+  /* Elites (31 Dec 2026): on the turn it is attached, every attack that does damage does exactly this much. So dice that only
+     decide the damage are not rolled; a die for something else (Scroll Gokken) still is. */
+  E.ELITES_N = 1337;
+  E.diceOf = (m, atk) => {
+    const d = E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
+    return d && m.elites && (d.per || d.atLeast || d.double) ? undefined : d;
+  };
   /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Dubbele Dosis: all of them. Draaitafels on a Gandoe: 1.
      Full Combo stops at a miss, so not there. */
   E.sixes = function (s, att, dice) {
@@ -99,6 +105,7 @@
     E.setGuards(s, def, sub);
     if (opts.minus) sub('Blaze Grenade', opts.minus);
     let total = Math.max(0, first + plus - minus);
+    if (att.elites) { total = E.ELITES_N; parts.splice(0, parts.length, ['Elites', total]); }   // nothing makes it more or less
     if (def.shieldOn === s.turn) { parts.push(['Over Alle Daken: no damage', -total]); total = 0; }
     let back = 0;   // The Protector: your Mosje takes nothing, the attacker takes it instead
     if (opts.protector && total > 0) { back = total; total = 0; parts.push(['The Protector', -back]); }

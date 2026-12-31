@@ -70,6 +70,7 @@
 | `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool)<br>**Switched off for a Gandoe:** De Box (Place) | 6 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
+| `DAMAGE_SET` | On the turn you attach this, your Mosje's attacks do 1337 damage. (exactly: no boost, Weakness or reduction; pays for any attack by itself) | **Special Energy:** Elites | 1 |  | damage.js (E.ELITES_N), costs.js (paysAll) | New on 31 Dec, a proposal. The Protector sends it back. |
 | `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Red Rebel, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 
 ## Moving and locks

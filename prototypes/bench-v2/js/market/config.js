@@ -24,7 +24,7 @@
        card (`supply`, Gandalf, 26 Dec: "i want it to be dynamic too"): a Wavey 10 is 1.5 million when it is the only one.
        Lower grades follow the card's own grade curve, and each foil stays above every ordinary card at the same grade.
        Heat, swing and Trending still move it; Sell and Buy are the usual parts of it. */
-    topTier: { cards: ['protector'], price: { holo: 150000, confetti: 400000, wavey: 1000000 } },
+    topTier: { cards: ['protector', 'elites'], price: { holo: 150000, confetti: 400000, wavey: 1000000 } },
     /* Supply (Gandalf, 7 Dec: the market responds to packs opened; js/market/supply.js). Copies of the card in that version
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.
        It is part of the price on screen, for buying and for selling. */

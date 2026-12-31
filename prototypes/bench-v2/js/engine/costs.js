@@ -17,6 +17,7 @@
   /* Can these attached Energy cards pay this attack cost? Typed pips need Basic of that type;
      '*' pips take anything left over (Special Energy only ever pays '*'). */
   E.canPayAttack = function (energy, cost) {
+    if (energy.some((e) => E.def(e).paysAll)) return true;   // Elites (31 Dec 2026): pays for any attack by itself
     const basic = { P: 0, D: 0, C: 0 };
     let special = 0;
     E.energySyms(energy).forEach((sym) => { if (sym === 'S') special++; else basic[sym]++; });

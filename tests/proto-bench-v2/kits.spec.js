@@ -184,6 +184,32 @@ const game = (page, fn) => page.evaluate(fn);
       await expect(page.locator('#layer')).toContainText('Retreat costs 0');
       await shot(page, size + '-red-rebel');
     });
+    test('Elites: attached by hand, 1337 damage this turn', async ({ page }) => {
+      await board(page, { active: { id: 'ming-natural' }, hand: ['elites'] });
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      await page.locator('#app [data-mos="me"]').click(); await skip(page);
+      await expect(page.locator('#app [data-do=attack][data-i="0"]')).toBeEnabled();
+      await expect(page.locator('#app [data-do=attack][data-i="0"]')).toContainText('1337');
+      await shot(page, size + '-elites-battle');
+      await page.evaluate(() => window.UI.inspectMos('me'));
+      await expect(page.locator('#layer')).toContainText('Attacks do 1337 damage this turn');
+      await shot(page, size + '-elites-detail');
+    });
+    test('Elites: last in the Collection, #1337, with the Top Tier label', async ({ page }) => {
+      await page.goto('/prototypes/bench-v2/index.html?local');
+      await page.evaluate(() => {
+        const S = window.MosjesSave; S.reset(); S.create('Tester');
+        S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 't', at: 0 }; ['protector', 'elites', 'hospitality-awards', 'instant-dining'].forEach((id) => window.MosjesCopies.add(p, id, 'holo')); });
+      });
+      await page.goto('/prototypes/bench-v2/index.html?local#collection');
+      const cell = page.locator('#screen .cell').last();
+      await cell.scrollIntoViewIfNeeded();
+      await expect(cell).toContainText('Elites'); await expect(cell).toContainText('#1337');
+      await expect(cell.locator('.top-tier')).toHaveText('Top Tier');
+      await shot(page, size + '-elites-collection');
+      await cell.locator('button').first().click(); await page.waitForTimeout(600);
+      await shot(page, size + '-elites-viewer');
+    });
     test('Instant Dining: played by hand, Ming hits 30 harder', async ({ page }) => {
       await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['instant-dining'] });
       const hit = () => game(page, () => { const g = window.UI.st.g; return window.MosjesEngine.calcAttack(g, g.players[0].active, g.players[1].active, 0).total; });

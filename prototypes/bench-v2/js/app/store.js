@@ -162,7 +162,7 @@
     chance(packId, id) {
       const pk = Store.pack(packId);
       if (!pk || !Store.card(id)) return 0;
-      if (Store.card(id).foilOnly) return pk.slots.some((s) => !s.alt && (s.holo || s.confetti)) ? Store.foilShare() : 0;
+      if (Store.card(id).foilOnly) return pk.slots.some((s) => !s.alt && (s.holo || s.confetti)) ? Store.foilShare(id) : 0;
       if (Store.card(id).altOf) return Store.altChance(pk, id);
       if (pk.cards && pk.cards.indexOf(id) < 0) return 0;
       const pool = Store.pool(pk), i = pool.findIndex((c) => c.id === id), w = pool.map((c) => Store.packWeight(pk, c));
@@ -189,8 +189,9 @@
       return c.kind === 'mosje' && !c.foilOnly && ['holo', 'confetti', 'wavey'].indexOf(finish) >= 0 ? pk.shinyMosjeTenPct || 0 : 0;
     },
 
-    /* The chance a shiny slot holds one given foil-only card, in whatever version. */
-    foilShare: () => Object.values(P.foilOnly.oneIn).reduce((s, n) => s + 1 / n, 0),
+    /* The chance a shiny slot holds one given foil-only card, in whatever version. A card may have odds of its own (foilOnly.own: Elites). */
+    foilOdds: (id) => (P.foilOnly.own && P.foilOnly.own[id]) || P.foilOnly.oneIn,
+    foilShare: (id) => Object.values(Store.foilOdds(id)).reduce((s, n) => s + 1 / n, 0),
 
     /* Roll one pack: one card per slot, any card of the deck, no card twice in one pack.
        Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that version, whatever
@@ -203,20 +204,20 @@
       const pk = Store.pack(packId), taken = {}, normal = Store.pool(pk), alts = Store.altPool(pk);
       /* The surprise of the Alt Art Booster (Gandalf, 29 Dec 2026: "some randomizer"): one of the normal slots is an extra Alt Art, always a foil. */
       const plain = pk.slots.filter((s) => !s.alt).length, extra = pk.extraAltPct && Store.rng() * 100 < pk.extraAltPct ? Math.floor(Store.rng() * plain) : -1;
-      const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length * Store.foilShare();
+      const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.reduce((n, c) => n + Store.foilShare(c.id), 0);
       const cards = pk.slots.map((own, at) => {
         const slot = at === extra ? pk.slots.find((s) => s.alt) : own, pool = slot.alt ? alts : normal;
         const shiny = !!(slot.holo || slot.confetti);
         let r = Store.rng(), c = null;
         /* Foil-only cards (data/packs.json foilOnly): the top of the shiny slot's card roll. */
         if (shiny && share && !slot.alt) {
-          if (r >= 1 - share) c = rare[Math.min(rare.length - 1, Math.floor((r - (1 - share)) / share * rare.length))];
+          if (r >= 1 - share) { let x = 1 - r; c = rare.find((y) => (x -= Store.foilShare(y.id)) <= 0) || rare[rare.length - 1]; }
           else r /= 1 - share;
         }
         if (!c) c = Store.pickWeighted(pk, pool.filter((x) => !taken[x.id]), r);
         let finish = 'normal';
         if (c.foilOnly) {
-          const N = P.foilOnly.oneIn, f = Store.rng() * Store.foilShare();   // which version: each by its own 1 in N
+          const N = Store.foilOdds(c.id), f = Store.rng() * Store.foilShare(c.id);   // which version: each by its own 1 in N
           finish = f < 1 / N.wavey ? 'wavey' : f < 1 / N.wavey + 1 / N.confetti ? 'confetti' : 'holo';
         } else if (shiny) {
           const all = (P.waveyPct || 0) + (slot.confetti || 0) + (slot.grinna || 0) + (slot.woozy || 0) + (slot.holo || 0);
