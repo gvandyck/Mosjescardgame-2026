@@ -29,6 +29,10 @@ for (const [name, viewport, mobile] of [['phone', { width: 395, height: 731 }, t
       const one = await withCopies(1), two = await withCopies(2), four = await withCopies(4);
       expect(one / four).toBeCloseTo(1.5, 2);
       expect(two / four).toBeCloseTo(1.2, 2);
+      /* The Sell sheet says how far under the price today's offer is (Gandalf, 31 Dec: the shop bargains from 100.000 coins). */
+      await page.evaluate(() => MosjesMarketSell.open('p1'));
+      await expect(page.locator('[data-offer]')).toHaveText(/^Today the shop offers (7|9)\d% of [\d.,]+\. New offer tomorrow\.$/);
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/offer-' + name + '.png' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       expect(errors).toEqual([]);
     });

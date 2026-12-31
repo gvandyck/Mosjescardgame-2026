@@ -87,5 +87,5 @@
     return now >= avg * all().mark.high ? 'high' : now <= avg * all().mark.low ? 'low' : '';
   }
 
-  global.MosjesMarketHeat = { clamp, get, relation, applySale, recover, wobble, meta, swing, line, mark };
+  global.MosjesMarketHeat = { clamp, get, relation, applySale, recover, wobble, meta, noise, swing, line, mark };
 })(window);

@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js',
   'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level-track-config.js', 'js/app/level-reward.js', 'js/app/level.js',
-  'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
+  'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js', 'js/market/bargain.js',
   'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js',
   'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/low-no-local.js', 'js/market/undo-local.js', 'js/market/service.js',
   'js/app/profile-worth.js', 'js/app/slab-look.js', 'js/app/obby-name.js', 'js/app/slab-extras.js', 'js/app/studio.js', 'js/app/signing.js', 'js/app/ruil.js',
@@ -477,7 +477,7 @@ describe('Weekend Trader', () => {
       if (inRules(ms, h.week) || inRules(ms, h.week - 1)) expect(local(ms), String(ms)).toMatch(/^(Fri (1[7-9]|2\d)|Sat|Sun|Mon 00)/);
     }
   });
-  it('asks one thing a weekend, the same for everyone, and any card can be the prize', () => {
+  it('asks one thing a weekend, the same for everyone, and any card but The Protector and 1337 can be the prize', () => {
     const kinds = new Set<string>(), prizes = new Set<string>();
     for (let week = 2900; week < 4900; week++) {
       const v = Ruil.visit(week);
@@ -489,7 +489,7 @@ describe('Weekend Trader', () => {
     }
     expect(Array.from(kinds)).toEqual(['value']);   // one kind of ask now: slabs worth 150.000 together (Gandalf, 9 Dec)
     expect(prizes.size).toBeGreaterThan(10);
-    expect(prizes.has('protector')).toBe(true);
+    expect(prizes.has('protector')).toBe(false); expect(prizes.has('elites')).toBe(false);   // only from boosters and boxes (Gandalf, 31 Dec 2026)
     expect(Array.from(prizes).some((id) => /-alt$/.test(id))).toBe(false);   // Alt Arts come only out of their own booster
   });
   it('checks what the database says he asks (any player can write it): all of it as it should be, or nothing', () => {

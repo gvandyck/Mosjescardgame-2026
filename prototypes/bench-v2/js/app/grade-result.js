@@ -92,7 +92,7 @@
   }
   async function sell(c, b) {
     b.disabled = true;
-    const r = await global.MarketService.quickSell(c.made.id);
+    const r = await global.MarketService.quickSell(c.made.id, c.price && c.price.sell);
     if (r.error) { S().toast(r.error); if (cur === c) { c.step = 'result'; redraw(c, 'sell'); } return; }
     if (global.MosjesSfx) global.MosjesSfx.cash();
     const note = 'Sold for ' + num(r.coins != null ? r.coins : c.price.sell) + ' coins.';

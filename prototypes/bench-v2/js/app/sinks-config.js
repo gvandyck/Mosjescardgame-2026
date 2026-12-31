@@ -93,7 +93,7 @@
       openHour: 18.5,   // 18:30 is what players are told (Gandalf, 9 Dec); he is a bit later (ruil.js lateBy). The rules open at 18:00 on purpose: the game is the stricter one.
       perVisit: 1,           // requests a visit (at most 3), each with its own prize
       holdDays: 7,           // how long the slabs he took stay off the Market
-      prizes: null,          // card ids that can be the prize; null = every card, The Protector too (not Elites: noPrize in data/deck.json)
+      prizes: null,          // card ids that can be the prize; null = every card except The Protector and 1337 (noPrize in data/deck.json; Gandalf, 31 Dec: only from boosters and boxes)
       /* One of these is asked, picked by the week. minValue = what the slabs must sell for together.
          friend: slabs of one friend's Mosjes · type: Mosjes of one type · finish: any card. */
       requests: [

@@ -64,6 +64,8 @@
   /* What the shop pays for a slab like this right now (Gandalf, 7 Dec: one Sell price). */
   const sellOf = (cardId, g, finish) => P().sellFor(W.price(cardId, g, finish || 'normal'), g, finish || 'normal');
   const sellSlab = (s) => P().sellFor(quote(s), s.grade, s.finish || 'normal');
+  /* What it really pays today: from 100.000 on it bargains (js/market/bargain.js). */
+  const offerSlab = (s) => global.MosjesBargain.offer(sellSlab(s), s.cardId, s.finish, W.now(), W.load().dayOpen[s.cardId]);
   /* A Trade offer as it stands now (off when it would turn your slab into one that sells for more). */
   const offered = (o) => Object.assign({}, o.get, global.MosjesToppers.numbered(o.get) ? { topper: global.MosjesToppers.stamp(W.nextNo(o.get)) } : null);   // the slab you get, with the No. it will have
   const giveNow = (o) => { const s = slabOf(me() || { slabs: [] }, o.ask); return s ? sellSlab(s) : sellOf(o.askCard, o.askGrade, o.askFinish); };
@@ -115,7 +117,7 @@
       const Cp = global.MosjesCopies, stock = s.stock, open = s.listings;
       const cards = P().cards().map((c) => ({
         cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
-        price: W.price(c.id, g, fin), sell: sellOf(c.id, g, fin), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: W.factor(c.id), trending: W.trendingNow(c.id), line: line(c.id, g, fin),
+        price: W.price(c.id, g, fin), sell: offerSlab({ cardId: c.id, grade: g, finish: fin }), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: W.factor(c.id), trending: W.trendingNow(c.id), line: line(c.id, g, fin),
         stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => lc(x) === c.id).length,
         match: stock.filter((x) => x.cardId === c.id && Cp.like(x, f || {})).length + open.filter((x) => x.slab && x.slab.cardId === c.id && Cp.like(x.slab, f || {})).length }));
       return ok({ now: W.now(), grade: g, finish: fin, cards, trending: s.trending, deals: Local._deals(), mine: p ? s.listings.filter((l) => l.seller === p.id).map(clone) : [],
@@ -136,7 +138,7 @@
     },
     /* For the Sell sheet: what you get, the 7-day line and whether that is high or low right now. */
     /* What the shop pays for this slab right now, at once (no Promise): the number "Sell for" shows. */
-    sellNow(s) { return s && !s.ruil ? sellSlab(s) : 0; },
+    sellNow(s) { return s && !s.ruil ? offerSlab(s) : 0; },
     /* The Market's price for a slab like this right now, at once: the number its tile shows. */
     priceNow(s) { return s ? quote(s) : null; },
     quote(slabId) {
@@ -146,7 +148,7 @@
       if (s.ruil) return fail('A Traded Slab is not for sale.');
       const lim = C().dailySellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
       const l = line(s.cardId, s.grade, s.finish || 'normal');
-      return ok({ live: quote(s), sell: sellSlab(s), maxList: global.MosjesResale.maxList(quote(s)), change: change(s.cardId), mark: H().mark(l),
+      return ok({ live: quote(s), sell: offerSlab(s), full: sellSlab(s), maxList: global.MosjesResale.maxList(quote(s)), change: change(s.cardId), mark: H().mark(l),
         line: l.map(([t, v]) => [t, P().sellFor(global.MosjesLowNo.price(v, s), s.grade, s.finish || 'normal')]), trending: W.trendingNow(s.cardId),
         quickLeft: lim ? Math.max(0, lim - used) : null });   // sells left today (null = no limit)
     },
@@ -160,7 +162,7 @@
       return ok({ average: Math.round(sum / wt), fee: P().gradingFee(cardId, finish || 'normal'), lo, hi, finish: finish || 'normal' });
     },
 
-    quickSell(slabId) {
+    quickSell(slabId, seen) {
       W.tick();
       const st = W.load(), p = me(), s = p && slabOf(p, slabId);
       if (!s) return fail('That slab is not in your vault.');
@@ -169,7 +171,8 @@
       if (holdMsg(s)) return fail(holdMsg(s));
       const day = T().dayKey(W.now()), q = st.quickSells[p.id] = st.quickSells[p.id] && st.quickSells[p.id].day === day ? st.quickSells[p.id] : { day, n: 0 };
       if (C().dailySellLimit && q.n >= C().dailySellLimit) return fail('You can sell ' + C().dailySellLimit + ' slabs to the Market per day.');
-      const pay = sellSlab(s);
+      const pay = offerSlab(s);
+      if (seen && pay >= C().bargain.from && pay < seen * 0.98) return fail('The shop just changed its offer to ' + pay + ' coins. Look again before you sell.');   // midnight passed: a new day, a new offer
       let moved = null;
       Save.changeMe((x) => {
         moved = removeSlab(x, slabId);

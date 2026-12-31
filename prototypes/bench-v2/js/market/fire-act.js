@@ -48,6 +48,8 @@
   /* This very slab: also its place among the low numbers (js/market/low-no.js). */
   F.slabPrice = (w, s, now) => global.MosjesLowNo.price(F.price(w, s.cardId, +s.grade, s.finish, now), s);
   F.sellSlab = (w, s, now) => global.MosjesMarketPrices.sellFor(F.slabPrice(w, s, now), +s.grade, s.finish || 'normal');
+  /* What the shop really pays today: from 100.000 on it bargains (js/market/bargain.js). */
+  F.offerSlab = (w, s, now) => global.MosjesBargain.offer(F.sellSlab(w, s, now), s.cardId, s.finish, now, (w.dayOpen || {})[s.cardId]);
   /* What the shop pays for a slab like this now, and a Trade offer as it stands now. */
   F.sellOf = (w, cardId, g, finish, now) => global.MosjesMarketPrices.sellFor(F.price(w, cardId, g, finish, now), g, finish || 'normal');
   F.offered = (o) => Object.assign({}, o.get, global.MosjesToppers.numbered(o.get) ? { topper: global.MosjesToppers.stamp(F.dealNo(o.get)) } : null);   // the slab you get, with the No. it will have
