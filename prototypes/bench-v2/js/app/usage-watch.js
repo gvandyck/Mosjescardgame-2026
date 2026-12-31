@@ -14,7 +14,7 @@
   const doc = global.document, HOUR = 3600000, STALE = 2 * HOUR;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const clock = (t) => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
-  let closed = false, asked = '', want = '', yes = '';   // yes: the question you said Yes to
+  let closed = false, asked = '', want = '', turn = 0, yes = '';   // yes: the question you said Yes to
   const saidYes = (u) => !!(u && u.ask) && yes === u.ask.day + '/' + u.ask.level;
 
   /* site/usage (or null: never ran) → what to say, or null when all is well (pure). */
@@ -48,9 +48,10 @@
     if (!q) asked = '';   // open again: a new brake later in this visit asks again
     if (!q || !C || asked === id) return null;
     asked = id;
+    const mine = ++turn;   // asked again from the bar: the older round stops
     for (;;) {
       while (C.isOpen()) await pause(500);
-      if (want !== id || asked !== id) return null;
+      if (want !== id || turn !== mine) return null;
       const a = await question(u, q, C);
       if (want !== id) return null;
       if (a.yes) break;

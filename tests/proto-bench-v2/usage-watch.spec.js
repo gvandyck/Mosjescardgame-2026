@@ -148,3 +148,21 @@ for (const [name, vp] of [['desktop 1920x1080', { width: 1920, height: 1080 }], 
     expect(errors).toEqual([]);
   });
 }
+
+test('A tap beside the question and then the bar at once: still one question, and one Yes ends it', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const errors = await open(page), title = page.locator('.mk-confirm h3');
+  await page.evaluate(() => {
+    window.__saved = []; const save = async (d) => { window.__saved.push(d); };
+    const u = { at: Date.now(), alert: true, title: 'Writes passed the free amount for today', lines: [], ask: { day: '2026-12-30', level: 1, opens: Date.now() } };
+    window.MosjesUsageWatch.show(u, Date.now(), save); window.MosjesUsageWatch.ask(u, save);
+  });
+  await expect(title).toHaveText('Pay as you go?');
+  await page.mouse.click(5, 5);
+  await page.locator('#usage-watch').getByRole('button').click();
+  await page.locator('.mk-confirm [data-c=yes]').click();
+  await page.waitForTimeout(2500);
+  await expect(title).toHaveCount(0);
+  expect(await page.evaluate(() => window.__saved.length)).toBe(1);
+  expect(errors).toEqual([]);
+});
