@@ -1,6 +1,7 @@
 /* Bench v2: play sleeves (js/app/sleeve-look.js) and the Sleeve Studio, #sleeves (js/app/sleeves-ui.js). Gandalf, 31 Dec 2026.
    --slc = the sleeve's colour, --slw = its width. The light on the plastic follows the pointer with js/holo.js (--mx --my --o). */
-.slv { --slr: calc(var(--slw) * .028); position: relative; display: block; width: var(--slw); aspect-ratio: 5 / 7; flex: none; border-radius: var(--slr); transform-style: preserve-3d; }
+/* Square at the top, where the card slides in; round at the bottom (Gandalf, 31 Dec 2026) */
+.slv { --slr: 0 0 calc(var(--slw) * .028) calc(var(--slw) * .028); position: relative; display: block; width: var(--slw); aspect-ratio: 5 / 7; flex: none; border-radius: var(--slr); transform-style: preserve-3d; }
 .slv-front, .slv-turned { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .slv-turned { transform: rotateY(180deg); }
 .slv-front, .slv-turned, .slv-sheet, .slv-film { position: absolute; inset: 0; display: block; border-radius: var(--slr); }
@@ -37,6 +38,9 @@
 :is(.slv-b-eclipse.slv-back, .slv-b-eclipse .slv-back)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: color-mix(in srgb, var(--slc) 26%, #050409); }
 :is(.slv-b-plain.slv-back, .slv-b-plain .slv-back)::before { content: none; }
 
+.pile.deck .pstk i.slv-back { border-radius: 0 0 var(--pr) var(--pr); }
+#fx :is(.fx-draw, .fx-pilefly) .bk.slv-back { border-radius: 0 0 5.45% 5.45% / 0 0 3.9% 3.9%; }
+
 /* Small (the pick buttons, the deck pile): bigger prints, or they turn to grain */
 :is(.slv-opt > i, .pstk > i).slv-b-waves.slv-back::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 50% auto repeat; }
 :is(.slv-opt > i, .pstk > i).slv-b-obbies.slv-back::before { --print: url("../img/card/sleeve-obbies.svg") 50% 50% / 60% auto repeat; }
@@ -67,7 +71,7 @@
 .slv-opt { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 9px 2px 8px; border: 0; border-radius: 14px; background: transparent; color: var(--ui-muted); font: 700 12.5px/1.2 var(--font-body); cursor: pointer; }
 .slv-opt[aria-pressed=true] { background: var(--ui-panel-strong); color: var(--ui-text); }
 .slv-opt > .slv, .slv-opt > i { box-shadow: 0 3px 8px rgba(0,0,0,.35); }
-.slv-opt > i { position: relative; display: block; width: 44px; aspect-ratio: 5 / 7; border-radius: 4px; }
+.slv-opt > i { position: relative; display: block; width: 40 0 4px 4px; aspect-ratio: 5 / 7; border-radius: 0 0 4px 4px; }
 .slv-opt .slv-art { display: block; width: calc(var(--slw) * .972); aspect-ratio: 5 / 7; border-radius: 3px; object-fit: cover; background: #0b0910; }
 .slv-cols-row { display: flex; flex-wrap: wrap; gap: 2px; }
 .slv-dot { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
