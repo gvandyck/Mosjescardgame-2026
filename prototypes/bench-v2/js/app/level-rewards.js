@@ -15,7 +15,7 @@
   const FAST = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l9 6-9 6zM12 6l9 6-9 6z" fill="currentColor"/></svg>';
   const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%D" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  /* The other rewards of a line, as a small tag on its tile: a gold coin or a gold pack, then how many (level 70: a display case + 7 packs + 5x). */
+  /* The other rewards of a line, as a small tag on its tile: a gold coin or a gold pack, then how many (level 70: a display case + 7 packs). */
   function tags(e, primary) {
     const t = [];
     if (primary !== 'coins' && e.coins) t.push(COIN + num(e.coins));
