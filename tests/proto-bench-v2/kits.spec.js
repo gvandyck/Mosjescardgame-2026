@@ -203,7 +203,7 @@ const game = (page, fn) => page.evaluate(fn);
       await page.goto('/prototypes/bench-v2/index.html?local#collection');
       const cell = page.locator('#screen .cell').last();
       await cell.scrollIntoViewIfNeeded();
-      await expect(cell).toContainText('Elites'); await expect(cell).toContainText('#1337');
+      await expect(cell).toContainText(/1337.*#1337/s);
       await expect(cell.locator('.top-tier')).toHaveText('Top Tier');
       await shot(page, size + '-elites-collection');
       await cell.locator('button').first().click(); await page.waitForTimeout(1500);

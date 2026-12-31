@@ -59,7 +59,7 @@
     if (m.ice) out.push(fact('+' + E.RAID.hp * m.ice + ' HP (' + E.maxHp(m) + ' HP)', 'Tarkovia: Icebreaker'));
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
-    if (m.energy.some((e) => e.all)) out.push(fact('Can use any of its attacks this turn', 'Elites'));
+    if (m.energy.some((e) => e.all)) out.push(fact('Can use any of its attacks this turn', '1337'));
     if (m.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(m, ['Ming'])) out.push(fact(s.place ? 'Attacks do +30' : 'With a Place in play: attacks do +30', 'Hospitality Awards'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
     if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), m.oleFrom || '¡Olé!'));

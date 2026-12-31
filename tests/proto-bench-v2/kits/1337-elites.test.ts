@@ -59,7 +59,7 @@ describe('Elites in the packs and the Collection', () => {
 
   it('is #1337, the last card, Top Tier, foil only, 1 in a deck', () => {
     const last = deck.cards.slice().sort((a: any, b: any) => b.number - a.number)[0];
-    expect(last).toMatchObject({ id: 'elites', number: 1337, kind: 'energy', energy: 'special', limit: 1, foilOnly: true });
+    expect(last).toMatchObject({ id: 'elites', name: '1337', number: 1337, kind: 'energy', energy: 'special', limit: 1, foilOnly: true });
     expect(P.isTopTier('elites')).toBe(true);
   });
   it('comes out of 1 in 133.700 packs; The Protector keeps its own chance', () => {
