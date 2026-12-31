@@ -69,6 +69,13 @@ describe('benchFlex and the Vitrine pages', () => {
     await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex()));
     for (const banner of ['ban-mat-gym', 'mat-nothing', 'https://example.com/me.png', 7]) await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ banner })));
   });
+  it('an empty place in the case: a slab without a card, on a page and in the profile (31 Dec)', async () => {
+    const none = { cardId: '', grade: 1, finish: 'normal' };
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan/vitrine/p2'), { slabs: [slab, none, slab] }));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan/vitrine/p1'), { slabs: [none, none, none] }));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchProfiles/gan'), { name: 'Gandalf', updatedAt: 1, worth: { total: 9, cards: 3, slabs: 6, coins: 0 }, owned: 20, total: 75, slabs: 3,
+      wins: 3, losses: 1, games: 4, packsOpened: 8, showcase: [none, slab, none] }));
+  });
   it('three scored slabs fit in one page, no more', async () => {
     const page = (p, n) => setDoc(doc(as('gan'), 'benchFlex/gan/vitrine/' + p), { slabs: Array(n).fill(slab) });
     await assertSucceeds(page('p1', 3));

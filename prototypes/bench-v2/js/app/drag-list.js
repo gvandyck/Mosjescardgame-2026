@@ -2,6 +2,7 @@
    The lifted item follows the hand, the others make room. Used by the showcase picker (js/app/case-ui.js). Styles: css/drag-list.css.
    MosjesDragList.attach(box, { onOrder(ids), onHover(ids), vars })
      box     = the list; each item has data-drag-id, its handle (a button) .dl-grip, its place number .dl-n (optional);
+     an item with data-drag-gap is an empty place: you can't lift it, and a drop there leaves the others where they are;
      onOrder = the new order, only when it changed; onHover = the order it would get while you drag (optional);
      vars    = CSS variables of the list that the lifted copy needs too.
    A finger on something with touch-action: none lifts at once; elsewhere it holds for a moment, so the page still scrolls. */
@@ -10,13 +11,24 @@
   const MOVE = 5, SWIPE = 10, HOLD = 230, EDGE = 44;
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.anim === 'off';
   const items = (box) => [...box.querySelectorAll('[data-drag-id]')];
-  const move = (ids, from, to) => { const l = ids.slice(); l.splice(to, 0, l.splice(from, 1)[0]); return l; };
+  /* Item `from` goes to place `to`; the others make room as far as the first empty place on the way (none: its old place). */
+  function move(ids, from, to, gaps) {
+    const l = ids.slice(), step = from > to ? 1 : -1;
+    let h = to;
+    while (h !== from && !gaps.includes(ids[h])) h += step;
+    l[from] = ids[h];
+    l.splice(h, 1);
+    l.splice(to, 0, ids[from]);
+    return l;
+  }
+  const gapsOf = (box) => items(box).filter((e) => 'dragGap' in e.dataset).map((e) => e.dataset.dragId);
   let d = null;   // the drag that is going on
 
   function lift() {
     const r = d.el.getBoundingClientRect(), b = d.box.getBoundingClientRect(), list = items(d.box);
     d.on = true;
     d.ids = list.map((e) => e.dataset.dragId);
+    d.gaps = gapsOf(d.box);
     d.from = d.to = list.indexOf(d.el);
     d.dx = d.sx - r.left; d.dy = d.sy - r.top;
     d.spots = list.map((e) => { const q = e.getBoundingClientRect(); return [q.left - b.left + q.width / 2, q.top - b.top + d.box.scrollTop + q.height / 2]; });
@@ -40,7 +52,7 @@
     const cx = x + d.w / 2 - b.left, cy = y + d.h / 2 - b.top + d.box.scrollTop;
     let to = 0, best = Infinity;
     d.spots.forEach((s, i) => { const q = Math.hypot(s[0] - cx, s[1] - cy); if (q < best) { best = q; to = i; } });
-    if (to !== d.to) { d.to = to; show(move(d.ids, d.from, to)); }
+    if (to !== d.to) { d.to = to; show(move(d.ids, d.from, to, d.gaps)); }
   }
 
   /* The others slide to their new places (CSS order: the list itself is only redrawn after the drop). */
@@ -89,7 +101,7 @@
     setTimeout(() => removeEventListener('click', eat, { capture: true }), 0);
     document.documentElement.classList.remove('dl-on');
     const r = x.el.getBoundingClientRect(), done = () => { x.ghost.remove(); x.el.classList.remove('dl-away'); };
-    if (keep && x.to !== x.from) x.o.onOrder(move(x.ids, x.from, x.to));   // saved at once; the ghost only lands
+    if (keep && x.to !== x.from) x.o.onOrder(move(x.ids, x.from, x.to, x.gaps));   // saved at once; the ghost only lands
     const now = items(x.box).find((e) => e.dataset.dragId === x.ids[x.from]);
     if (calm() || !now) { done(); return; }
     now.classList.add('dl-away');
@@ -118,7 +130,7 @@
     if (!box) return;
     box.addEventListener('pointerdown', (e) => {
       const el = e.target.closest('[data-drag-id]');
-      if (d || !el || e.button !== 0) return;
+      if (d || !el || 'dragGap' in el.dataset || e.button !== 0) return;
       const touch = e.pointerType !== 'mouse';
       const free = [el, e.target.closest('.dl-grip')].some((x) => x && getComputedStyle(x).touchAction === 'none');
       d = { box, o, el, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, hold: touch && !free };
@@ -133,7 +145,7 @@
       e.preventDefault();
       const id = grip.closest('[data-drag-id]').dataset.dragId, ids = items(box).map((x) => x.dataset.dragId), from = ids.indexOf(id), to = from + step;
       if (to < 0 || to >= ids.length) return;
-      o.onOrder(move(ids, from, to));
+      o.onOrder(move(ids, from, to, gapsOf(box)));
       const el = items(box).find((x) => x.dataset.dragId === id);
       if (el) el.querySelector('.dl-grip').focus();
     });

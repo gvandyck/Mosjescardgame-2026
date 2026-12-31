@@ -127,6 +127,25 @@ describe('Vitrine picks', () => {
     g.MosjesVitrine.toggle(p, 's7');
     expect(p.slabVault.profile).toEqual(['s0', 's1', 's7', 's3', 's4']);
   });
+  it('a place can stay empty: nothing else moves, also when a slab is gone (31 Dec)', () => {
+    const p = player({ slabs: slabs(8), slabVault: { profile: ['s0', 's1', 's2'] } }), V = g.MosjesVitrine;
+    const shown = () => V.list(p, worth).map((s: any) => s && s.id);
+    V.toggle(p, 's1');
+    expect(shown()).toEqual(['s0', null, 's2']);
+    V.toggle(p, 's0', 1);   // to a place of your choice
+    expect(shown()).toEqual([null, 's0', 's2']);
+    V.toggle(p, 's5');      // the first empty place
+    expect(shown()).toEqual(['s5', 's0', 's2']);
+    V.arrange(p, ['s5', '', 's2']);
+    p.slabs = p.slabs.filter((s: any) => s.id !== 's5');
+    expect(shown()).toEqual([null, null, 's2']);
+    V.toggle(p, 's2');
+    expect(p.slabVault.profile).toEqual([]);
+  });
+  it('no empty place of your own: a slab that is gone closes up, as before', () => {
+    const p = player({ slabs: slabs(3), slabVault: { profile: ['s0', 'gone', 's2'] } });
+    expect(g.MosjesVitrine.list(p, worth).map((s: any) => s.id)).toEqual(['s0', 's2']);
+  });
 });
 
 describe('numbered: De Gouden Mos and picture drops', () => {
