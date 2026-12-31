@@ -1,6 +1,7 @@
 /* Bench v2: the speed of the Auto pack opener (js/app/pack-auto.js), 23 Dec 2026.
-   Eight speeds: 1x (id 'now', the real timing, always), 1.25x, 1.5x (free from the start), and 2x, 2.5x, 3x, 4x, 5x. Those five are rewards on
-   the level track (js/app/level-track-config.js: '2x' is level 30, '2.5x' 40, '3x' 50, '4x' 60, '5x' 70).
+   Six speeds: 1x (id 'now', the real timing, always), 1.25x, 1.5x (free from the start), and 2x, 2.5x, 3x. Those three are rewards on
+   the level track (js/app/level-track-config.js: '2x' is level 30, '2.5x' 40, '3x' 50).
+   4x and 5x are gone (Gandalf, 31 Dec: "3 is fast enough"): a device that still has one picked runs at 3x; old marks in a save do nothing.
    Save: p.xp.given['speed:2x'] = 1, the reward track's own mark (level-reward.js) — the speeds you have unlocked. No field of
    their own: the online save only takes the fields firestore.rules names, and p.autoSpeeds was not one, so it was lost (24 Dec).
    The speed you picked is on this device only (localStorage), not in the save. A multiplier divides the waits between the steps
@@ -13,11 +14,10 @@
     { id: '1.5x', label: '1.5x', mult: 1.5 },
     { id: '2x', label: '2x', mult: 2 },
     { id: '2.5x', label: '2.5x', mult: 2.5 },
-    { id: '3x', label: '3x', mult: 3 },
-    { id: '4x', label: '4x', mult: 4 },
-    { id: '5x', label: '5x', mult: 5 }
+    { id: '3x', label: '3x', mult: 3 }
   ];
   const FREE = ['now', '1.25x', '1.5x'];
+  const GONE = { '4x': '3x', '5x': '3x' };
   const KEY = 'mosjes.bench.autoSpeed';
   const track = () => (G.MosjesSinks && G.MosjesSinks.levelTrack) || [];
 
@@ -36,9 +36,9 @@
     return LIST.filter((s) => FREE.indexOf(s.id) >= 0 || !!given['speed:' + s.id]).map((s) => s.id);
   }
 
-  /* The speed picked on this device, 'now' when none. */
+  /* The speed picked on this device, 'now' when none; a speed that is gone reads as the fastest one left. */
   function chosen() {
-    try { return G.localStorage.getItem(KEY) || 'now'; } catch (e) { return 'now'; }
+    try { const id = G.localStorage.getItem(KEY) || 'now'; return GONE[id] || id; } catch (e) { return 'now'; }
   }
   function setChosen(id) {
     if (!find(id)) return;

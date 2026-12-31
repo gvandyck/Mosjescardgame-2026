@@ -32,28 +32,28 @@ const setXp = (p: any, t: number, extra: any = {}) => { p.xp = Object.assign({ t
 
 beforeEach(() => { Object.keys(store).forEach((k) => delete store[k]); });
 
-describe('the eight speeds', () => {
+describe('the six speeds', () => {
   it('the normal pace reads 1x (Gandalf, 24 Dec), but its id stays now: that is what devices have saved', () => {
-    expect(A.LIST.map((s: any) => s.label)).toEqual(['1x', '1.25x', '1.5x', '2x', '2.5x', '3x', '4x', '5x']);
+    expect(A.LIST.map((s: any) => s.label)).toEqual(['1x', '1.25x', '1.5x', '2x', '2.5x', '3x']);
     store['mosjes.bench.autoSpeed'] = 'now';
     expect(A.find(A.current(player())).label).toBe('1x');
   });
-  it('now, 1.25x, 1.5x, 2x, 2.5x, 3x, 4x, 5x, with the multipliers, now first', () => {
-    expect(A.LIST.map((s: any) => s.id)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x', '4x', '5x']);
-    expect(A.LIST.map((s: any) => s.mult)).toEqual([1, 1.25, 1.5, 2, 2.5, 3, 4, 5]);
+  it('now, 1.25x, 1.5x, 2x, 2.5x, 3x, with the multipliers, now first', () => {
+    expect(A.LIST.map((s: any) => s.id)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
+    expect(A.LIST.map((s: any) => s.mult)).toEqual([1, 1.25, 1.5, 2, 2.5, 3]);
   });
-  it('the five big ones sit on the track at levels 30, 40, 50, 60 and 70; the other three are free from level 1', () => {
+  it('the three big ones sit on the track at levels 30, 40 and 50; the other three are free from level 1', () => {
     expect(A.levelOf('now')).toBe(1);
     expect(A.levelOf('1.25x')).toBe(1);
     expect(A.levelOf('1.5x')).toBe(1);
     expect(A.levelOf('2x')).toBe(30);
     expect(A.levelOf('2.5x')).toBe(40);
     expect(A.levelOf('3x')).toBe(50);
-    expect(A.levelOf('4x')).toBe(60);
-    expect(A.levelOf('5x')).toBe(70);
+    expect(A.levelOf('4x')).toBeNull();
+    expect(A.levelOf('5x')).toBeNull();
     expect(A.levelOf('6x')).toBeNull();
     const t = ctx.MosjesSinks.levelTrack as any[];
-    expect(t.filter((e) => e.speed).map((e) => [e.level, e.speed])).toEqual([[30, '2x'], [40, '2.5x'], [50, '3x'], [60, '4x'], [70, '5x']]);
+    expect(t.filter((e) => e.speed).map((e) => [e.level, e.speed])).toEqual([[30, '2x'], [40, '2.5x'], [50, '3x']]);
   });
   it('the level-40 and 50 rewards: packs, and the playmat with 5 packs; the speeds ride along', () => {
     const t = ctx.MosjesSinks.levelTrack as any[];
@@ -78,7 +78,7 @@ describe('the speeds unlock at the right levels', () => {
     expect(at(40)).toContain('2.5x');
     expect(at(49)).not.toContain('3x');
     expect(at(50)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
-    expect(at(70)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x', '4x', '5x']);
+    expect(at(70)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
   });
   it('paid once: a second pass changes nothing', () => {
     const p = player();
@@ -137,6 +137,23 @@ describe('the pick', () => {
     A.setChosen('1.5x');
     expect(A.current(p)).toBe('1.5x');
     expect(A.mult(p)).toBe(1.5);
+  });
+  it('4x and 5x are gone (Gandalf, 31 Dec: "3 is fast enough"): a player who earned and picked one runs at 3x, the save stays as it is', () => {
+    const given = { 'speed:2x': 1, 'speed:2.5x': 1, 'speed:3x': 1, 'speed:4x': 1, 'speed:5x': 1 };
+    const p = player({ xp: { total: total(70), given } }), before = JSON.stringify(p);
+    ['4x', '5x'].forEach((id) => {
+      store['mosjes.bench.autoSpeed'] = id;
+      expect(A.current(p)).toBe('3x');
+      expect(A.mult(p)).toBe(3);
+      expect(A.current(player())).toBe('now');   // somebody else on this device, without 3x
+    });
+    expect(A.unlocked(p)).toEqual([...FREE, '2x', '2.5x', '3x']);
+    expect(JSON.stringify(p)).toBe(before);
+  });
+  it('levels 60 and 70 keep their other rewards', () => {
+    const t = ctx.MosjesSinks.levelTrack as any[];
+    expect(Rw.label(t.find((e) => e.level === 60))).toBe('6 Duure packs');
+    expect(Rw.label(t.find((e) => e.level === 70))).toBe('Air display case + 7 Duure packs');
   });
   it('an unknown id is not stored', () => {
     A.setChosen('9x');
