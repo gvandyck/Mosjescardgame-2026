@@ -157,7 +157,7 @@
     say(el, c.finish === 'dubbel' ? 'Seeing double… Fuzzy! ✦ ' + Store.card(c.id).name
       : c.finish === 'wavey' ? 'A Wavey!!! ✦ Wavey ' + Store.card(c.id).name + '!'
       : c.finish === 'woozy' ? 'Everything wobbles… ✦ Trippy ' + Store.card(c.id).name + '!'
-      : c.finish === 'coderegen' ? '1337!!! ✦ Elite ' + Store.card(c.id).name + '!'
+      : c.finish === 'coderegen' ? (c.id === 'elites' ? '1337' : 'The code') + '!!! ✦ Elite ' + Store.card(c.id).name + '!'
       : c.finish === 'grinna' ? 'So many dots… ✦ Grinna ' + Store.card(c.id).name + '!'
       : c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
       : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');

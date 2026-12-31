@@ -62,20 +62,22 @@ describe('Elites in the packs and the Collection', () => {
     expect(last).toMatchObject({ id: 'elites', name: '1337', number: 1337, kind: 'energy', energy: 'special', limit: 1, foilOnly: true });
     expect(P.isTopTier('elites')).toBe(true);
   });
-  it('comes out of 1 in 133.700 packs; The Protector keeps its own chance', () => {
-    expect(Math.round(1 / Store.chance(pack, 'elites'))).toBe(133700);
-    expect(Store.chance(pack, 'protector')).toBeCloseTo(1 / 25000 + 1 / 100000 + 1 / 1000000, 12);
+  it('comes as Holo (1 in 40.000 packs) and in the code rain (1 in 1.000.000), as rare there as The Protector (Gandalf, 31 Dec)', () => {
+    expect(Store.chance(pack, 'elites')).toBeCloseTo(1 / 40000 + 1 / 1000000, 12);
+    expect(Store.data.foilOnly.own.elites.coderegen).toBe(Store.data.foilOnly.oneIn.coderegen);
+    expect(Store.chance(pack, 'protector')).toBeCloseTo(1 / 25000 + 1 / 100000 + 2 / 1000000, 12);
     expect(pull(1 - prot * 0.99, 0.5)).toMatchObject({ id: 'protector' });
-    expect(pull(1 - prot - mine * 0.01, 0.5)).toMatchObject({ id: 'elites', finish: 'coderegen' });
-    expect(pull(1 - prot - mine * 0.99, 0)).toMatchObject({ id: 'elites', finish: 'coderegen' });
+    expect(pull(1 - prot - mine * 0.01, 0.99e-6 / mine)).toMatchObject({ id: 'elites', finish: 'coderegen' });
+    expect(pull(1 - prot - mine * 0.99, 1.01e-6 / mine)).toMatchObject({ id: 'elites', finish: 'holo' });
     expect(pull(1 - prot - mine * 1.05, 0.5)).toBeUndefined();
   });
-  it('only comes in the Elite foil, and no other card does', () => {
-    expect(deck.cards.filter((c: any) => c.foil).map((c: any) => [c.id, c.foil])).toEqual([['elites', 'coderegen']]);
+  it('only The Protector and 1337 come in the Elite foil, worth 5 million as a 10', () => {
+    expect(deck.cards.filter((c: any) => c.foils).map((c: any) => [c.id, Array.from(c.foils)])).toEqual([['protector', ['holo', 'confetti', 'wavey', 'coderegen']], ['elites', ['holo', 'coderegen']]]);
+    for (const id of ['protector', 'elites']) expect(P.live(id, 10, 'coderegen', 1, false)).toBe(5000000);
     expect(ctx.MosjesCopies.NAMES.coderegen).toBe('Elite');
-    expect(P.worth('elites', 10, 'normal')).toBe(P.worth('elites', 10, 'coderegen'));
+    expect(P.worth('elites', 10, 'normal')).toBe(P.worth('elites', 10, 'holo'));
     const seen = new Set<string>(); Store.rng = Math.random;
-    for (let i = 0; i < 4000; i++) for (const p of Store.data.packs.filter((x: any) => !x.free)) for (const c of Array.from(Store.roll(p.id)) as any[]) if (c.id !== 'elites') seen.add(c.finish);
+    for (let i = 0; i < 4000; i++) for (const p of Store.data.packs.filter((x: any) => !x.free)) for (const c of Array.from(Store.roll(p.id)) as any[]) if (c.id !== 'elites' && c.id !== 'protector') seen.add(c.finish);
     expect(seen.has('coderegen')).toBe(false);
     const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8').split('\n').filter((l) => /'grinna'/.test(l));
     expect(rules).toHaveLength(3); rules.forEach((l) => expect(l).toContain("'grinna', 'coderegen'"));

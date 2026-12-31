@@ -7,7 +7,7 @@
   const esc = Shell.esc;
   /* Mosjes carry their title: several share a first name (Jeffrey, Alyssa, ...). */
   const pill = (c) => '<li data-card="' + esc(c.id) + '">' + esc(c.name) + (c.kind === 'mosje' && c.epithet ? ' <small>' + esc(c.epithet) + '</small>' : '') +
-    (c.foilOnly ? ' <em>✦ only ' + (c.foil ? global.MosjesCopies.NAMES[c.foil] : 'Holo, Confetti or Wavey') + '</em>' : '') + '</li>';
+    (c.foilOnly ? ' <em>✦ only ' + c.foils.map((f) => global.MosjesCopies.NAMES[f]).join(', ').replace(/, (?=[^,]*$)/, ' or ') + '</em>' : '') + '</li>';
 
   function html(pk) {
     const cards = Store.cardsIn(pk);

@@ -11,7 +11,7 @@
   /* The versions a card exists in: a foil-only card has no plain one, and only a substance card with art can be a Dubbel zien, only an Alt Art a Trippy or Grinna. */
   const finishes = (id) => {
     const d = global.MosjesEngine.def(id) || {};
-    return global.MosjesCopies.FINISHES.filter((f) => (d.foil ? f === d.foil : f !== 'coderegen') && (f !== 'normal' || !d.foilOnly) && (f !== 'dubbel' || !!(d.substance && d.art && !d.altOf)) && ((f !== 'woozy' && f !== 'grinna') || !!d.altOf));
+    return global.MosjesCopies.FINISHES.filter((f) => (d.foils ? d.foils.indexOf(f) >= 0 : f !== 'coderegen') && (f !== 'normal' || !d.foilOnly) && (f !== 'dubbel' || !!(d.substance && d.art && !d.altOf)) && ((f !== 'woozy' && f !== 'grinna') || !!d.altOf));
   };
   const finishName = (f) => global.MosjesCopies.NAMES[f] || f;
 

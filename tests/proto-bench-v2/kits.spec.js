@@ -228,6 +228,23 @@ const game = (page, fn) => page.evaluate(fn);
       await page.waitForTimeout(2500); await shot(page, size + '-1337-moment');
       await at(38); await expect.poll(light, { timeout: 15000 }).toBeGreaterThan(plain * .92);
     });
+    test('Elites: The Protector in the code rain has no 1337 in it, and 1337 also comes as Holo', async ({ page }) => {
+      await page.goto('/prototypes/bench-v2/index.html?local');
+      await page.evaluate(() => {
+        const S = window.MosjesSave; S.reset(); S.create('Tester');
+        S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 't', at: 0 }; window.MosjesCopies.add(p, 'protector', 'coderegen'); window.MosjesCopies.add(p, 'elites', 'holo'); });
+      });
+      for (const [i, id, fin] of [[0, 'protector', 'coderegen'], [1, 'elites', 'holo']]) {
+        await page.goto('/prototypes/bench-v2/index.html?local=' + i + '#collection');
+        const cell = page.locator('#screen .cell').filter({ has: page.locator('.top-tier') })[i ? 'last' : 'first']();
+        await cell.scrollIntoViewIfNeeded(); await cell.locator('button').first().click();
+        const mc = page.locator('.coll-view-card .mc.fin-' + fin).first(); await expect(mc).toBeVisible(); await page.waitForTimeout(1500);
+        await expect(mc.locator('canvas.codename')).toHaveCount(0);
+        await expect(mc.locator('canvas.fxc[data-fx="coderegen"]')).toHaveCount(i ? 0 : 1);
+        await expect(mc.locator('[data-codename]')).toHaveCount(0);
+        await shot(page, size + '-' + id + '-' + fin);
+      }
+    });
     test('Instant Dining: played by hand, Ming hits 30 harder', async ({ page }) => {
       await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['instant-dining'] });
       const hit = () => game(page, () => { const g = window.UI.st.g; return window.MosjesEngine.calcAttack(g, g.players[0].active, g.players[1].active, 0).total; });

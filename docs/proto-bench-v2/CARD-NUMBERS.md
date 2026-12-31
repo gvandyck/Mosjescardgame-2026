@@ -186,7 +186,7 @@ the test checks it.
 
 **31 Dec 2026:** #1337, named "1337" since 04:44 (Gandalf; first "Elites", the id stays `elites`) (Special Energy, Top Tier like The Protector, foil only). Its number is on purpose (Gandalf): it stays the
 last card of the Collection and is the ONE gap. The next new card still gets the next number after #165. Its odds are its own
-(`foilOnly.own` in `data/packs.json`), and the Weekend Trader never has it (`noPrize`). It only comes from packs, 1 in 133,700 (Gandalf, 31 Dec).
+(`foilOnly.own` in `data/packs.json`), and the Weekend Trader never has it (`noPrize`). It only comes from packs: Holo 1 in 40,000, the code rain (Elite) 1 in 1,000,000, the same as The Protector's (Gandalf, 31 Dec).
 
 ## Alt Arts (29 Dec 2026)
 A card whose picture was replaced keeps its first picture; the newer picture is a card of its own that keeps the SAME

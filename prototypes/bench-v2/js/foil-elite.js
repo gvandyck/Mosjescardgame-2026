@@ -1,6 +1,6 @@
 /* The "Elite" foil (id coderegen; Gandalf, 30 and 31 Dec 2026: "Coderegen", later "name this foil Elite"): code in the card's own
    title font lies over the picture, still as a night sky, with three hidden texts; near the mouse a text decodes.
-   Only cards with "foil": "coderegen" in deck.json come in it. Our own shader.
+   Only cards with "coderegen" in their "foils" in deck.json come in it: The Protector (only the texts) and 1337. Our own shader.
    - THE CARD 1337 (id elites; data-codename, uX = 1; Gandalf, 31 Dec, 20:14: "1337 horizontally") has its own version: all the code
      is 1337 1337, written across. On hover every sign near the mouse warms up by itself and cools down slowly after (warm()), and a
      hidden text fades in. From 13:37 to 13:38 in Amsterdam a huge 1337 forms on it (minute1337()). No other card shows a 1337.

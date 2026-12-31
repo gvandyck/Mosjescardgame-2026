@@ -261,7 +261,7 @@
   }
   function viewer(c, n) {
     const p = Save.me(), cond = hasCondition() && n > 0, list = Copies.list(p, c.id);
-    const fins = ['dubbel', 'wavey', 'confetti', 'coderegen', 'grinna', 'woozy', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
+    const fins = ['dubbel', 'coderegen', 'wavey', 'confetti', 'grinna', 'woozy', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '">' + X_BTN + '<div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
       '<p class="rarity">' + esc(viewerVersion(Copies.best(p, c.id))) + '</p>' + global.MosjesTopTier.tag(c.id) + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +

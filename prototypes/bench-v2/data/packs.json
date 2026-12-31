@@ -5,9 +5,9 @@
   "dubbelPct": 0.1,
   "foilOnly": {
     "note": "Cards marked foilOnly in deck.json (Gandalf, 7 Dec): never a plain copy. A pack's shiny slot holds each version of each of them 1 time in oneIn; no other slot, deal, trade or deck gives one.",
-    "oneIn": { "holo": 25000, "confetti": 100000, "wavey": 1000000 },
-    "ownNote": "The card 1337 (id elites): 1 in 133,700 packs, always in the Elite foil. Only from packs (Gandalf, 31 Dec).",
-    "own": { "elites": { "coderegen": 133700 } }
+    "oneIn": { "holo": 25000, "confetti": 100000, "wavey": 1000000, "coderegen": 1000000 },
+    "ownNote": "The card 1337 (id elites): Holo 1 in 40,000 packs (to play with); the code rain as rare as The Protector's, 1 in 1,000,000 (Gandalf, 31 Dec, 20:39). Only from packs.",
+    "own": { "elites": { "holo": 40000, "coderegen": 1000000 } }
   },
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
