@@ -23,7 +23,8 @@
   const battleActs = () => (global.document.body.dataset.route === 'game' && UI().st.g ? UI().battleActs() : []);
   const HTML = {
     game: () => choice('Animations', 'anim', UI().ANIM_NAMES, UI().animSetting(), UI().reducedMotion() ? 'Stays off: your device asks for reduced motion.' : '') +
-      choice('Look', 'theme', global.MosjesTheme.NAMES, global.MosjesTheme.setting()) + volume(),
+      choice('Look', 'theme', global.MosjesTheme.NAMES, global.MosjesTheme.setting()) + volume() +
+      (global.MosjesWheelScroll.hasMouse() ? flip('Mouse wheel moves carousel', 'wheel', global.MosjesWheelScroll.on()) : ''),
     battle: () => choice('Pop-ups', 'popups', UI().POPUP_NAMES, UI().popWait()) + choice('Bot vs Bot speed', 'speed', UI().SPEED_NAMES, UI().st.speed) +
       choice('Card draw speed', 'drawspeed', UI().DRAW_SPEEDS, UI().drawSpeed()) + choice('Dice speed', 'dicespeed', UI().DICE_SPEEDS, UI().diceSpeed()) +
       acts([['rules', 'How to play']].concat(battleActs().map((x) => [x[0], x[1]]))),
@@ -44,6 +45,7 @@
     autospeed: (v) => { global.MosjesAutoSpeed.setChosen(v); global.MosjesAutoSpeedUI.paint(); }
   };
   const FLIP = {
+    wheel: (on) => global.MosjesWheelScroll.set(on),
     /* Friends see my prices (19 Dec): your shared profile is published again at once. */
     prices: (on) => {
       global.MosjesSave.changeMe((p) => { p.stats = p.stats || {}; if (on) delete p.stats.hidePrices; else p.stats.hidePrices = true; });

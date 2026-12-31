@@ -2,7 +2,7 @@
    carousel. What a player just sold to the Market (it stands there for a bit more: config shopMarkup) and what players sell
    at their own price, newest first; with fewer than FEW of those, the newest other slabs of the Market fill it up.
    items(stock, board, sales) → [{ key, kind: 'stock'|'listing', cardId, thing, raw, price, at, who, mine, src }]
-   html(list, now) · wire(el, list, now, { redraw, cancel }) = moving it (tap a side slab, swipe, arrow keys) and Buy. */
+   html(list, now) · wire(el, list, now, { redraw, cancel }) = moving it (tap a side slab, swipe, arrow keys, the wheel) and Buy. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -80,6 +80,7 @@
       if (index(list) === list.indexOf(x)) return look(x);
       at = x.key; place();
     });
+    global.MosjesWheelScroll.steps(stage, move);   // only with the setting on
     stage.addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); move(ev.key === 'ArrowRight' ? 1 : -1); tiles[index(list)].focus({ preventScroll: true }); } });
     cap.addEventListener('click', (ev) => {
       const x = list[index(list)];

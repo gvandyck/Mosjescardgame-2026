@@ -212,7 +212,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await settings(page);
       await expect(menu(page).locator('.me-tabs button')).toHaveText(['Game', 'Battle', 'Cards', 'Showcase']);
       await expect(tab(page, 'Game')).toHaveAttribute('aria-pressed', 'true');
-      await expect(menu(page).locator('.me-set > span')).toHaveText(['Animations', 'Look', 'Volume']);
+      await expect(menu(page).locator('.me-set > span')).toHaveText(['Animations', 'Look', 'Volume'].concat(name === 'desktop' ? ['Mouse wheel moves carousel'] : []));
       await shot(page, 'menu-game-' + name);
       expect(await fits(page)).toEqual(OK);
       await menu(page).locator('[data-do=anim][data-v=fast]').click();
