@@ -93,8 +93,10 @@ button.vf-hole { cursor: pointer; }
 .sc-x svg { width: 20px; height: 20px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: var(--ui-solid, #4a4656); color: var(--ui-text); stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .sc-x:focus-visible, .sc-item .dl-grip:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; border-radius: 10px; }
 .sc-item.none { min-height: calc(var(--sc-w) * 1.61); background: var(--ui-panel); color: var(--ui-muted); font: 600 13.5px/1.2 var(--font-body); }
+.sc-item.none { appearance: none; border: 0; padding: 0; width: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: auto; }
 .sc-item.none span { display: none; }
-.sc-item.none { order: 99; }
+.sc-item.none.aim, .sc-item.none.aim.aim:not(.dl-ghost) { background: var(--btn-1-bg); color: var(--btn-1-text); }
+.sc-item.none:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .sc-item.dl-away { background: var(--ui-panel); }
 @media (min-width: 900px) {
   .sc-pick.sc-pick { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 14px 24px; align-items: start; }
@@ -107,7 +109,8 @@ button.vf-hole { cursor: pointer; }
   .sc-item.sc-item:not(.dl-ghost) { background: var(--ui-well, var(--ui-panel)); }
   .sc-item { flex: none; touch-action: auto; box-sizing: border-box; display: grid; grid-template-columns: 26px var(--sc-w) minmax(0, 1fr) 36px 36px; align-items: center; gap: 0 10px; min-height: calc(var(--sc-w) * 1.61 + 14px);
     padding: 6px 6px 6px 12px; border-radius: 16px; background: var(--ui-panel); }
-  .sc-item.none { display: flex; justify-content: center; }
+  .sc-item.none { display: flex; justify-content: flex-start; gap: 10px; padding: 6px 6px 6px 12px; }
+  .sc-item.none .dl-n { width: 26px; text-align: center; }
   .sc-item.none span { display: block; }
   .sc-item .pf-pick-n { position: static; margin: 0; width: 26px; height: 26px; }
   .sc-name { display: block; }
