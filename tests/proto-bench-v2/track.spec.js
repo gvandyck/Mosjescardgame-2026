@@ -1,5 +1,5 @@
 // Bench v2 "Track" a card in the real browser (Gandalf, 7 Dec 2026): track from All cards, the badge when it is for sale,
-// stop from the Tracked row; the Weekend Trader and Trade offers (8 Dec); and what a device does with a message, on desktop
+// stop from its sheet (31 Dec: the buttons say Hunt, the list is hunt-list.spec.js); the Weekend Trader and Trade offers (8 Dec); and what a device does with a message, on desktop
 // Chrome, desktop Edge and Android Chrome. Screenshots: SHOT_DIR=<folder>.
 import { test, expect, chromium, devices } from '@playwright/test';
 import { createRequire } from 'node:module';
@@ -26,8 +26,7 @@ test('track a card, see it when it is for sale, stop again', async ({ page }) =>
   if (SHOTS) await page.screenshot({ path: SHOTS + '/track-choose.png' });
   await page.locator('.mk-confirm label', { hasText: 'Loose cards' }).click();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(tile.locator('[data-track]')).toHaveText('Tracking');
-  await expect(page.locator('.mk-tracked li')).toHaveText(/none for sale/);
+  await expect(tile.locator('[data-track]')).toHaveText('Hunting');
   expect(await page.evaluate((c) => window.MosjesTrack.get(c), id)).toEqual({ slabs: true, loose: false, off: [] });
 
   await page.evaluate((cardId) => {
@@ -38,15 +37,16 @@ test('track a card, see it when it is for sale, stop again', async ({ page }) =>
   await expect(page.locator('.dnav a[href="#market"] .trk-dot').first()).toHaveText('1');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/track-badge.png' });
   await page.evaluate(() => { location.hash = 'market'; });
-  await expect(page.locator('.mk-tracked li.hit')).toHaveText(/1 for sale/);
-  await page.locator('.mk-tracked').scrollIntoViewIfNeeded();
+  await page.locator('.mk-kinds [data-kind=hunt]').click();
+  await expect(page.locator('#screen .mk-cell')).toHaveText(/1 slab/);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/track-board.png' });
-  await page.locator('.mk-tracked [data-card]').click();
-  await expect(page.locator('.mk-card-page [data-track]')).toHaveText('Tracking');
+  await page.locator('#screen .mk-cell [data-card]').click();
+  await expect(page.locator('.mk-card-page [data-track]')).toHaveText('Hunting');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/track-card.png' });
   await page.evaluate(() => { location.hash = 'market'; });
-  await page.locator('.mk-tracked [data-untrack]').click();
-  await expect(page.locator('.mk-tracked li')).toHaveCount(0);
+  await page.locator('#screen .mk-cell [data-track]').click();
+  await page.locator('.mk-confirm [data-stop]').click();
+  await expect(page.locator('#screen .mk-cell')).toHaveCount(0);
   await expect(page.locator('.dnav a[href="#market"] .trk-dot')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -75,9 +75,10 @@ test('Daggoe Van Obby’s card and your Trade offers count too; the sender works
     location.hash = 'market';
     return { prize, other, week: h.week };
   });
-  const row = (id) => page.locator('.mk-tracked li:has([data-card="' + id + '"])');
-  await expect(row(prize)).toHaveText(/at Daggoe Van Obby/);
-  await expect(row(other)).toHaveText(/in your Trade offers/);
+  await page.locator('.mk-kinds [data-kind=hunt]').click();
+  const row = (id) => page.locator('#screen .mk-cell:has([data-card="' + id + '"])');
+  await expect(row(prize)).toHaveText(/At Daggoe Van Obby/);
+  await expect(row(other)).toHaveText(/In your Trade offers/);
   await row(other).locator('[data-card]').click();
   await expect(page.locator('.trk-at')).toHaveText('In your Trade offers');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/track-offer.png' });

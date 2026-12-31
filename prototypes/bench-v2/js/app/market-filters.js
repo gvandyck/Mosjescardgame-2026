@@ -7,6 +7,8 @@
   'use strict';
   const K = () => global.MosjesMarketKinds;
   const E = () => global.MosjesEngine;
+  /* The kind tab a card stands under; 'hunt' = "Hunting for", the cards on your own list (js/app/track.js). */
+  const inKind = (d, k) => k === 'all' || (k === 'hunt' ? !!(global.MosjesTrack && global.MosjesTrack.get(d.id)) : d.kind === k);
   const SHEET = { sale: 'any', works: 'any', finish: 'any', grade: 'any', show: 10 };
   const DEF = Object.assign({ kind: 'all', sub: '', tool: '', friend: '', q: '', sort: 'num' }, SHEET);
   const st = Object.assign({ shown: 0 }, DEF);
@@ -38,7 +40,7 @@
   function passes(r, skip, o) {
     o = o || st;
     const d = r.d, s = r.s || NONE;
-    if (skip !== 'kind' && o.kind !== 'all' && d.kind !== o.kind) return false;
+    if (skip !== 'kind' && !inKind(d, o.kind)) return false;
     if (skip !== 'kind' && skip !== 'sub' && o.sub) {
       const x = sub(o.kind, o.sub);
       if (x && !x[2](d)) return false;
@@ -73,5 +75,5 @@
   const label = (k, v) => ((OPTS[k] || []).find((x) => String(x[0]) === String(v)) || [])[1] || v;
   const reset = (keep) => { Object.assign(st, DEF, keep || {}); st.shown = 0; };
 
-  global.MosjesMarketFilters = { st, DEF, SHEET, OPTS, SORTS, forSale, passes, rows, shown, sheetOn, label, reset };
+  global.MosjesMarketFilters = { st, DEF, SHEET, OPTS, SORTS, forSale, inKind, passes, rows, shown, sheetOn, label, reset };
 })(window);

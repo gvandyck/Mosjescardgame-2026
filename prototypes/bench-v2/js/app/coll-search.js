@@ -56,5 +56,6 @@
   global.MosjesCollSearch = make();
   global.MosjesVaultSearch = make();
   global.MosjesCaseSearch = make();
+  global.MosjesHuntSearch = make();    // "Hunting for": Choose cards (js/app/hunt-ui.js)
   global.MosjesTradeSearch = make();   // every slab picker of the Market (js/app/slab-tools.js)
 })(window);

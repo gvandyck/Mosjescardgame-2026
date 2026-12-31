@@ -1,0 +1,34 @@
+/* Bench v2 "Hunting for" (js/app/hunt-ui.js). The pop-up, its cards and its search are "Ask for a card" (css/ask.css); the chips
+   are the Collection's. Fill and spacing only, no borders. */
+.hunt-door { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; }   /* as Looks and Auto opener */
+.hunt-door > div { flex: 1; min-width: 0; }
+.hunt-door b { display: block; font: 800 15px/1.2 var(--font-head); }
+.hunt-door small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ui-muted); }
+.hunt-door small:empty { display: none; }
+.hunt-pop .row .btn { padding: 0 10px; white-space: nowrap; }
+.st-sure.hunt-pop { grid-template-columns: minmax(0, 480px); justify-content: center; }   /* the chips scroll inside, they never widen the pop-up */
+.hunt-list { --ask-w: 52px; flex: 1; min-height: 0; display: grid; align-content: start; gap: 8px; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.hunt-list:empty { display: none; }
+.hunt-row { display: flex; align-items: center; gap: 6px; padding-right: 8px; border-radius: 16px; background: var(--ui-panel); }
+.hunt-row .x-close { flex: none; font-size: 22px; }
+.hunt-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 8px 4px 8px 10px; border: 0; border-radius: 16px; background: none; color: var(--ui-text); font: inherit; text-align: left; cursor: pointer; }
+.hunt-go:hover { background: var(--ui-panel-strong); }
+.hunt-go:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: -3px; }
+.hunt-go span { min-width: 0; overflow-wrap: anywhere; }
+.hunt-go b { display: block; font: 800 15px/1.25 var(--font-head); }
+.hunt-go small { display: block; margin-top: 4px; color: var(--ui-muted); font: 500 13px/1.35 var(--font-body); }
+
+.hunt-tools, .hunt-chips { flex: none; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hunt-chips .coll-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hunt-pop .hunt-chips .chip { min-height: 40px; }
+.hunt-pop .ask-pick { position: relative; }
+.hunt-pop .ask-pick[aria-pressed=true] { background: var(--seg-on-bg); color: var(--seg-on-text); }
+.hunt-pop .ask-pick[aria-pressed=true]::after { content: "✓"; position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-red); color: var(--brand-red-text); font: 900 15px/1 var(--font-body); }
+.market-page .hunt-edit { align-self: flex-start; }
+
+@media (min-width: 1100px) { .st-sure.hunt-pop { grid-template-columns: minmax(0, 720px); } }
+@media (max-width: 1099px) {   /* a phone: one row each, swiped sideways, so the cards keep the room */
+  .hunt-chips :is(.coll-chips, .coll-sort) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -18px; padding: 0 18px; }
+  .hunt-chips ::-webkit-scrollbar { display: none; }
+  .hunt-chips .chip { flex: none; }
+}
