@@ -8,7 +8,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js', 'js/market/prices.js', 'js/market/resale.js',
-  'js/market/heat.js', 'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/low-no-local.js', 'js/market/bots.js', 'js/market/service.js'];
+  'js/market/heat.js', 'js/market/bargain.js', 'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/low-no-local.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' } });
@@ -41,6 +41,28 @@ function giveSlab(o: any) {
   Save.changeMe((p: any) => { p.slabs.push(s); });
   return s;
 }
+
+describe('the shop bargains from 100.000 coins (Gandalf, 31 Dec 2026)', () => {
+  it('shows today\'s offer next to the full price, pays exactly that, and a new day brings a new one', async () => {
+    const s = giveSlab({ cardId: 'protector', grade: 10, finish: 'wavey' }), parts = new Set<number>();
+    for (let i = 0; i < 10; i++) {
+      const q = await M.quote(s.id);
+      parts.add(Math.round(q.sell / q.full * 100)); expect(M.sellNow(s)).toBe(q.sell);
+      expect(q.sell).toBeGreaterThanOrEqual(Math.floor(q.full * 0.7)); expect(q.sell).toBeLessThan(q.full);
+      clock += 86400000;
+    }
+    expect(parts.size).toBeGreaterThan(3);
+    const q = await M.quote(s.id), before = me().coins;
+    expect((await M.quickSell(s.id, q.sell * 2)).error).toMatch(/changed its offer/);   // midnight passed while you were looking
+    expect(me().slabs).toHaveLength(1);
+    expect((await M.quickSell(s.id, q.sell)).coins).toBe(q.sell);
+    expect(me().coins).toBe(before + q.sell);
+  });
+  it('an ordinary slab still sells for the whole Sell price', async () => {
+    const q = await M.quote(giveSlab({ cardId: 'gym', grade: 9 }).id);
+    expect(q.sell).toBe(q.full);
+  });
+});
 
 describe('half grades', () => {
   it('grade = lowest part, +0.5 when the other three are all higher (the plan\'s examples)', () => {

@@ -65,6 +65,10 @@
        Buying and selling straight back never earns (tests/proto-bench-v2/market-loops.test.ts). */
     shopMarkup: 1.2,                         // keep between 1 and 2 (firestore.rules)
     sellPart: { ten: 1, top: 0.5, half: ['wavey', 'coderegen', 'dubbel'], good: 0.25, rest: 0.08 },
+    /* The shop bargains when a slab would sell for more than `from` (Gandalf, 31 Dec 2026; js/market/bargain.js): a new offer
+       every day, 1% to 10% under the Sell price, now and then a bad day at 70%. A card's trend moves both a bit: badChance is
+       about 1 day in 5 when it is down and 1 in 50 when it is up. from: 0 = off. */
+    bargain: { from: 100000, off: [0.01, 0.10], badPart: 0.7, badChance: 0.1, trendSpan: 0.25, trendPull: 0.8, trendShift: 0.35 },
     maxListShare: 0,                         // 0 = no cap (Gandalf, 21 Dec: "set its price, like 100k, no limits"); was 3× the price
     /* The swing (the market's mood): every card slowly rises and falls on its own, the same for everyone.
        amount 0.22 = between about 0.80× and 1.25×, a new high or low every knotHours. 0 = off. */

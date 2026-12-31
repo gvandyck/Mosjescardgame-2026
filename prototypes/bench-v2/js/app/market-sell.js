@@ -30,6 +30,8 @@
       : hold ? '<section class="glass mk-listed"><p class="eyebrow">On hold</p><p>You bought this slab recently. ' + BU.wait(s, 'mk-wait', 'redraw') + '.</p>' +
         BU.button(s, 'class="btn primary big"', 'Sell this slab') + BU.undo(s, 'big') + '</section>'
       : '<section class="glass mk-quick"><button class="btn primary big" data-do="quick"' + (q.quickLeft === 0 ? ' disabled' : '') + '>Sell for ' + U().num(q.sell) + '</button>' +
+        // From 100.000 coins the shop bargains, a new offer every day (js/market/bargain.js)
+        (q.full > q.sell ? '<p class="mk-sub" data-offer>Today the shop offers ' + Math.round(q.sell / q.full * 100) + '% of ' + U().num(q.full) + '. New offer tomorrow.</p>' : '') +
         // Daily limit (off by default; config.dailySellLimit)
         (q.quickLeft == null ? '' : '<p class="mk-sub" data-quick-left>' + (q.quickLeft
           ? q.quickLeft + ' of ' + CFG().dailySellLimit + ' sales left today.'
@@ -63,7 +65,7 @@
       if (b.dataset.do === 'quick') {
         const yes = await global.MosjesConfirm.open({ title: 'Sell this slab?', html: '<p>You get ' + U().coins(q.sell) + ' right away. The slab is gone from your vault.</p>', ok: 'Sell for ' + U().num(q.sell) + ' coins' });
         if (!yes) return;
-        const r = await M().quickSell(s.id);
+        const r = await M().quickSell(s.id, q.sell);
         if (r.error) { X().say(r.error); return render(el); }
         st.done = { kind: 'quick', coins: r.coins, cardId: s.cardId, grade: s.grade };
         return render(el);

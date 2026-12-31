@@ -41,7 +41,8 @@
       const hour = (now - Date.parse(day)) / 3600000 + 1;   // about the hour in Amsterdam
       if (!turn || hour < (i * 5 + 7) % 24 || st.packed[t.id] === day || busy(stock, t.id, now)) return;
       st.packed[t.id] = day;
-      const best = Store.roll(pack.id, { noDubbel: true }).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
+      /* Never The Protector or 1337: those come only from your own boosters and boxes (Gandalf, 31 Dec 2026). */
+      const best = Store.roll(pack.id, { noDubbel: true }).filter((c) => !(global.MosjesMarketPrices.card(c.id) || {}).foilOnly).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
       if (!best) return;
       /* A 10 about tenChance of the time (20 Dec: players hardly ever saw one): a roll that missed gets just enough of a second
          chance, as a shiny Mosje from a Duure does (js/app/copies.js); foil minimum grades still hold. */

@@ -19,6 +19,7 @@
   const sellOf = (cardId, g, finish) => F.sellOf(F.view(), cardId, g, finish, F.now());
   const slabPrice = (s) => F.slabPrice(F.view(), s, F.now());   // this very slab, its No. counted
   const sellSlab = (s) => F.sellSlab(F.view(), s, F.now());
+  const offerSlab = (s) => F.offerSlab(F.view(), s, F.now());
   const trendingNow = (cardId) => J().trendingAt(F.view(), cardId, F.now());
   const change = (cardId) => {
     const o = ((F.world || {}).dayOpen || {})[cardId], now = F.now();
@@ -68,7 +69,7 @@
         const open = openListings(), stock = onShelf(), uid = F.uid, like = global.MosjesCopies.like;
         const cards = P().cards().map((c) => ({
           cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
-          price: price(c.id, g, fin), sell: sellOf(c.id, g, fin), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
+          price: price(c.id, g, fin), sell: offerSlab({ cardId: c.id, grade: g, finish: fin }), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
           stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => lc(x) === c.id).length,
           match: stock.filter((x) => x.cardId === c.id && like(x, f || {})).length + open.filter((x) => x.slab && x.slab.cardId === c.id && like(x.slab, f || {})).length }));
         return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.seller === uid).map(F.clone),
@@ -89,7 +90,7 @@
     },
     /* What the shop pays for this slab right now, at once (no Promise, no read): the number "Sell for" shows. null until the
        Market's world (today's Heat) is in; it comes with the light listeners every screen already has. */
-    sellNow(s) { if (!s || s.ruil) return 0; return F.world ? sellSlab(s) : null; },
+    sellNow(s) { if (!s || s.ruil) return 0; return F.world ? offerSlab(s) : null; },
     /* The Market's price for a slab like this right now, at once: the number its tile shows. null until the world is in. */
     priceNow(s) { return s && F.world ? slabPrice(s) : null; },
     quote(slabId) {
@@ -100,7 +101,7 @@
         const live = slabPrice(s);
         const lim = C().dailySellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
         const l = line(s.cardId, s.grade, s.finish || 'normal');
-        return { live, sell: sellSlab(s), maxList: global.MosjesResale.maxList(live), change: change(s.cardId), mark: H().mark(l),
+        return { live, sell: offerSlab(s), full: sellSlab(s), maxList: global.MosjesResale.maxList(live), change: change(s.cardId), mark: H().mark(l),
           line: l.map(([t, v]) => [t, P().sellFor(global.MosjesLowNo.price(v, s), s.grade, s.finish || 'normal')]), trending: trendingNow(s.cardId),
           quickLeft: lim ? Math.max(0, lim - used) : null };   // sells left today (null = no limit)
       }, {});

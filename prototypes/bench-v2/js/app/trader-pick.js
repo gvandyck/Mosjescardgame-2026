@@ -68,7 +68,7 @@
     if (st.step === 'pick' && unpriced.length) {
       const quotes = await Promise.all(unpriced.map((s) => M().quote(s.id)));
       if (Shell.current() !== 'trader-pick') return;
-      unpriced.forEach((s, i) => { st.values[s.id] = quotes[i].sell || 0; });
+      unpriced.forEach((s, i) => { st.values[s.id] = quotes[i].full || quotes[i].sell || 0; });
     }
     st.ids = st.ids.filter((id) => st.step === 'done' || fitting.some((s) => s.id === id));
     fitting.sort((a, b) => st.values[a.id] - st.values[b.id]);   // the cheapest first: what you would rather lose

@@ -82,8 +82,8 @@ describe('Elites in the packs and the Collection', () => {
     const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8').split('\n').filter((l) => /'grinna'/.test(l));
     expect(rules).toHaveLength(3); rules.forEach((l) => expect(l).toContain("'grinna', 'coderegen'"));
   });
-  it('is never the Weekend Trader\'s prize', () => {
-    expect(ctx.MOSJES_DECK.cards.filter((c: any) => c.noPrize).map((c: any) => c.id)).toEqual(['elites']);
+  it('and The Protector are never the Weekend Trader\'s prize', () => {
+    expect(ctx.MOSJES_DECK.cards.filter((c: any) => c.noPrize).map((c: any) => c.id)).toEqual(['protector', 'elites']);   // both only from boosters and boxes (Gandalf, 31 Dec, 22:30)
     expect(fs.readFileSync(path.join(ROOT, 'js/app/ruil.js'), 'utf8')).toContain('!c.altOf && !c.noPrize');
   });
 });

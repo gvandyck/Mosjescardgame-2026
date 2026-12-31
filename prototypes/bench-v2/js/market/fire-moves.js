@@ -22,7 +22,7 @@
 
   Object.assign(Fire, {
     /* Sell a slab to the shop for the one Sell price (js/market/prices.js sellFor). */
-    quickSell(slabId) {
+    quickSell(slabId, seen) {
       return F.act({ world: true }, getDoc('marketPlayers/' + F.uid, 'mp'), (c) => {
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
@@ -31,7 +31,8 @@
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
         if (C().dailySellLimit && q.n >= C().dailySellLimit) F.stop('You can sell ' + C().dailySellLimit + ' slabs to the Market per day.');
-        const pay = F.sellSlab(c.w, s, c.now);
+        const pay = F.offerSlab(c.w, s, c.now);
+        if (seen && pay >= C().bargain.from && pay < seen * 0.98) F.stop('The shop just changed its offer to ' + pay + ' coins. Look again before you sell.');   // midnight passed: a new day, a new offer
         F.removeSlab(c.p, slabId);
         global.MosjesBuyHold.close(c.p);
         global.MosjesLedger.change(c.p, pay, 'sell');
