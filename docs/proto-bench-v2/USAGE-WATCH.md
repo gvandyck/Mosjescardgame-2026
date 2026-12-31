@@ -16,6 +16,12 @@ playing and get a pop-up **"Pay as you go?"**:
 - **Not now**: nothing changes; it stays closed until 09:00 and asks again on your next visit.
 - The question comes to every account in `allowlist`, admin switch on or off (31 Dec 2026: the switch was off, so nobody was
   asked). It lies on top of every pop-up, and the red bar keeps an **Open the game** button for as long as the brake is on.
+
+**Players can look around meanwhile** (31 Dec 2026): "Look at my cards" on the break page opens their own Profile, Collection and
+Slab Vault, look only (`js/app/look-only.js`). It writes nothing: `Save.changeMe` drops every change and
+`js/app/cloud/read-only.js` refuses writes. One look costs about 25 reads, also when reads are the limit that was passed:
+100 looks are about 2.500 reads, a fraction of a cent. Only for the brake: a break you set by hand has no way in.
+
 A new free day opens the game by itself. A break you set yourself (shut, or closed with a time that is running) is never touched.
 
 | Wrong when (his pick: "only near the free limit") | Free per day |

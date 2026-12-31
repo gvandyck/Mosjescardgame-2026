@@ -8,7 +8,7 @@
 
   const api = () => Save.cloud.api();
   const uid = () => Save.cloud.uid();
-  const ready = () => Save.mode === 'cloud' && !!(Save.cloud && api() && uid());
+  const ready = () => Save.mode === 'cloud' && !(Save.cloud && Save.cloud.looking()) && !!(Save.cloud && api() && uid());
   const col = () => api().fs.collection(api().db, 'benchMatches');
   const ref = (id) => api().fs.doc(api().db, 'benchMatches', id);
   const now = () => api().fs.serverTimestamp();

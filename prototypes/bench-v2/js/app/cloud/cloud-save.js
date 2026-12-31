@@ -26,6 +26,10 @@
   const Launch = global.MosjesLaunch;
   /* "Take a break": closed, and this account is not on the allowlist. Such a visitor's save is not even loaded. */
   const shut = () => st.closed && !st.invite;
+  /* "Look around" (js/app/look-only.js, 31 Dec 2026): the usage brake closed the game, and this player may see their own
+     things. looking() = they do. Then nothing is saved: not here (write, changeMe) and not in the database (read-only.js). */
+  const canLook = () => shut() && !st.paused && st.site.brake === true && st.site.shut !== true;
+  const looking = () => !!st.looking && canLook();
   /* 20 Dec 2026 (Gandalf: "set the game to 'take a break' until the firebase opens"): the free Firestore reads ran out at night
      and come back at 09:00 Dutch time. Until then every visitor gets the break page and Firebase is not even loaded (no read,
      no write, no sign-in). The clock is the web server's (js/app/launch.js), so this needs no database. At 09:00 the countdown
@@ -61,7 +65,7 @@
   const listeners = [];
   const changed = () => listeners.forEach((fn) => fn());
   function write() {
-    if (!st.user || !st.player) return;
+    if (!st.user || !st.player || st.looking) return;
     if (st.held) { st.dirty = true; return; }   // batch() writes once when it is done
     changed();
     sync.put(toDoc(st.player));
@@ -99,7 +103,7 @@
 
   async function onUser(user) {
     if (st.unwatch) { st.unwatch(); st.unwatch = null; }
-    st.user = user; st.player = null; st.invite = null;
+    st.user = user; st.player = null; st.invite = null; st.looking = false;
     if (!user) { st.state = 'signed-out'; return; }
     const invite = () => st.api.invite(user.email);   // { admin } or null: everyone may play (while open)
     st.invite = await (st.closed ? patient(invite) : invite()).catch(() => null);
@@ -110,6 +114,20 @@
     if (global.MosjesGifts) global.MosjesGifts.announce(global.MosjesGifts.apply(st.player));   // one-time presents (js/app/gifts.js)
     st.state = 'ready';
     write(); watch();
+  }
+
+  /* Read the save once, to look at. fix(): old saves brought up to date, on this copy only. → {} or { error } */
+  async function look(fix) {
+    if (!canLook() || !st.user) return { error: 'Sign in first.' };
+    const user = st.user;
+    let data;
+    try { data = await st.api.loadPlayer(user.uid); } catch (e) { console.warn('[cloud] look', e && e.code); return { error: 'That did not work. Try again.' }; }
+    if (st.user !== user || !canLook()) return { error: 'Try again.' };
+    if (!data) return { error: 'You have no cards yet.' };
+    st.player = Object.assign(upgraded(clone(sync.peek(user.uid, data))), { id: user.uid });
+    st.looking = st.fixing = true;
+    try { if (fix) fix(); } finally { st.fixing = false; }
+    return {};
   }
 
   const waiting = () => !!st.counted && !st.pressed && st.site.closed === true && st.site.shut !== true;
@@ -123,6 +141,7 @@
      Opening: reload too, so everyone starts on the new game at the same time (8 Dec 2026). */
   function siteChanged(site) {
     st.site = site;
+    if (st.looking && !canLook()) { st.looking = false; st.player = null; if (Launch.isClosed(site)) global.Shell.go('closed'); }   // a break by hand: no looking
     const closed = Launch.isClosed(site);
     if (closed && Launch.left(site) !== null) st.counted = true;
     if (closed === st.closed) {
@@ -176,13 +195,18 @@
       return { profile: st.player };
     },
     logout() { st.player = null; st.state = 'signed-out'; st.api.signOut(); },
-    update(id, patch) { if (!st.player) return null; Object.assign(st.player, patch, { id: st.user.uid }); write(); return st.player; },
+    update(id, patch) { if (!st.player || st.looking) return null; Object.assign(st.player, patch, { id: st.user.uid }); write(); return st.player; },
     me: () => (st.player ? Object.assign(Save.defaults(), clone(st.player)) : null),
     changeMe(fn) {
       if (!st.player) return null;
       const p = Object.assign(Save.defaults(), clone(st.player));
       fn(p);
       p.id = st.user.uid;
+      if (st.looking && !st.fixing) {   // dropped, but for which slab is open and which cards you have seen
+        st.player.seen = p.seen;
+        if (p.slabVault) st.player.slabVault = Object.assign({}, st.player.slabVault, { open: p.slabVault.open });
+        return p;
+      }
       st.player = p;
       write();
       return p;
@@ -204,7 +228,7 @@
     cloud: {
       paused: () => !!st.paused,
       state: () => st.state,
-      shut,
+      shut, canLook, looking, look,
       countdown: () => Launch.left(st.site),
       ready: () => st.closed && waiting() && !Launch.isClosed(st.site),
       open() { st.pressed = true; siteChanged(st.site); },
@@ -233,7 +257,7 @@
       /* Tests on the emulator only. */
       testSignIn: (email) => st.api.testSignIn(email),
       /* The shared Slab Market (js/market/fire-*.js) changes the player document inside a Firestore transaction. */
-      api: () => st.api,
+      api: () => (st.looking ? global.MosjesReadOnly.of(st.api) : st.api),
       uid: () => (st.user ? st.user.uid : null),
       toDoc,
       /* Wait (max 8 s) until our own background saves reached the server, so a transaction starts from the latest save. */

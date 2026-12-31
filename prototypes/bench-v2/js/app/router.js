@@ -13,6 +13,7 @@
     current: () => currentName,
     /* Go to a route (adds a history entry). */
     go(name) {
+      if (global.MosjesLook && global.MosjesLook.blocked(name)) return;   // looking around while the game is closed
       if (location.hash === '#' + name) show(name);
       else location.hash = name;
     },
@@ -39,7 +40,7 @@
 
   function resolve(name) {
     /* "Take a break" (js/app/closed.js): while the game is closed, players get that page whatever they ask for. */
-    if (Save.mode === 'cloud' && Save.cloud.shut()) return 'closed';
+    if (Save.mode === 'cloud' && Save.cloud.shut()) return !Save.cloud.looking() ? 'closed' : global.MosjesLook.may(name) ? name : 'profile';   // or look around (look-only.js)
     if (name === 'closed') return Shell.home();
     const r = routes[name];
     if (!r) return Shell.home();
@@ -93,6 +94,7 @@
     if (me && V && V.pending(Save.me())) Save.changeMe((p) => { V.settle(p); });
   }
 
+  Shell.upgradeSave = upgradeSave;
   global.addEventListener('hashchange', () => show(location.hash.slice(1)));
   Shell.boot = () => show(location.hash.slice(1));
 })(window, window.MosjesSave);

@@ -5,7 +5,7 @@
   'use strict';
   const level = (p) => (global.MosjesLevel ? global.MosjesLevel.of(p) : 0);
   function tick() {
-    if (!global.MosjesLedger) return null;
+    if (!global.MosjesLedger || (global.MosjesLook && global.MosjesLook.on())) return null;   // just looking: nothing is settled
     const me = Save.me(), now = Date.now();
     if (!me) return null;
     const rent = global.MosjesRent.due(me, now), lvl = level(me);

@@ -4,7 +4,7 @@
    whose `was` is not the one in the database, so an old copy can never win, whatever device or game version sends it.
    One save is on its way at a time; changes made meanwhile go together in the next one. What has not arrived yet is also
    kept on this device (localStorage), and goes on at the next start, but only when the database still has the save it was made from.
-   MosjesSaveSync.create({ send(uid, doc), read(uid), onNewer(data), onState() }) → start, put, take, busy, failed. No DOM. */
+   MosjesSaveSync.create({ send(uid, doc), read(uid), onNewer(data), onState() }) → start, peek, put, take, busy, failed. No DOM. */
 (function (G) {
   'use strict';
   const KEY = 'mosjes.benchv2.unsent.';
@@ -33,6 +33,11 @@
       if (k && k.doc && base && Array.isArray(k.was) && k.was.includes(base)) return k.doc;
       drop(uid);
       return data;
+    }
+    /* The save start() would give, without starting: nothing is dropped, sent or remembered (js/app/look-only.js). */
+    function peek(who, data) {
+      const k = kept(who), at = idOf(data);
+      return k && k.doc && at && Array.isArray(k.was) && k.was.includes(at) ? k.doc : data;
     }
     function put(doc) { next = doc; keep(uid, sending ? [base, sending.rev.id] : [base], doc); pump(); }
 
@@ -67,7 +72,7 @@
       reset(data); drop(uid); o.onState();
       return true;
     }
-    return { start, put, take, busy: () => !!(sending || next), failed: () => failed };
+    return { start, peek, put, take, busy: () => !!(sending || next), failed: () => failed };
   }
 
   G.MosjesSaveSync = { create, stamp };

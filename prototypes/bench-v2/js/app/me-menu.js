@@ -14,6 +14,7 @@
 
   const el = () => doc.getElementById(ID);
   const player = () => global.MosjesSave.current();
+  const looking = () => !!(global.MosjesLook && global.MosjesLook.on());   // the game is closed: only your profile and Sign out
   const inBattle = () => doc.body.dataset.route === 'game' && !!global.UI.st.g;
 
   /* The picture that opens it. o: { name: show your name, here: you are on your own pages, cls } */
@@ -27,10 +28,10 @@
   function main() {
     const p = player(), cloud = global.MosjesSave.mode === 'cloud';
     return (p ? '<a class="me-item me-head" href="#profile" data-me-link>' + global.MosjesPics.mine(p.name, 'av-me') + '<span><b>' + global.Shell.esc(p.name) + '</b><small>My profile</small></span></a>' +
-        '<div class="me-part" id="me-friends">' + global.MosjesMeFriends.html() + '</div>' : '') +
-      '<div class="me-part">' + (p && !inBattle() ? '<button type="button" class="me-item" data-me="vote">Nice or Ice</button>' : '') + '<button type="button" class="me-item" data-me="settings">Settings' + ARROW + '</button>' +
+        (looking() ? '' : '<div class="me-part" id="me-friends">' + global.MosjesMeFriends.html() + '</div>') : '') +
+      (looking() ? '' : '<div class="me-part">' + (p && !inBattle() ? '<button type="button" class="me-item" data-me="vote">Nice or Ice</button>' : '') + '<button type="button" class="me-item" data-me="settings">Settings' + ARROW + '</button>' +
         (global.MosjesMeAdmin.canSee() ? '<button type="button" class="me-item" data-me="admin">Admin' + ARROW + '</button>' : '') +
-        (inBattle() ? '<button type="button" class="me-item" data-me="leave">Leave battle</button>' : '') + '</div>' +
+        (inBattle() ? '<button type="button" class="me-item" data-me="leave">Leave battle</button>' : '') + '</div>') +
       (p ? '<div class="me-part"><button type="button" class="me-item me-quiet" data-me="out">' + (cloud ? 'Sign out' : 'Switch player') + '</button></div>' : '') +
       (global.MosjesMeAdmin.canSee() ? '<div class="me-use" id="me-usage">' + global.MosjesMeAdmin.usage() + '</div>' : '');
   }
@@ -85,7 +86,7 @@
     el().style.setProperty('--me-top', Math.round(r.bottom + 10) + 'px');
     el().style.setProperty('--me-right', Math.max(12, Math.round(doc.documentElement.clientWidth - r.right)) + 'px');
     mark(true);
-    if (player()) global.MosjesMeFriends.start(() => {
+    if (player() && !looking()) global.MosjesMeFriends.start(() => {
       const box = doc.getElementById('me-friends'), at = box && box.contains(doc.activeElement) && doc.activeElement.dataset.meKey;
       if (!box) return;
       box.innerHTML = global.MosjesMeFriends.html();

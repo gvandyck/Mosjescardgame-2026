@@ -17,7 +17,9 @@
     if (!out) { global.clearInterval(timer); return; }
     const ms = Save.cloud.countdown();
     out.hidden = ms === null;
-    el.querySelector('.closed-open').hidden = !Save.cloud.ready();
+    const ready = Save.cloud.ready(), look = el.querySelector('.closed-look');
+    el.querySelector('.closed-open').hidden = !ready;
+    look.hidden = ready || !Save.cloud.canLook();   // only while the usage brake is on (js/app/look-only.js)
     if (ms !== null) out.textContent = clock(ms);
   }
 
@@ -28,7 +30,8 @@
       '<section class="glass closed-card"><p class="eyebrow">MOSJES</p>' +
       '<h1 class="title">Take a break, people.</h1><p class="closed-sub">' + (paused ? 'We’re back at 09:00.' : 'We will be back shortly.') + '</p>' +
       '<p class="closed-count" role="timer" hidden></p>' +
-      '<button type="button" class="btn primary closed-open" data-do="open" hidden>OPEN</button></section>' +
+      '<button type="button" class="btn primary closed-open" data-do="open" hidden>OPEN</button>' +
+      '<button type="button" class="btn closed-look" data-do="' + (email ? 'look' : 'google') + '" hidden>' + (email ? 'Look at my cards' : 'Sign in to look at your cards') + '</button></section>' +
       (global.MosjesBreakCarousel ? global.MosjesBreakCarousel.html() : '') +
       (paused ? '' : '<p class="closed-way">' + (email
         ? 'Signed in as ' + Shell.esc(email) + ' · <button type="button" class="closed-link" data-do="signout">Use another account</button>'
@@ -41,6 +44,11 @@
       const b = ev.target.closest('[data-do]');
       if (!b) return;
       if (b.dataset.do === 'open') { b.disabled = true; b.textContent = 'Opening…'; Save.cloud.open(); return; }   // confetti on the new page (js/app/open-party.js)
+      if (b.dataset.do === 'look') {
+        b.disabled = true;
+        global.MosjesLook.start().then((r) => { b.disabled = false; if (r.error) b.textContent = r.error; });
+        return;
+      }
       if (b.dataset.do === 'signout') { Save.cloud.signOut(); return; }
       b.disabled = true;
       Save.cloud.signIn().catch(() => { b.disabled = false; });

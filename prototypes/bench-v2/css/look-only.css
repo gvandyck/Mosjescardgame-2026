@@ -1,0 +1,8 @@
+/* Bench v2: looking around while the usage brake has closed the game (js/app/look-only.js, 31 Dec 2026). */
+#look-bar { margin: 0; padding: 9px 16px; text-align: center; font: 600 13px/1.35 var(--font-body, "DM Sans", sans-serif); color: var(--ui-text); background: var(--ui-fill, rgba(255, 255, 255, .06)); }
+/* Everything that opens, sells, grades, buys, signs or changes something. */
+.look-only :is(.sc-buy, .sc-edit, .sell-btns, .slab-add, .grade-speeds, .sell-two, .sell-raw, [data-send-why], .cond-deck, .cond .slab-hint, .studio-open, .slab-cta, [data-reveal], [data-cancel],
+  [data-do=deck], [data-do=select], [data-do=feature], [data-do=sell], [data-do=put-up], [data-do=unlist], [data-do=swap], [data-look=extra], [data-tr-on], .sc-show, .sc-count, .sc-hint, .sc-short, .coffee, .lk-door) { display: none !important; }
+.look-only .sc-sheet [data-c=yes] { display: none !important; }
+.look-only :is(.pf-pic, .pf-ban) { pointer-events: none; }
+.look-only .vf-empty { pointer-events: none; color: transparent; }   /* an empty place in the case: just empty */

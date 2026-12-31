@@ -11,6 +11,9 @@
     { label: 'Vault', href: '#slabs', routes: ['slabs', 'slab', 'slabs-grade', 'slab-sell'] },
     { label: 'Market', href: '#market', routes: ['market', 'market-deals', 'market-card', 'market-trades', 'market-history', 'market-swap', 'swap-pick', 'trader', 'trader-pick', 'trader-sign'] }
   ];
+  /* Looking around while the game is closed (js/app/look-only.js): only the pages you can see. */
+  const looking = () => !!(global.MosjesLook && global.MosjesLook.on());
+  const LOOK = [{ label: 'Profile', href: '#profile', routes: ['profile'] }].concat(NAV.filter((n) => ['Collection', 'Vault'].indexOf(n.label) >= 0));
   const HOUR = 3600000;
   const NO_NAV = ['game', 'login', 'starter'];   // and the casino, a page of its own
 
@@ -79,7 +82,7 @@
 
   /* The menu as HTML, with the tab for this route marked. */
   function html(route, cls) {
-    return '<nav class="dnav' + (cls ? ' ' + cls : '') + '" aria-label="Main">' + NAV.map((n) => {
+    return '<nav class="dnav' + (cls ? ' ' + cls : '') + '" aria-label="Main">' + (looking() ? LOOK : NAV).map((n) => {
       const here = n.routes.indexOf(route) >= 0;
       return '<a class="dnav-i' + (here ? ' here' : '') + '" href="' + n.href + '"' + (here ? ' aria-current="page"' : '') + '>' + n.label + (n.href === '#store' ? count(packs()) : n.href === '#slabs' ? backCount(graded()) : '') + '</a>';
     }).join('') + '</nav>';

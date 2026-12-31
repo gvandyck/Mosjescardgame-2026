@@ -748,6 +748,7 @@
      one. A claim that fails says so, and the slab asks again next time. */
   const asked = new Set();
   async function numberOld(p) {
+    if (global.MosjesLook && global.MosjesLook.on()) return;
     const waiting = (p.slabs || []).filter((s) => needsNumber(s) && !asked.has(s.id)).sort((a, b) => (a.at || 0) - (b.at || 0));
     waiting.forEach((s) => asked.add(s.id));
     for (const s of waiting) {
