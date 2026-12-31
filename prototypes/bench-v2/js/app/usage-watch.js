@@ -79,6 +79,7 @@
     const save = (d) => api.fs.setDoc(api.fs.doc(api.db, 'site', 'brake'), d).catch((e) => console.warn('[usage] answer', e && e.code));
     api.fs.onSnapshot(api.fs.doc(api.db, 'site', 'usage'), (s) => {
       const u = s.exists() ? s.data() : null;
+      global.MosjesMeAdmin.setUsage(u);   // the counter in your menu
       show(u);
       ask(u, save);
     }, (e) => console.warn('[usage] check', e && e.code));

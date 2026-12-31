@@ -33,7 +33,7 @@ Each new event (near the limit, the brake, or the check failing: at most once pe
 |---|---|
 | The check | `tools/usage/watch.cjs` (Monitoring: `monitoring.cjs`, rules: `limits.cjs`) |
 | Schedule | `.github/workflows/bench-usage-watch.yml`, **only on `main`**; it runs the code on `bench-live` |
-| Last verdict | `site/usage { at, day, alert, title, lines, ask }`: admin reads, no browser writes |
+| Last verdict | `site/usage { at, day, alert, title, lines, today, free, ask }` (today + free: the counter at the bottom of the admin's menu, `js/app/me-admin.js`): admin reads, no browser writes |
 | Your Yes | `site/brake { day, allow, level, at }`: only the admin reads and writes |
 | Tests | `tests/proto-bench-v2/usage-watch.test.ts`, `usage-watch.spec.js` |
 

@@ -14,7 +14,7 @@
 const Push = require('../push/webpush.cjs');
 const { open } = require('../push/firestore.cjs');
 const Monitoring = require('./monitoring.cjs');
-const { verdict, headline, over } = require('./limits.cjs');
+const { FREE, verdict, headline, over } = require('./limits.cjs');
 
 const SUBJECT = 'https://mosjes.nl/';
 const HOUR = 3600000;
@@ -75,6 +75,7 @@ async function run({ db, count, privateKey, now, log, post }) {
   v.lines.forEach((l) => log('  ' + l));
   if (events.length) log('Events: ' + events.join(', ') + '.');
   await db.set('site/usage', { at: now, day, alert: v.alert || past.length > 0, title, lines: v.lines,
+    today, free: FREE,   // the counter in the admin's menu (js/app/me-admin.js)
     ask: past.length ? { day, level: yes + 1, opens: nextFreeDay(now) } : null });
   await db.set('pushState/usage', { to: state.to || [], day, warned: !!(mine.warned || v.alert), mailedAt: state.mailedAt || 0 });
 

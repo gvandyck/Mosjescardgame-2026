@@ -43,6 +43,11 @@ html[data-theme=light] .me-menu { background: linear-gradient(var(--ui-panel), v
 .me-dot { flex: none; width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: #3fc950; box-shadow: 0 0 10px rgba(63, 201, 80, .7); }
 .me-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 14px 10px; }
 
+/* ---------- Admin: today's Firebase counts, plain text at the bottom ---------- */
+.me-use { display: grid; gap: 8px; padding: 12px 14px 10px; color: var(--ui-muted); font: 500 13px/1.2 var(--font-body); font-variant-numeric: tabular-nums; }
+.me-use:empty { display: none; }
+.me-use p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+
 /* ---------- Admin: the changelist scrolls under its own title ---------- */
 @media (min-width: 1100px) { .me-menu.me-wide { width: 480px; } }
 .me-log { max-height: calc(100dvh - var(--me-top) - 92px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 10px; border-radius: 14px; }

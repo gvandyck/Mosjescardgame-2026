@@ -31,7 +31,8 @@
       '<div class="me-part">' + (p && !inBattle() ? '<button type="button" class="me-item" data-me="vote">Nice or Ice</button>' : '') + '<button type="button" class="me-item" data-me="settings">Settings' + ARROW + '</button>' +
         (global.MosjesMeAdmin.canSee() ? '<button type="button" class="me-item" data-me="admin">Admin' + ARROW + '</button>' : '') +
         (inBattle() ? '<button type="button" class="me-item" data-me="leave">Leave battle</button>' : '') + '</div>' +
-      (p ? '<div class="me-part"><button type="button" class="me-item me-quiet" data-me="out">' + (cloud ? 'Sign out' : 'Switch player') + '</button></div>' : '');
+      (p ? '<div class="me-part"><button type="button" class="me-item me-quiet" data-me="out">' + (cloud ? 'Sign out' : 'Switch player') + '</button></div>' : '') +
+      (global.MosjesMeAdmin.canSee() ? '<div class="me-use" id="me-usage">' + global.MosjesMeAdmin.usage() + '</div>' : '');
   }
   const backRow = (to, title, where) => '<button type="button" class="me-item me-back" data-me="' + to + '" aria-label="Back to ' + where + '">' + BACK + title + '</button>';
   const VIEW = {

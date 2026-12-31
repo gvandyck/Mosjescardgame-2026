@@ -89,3 +89,37 @@ test('a friend has no Admin', async ({ page }) => {
   await page.locator('[data-me-menu]:visible').first().click();
   await expect(menu(page).locator('[data-me]')).toHaveText(['Nice or Ice', 'Settings', 'Switch player']);
 });
+
+/* Gandalf, 31 Dec 2026: "show a small counter of firebase reads/writes ... in the profile-dropdown ... as plain simple texts". */
+const USE = { at: Date.parse('2026-12-31T01:45:00Z'), today: { reads: 29104, writes: 20032, deletes: 7 }, free: { reads: 50000, writes: 20000, deletes: 20000 } };
+const setUsage = (page, u) => page.evaluate((x) => window.MosjesMeAdmin.setUsage(x), u);
+for (const [name, viewport, mobile] of SIZES) {
+  test.describe('Firebase counter, ' + name, () => {
+    test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: SHOTS ? 2 : 1 });
+    test('the menu shows the Firebase reads and writes of today as plain text, and new counts come in while it is open', async ({ page }) => {
+      const errors = await home(page, true);
+      await page.locator('[data-me-menu]:visible').first().click();
+      const use = menu(page).locator('#me-usage');
+      await expect(use).toBeEmpty();   // no counts yet: no line at all
+      await setUsage(page, USE);
+      await expect(use.locator('p')).toHaveText(['Firebase today 02:45', 'Reads 29.104 of 50.000 free', 'Writes 20.032 of 20.000 free']);
+      await expect(use.locator('a, button')).toHaveCount(0);
+      expect(await menu(page).evaluate((m) => m.getBoundingClientRect().bottom <= innerHeight && m.scrollHeight <= m.clientHeight && m.scrollWidth <= m.clientWidth)).toBe(true);
+      await shot(page, 'usage-' + name);
+      await setUsage(page, { ...USE, today: { reads: 30000, writes: 20100 } });
+      await expect(use).toContainText('30.000 of 50.000 free');
+      await page.keyboard.press('Escape');
+      await page.locator('[data-me-menu]:visible').first().click();
+      await expect(use).toContainText('20.100 of 20.000 free');   // still there the next time
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test('a friend never gets the Firebase counter', async ({ page }) => {
+  await home(page, false);
+  await setUsage(page, USE);
+  await page.locator('[data-me-menu]:visible').first().click();
+  await expect(menu(page).locator('[data-me=settings]')).toBeVisible();
+  await expect(menu(page)).not.toContainText('Firebase');
+});

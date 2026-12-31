@@ -88,7 +88,8 @@ describe('one run (every 15 minutes) and the brake', () => {
     const db = fakeDb({});
     const r = await go(db, { reads: 7000, writes: 900, deletes: 5 });
     expect(r.events).toEqual([]);
-    expect(db.docs['site/usage']).toMatchObject({ at: NOW, day: DAY, alert: false, ask: null });
+    expect(db.docs['site/usage']).toMatchObject({ at: NOW, day: DAY, alert: false, ask: null,
+      today: { reads: 7000, writes: 900, deletes: 5 }, free: FREE });   // the counter in the admin's menu
     expect(db.docs['site/status']).toBeUndefined();
   });
   it('80% of the free day: a warning (email + phone) once a day, not every 15 minutes', async () => {
