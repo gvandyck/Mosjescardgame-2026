@@ -1,4 +1,4 @@
-/* Bench v2: "Track" a card (Gandalf, 7 Dec 2026). What you track, and how many of those are for sale now.
+/* Bench v2: "Track" a card (Gandalf, 7 Dec 2026); players know it as "Hunting for" since 31 Dec (js/app/hunt-ui.js). What you track, and how many of those are for sale now.
    Online: benchTracks/{uid} = { cards: { cardId: { slabs, loose, off } }, mine: [loose copy uids you sold] }, only you read
    or write it (firestore.rules); the push sender (tools/push/send.cjs) reads it too. ?local: this device.
    Screens: js/app/track-ui.js. Matching: js/market/track-match.js. */
@@ -46,15 +46,28 @@
 
   const get = (cardId) => doc.cards[cardId] || null;
   const list = () => Object.keys(doc.cards);
+  const shape = (track) => ({ slabs: track.slabs !== false, loose: track.loose !== false, off: (track.off || []).slice() });
   /* Track a card with these choices, or stop (track = null). Returns false when the list is full. */
   async function set(cardId, track) {
     await load();
     if (track && !doc.cards[cardId] && list().length >= MAX) return false;
-    if (track) doc.cards[cardId] = { slabs: track.slabs !== false, loose: track.loose !== false, off: (track.off || []).slice() };
+    if (track) doc.cards[cardId] = shape(track);
     else { delete doc.cards[cardId]; delete found[cardId]; }
     store();   // not awaited: offline, the write waits for the connection
     refresh();
     return true;
+  }
+
+  /* Several at once, one write: { cardId: track or null }. Cards past MAX are left out. */
+  async function setMany(changes) {
+    await load();
+    const all = Object.keys(changes);
+    if (!all.length) return;
+    all.filter((id) => !changes[id]).forEach((id) => { delete doc.cards[id]; delete found[id]; });
+    all.filter((id) => changes[id] && (doc.cards[id] || list().length < MAX)).forEach((id) => { doc.cards[id] = shape(changes[id]); });
+    store();
+    tell();
+    refresh();
   }
 
   /* The Weekend Trader while he is in town. His requests are read once a visit; what you did is in your save. */
@@ -145,6 +158,6 @@
     load().then(() => (list().length ? refresh() : tell()));
   }
 
-  global.MosjesTrack = { MAX, load, get, list, set, count, rows, hits, refresh, noteOwn, onRoute,
+  global.MosjesTrack = { MAX, load, get, list, set, setMany, count, rows, hits, refresh, noteOwn, onRoute,
     onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
 })(window, window.MosjesSave, window.Shell);

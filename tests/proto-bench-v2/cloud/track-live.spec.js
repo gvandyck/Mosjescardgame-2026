@@ -48,7 +48,7 @@ test('track, a friend sells, the badge; your own sale stays quiet; a message ope
   await expect(anna.locator('.mk-confirm input[name=push]')).toBeChecked();
   await anna.locator('.mk-confirm label', { hasText: 'Slabs' }).click();   // loose only
   await anna.locator('.mk-confirm [data-c=yes]').click();
-  await expect(anna.locator('.mk-card-page [data-track]')).toHaveText('Tracking');
+  await expect(anna.locator('.mk-card-page [data-track]')).toHaveText('Hunting');
   const saved = () => anna.evaluate(async () => { const a = MosjesSave.cloud.api(); const s = await a.fs.getDocFromServer(a.fs.doc(a.db, 'benchTracks/' + a.uid())); return s.exists() ? s.data() : null; });
   await expect.poll(async () => ((await saved()) || {}).cards).toEqual({ [ID]: { slabs: false, loose: true, off: [] } });
 
@@ -61,7 +61,7 @@ test('track, a friend sells, the badge; your own sale stays quiet; a message ope
 
   await anna.goto(URL + '&card=' + ID + '#market');
   await expect(anna.locator('body')).toHaveAttribute('data-route', 'market-card');
-  await expect(anna.locator('.mk-card-page [data-track]')).toHaveText('Tracking');
+  await expect(anna.locator('.mk-card-page [data-track]')).toHaveText('Hunting');
 
   /* The service worker shows what the sender sends (Chrome's own "deliver a push" for developers). */
   const cdp = await anna.context().newCDPSession(anna);

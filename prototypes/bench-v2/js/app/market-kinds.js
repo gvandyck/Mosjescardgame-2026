@@ -28,7 +28,7 @@
     energy: [['basic', 'Energy', basic], ['special', 'Special Energy', (d) => !basic(d)]]
   };
   const TOOLS = [['gear', 'Gear', (d) => has(d, 'Gear')], ['pet', 'Pet', (d) => has(d, 'Pet')], ['food', 'Food', (d) => has(d, 'Food')]];
-  const KINDS = [['all', 'All'], ['mosje', 'Mosjes'], ['piecie', 'Piecies'], ['snelle', 'Snelle'], ['place', 'Places'], ['energy', 'Energy']];
+  const KINDS = [['all', 'All'], ['mosje', 'Mosjes'], ['piecie', 'Piecies'], ['snelle', 'Snelle'], ['place', 'Places'], ['energy', 'Energy'], ['hunt', 'Hunting for']];
 
   /* Every friend's name (from the Mosjes): Tuk is Michelle, DJ 80/20 Gandoe, Martin West (prices.js friendOf). */
   let names = null;
