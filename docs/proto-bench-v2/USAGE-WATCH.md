@@ -14,6 +14,8 @@ playing and get a pop-up **"Pay as you go?"**:
 - **Yes**: written to `site/brake`; the next run (within about 5 minutes) opens the game again. It allows one more step today
   (`EXTRA` in `limits.cjs`: 300.000 reads / 100.000 writes / 100.000 deletes: at most about 40 cents when all three are used up, at the Europe multi-region price); past that it closes and asks again.
 - **Not now**: nothing changes; it stays closed until 09:00 and asks again on your next visit.
+- The question comes to every account in `allowlist`, admin switch on or off (31 Dec 2026: the switch was off, so nobody was
+  asked). It lies on top of every pop-up, and the red bar keeps an **Open the game** button for as long as the brake is on.
 A new free day opens the game by itself. A break you set yourself (shut, or closed with a time that is running) is never touched.
 
 | Wrong when (his pick: "only near the free limit") | Free per day |
