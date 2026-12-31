@@ -66,9 +66,19 @@ describe('Elites in the packs and the Collection', () => {
     expect(Math.round(1 / Store.chance(pack, 'elites'))).toBe(133700);
     expect(Store.chance(pack, 'protector')).toBeCloseTo(1 / 25000 + 1 / 100000 + 1 / 1000000, 12);
     expect(pull(1 - prot * 0.99, 0.5)).toMatchObject({ id: 'protector' });
-    expect(pull(1 - prot - mine * 0.01, 0.5)).toMatchObject({ id: 'elites', finish: 'holo' });
-    expect(pull(1 - prot - mine * 0.99, 0)).toMatchObject({ id: 'elites', finish: 'wavey' });
+    expect(pull(1 - prot - mine * 0.01, 0.5)).toMatchObject({ id: 'elites', finish: 'coderegen' });
+    expect(pull(1 - prot - mine * 0.99, 0)).toMatchObject({ id: 'elites', finish: 'coderegen' });
     expect(pull(1 - prot - mine * 1.05, 0.5)).toBeUndefined();
+  });
+  it('only comes in the Elite foil, and no other card does', () => {
+    expect(deck.cards.filter((c: any) => c.foil).map((c: any) => [c.id, c.foil])).toEqual([['elites', 'coderegen']]);
+    expect(ctx.MosjesCopies.NAMES.coderegen).toBe('Elite');
+    expect(P.worth('elites', 10, 'normal')).toBe(P.worth('elites', 10, 'coderegen'));
+    const seen = new Set<string>(); Store.rng = Math.random;
+    for (let i = 0; i < 4000; i++) for (const p of Store.data.packs.filter((x: any) => !x.free)) for (const c of Array.from(Store.roll(p.id)) as any[]) if (c.id !== 'elites') seen.add(c.finish);
+    expect(seen.has('coderegen')).toBe(false);
+    const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8').split('\n').filter((l) => /'grinna'/.test(l));
+    expect(rules).toHaveLength(3); rules.forEach((l) => expect(l).toContain("'grinna', 'coderegen'"));
   });
   it('is never the Weekend Trader\'s prize', () => {
     expect(ctx.MOSJES_DECK.cards.filter((c: any) => c.noPrize).map((c: any) => c.id)).toEqual(['elites']);

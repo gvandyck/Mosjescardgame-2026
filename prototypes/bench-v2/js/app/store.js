@@ -218,7 +218,8 @@
         let finish = 'normal';
         if (c.foilOnly) {
           const N = Store.foilOdds(c.id), f = Store.rng() * Store.foilShare(c.id);   // which version: each by its own 1 in N
-          finish = f < 1 / N.wavey ? 'wavey' : f < 1 / N.wavey + 1 / N.confetti ? 'confetti' : 'holo';
+          finish = 'holo';
+          for (let x = f, i = 0, v = ['wavey', 'confetti', 'holo', 'coderegen'].filter((k) => N[k]); i < v.length; i++) { finish = v[i]; if ((x -= 1 / N[v[i]]) < 0) break; }
         } else if (shiny) {
           const all = (P.waveyPct || 0) + (slot.confetti || 0) + (slot.grinna || 0) + (slot.woozy || 0) + (slot.holo || 0);
           const f = Store.rng() * (at === extra ? all : 100);   // the extra Alt Art: only the foil part of the roll

@@ -40,7 +40,7 @@
   const VAULT_SORTS = [...SLAB_SORTS, ['name', 'Name']];
   const abc = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
   const byName = (a, b) => abc(a.name || '', b.name || '') || abc(a.epithet || '', b.epithet || '');
-  const FIN_ORDER = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
+  const FIN_ORDER = ['normal', 'holo', 'woozy', 'grinna', 'coderegen', 'confetti', 'wavey', 'dubbel'];
   const slabFinish = (s) => s.finish || (s.holo ? 'holo' : 'normal');
   const slabRank = (s) => global.MosjesCopies.rank(s.cardId, slabFinish(s));
   const slabWorth = (s) => (global.MosjesWorth ? global.MosjesWorth.slabNow(s) : 0);   // the Sell price now (20 Dec)

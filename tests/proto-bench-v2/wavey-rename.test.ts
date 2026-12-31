@@ -55,7 +55,7 @@ describe('an old save', () => {
 
 describe('Wavey is the same foil as before', () => {
   it('is called Wavey, with its own value and floor (Dubbel zien came on top of it)', () => {
-    expect(plain(C.FINISHES)).toEqual(['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel']);
+    expect(plain(C.FINISHES)).toEqual(['normal', 'holo', 'woozy', 'grinna', 'coderegen', 'confetti', 'wavey', 'dubbel']);
     expect(ctx.MosjesMarketConfig.finish.wavey).toBe(15);
     expect(ctx.MosjesMarketConfig.finishMinGrade.wavey).toBe(9.5);
   });

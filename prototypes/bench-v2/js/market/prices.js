@@ -45,7 +45,7 @@
   /* The price on screen in whole coins. heat: this card's Heat × swing (1 = normal); trending: true when its friend is trending. */
   /* What this copy is worth before Heat and Trending (the price charts draw their line from it). */
   function worth(cardId, g, finish) {
-    if ((card(cardId) || {}).foilOnly && (!finish || finish === 'normal')) finish = 'holo';   // there is no plain copy
+    if ((card(cardId) || {}).foilOnly && (!finish || finish === 'normal')) finish = card(cardId).foil || 'holo';   // there is no plain copy
     return value(cardId, g, finish) * supplyFactor(cardId, finish);   // Top Tier too (Gandalf, 26 Dec: "i want it to be dynamic too")
   }
   const live = (cardId, g, finish, heat, trending) => Math.round(worth(cardId, g, finish) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));

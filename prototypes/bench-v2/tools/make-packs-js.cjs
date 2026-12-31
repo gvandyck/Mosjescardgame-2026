@@ -38,7 +38,7 @@ for (const p of data.packs) {
 for (const p of data.packs) if (p.free && !data.packs.some((x) => x.id === p.gives && !x.free)) throw new Error(p.id + ': gives must be the id of a booster');
 const booster = data.packs.find((p) => !p.free);
 if (!data.booster || booster.slots.length !== data.booster.cards) throw new Error('booster.cards (' + (data.booster && data.booster.cards) + ') must match the ' + booster.slots.length + ' slots of ' + booster.id);
-for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'wavey' && k !== 'dubbel' && k !== 'woozy' && k !== 'grinna') throw new Error('hintGlow: unknown key ' + k);
+for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'wavey' && k !== 'dubbel' && k !== 'woozy' && k !== 'grinna' && k !== 'coderegen') throw new Error('hintGlow: unknown key ' + k);
 fs.writeFileSync(path.join(root, 'js/packs-data.js'), '/* Generated from data/packs.json — edit that file, then run: node tools/make-packs-js.cjs */\nglobalThis.MOSJES_PACKS = ' + json.trim() + ';\n' +
   '/* Alt Arts: the price group of their card. */\nObject.assign(globalThis.MOSJES_PACKS.rarity, ' + JSON.stringify(rarity) + ');\n');
 console.log('js/packs-data.js written');

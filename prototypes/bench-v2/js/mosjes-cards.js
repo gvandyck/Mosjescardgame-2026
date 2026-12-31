@@ -47,6 +47,8 @@
   };
   /* Grinna ("Korrel" there): the art in dots, drawn by js/foil-grinna.js (loaded before this file). */
   FINISH.grinna = function (card, artUrl) { return global.MosjesFoilGrinna ? global.MosjesFoilGrinna.layer(card, artUrl) : ''; };
+  /* Elite: the code, drawn by js/foil-elite.js (loaded before this file). */
+  FINISH.coderegen = function (card, artUrl) { return global.MosjesFoilElite ? global.MosjesFoilElite.layer(card, artUrl) : ''; };
   function artLayer(card, artUrl, opts) {
     /* No art yet (Gandalf, 2 Dec): the plain pattern with a small "Art coming" label; Basic Energy never has art. */
     var soon = card.kind === 'energy' && card.energy === 'basic' ? '' : '<span class="soon">Art coming</span>';

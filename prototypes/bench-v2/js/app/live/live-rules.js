@@ -6,7 +6,7 @@
    What another player writes is outside data: names and the stored board are cleaned, decks must be known cards. */
 (function (G) {
   'use strict';
-  const FINISHES = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
+  const FINISHES = ['normal', 'holo', 'woozy', 'grinna', 'coderegen', 'confetti', 'wavey', 'dubbel'];
   const L = {};
 
   /* No tag or attribute can be made from a friend's text (the board puts ids and names into the page). */

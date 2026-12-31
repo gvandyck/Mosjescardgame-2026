@@ -1,0 +1,6 @@
+/* The "Elite" foil (id coderegen; js/foil-elite.js): its canvas lies over the card's two dark fades and draws them itself. */
+.mc .art .fxc[data-fx="coderegen"] { z-index: 2; }
+/* Elites (#1337): a bigger name, so the gold code inside its letters can be seen (js/foil-elite-name.js). */
+.mc:has(.fxc[data-codename]) .names { position: relative; }
+.mc:has(.fxc[data-codename]) .names .n1 { font-size: 2.9em; }
+.mc .names .codename { position: absolute; max-width: none; pointer-events: none; }

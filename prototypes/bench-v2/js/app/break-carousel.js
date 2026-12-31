@@ -19,7 +19,7 @@
     const art = (c) => (global.UI && global.UI.art ? global.UI.art(c) : c.art);
     return '<div class="bc" role="region" aria-roledescription="carousel" aria-label="The rarest cards"><ul class="bc-stage">' +
       list.map((c, i) => '<li class="bc-card' + (i ? '' : ' on') + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
-        global.MosjesCards.renderCard(c, { art: art(c), width: 'var(--bc-w)', finish: finish() }) + '</li>').join('') + '</ul></div>';
+        global.MosjesCards.renderCard(c, { art: art(c), width: 'var(--bc-w)', finish: c.foil || finish() }) + '</li>').join('') + '</ul></div>';
   }
   function mount(root) {
     const box = root.querySelector('.bc');

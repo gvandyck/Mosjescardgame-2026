@@ -127,6 +127,7 @@ html[data-theme=light] .sh-grade:not(.mk-look *) .slab-rainbow { background-imag
 html[data-theme=light] .rtag.r-wavey { color: #115d9e; }
 html[data-theme=light] .rtag.r-woozy { color: #6a3fc4; }
 html[data-theme=light] .rtag.r-grinna { color: #8a4a1f; }
+html[data-theme=light] .rtag.r-coderegen { color: #8a5a00; }
 html[data-theme=light] .rtag.r-dubbel { color: #00707f; }   /* the glow's cyan is too light to read on white */
 
 /* Chips on a white page need a fill to be seen. */

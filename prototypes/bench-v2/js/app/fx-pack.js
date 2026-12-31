@@ -12,7 +12,7 @@
   /* 'top' for a rainbow glow (Confetti), 'big' for holo, null for a quick flip. */
   function tier(card) {
     const g = glowOf(card);
-    return (g === 'rainbow' || g === 'wavey' || g === 'dubbel' || g === 'woozy' || g === 'grinna') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
+    return (g === 'rainbow' || g === 'wavey' || g === 'dubbel' || g === 'woozy' || g === 'grinna' || g === 'coderegen') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
   }
 
   function tease(el, i, card, flipNow) {

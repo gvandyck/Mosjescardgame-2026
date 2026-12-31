@@ -24,7 +24,7 @@
     return have[0].id;
   }
   const foil = (c) => !!FIN_TAG[c.finish];
-  const FIN_TAG = { holo: '<span class="rtag r-holo">✦ Holo</span>', woozy: '<span class="rtag r-woozy">✦ Trippy</span>', grinna: '<span class="rtag r-grinna">✦ Grinna</span>', confetti: '<span class="rtag r-confetti">✦ Confetti</span>', wavey: '<span class="rtag r-wavey">✦ Wavey</span>', dubbel: '<span class="rtag r-dubbel">✦ Fuzzy</span>' };
+  const FIN_TAG = { holo: '<span class="rtag r-holo">✦ Holo</span>', woozy: '<span class="rtag r-woozy">✦ Trippy</span>', grinna: '<span class="rtag r-grinna">✦ Grinna</span>', coderegen: '<span class="rtag r-coderegen">✦ Elite</span>', confetti: '<span class="rtag r-confetti">✦ Confetti</span>', wavey: '<span class="rtag r-wavey">✦ Wavey</span>', dubbel: '<span class="rtag r-dubbel">✦ Fuzzy</span>' };
   // The finish moves on its own once the card is face up (it's big on screen: PACKS-UPDATE "animate their finish after the flip").
   // condition: the pulled copy's own flaws (or none: pristine), like in the Collection (Gandalf, 6 Dec).
   function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: foil(c), condition: c.scores || null }); }
@@ -75,7 +75,7 @@
       : more ? '<button class="btn primary" data-do="again">Open your next pack</button>'
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
     const holos = st.res.cards.filter(foil);
-    const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ dubbel: 'Fuzzy ', wavey: 'Wavey ', confetti: 'Confetti ', grinna: 'Grinna ', woozy: 'Trippy ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b></p>' +
+    const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ dubbel: 'Fuzzy ', wavey: 'Wavey ', confetti: 'Confetti ', grinna: 'Grinna ', coderegen: 'Elite ', woozy: 'Trippy ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b></p>' +
       '<button class="btn slab" data-do="slabs" data-slab-card="' + esc(holos[0].id) + '" data-slab-uid="' + esc(holos[0].uid || '') + '">Slab it</button></section>' : '';
     const sell = global.MosjesPackSell ? global.MosjesPackSell.button(st.res) : '';   // js/app/pack-sell.js (20 Dec)
     return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + sell + again + '</div>';
@@ -157,6 +157,7 @@
     say(el, c.finish === 'dubbel' ? 'Seeing double… Fuzzy! ✦ ' + Store.card(c.id).name
       : c.finish === 'wavey' ? 'A Wavey!!! ✦ Wavey ' + Store.card(c.id).name + '!'
       : c.finish === 'woozy' ? 'Everything wobbles… ✦ Trippy ' + Store.card(c.id).name + '!'
+      : c.finish === 'coderegen' ? '1337!!! ✦ Elite ' + Store.card(c.id).name + '!'
       : c.finish === 'grinna' ? 'So many dots… ✦ Grinna ' + Store.card(c.id).name + '!'
       : c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
       : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');

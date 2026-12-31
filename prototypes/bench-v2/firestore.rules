@@ -503,7 +503,7 @@ service cloud.firestore {
       let id = x.cardId; let g = x.grade; let c = x.get('cert', 0); let n = x.get('no', 0);
       return x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'no', 'scores', 'studio', 'signedBy', 'sign', 'ruil', 'comets'])   // comets: the Comets boost (js/app/comets.js)
         && id is string && id.size() <= 60 && g >= 1 && g <= 10
-        && x.finish in ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel']
+        && x.finish in ['normal', 'holo', 'woozy', 'grinna', 'coderegen', 'confetti', 'wavey', 'dubbel']
         && c is int && c >= 0 && c < 100000000 && n is int && n >= 0 && n < 100000000
         && (!('scores' in x) || validScores(x.scores));
     }
@@ -623,7 +623,7 @@ service cloud.firestore {
     function validToppers(key) {
       let d = request.resource.data;
       return d.keys().hasOnly(['finish', 'list']) && d.list is list
-        && d.finish in ['normal', 'holo', 'woozy', 'grinna', 'vissa', 'confetti', 'dubbel'] && key.matches('.*_' + d.finish);
+        && d.finish in ['normal', 'holo', 'woozy', 'grinna', 'coderegen', 'vissa', 'confetti', 'dubbel'] && key.matches('.*_' + d.finish);
     }
     function slabId(x) { return x is string && x.size() <= 60; }
     function onePast(old) {
@@ -1009,7 +1009,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['name', 'cardId', 'grade', 'finish', 'no', 'at']) && shortName(d.name) && d.name.size() >= 1
         && d.cardId is string && d.cardId.size() <= 60 && d.grade in ['any', 'raw', '7', '8', '9', '10']
         && (d.finish in ['any', 'normal', 'holo', 'confetti', 'wavey', 'dubbel']   // one version, from the first hours
-          || (d.finish is list && d.finish.size() <= 7 && d.finish.hasOnly(['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'])))
+          || (d.finish is list && d.finish.size() <= 8 && d.finish.hasOnly(['normal', 'holo', 'woozy', 'grinna', 'coderegen', 'confetti', 'wavey', 'dubbel'])))
         && d.no is int && d.no >= 0 && d.no <= 9999 && (d.no == 0 || d.grade == '10') && d.at is number;
     }
     function myAsk(id) {

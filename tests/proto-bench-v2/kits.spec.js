@@ -198,7 +198,7 @@ const game = (page, fn) => page.evaluate(fn);
       await page.goto('/prototypes/bench-v2/index.html?local');
       await page.evaluate(() => {
         const S = window.MosjesSave; S.reset(); S.create('Tester');
-        S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 't', at: 0 }; ['protector', 'elites', 'hospitality-awards', 'instant-dining'].forEach((id) => window.MosjesCopies.add(p, id, 'holo')); });
+        S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 't', at: 0 }; ['protector', 'elites', 'hospitality-awards', 'instant-dining'].forEach((id) => window.MosjesCopies.add(p, id, id === 'elites' ? 'coderegen' : 'holo')); });
       });
       await page.goto('/prototypes/bench-v2/index.html?local#collection');
       const cell = page.locator('#screen .cell').last();
@@ -206,8 +206,18 @@ const game = (page, fn) => page.evaluate(fn);
       await expect(cell).toContainText('Elites'); await expect(cell).toContainText('#1337');
       await expect(cell.locator('.top-tier')).toHaveText('Top Tier');
       await shot(page, size + '-elites-collection');
-      await cell.locator('button').first().click(); await page.waitForTimeout(600);
+      await cell.locator('button').first().click(); await page.waitForTimeout(1500);
+      /* The Elite foil and the gold code in the name are drawn, move, and stand still with Animations off. */
+      const mc = page.locator('.coll-view-card .mc.fin-coderegen').first();
+      const sum = (sel) => mc.locator(sel).evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n = (n * 31 + d[i] + d[i + 3]) % 1000003; return n; });
+      await page.evaluate(() => { delete document.documentElement.dataset.anim; document.dispatchEvent(new Event('pointermove')); });   // Animations on
+      const code = await sum('canvas.codename'), foil = await sum('canvas.fxc');
+      expect(code).toBeGreaterThan(0); expect(foil).toBeGreaterThan(0);
+      await expect.poll(() => sum('canvas.codename')).not.toBe(code);
       await shot(page, size + '-elites-viewer');
+      await page.evaluate(() => { document.documentElement.dataset.anim = 'off'; }); await page.waitForTimeout(400);
+      const still = await sum('canvas.codename'); await page.waitForTimeout(500);
+      expect(await sum('canvas.codename')).toBe(still);
     });
     test('Instant Dining: played by hand, Ming hits 30 harder', async ({ page }) => {
       await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['instant-dining'] });

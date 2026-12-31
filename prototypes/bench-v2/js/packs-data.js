@@ -7,13 +7,13 @@ globalThis.MOSJES_PACKS = {
   "foilOnly": {
     "note": "Cards marked foilOnly in deck.json (Gandalf, 7 Dec): never a plain copy. A pack's shiny slot holds each version of each of them 1 time in oneIn; no other slot, deal, trade or deck gives one.",
     "oneIn": { "holo": 25000, "confetti": 100000, "wavey": 1000000 },
-    "ownNote": "Elites (#1337): any version 1 in 133,700 packs, in the same proportions as above. Only from packs (Gandalf, 31 Dec).",
-    "own": { "elites": { "holo": 170468, "confetti": 681870, "wavey": 6818700 } }
+    "ownNote": "Elites (#1337): 1 in 133,700 packs, always in the Elite foil. Only from packs (Gandalf, 31 Dec).",
+    "own": { "elites": { "coderegen": 133700 } }
   },
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
-    "hintGlow": { "holo": "holo", "confetti": "rainbow", "wavey": "wavey", "dubbel": "dubbel", "woozy": "woozy", "grinna": "grinna" },
+    "hintGlow": { "holo": "holo", "confetti": "rainbow", "wavey": "wavey", "dubbel": "dubbel", "woozy": "woozy", "grinna": "grinna", "coderegen": "coderegen" },
     "hintGlowNote": "The shake before a flip is only for shiny copies: Holo, Confetti, Wavey, Dubbel zien (Gandalf, 7 Dec). Face-down cards never glow (6 Dec: it ruins the surprise)"
   },
   "rarities": [

@@ -99,6 +99,7 @@
 .fin-tag-dubbel { background: linear-gradient(100deg, #ff8d96, #fff 50%, #7ff2ff); }
 .fin-tag-woozy { background: linear-gradient(100deg, #c9b6ff, #9ee8ff 50%, #c9b6ff); }
 .fin-tag-grinna { background: radial-gradient(circle, rgba(26,16,48,.3) 0 .7px, transparent 1px) 0 0 / 3.5px 3.5px, #ffe9d6; }
+.fin-tag-coderegen { background: linear-gradient(100deg, #f0a21b, #ffe9a8 50%, #f0a21b); }
 .fin-tag-confetti { background: linear-gradient(100deg, #ff5fc4, #ffd36e 35%, #6dffc9 65%, #62a0ff); }
 .cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: var(--ui-well, rgba(0,0,0,.4)); color: var(--ui-faint);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }

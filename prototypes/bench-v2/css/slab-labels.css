@@ -26,7 +26,7 @@
 :is(.mslab-label, .slab-label) .sl-mark { flex: none; object-fit: contain; filter: brightness(0); opacity: .88; }
 .mslab-label .sl-mark { width: 1.9em; height: 2.8em; }
 .slab-label .sl-mark { width: 11px; height: 18px; }
-:is(.lk-confetti-10, .lk-dubbel-10, .lk-woozy-10) .sl-mark { filter: brightness(0) invert(1); opacity: .95; }
+:is(.lk-confetti-10, .lk-dubbel-10, .lk-woozy-10, .lk-coderegen-10) .sl-mark { filter: brightness(0) invert(1); opacity: .95; }
 :is(.mslab-label .sl-text, .slab-label .slab-txt) { text-align: left; }
 .vault .slab .slab-label { gap: 4px; padding-left: 6px; padding-right: 6px; }
 .vault .slab .slab-grade { padding-left: 4px; }
@@ -83,6 +83,12 @@
 .lk-grinna-10 :is(.mslab-label, .slab-label) { background: linear-gradient(112deg, #fff7eb, #ffd9c2 60%, #ff9fcf); color: #1a1030; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
 .lk-grinna-10 :is(.mslab-label, .slab-label)::before { background: radial-gradient(circle, #1a1030 0 .15em, transparent .19em) 0 0 / .6em .6em; opacity: .5;
   -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 40%, #000 92%); mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 40%, #000 92%); }
+
+/* Elite 10: a night label with gold code lines falling through it, heavier to the right. */
+.lk-coderegen-10 :is(.mslab-label, .slab-label) { background: linear-gradient(112deg, #120c04, #2a1b06 60%, #4a2f08); color: #ffe9a8; text-shadow: 0 0 4px #120c04, 0 0 8px #120c04; box-shadow: inset 0 1px 0 rgba(255,214,110,.35); }
+.lk-coderegen-10 :is(.mslab-label, .slab-label)::before { background: repeating-linear-gradient(180deg, transparent 0 .3em, #120c04 .3em .38em), linear-gradient(180deg, transparent, #ffc53d 70%, #fff3c9) 0 0 / .8em 2.6em, linear-gradient(180deg, transparent, #f0a21b) .4em 1.1em / 1.3em 3.4em; opacity: .55;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.08) 40%, #000 92%); mask-image: linear-gradient(90deg, rgba(0,0,0,.08) 40%, #000 92%); }
+.lk-coderegen-10 :is(.sl-grade, .slab-grade) { border-left-color: rgba(255,214,110,.35); }
 
 /* Confetti 10: a night label full of rainbow Obby heads */
 .lk-confetti-10 :is(.mslab-label, .slab-label) { background: #14102a; color: #fff; text-shadow: 0 0 4px #14102a, 0 0 8px #14102a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
