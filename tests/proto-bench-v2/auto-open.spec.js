@@ -165,6 +165,11 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(row).toContainText('Fissa Fissa');
       await expect(row.locator('[data-want-foil]')).toHaveText(['Holo', 'Confetti', 'Wavey']);   // no Fuzzy: this card never has it
       await expect(on()).toHaveText(['Wavey']);   // its highest foil to begin with
+      expect(await page.evaluate(() => ['protector', window.MOSJES_DECK.cards.find((x) => x.altOf).id].map((id) => {   // a card's own foils, an Alt Art's foils
+        const A = window.MosjesAutoCards, L = window.MosjesCopies.FINISHES;
+        A.add(id); L.forEach((f) => { if (!A.has(id, f)) A.toggle(id, f); });
+        const got = L.filter((f) => A.has(id, f)); A.drop(id); return got.join(' ');
+      }))).toEqual(['holo confetti wavey coderegen', 'holo woozy grinna confetti wavey']);
 
       await button(page).click();
       await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(10);   // another card in Wavey does not stop it
@@ -193,7 +198,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await row.locator('[data-drop]').click();
       await expect(page.locator('.ao-want')).toHaveCount(1);
       await page.locator('[data-stop=any]').click();   // back to any card: the four foils as before
-      await expect(page.locator('[data-foil]:visible')).toHaveCount(4);
+      await expect(page.locator('[data-foil]:visible')).toHaveCount(6);   // Trippy and Grinna came with the Alt Arts
       await expect(button(page)).toBeEnabled();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       expect(errors).toEqual([]);

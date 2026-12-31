@@ -177,9 +177,9 @@
     state = state || {};
     var hpLeft = card.hp - (state.damage || 0);
     var pct = Math.max(0, Math.round(hpLeft / card.hp * 100));
-    var cls = 'tile' + (state.active ? ' active' : '') + (state.them ? ' them' : '') + (state.target ? ' target' : '') + (state.dim ? ' dim' : '');
+    var cls = 'tile' + (state.active ? ' active' : '') + (state.them ? ' them' : '') + (state.target ? ' target' : '') + (state.dim ? ' dim' : '') + (state.sleeve ? ' ' + state.sleeve.cls : '');   // sleeve: js/ui/sleeved.js
     var tilt = +state.tilt ? 'rotate:' + (+state.tilt) + 'deg;' : '';   // a tiny fixed tilt on the board (js/ui/tilt.js)
-    var style = state.width || tilt ? ' style="' + tilt + (state.width ? '--tw:' + esc(state.width) : '') + '"' : '';
+    var style = state.width || tilt || state.sleeve ? ' style="' + tilt + (state.sleeve ? state.sleeve.style + ';' : '') + (state.width ? '--tw:' + esc(state.width) : '') + '"' : '';
     var artUrl = state.art !== undefined ? state.art : card.art;
     var tools = state.tools || 0;
     var label = card.name + (card.epithet ? ', ' + card.epithet : '') + ' (' + card.type + '), ' + hpLeft + ' of ' + card.hp + ' HP, ' + (state.energy || []).length + ' Energy' + (tools ? ', ' + tools + ' tool' + (tools > 1 ? 's' : '') : '') + (state.subs ? ', a Substance works ' + state.subs + ' more turn' + (state.subs > 1 ? 's' : '') : '');

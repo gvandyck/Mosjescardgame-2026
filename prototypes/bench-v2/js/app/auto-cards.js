@@ -10,7 +10,12 @@
   const esc = (s) => G.Shell.esc(s);
   const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const name = (id) => G.MosjesMarketUI.cardName(id);
-  const foilsOf = (id) => ALL.filter((f) => f !== 'dubbel' || S.dubbelCards().some((c) => c.id === id));   // Fuzzy: only some cards have it
+  /* Only the foils this card can come in: Trippy and Grinna are for Alt Arts, Fuzzy for some Substance cards, and a foil-only card says its own. */
+  const foilsOf = (id) => {
+    const c = S.card(id);
+    if (c.foils) return G.MosjesCopies.FINISHES.filter((f) => c.foils.includes(f));
+    return ALL.filter((f) => (f === 'dubbel' ? S.dubbelCards().some((x) => x.id === id) : f === 'woozy' || f === 'grinna' ? !!c.altOf : true));
+  };
   const st = read();   // { on, cards: { cardId: [foils] } }
 
   function read() {

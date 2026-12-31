@@ -41,6 +41,13 @@
 .pile.deck .pstk i.slv-back { border-radius: 0 0 var(--pr) var(--pr); }
 #fx :is(.fx-draw, .fx-pilefly) .bk.slv-back { border-radius: 0 0 5.45% 5.45% / 0 0 3.9% 3.9%; }
 
+/* A Mosje on the board: the same thin edge around the tile (square at the top) and the film over its picture, under name and HP */
+.tile.slv-tile { --rim: calc(var(--tw) * .016); border-radius: 0 0 var(--tr) var(--tr); }
+.tile.slv-tile::before { content: ""; position: absolute; z-index: -1; inset: calc(var(--rim) * -1); border-radius: 0 0 calc(var(--tr) + var(--rim)) calc(var(--tr) + var(--rim)); background: color-mix(in srgb, var(--slc) 62%, rgba(214,212,226,.8)); }
+.tile.slv-tile::after { content: ""; position: absolute; inset: calc(var(--rim) * -1); pointer-events: none; border-radius: 0 0 var(--tr) var(--tr); background: linear-gradient(112deg, transparent 8%, rgba(255,255,255,.13) 20%, rgba(255,255,255,.04) 33%, transparent 34%); }
+.tile.slv-tile.slv-f-matte::after { background: rgba(214,212,228,.055); }
+.tile.slv-tile.slv-f-rainbow::after { background: var(--slrb) 40% 40% / 220% 220%; mix-blend-mode: soft-light; opacity: .38; }
+
 /* Small (the pick buttons, the deck pile): bigger prints, or they turn to grain */
 :is(.slv-opt > i, .pstk > i).slv-b-waves.slv-back::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 50% auto repeat; }
 :is(.slv-opt > i, .pstk > i).slv-b-obbies.slv-back::before { --print: url("../img/card/sleeve-obbies.svg") 50% 0 / 53.53% 50% repeat; }
@@ -88,11 +95,6 @@
 .slv-set > i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .18s; }
 .slv-set[aria-checked=true] > i { background: var(--brand-red); }
 .slv-set[aria-checked=true] > i::after { transform: translateX(20px); }
-.slv-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
-.slv-pick { display: block; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; --slw: 100%; }
-.slv-pick .mc { width: 100%; }
-.slv-pick[aria-pressed=false] { filter: brightness(.5) saturate(.7); }
-.slv-pick:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 2px; }
 
 @media (min-width: 1100px) {
   .sleeves-page { --slv-w: min(370px, calc((100vh - 260px) / 1.4)); }

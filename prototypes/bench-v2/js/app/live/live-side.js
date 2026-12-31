@@ -15,7 +15,8 @@
   }
   function look() {
     const p = Save.me(), worn = p.flex && global.MosjesFlexShop ? global.MosjesFlexShop.worn(p) : {};
-    return { sleeve: worn.sleeve || '', mat: worn.mat || '', pic: worn.pic || '', frame: worn.frame || '' };
+    const S = global.MosjesSleeves, s = S && S.has(p) ? S.state(p) : null;   // your play sleeves, so your friend sees them too
+    return { sleeve: s && s.sleeved ? global.MosjesSleeveLook.pack(s.look) : '', mat: worn.mat || '', pic: worn.pic || '', frame: worn.frame || '' };
   }
   function side() {
     const d = deck();

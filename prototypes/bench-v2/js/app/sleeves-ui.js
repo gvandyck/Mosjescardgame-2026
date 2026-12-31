@@ -1,7 +1,6 @@
 /* Bench v2: the Sleeve Studio, #sleeves (Gandalf, 31 Dec 2026: "good UX for this like Slab Studio, but for sleeves").
    Your best deck card in its sleeve, turn it over for the back you design; beside it how many you have, the back's print and two colours, the
-   film on the front (free, saved as you tap) and which cards
-   wear one. The rules are js/app/sleeves.js, the drawing js/app/sleeve-look.js, looks css/sleeves.css.
+   film on the front (free, saved as you tap) and the switch that puts your whole deck in them (never a part of it). The rules are js/app/sleeves.js, the drawing js/app/sleeve-look.js, looks css/sleeves.css.
    MosjesSleevesUI: door(me) = the way in (Shop, Edit deck); end(sum) = the line on the Game over screen; buy() = the pop-up. */
 (function (global, Shell, Save) {
   'use strict';
@@ -12,12 +11,13 @@
   const def = (id) => global.MOSJES_DECK.cards.find((c) => c.id === id);
   const face = (id, copy, width) => global.MosjesCards.renderCard(def(id), { art: def(id).art ? global.MosjesStore.art(def(id).art) : null, width,
     finish: copy && copy.finish !== 'normal' ? copy.finish : undefined, condition: copy ? copy.scores : undefined, anim: false });
+  const LOW = 10;   // Game over says so when this few spare ones are left
   let turned = false, slip = false;
 
-  const deck = (p) => S().best(p).filter((x) => def(x.id));
+  const need = (n) => 'Your deck needs ' + n + ' more sleeve' + (n === 1 ? '' : 's');
 
   function stage(p, look) {
-    const top = deck(p)[0] || { id: 'protector', copy: null };
+    const top = S().top(p) || { id: 'protector', copy: null };
     const card = L().html(face(top.id, top.copy, L().inner('var(--slv-w)')), look, { width: 'var(--slv-w)', turn: true, cls: (turned ? 'turned' : '') + (slip ? ' slip' : '') });
     return '<div class="slv-stage">' + global.MosjesHolo.wrap(card) +
       '<button type="button" class="btn small" data-sl="turn">Rotate</button></div>';   // only this button turns the card (Gandalf, 31 Dec 2026)
@@ -25,8 +25,8 @@
 
   function stock(s) {
     const none = !s.left && !s.sleeved;
-    const line = none ? 'A card in a sleeve takes no damage in battle.' : s.bare ? '<span class="slv-warn">' + s.bare + (s.bare === 1 ? ' card has' : ' cards have') + ' no sleeve</span>'
-      : s.sleeved + (s.sleeved === 1 ? ' card is' : ' cards are') + ' in a sleeve';
+    const line = none ? 'A deck in sleeves takes no damage in battle.' : s.short ? '<span class="slv-warn">' + need(s.short) + '</span>'
+      : s.sleeved ? 'Your whole deck is in sleeves' : 'Your deck is not in sleeves';
     return '<section class="glass slv-panel"><div class="slv-stock"><p><b>' + (none ? 'No sleeves yet' : num(s.left) + ' spare') + '</b>' + line + '</p>' +
       '<button type="button" class="btn primary" data-sl="buy">Buy ' + C().count + ' · ' + coin() + ' ' + num(C().price) + '</button></div></section>';
   }
@@ -48,17 +48,15 @@
   }
 
   const set = (key, on, label, sub) => '<button type="button" class="slv-set" role="switch" aria-checked="' + on + '" data-sl="' + key + '"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><i></i></button>';
-  function who(p, s) {
-    const picks = s.all ? '' : '<div class="slv-picks" role="group" aria-label="Cards that get a sleeve">' + deck(p).map((x) => '<button type="button" class="slv-pick" data-pick="' + esc(x.copy.uid) + '" aria-pressed="' + !!s.pick[x.copy.uid] +
-      '" aria-label="' + esc(global.MosjesMarketUI ? global.MosjesMarketUI.cardName(x.id) : def(x.id).name) + '">' + face(x.id, { finish: x.copy.finish }, '76px') + '</button>').join('') + '</div>';
-    return '<section class="glass slv-panel">' + set('all', s.all, 'Sleeve my whole deck', s.all ? '' : 'Tap the cards that get one') + picks +
+  function who(s) {
+    return '<section class="glass slv-panel">' + set('all', s.all, 'Sleeve my deck', 'All cards or none, so nobody can tell which card is next') +
       set('auto', s.auto, 'Buy more when I run out', num(C().price) + ' coins for ' + C().count) + '</section>';
   }
 
   function draw(el, focus) {
     const p = Save.me(), s = S().state(p), look = L().read(s.look);
     el.innerHTML = '<div class="shell-page sleeves-page">' + global.MosjesHead.bar({ title: 'Sleeve Studio', back: 'store', cls: 'slab-bar', coins: p.coins }) +
-      '<div class="slv-cols">' + stage(p, look) + '<div class="slv-side">' + stock(s) + looks(p, look) + who(p, s) + '</div></div></div>';
+      '<div class="slv-cols">' + stage(p, look) + '<div class="slv-side">' + stock(s) + looks(p, look) + who(s) + '</div></div></div>';
     slip = false;
     const f = focus && el.querySelector(focus);
     if (f) f.focus({ preventScroll: true });
@@ -88,22 +86,18 @@
     const paint = (part, v) => change((s) => { s.look = Object.assign(L().read(s.look), { [part]: v }); }, '[data-' + part + '="' + v + '"]');
     draw(el);
     el.onclick = async (ev) => {
-      const t = ev.target.closest('[data-front],[data-back],[data-colour],[data-ink],[data-pick],[data-sl]');
+      const t = ev.target.closest('[data-front],[data-back],[data-colour],[data-ink],[data-sl]');
       if (!t || !el.contains(t)) return;
       const d = t.dataset;
       if (d.front) return paint('front', d.front);
       if (d.back) return paint('back', d.back);
       if (d.colour) return paint('colour', d.colour);
       if (d.ink) return paint('ink', d.ink);
-      if (d.pick) return change((s) => { if (s.pick[d.pick]) delete s.pick[d.pick]; else s.pick[d.pick] = 1; }, '[data-pick="' + d.pick + '"]');
       if (d.sl === 'turn') {   // no redraw, so it turns smoothly
         turned = !turned;
         el.querySelector('.slv-stage .slv').classList.toggle('turned', turned);
       } else if (d.sl === 'buy') { const first = !S().has(Save.me()) || !S().state(Save.me()).sleeved; if (await buy() && el.querySelector('.sleeves-page')) { slip = first; turned = turned && !first; draw(el, '[data-sl=buy]'); } }
-      else change((s) => {
-        s[d.sl] = !s[d.sl];
-        if (d.sl === 'all' && !s.all && !Object.keys(s.pick).length) deck(Save.me()).slice(0, 1).forEach((x) => { s.pick[x.copy.uid] = 1; });   // start with your best card
-      }, '[data-sl=' + d.sl + ']');
+      else change((s) => { s[d.sl] = !s[d.sl]; }, '[data-sl=' + d.sl + ']');
     };
     /* Your own colour: only the sleeves on screen while you drag, saved when you let go. */
     el.oninput = (ev) => {
@@ -116,19 +110,20 @@
   }
 
   function door(me) {
-    const s = S().state(me), sub = !S().has(me) || (!s.left && !s.sleeved) ? 'Keep your cards from wearing' : s.bare ? s.bare + (s.bare === 1 ? ' card' : ' cards') + ' without a sleeve' : num(s.left) + ' spare';
-    return '<a class="glass lk-door slv-door' + (S().has(me) && s.bare ? ' warn' : '') + '" href="#sleeves"><div><b>Sleeves</b><small>' + sub + '</small></div><span class="btn">Open</span></a>';
+    const s = S().state(me), sub = !S().has(me) || (!s.left && !s.sleeved) ? 'Keep your cards from wearing' : s.short ? need(s.short) : s.sleeved ? 'Your deck is in sleeves · ' + num(s.left) + ' spare' : 'Your deck is not in sleeves';
+    return '<a class="glass lk-door slv-door' + (S().has(me) && s.short ? ' warn' : '') + '" href="#sleeves"><div><b>Sleeves</b><small>' + sub + '</small></div><span class="btn">Open</span></a>';
   }
 
   /* Game over: only what you need to know. sum = MosjesSleeves.battle().sum(). */
   function end(sum) {
-    if (!sum || !(sum.held || sum.bare || sum.bought)) return '';
+    if (!sum || !(sum.held || sum.short || sum.bought)) return '';
     const bits = [];
-    if (sum.held) bits.push(sum.held + (sum.held === 1 ? ' card was' : ' cards were') + ' safe in a sleeve');
+    if (sum.held) bits.push(sum.held + (sum.held === 1 ? ' card was' : ' cards were') + ' safe in sleeves');
     if (sum.replaced) bits.push(sum.replaced + ' worn out, already replaced');
     if (sum.bought) bits.push(num(sum.bought) + ' new sleeves bought');
+    if (!sum.short && sum.left <= LOW) bits.push('only ' + sum.left + ' spare left');
     if (!sum.short) return '<p class="wear-note slv-end">' + bits.join(' · ') + '</p>';
-    return '<p class="wear-note slv-end"><span>' + bits.join(' · ') + '<b data-slv-short>' + (bits.length ? ' · ' : '') + sum.short + (sum.short === 1 ? ' card has' : ' cards have') + ' no sleeve</b></span>' +
+    return '<p class="wear-note slv-end"><span>' + bits.join(' · ') + '<b data-slv-short>' + (bits.length ? ' · ' : '') + need(sum.short) + '</b></span>' +
       '<button type="button" class="btn small" data-sleeve-refill>Buy ' + C().count + ' · ' + coin() + ' ' + num(C().price) + '</button></p>';
   }
   /* The refill button works inside any pop-up, whoever drew it: one tap, and you can play on. */
@@ -139,9 +134,9 @@
     let r = null;
     Save.changeMe((p) => { r = S().buy(p, 1); });
     b.disabled = true;
-    b.textContent = r && r.ok ? 'Sleeves are on' : (r && r.error) || 'Not bought';
+    b.textContent = r && r.ok ? 'Your deck is in sleeves' : (r && r.error) || 'Not bought';
     if (!r || !r.ok) return;
-    const line = b.closest('.slv-end'), miss = line && line.querySelector('[data-slv-short]'), left = S().state(Save.me()).bare;
+    const line = b.closest('.slv-end'), miss = line && line.querySelector('[data-slv-short]'), left = S().state(Save.me()).short;
     if (miss && !left) miss.remove();
     const now = Array.from(global.document.querySelectorAll('.end-tile > *')).find((x) => / now$/.test(x.textContent));
     if (now) now.textContent = num(Save.me().coins) + ' now';

@@ -67,17 +67,20 @@ test('Studio: buy 100, the whole deck is in a sleeve, and your own look is still
   expect(errors).toEqual([]);
 });
 
-test('Studio: only the cards you tap', async ({ page }) => {
-  const { uid } = await login(page, '#sleeves');
+test('Studio: your whole deck or nothing, one switch (Gandalf, 31 Dec 2026)', async ({ page }) => {
+  await login(page, '#sleeves');
   await page.locator('[data-sl=buy]').click();
   await page.locator('[data-c=yes]').click();
+  await expect(page.locator('.slv-stock')).toContainText('Your whole deck is in sleeves');
   await page.locator('[data-sl=all]').click();
-  let { s } = await mine(page);
-  expect(Object.keys(s.on)).toEqual([uid]);   // it starts with your best card, The Protector
-  await page.locator('.slv-pick').nth(1).click();
-  ({ s } = await mine(page));
-  expect(s.sleeved).toBe(2);
-  expect(s.left).toBe(98);
+  await expect(page.locator('.slv-stock')).toContainText('Your deck is not in sleeves');
+  await expect(page.locator('.slv-stock b')).toHaveText('100 spare');
+  await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.stats.sleeves.box = 20; }); });
+  await page.locator('[data-sl=all]').click();
+  const { s } = await mine(page);
+  expect(s.sleeved).toBe(false);
+  expect(s.on).toEqual({});
+  await expect(page.locator('.slv-stock')).toContainText('Your deck needs ' + (s.want - 20) + ' more sleeves');
 });
 
 test('Battle: sleeved cards take no damage, your hand shows the sleeve, and one tap refills on Game over', async ({ page }) => {
@@ -85,20 +88,41 @@ test('Battle: sleeved cards take no damage, your hand shows the sleeve, and one 
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('game');
   await page.evaluate(() => { window.MosjesSave.changeMe((p) => window.MosjesSleeves.buy(p, 1)); window.MosjesWear.rng = () => 0; window.__bench.start('sleeves-1', 'bot'); window.UI.render(); });
   await expect(page.locator('.pile.deck .slv-back').first()).toBeAttached();
+  // on the board too: every Mosje and card of yours, none of the bot's
+  const seats = await page.evaluate(() => {
+    const UI = window.UI, E = window.__bench.E, B = window.MosjesBot;
+    for (let i = 0; i < 300 && UI.st.g.turn < 5; i++) { UI.closeSheet(); const s = UI.st.g, a = B.next(s, E.actor(s)) || { type: 'endTurn' }; if (!UI.dispatch(a)) UI.dispatch({ type: 'endTurn' }); }
+    UI.clearPopups(); UI.closeSheet(); UI.render();
+    const all = (q) => Array.from(document.querySelectorAll('#app ' + q));
+    return { you: all('.tile[data-mos^=p0]').map((t) => t.matches('.slv-tile')), them: all('.tile[data-mos^=p1]').map((t) => t.matches('.slv-tile')), hand: all('.hand .slv, .dhand .slv, [data-do=inspectHand] .slv').length };
+  });
+  expect(seats.you.length).toBeGreaterThan(0);
+  expect(seats.you).not.toContain(false);
+  expect(seats.them.length).toBeGreaterThan(0);
+  expect(seats.them).not.toContain(true);
+  expect(seats.hand).toBeGreaterThan(0);
+  // in a friend match you see their sleeves as well
+  expect(await page.evaluate(() => {
+    const st = window.UI.st, was = [st.mode, st.live];
+    st.mode = 'live'; st.live = { look: { sleeve: 'matte rays #f59e0b #17161d' } }; window.UI.render();
+    const n = [document.querySelectorAll('.pile.deck[data-p="1"] .slv-b-rays').length > 0, document.querySelectorAll('#app .tile.them.slv-tile').length > 0];
+    st.mode = was[0]; st.live = was[1]; window.UI.render();
+    return n;
+  })).toEqual([true, true]);
   const before = await page.evaluate(() => JSON.stringify(window.MosjesSave.me().copies));
   // the box is empty and every sleeve is on its last battle
   await page.evaluate(() => window.MosjesSave.changeMe((p) => { const s = p.stats.sleeves; s.box = 0; Object.keys(s.on).forEach((u) => { s.on[u] = 49; }); }));
   await finish(page);
   expect(await page.evaluate(() => JSON.stringify(window.MosjesSave.me().copies))).toBe(before);   // rng 0 = every hit lands
-  await expect(page.locator('.slv-end')).toContainText('safe in a sleeve');
+  await expect(page.locator('.slv-end')).toContainText('safe in sleeves');
   await expect(page.locator('[data-slv-short]')).toBeVisible();
   const had = (await mine(page)).coins;
   await page.locator('[data-sleeve-refill]').click();
-  await expect(page.locator('[data-sleeve-refill]')).toHaveText('Sleeves are on');
+  await expect(page.locator('[data-sleeve-refill]')).toHaveText('Your deck is in sleeves');
   await expect(page.locator('[data-slv-short]')).toHaveCount(0);
   const now = await mine(page);
   expect(now.coins).toBe(had - 10000);
-  expect(now.s.bare).toBe(0);
+  expect(now.s.sleeved).toBe(true);
   await expect(page.locator('.end-tile').first()).toContainText(now.coins.toLocaleString('de-DE') + ' now');
   expect(now.s.on[uid]).toBeDefined();
   expect(errors).toEqual([]);
@@ -111,6 +135,6 @@ test('Battle: without sleeves nothing changes', async ({ page }) => {
   await finish(page);
   expect(await page.evaluate(() => window.UI.st.wear.length)).toBeGreaterThan(5);
   await expect(page.locator('.slv-end')).toHaveCount(0);
-  await expect(page.locator('.slv, .slv-back')).toHaveCount(0);
+  await expect(page.locator('.slv, .slv-back, .slv-tile')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

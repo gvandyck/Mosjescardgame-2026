@@ -44,7 +44,7 @@
     const d = E.def(m);
     return R.renderTile(Object.assign({}, d, { hp: E.maxHp(m) }), Object.assign({
       uid: m.uid, art: UI.art(d), damage: m.damage, energy: E.energySyms(m.energy),
-      tools: m.tools.length, subs: E.subsLeft ? E.subsLeft(m) : 0, status: UI.status(s, m)
+      tools: m.tools.length, subs: E.subsLeft ? E.subsLeft(m) : 0, status: UI.status(s, m), sleeve: UI.sleeveTile(m)
     }, extra));
   };
 

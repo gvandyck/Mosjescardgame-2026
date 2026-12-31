@@ -34,5 +34,13 @@
       (o.turn ? '<span class="slv-turned slv-back"></span>' : '') + '</span>';
   }
   const back = (look) => { const l = read(look); return { cls: 'slv-back ' + cls(l), style: '--slc:' + l.colour + ';--sli:' + l.ink }; };
-  G.MosjesSleeveLook = { FRONTS, BACKS, COLOURS, FIRST, read, html, back, inner };
+  /* A Mosje on the board: the tile keeps its own drawing, the sleeve is the edge around it and the film over the picture. */
+  const tile = (look) => { const l = read(look); return { cls: 'slv-tile slv-f-' + l.front, style: '--slc:' + l.colour }; };
+  /* One short text for a friend match ("clear waves #2dd4bf #17161d") and back; anything else is no sleeve. */
+  const pack = (look) => { const l = read(look); return [l.front, l.back, l.colour, l.ink].join(' '); };
+  function unpack(text) {
+    const [front, back, colour, ink] = String(text || '').split(' '), l = read({ front, back, colour, ink });
+    return pack(l) === text ? l : null;
+  }
+  G.MosjesSleeveLook = { FRONTS, BACKS, COLOURS, FIRST, read, html, back, tile, inner, pack, unpack };
 })(typeof window !== 'undefined' ? window : globalThis);
