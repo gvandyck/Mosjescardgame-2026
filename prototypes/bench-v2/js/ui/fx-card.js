@@ -25,13 +25,13 @@
     const respond = t === 'respond' && action.use === true;
     /* A Place from the deck (Gandoe, The Cloude Wizard): it flies out of the deck onto the Place slot. */
     if (t === 'choose' && next.place && (!prev.place || prev.place.uid !== next.place.uid)) {
-      return [{ kind: 'card', cardId: next.place.id, from: cap.piles.deck[actor] || null, target: { place: true, owner: actor }, pills: 0, gust: true, color: colorOf(E.def(next.place.id)) }];
+      return [{ kind: 'card', cardId: E.faceId(next.place), from: cap.piles.deck[actor] || null, target: { place: true, owner: actor }, pills: 0, gust: true, color: colorOf(E.def(next.place.id)) }];
     }
     if (t !== 'bench' && t !== 'place' && t !== 'attach' && t !== 'play' && !respond) return [];
     let cardId = null;
-    if (respond) { const r = E.reactInfo(prev); cardId = r && r.card ? r.card.id : null; } else {
+    if (respond) { const r = E.reactInfo(prev); cardId = r && r.card ? E.faceId(r.card) : null; } else {
       const c = E.handCard(prev.players[actor], action.uid);
-      cardId = c ? c.id : null;
+      cardId = c ? E.faceId(c) : null;
     }
     if (!cardId) return [];
     let target = null;

@@ -19,7 +19,7 @@
   function rollDeal(rng, priceOf, now, table, top) {
     const D = C().deals;
     const level = pickWeighted(D.level, (r) => r[1], rng)[0];
-    const pool = P().cards().filter((c) => !c.foilOnly && P().levelOf(c.id) === level);
+    const pool = P().cards().filter((c) => !c.foilOnly && !c.altOf && P().levelOf(c.id) === level);
     const cardId = pool[Math.floor(rng() * pool.length)].id;
     const [finish, rolled] = pickWeighted(table || D.gradeFinish, (r) => r[2], rng);
     const grade = top ? rolled : capped(finish, rolled);
@@ -36,16 +36,16 @@
      (20 Dec; o.bonus keeps that share, js/market/resale.js settle). It never gives a better-selling kind of
      slab (a 9.5 never becomes a 10). sellOf(cardId, grade, finish) = what the shop pays for that slab now.
      A 10's No. counts on both sides (26 Dec, js/market/low-no.js): nextNo(slab) = the No. a new 10 gets (0 = not known: no extra). */
-  const lowNo = (s) => (global.MosjesLowNo ? global.MosjesLowNo.factor(s) : 1);
+  const lowNo = (v, s) => (global.MosjesLowNo ? global.MosjesLowNo.price(v, s) : Math.round(v));   // with an autograph on a No. 1 too (29 Dec)
   function makeTrade(slab, rng, sellOf, now, nextNo) {
-    const T = C().trades, fin = slab.finish || 'normal', value = Math.round(sellOf(slab.cardId, slab.grade, fin) * lowNo(slab));
-    const worth = (cardId, g) => { const s = { cardId, grade: g, finish: fin }; return Math.round(sellOf(cardId, g, fin) * (g >= 10 && nextNo ? lowNo(Object.assign(s, { topper: { no: nextNo(s) } })) : 1)); };
+    const T = C().trades, fin = slab.finish || 'normal', value = lowNo(sellOf(slab.cardId, slab.grade, fin), slab);
+    const worth = (cardId, g) => { const s = { cardId, grade: g, finish: fin }; const v = sellOf(cardId, g, fin); return g >= 10 && nextNo ? lowNo(v, Object.assign(s, { topper: { no: nextNo(s) } })) : Math.round(v); };
     if (slab.ruil) return null;                                        // a Traded Slab (js/app/ruil.js) is not for trade
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
-    if (fin === 'dubbel') return null;                                 // nor for a Dubbel zien: only packs make one
+    if (['dubbel', 'woozy', 'grinna', 'coderegen'].indexOf(fin) >= 0) return null;  // nor for a Dubbel zien, Trippy or Grinna: only packs make one
     const target = value * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
-    const others = P().cards().filter((c) => c.id !== slab.cardId && !c.foilOnly);
+    const others = P().cards().filter((c) => c.id !== slab.cardId && !c.foilOnly && !c.altOf);
     /* The cards closest under the target, at any grade near yours; only if there is none, one grade lower at a time. */
     const at = (g) => others.map((c) => ({ id: c.id, g, v: worth(c.id, g) }));
     let grades = Array.from(new Set(T.gradeSteps.map((d) => capped(fin, Math.max(1, Math.min(10, slab.grade + d))))))

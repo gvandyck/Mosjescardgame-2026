@@ -399,9 +399,9 @@ describe('time', () => {
     expect(t.friend).toBe('Gandoe');
     expect(W.price(id, 9, 'normal')).toBe(Math.round(Pr.gradePrice(id, 9) * 1.5));
     clock += 25 * 3600e3;
-    await M.getBoard();
-    expect(W.trendingNow(id)).toBe(false);
-    expect(Math.abs(W.price(id, 9, 'normal') - before)).toBeLessThan(before * 0.1);
+    const later = (await M.getBoard()).trending;   // the week's own plan may have made the same friend trend again by now
+    expect(later && later.starts === t.starts).toBeFalsy();
+    if (!W.trendingNow(id)) expect(Math.abs(W.price(id, 9, 'normal') - before)).toBeLessThan(before * 0.1);
   });
 });
 

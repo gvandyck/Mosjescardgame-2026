@@ -23,7 +23,7 @@ const CARDS: Record<string, any[]> = {
   'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.'],
   'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
   'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: attach 1 Basic Energy from your discard pile to him.'],
-  'night-vision': ['piecie', 'Gear', 0, 'Coert', "Play only with a Coert in play. Look at your opponent's hand."],
+  'night-vision': ['piecie', 'Gear', 0, 'West', "Play only with FPS West in play. Look at your opponent's hand. If FPS Coert is in play too: draw 1."],
   'de-cockpit': ['place', undefined, undefined, null, 'A Coert takes 30 less damage from attacks.'],
   'jeffreys-plates': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks do +60. He can't attack during the turn you attach this."],
   'punto-banco': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Jeffrey in play may discard 1 card. If they do, they draw 1."],
@@ -40,7 +40,7 @@ const CARDS: Record<string, any[]> = {
   'youris-beta': ['piecie', T, 1, 'Youri', 'Attach to a Youri. When he moves from de Bank to Active: draw 1 (once per turn).'],
   'youris-woonkamer': ['place', undefined, undefined, null, 'A Youri that moved from de Bank to Active this turn: his attacks do +30.'],
   'perron': ['place', undefined, undefined, null, "At the start of each player's turn, remove 30 damage from their Active."],
-  'chestpress': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
+  'glute-day': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
   'kanji-flashcards': ['snelle', undefined, 0, null, 'When your opponent plays a Piecie: if you have a Cless in play, draw 1.'],
   'homeschool': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom."],
   'tezloezoe': ['piecie', T, 1, 'Coert', 'Attach to a Coert. When you attach this: attach up to 2 Basic Energy from your discard pile to him.'],
@@ -51,7 +51,7 @@ const CARDS: Record<string, any[]> = {
   'those-eyelashes-tho': ['snelle', undefined, 1, null, 'When your opponent plays a Snelle: if you have a West in play, cancel it.'],
   'gekke-vogels': ['piecie', 'Tool · Pet', 1, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
   'a-mili': ['piecie', 'Trick', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +60 this turn.'],
-  'straffoe': ['piecie', 'Substance', 0, null, 'Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.'],   // 20 Dec: Doorroken
+  'straffoe': ['piecie', 'Substance', 0, null, 'Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.'],   // 20 Dec: Doorroken
   'frenssen': ['snelle', undefined, 1, null, 'When your opponent plays Jensen!: cancel it.'],
   'blensen': ['snelle', undefined, 1, null, 'When your opponent plays Frenssen!: cancel it. If a Jensen! was played this turn, this costs 0.'],
   'bijna-welloe': ['snelle', undefined, 0, null, "Your opponent's turn, after an attack leaves one of your Mosjes with 30 HP or less: remove 60 damage from it."],
@@ -59,26 +59,26 @@ const CARDS: Record<string, any[]> = {
   'gevalletje-klakkeloos': ['snelle', undefined, 1, null, 'When your opponent plays a Piecie that makes them draw cards: you draw the same number.'],
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
-  'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Switch your opponent\'s Active with one of their Mosjes on de Bank.'],
-  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack."]
+  'minimap': ['piecie', 'Gear', 0, 'Coert', "Play only with FPS Coert in play. Switch your opponent's Active with one of their Mosjes on de Bank. If FPS West is your Active: his attacks do +30 this turn."],
+  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks one of your Digital Mosjes: it takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
 const MOSJES: Record<string, any[]> = {
-  'alyssa-fissa-fissa': ['Physical', 90, 1, 'Alyssa', true, [['Feestje', 'P', 20], ['Tot De Ochtend', 'P**', 60]]],
+  'alyssa-fissa-fissa': ['Physical', 110, 1, 'Alyssa', true, [['Feestje', 'P', 20], ['Tot De Ochtend', 'P**', 90]]],
   'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '30×']]],
   'cless-teacher': ['Creative', 90, 1, 'Cless', true, [['Overhoren', 'C', 10], ['Proefwerk', 'C**', '50+']]],
   'martin-senor-west': ['Physical', 100, 1, 'West', true, [['¡Arriba!', 'P*', 40]]],
-  'fps-west': ['Digital', 80, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
-  'jisca-maestro': ['Creative', 90, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
-  'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Lucky Pull', 'P*', 40]]]
+  'fps-west': ['Digital', 110, 1, 'West', true, [['Flank', 'D*', 40], ['Rush A', 'D**', 60]]],
+  'jisca-maestro': ['Creative', 110, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '50+']]],
+  'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Lucky Pull', 'P*', 60]]]
 };
 const WEAK: any = { Physical: 'Creative', Digital: 'Physical', Creative: 'Digital' };
 
 describe('Sets plan (9 Dec): the cards', () => {
   it('7 new Mosjes and 51 new cards, 150 in all; Bagga of Greed is not built', () => {
     expect(Object.keys(MOSJES)).toHaveLength(7);
-    expect(Object.keys(CARDS)).toHaveLength(51);
-    expect(deck.cards).toHaveLength(152);   // + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#152, no gaps
+    expect(Object.keys(CARDS)).toHaveLength(51);   // since 30 Dec Glute Day stands here for ChestPress, which is for every Physical Mosje now (kits/077)
+    expect(deck.cards.filter((c: any) => !c.altOf)).toHaveLength(166);   // + the FPS duo (30 Dec), + Glute Day (30 Dec), + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#157, no gaps
     expect(deck.cards.some((c: any) => /bagga/i.test(c.id + c.name))).toBe(false);
   });
   it.each(Object.keys(CARDS))('%s: approved text, kind, cost and friend rule', (id) => {
@@ -154,7 +154,7 @@ describe('Sets plan (9 Dec): set cards work only for their friend', () => {
       expect(info.kind).toBe(kind === 'energy' ? 'attach' : 'piecie');
     });
   });
-  const playWith = Object.keys(CARDS).filter((id) => card(id).playWith);
+  const playWith = Object.keys(CARDS).filter((id) => card(id).playWith && !card(id).playWithId);
   it.each(playWith)('%s: "Play only with ... in play", for every Mosje of that friend', (id) => {
     const need = card(id).playWith;
     const other = otherMosjes(need)[0];
@@ -167,7 +167,7 @@ describe('Sets plan (9 Dec): set cards work only for their friend', () => {
     }));
   });
   it('a West includes Martin, The Precision Driver and Martin, Señor West and FPS West; a Gandoe includes DJ 80/20; a Michelle includes Tuk', () => {
-    expect(mosjesOf(['West']).sort()).toEqual(['fps-west', 'martin-precision-driver', 'martin-senor-west', 'parkour-west']);
+    expect(mosjesOf(['West']).filter((id: string) => !mos(id).altOf && !id.endsWith('-alt')).sort()).toEqual(['fps-west', 'martin-precision-driver', 'martin-senor-west', 'parkour-west']);
     expect(mosjesOf(['Gandoe'])).toContain('dj-8020');
     expect(mosjesOf(['Michelle'])).toContain('tuk-healing-spirit');
   });

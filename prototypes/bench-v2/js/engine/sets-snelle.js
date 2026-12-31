@@ -12,7 +12,7 @@
   /* After damage from an attack: only a Mosje that is still in (not Knocked Out by it) can be helped. */
   const stillIn = (pl) => pl.active && E.hpLeft(pl.active) > 0;
 
-  T.attack['blaze-grenade'] = (s, pl) => hasFriend({ active: pl.active, bench: [] }, ['West', 'Coert']);
+  T.attack['blaze-grenade'] = (s, pl) => !!pl.active && E.def(pl.active).type === 'Digital';   // 30 Dec 2026: any Digital Mosje (was a West or a Coert)
   T.piecie['kanji-flashcards'] = (s, pl) => hasFriend(pl, ['Cless']);
   T.damaged['thuiszorg'] = (s, pl) => stillIn(pl) && E.isFriend(pl.active, ['Michelle']);
   T.damaged['bijna-welloe'] = (s, pl) => stillIn(pl) && E.hpLeft(pl.active) <= 30;

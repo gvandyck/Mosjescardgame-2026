@@ -7,12 +7,13 @@
   const esc = Shell.esc;
   /* Mosjes carry their title: several share a first name (Jeffrey, Alyssa, ...). */
   const pill = (c) => '<li data-card="' + esc(c.id) + '">' + esc(c.name) + (c.kind === 'mosje' && c.epithet ? ' <small>' + esc(c.epithet) + '</small>' : '') +
-    (c.foilOnly ? ' <em>✦ only Holo, Confetti or Wavey</em>' : '') + '</li>';
+    (c.foilOnly ? ' <em>✦ only ' + c.foils.map((f) => global.MosjesCopies.NAMES[f]).join(', ').replace(/, (?=[^,]*$)/, ' or ') + '</em>' : '') + '</li>';
 
   function html(pk) {
     const cards = Store.cardsIn(pk);
-    return '<div class="pc-list" tabindex="0">' + KINDS.map(([kind, label]) => {
-      const list = cards.filter((c) => c.kind === kind);
+    const alts = cards.filter((c) => c.altOf);
+    return '<div class="pc-list" tabindex="0">' + (alts.length ? '<h4>Alt Arts</h4><ul>' + alts.map(pill).join('') + '</ul>' : '') + KINDS.map(([kind, label]) => {
+      const list = cards.filter((c) => c.kind === kind && !c.altOf);
       return list.length ? '<h4>' + label + '</h4><ul>' + list.map(pill).join('') + '</ul>' : '';
     }).join('') + '</div>';
   }

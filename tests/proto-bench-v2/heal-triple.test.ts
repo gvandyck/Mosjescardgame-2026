@@ -72,11 +72,6 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     expect(dmg(b)).toBe(60);
     expect(text('kan-het')).toBe('Roll 1 die for one of your Mosjes. 1–4: put 10 damage on it. 5–6: remove 120 damage from it.');
   });
-  it('Tikker: remove 120', () => {
-    const s = board({ active: mos('jeffrey-maple', [], 120), hand: ['tikker'] }, { active: JEFF() });
-    expect(dmg(play(s, 'tikker', { target: on(s) }))).toBe(0);         // old: 80
-    expect(text('tikker')).toContain('Remove 120 damage');
-  });
   it('Knijpkat: a Michelle heals 30 at the end of your turn', () => {
     const s = E.apply(board({ active: mos('michelle-iron-tuk', [], 60, ['knijpkat']) }, { active: JEFF() }), { type: 'endTurn' });
     expect(dmg(s)).toBe(30);

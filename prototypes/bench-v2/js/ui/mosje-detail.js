@@ -7,7 +7,7 @@
 
   function attachedRow(o) {
     const picks = o.attached.map((c) =>
-      '<button class="pickbtn md-pick" data-do="readCard" data-id="' + c.id + '" aria-label="Read ' + esc(E.nm(c)) + '">' +
+      '<button class="pickbtn md-pick" data-do="readCard" data-id="' + E.faceId(c) + '" aria-label="Read ' + esc(E.nm(c)) + '">' +
       UI.card(c) + '<span>' + esc(E.nm(c)) + '</span></button>').join('');
     return '<section class="md-att"><h2 class="md-lab">Attached to ' + esc(E.nm(o.m)) + ' · tap to read</h2>' +
       '<div class="md-track">' + picks + '</div></section>';

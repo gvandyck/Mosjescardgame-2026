@@ -98,6 +98,6 @@
   };
   P['shhh-popo'] = {
     check: () => '',
-    run(s, f) { s.lasting.push({ uid: f.card.uid, id: f.card.id, owner: f.p, until: s.turn + 2 }); f.keep = true; log(s, f, 'Shhh, popo komt!: no Places played or destroyed until the end of ' + s.players[f.p].name + "'s next turn."); }
+    run(s, f) { s.lasting.push(E.altOn(f.card, { uid: f.card.uid, id: f.card.id, owner: f.p, until: s.turn + 2 })); f.keep = true; log(s, f, 'Shhh, popo komt!: no Places played or destroyed until the end of ' + s.players[f.p].name + "'s next turn."); }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

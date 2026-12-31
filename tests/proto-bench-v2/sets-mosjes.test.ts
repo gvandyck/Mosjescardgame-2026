@@ -6,10 +6,10 @@ import { E, B, mos, board, play, attack, choose, withDice, handUid, log } from '
 const JEFF = () => mos('jeffrey-strongman');   // Physical: no weakness to Physical or Digital
 
 describe('Alyssa, Fissa Fissa!', () => {
-  it('Feestje 20; Tot De Ochtend 60 and 10 damage on Alyssa', () => {
+  it('Feestje 20; Tot De Ochtend 90 (29 Dec 2026, was 60) and 10 damage on Alyssa', () => {
     expect(attack(board({ active: mos('alyssa-fissa-fissa', ['P']) }, { active: JEFF() }), 0).players[1].active.damage).toBe(20);
     const s = attack(board({ active: mos('alyssa-fissa-fissa', ['P', 'P', 'P']) }, { active: JEFF() }), 1);
-    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([60, 10]);
+    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([90, 10]);
   });
 });
 
@@ -40,13 +40,13 @@ describe('Cless, The Teacher', () => {
 });
 
 describe('FPS West', () => {
-  it('+30 while a Coert is in play (19 Dec 2026, was +10); Flank 20 + 20 on de Bank; Rush A 60', () => {
+  it('+30 while a Coert is in play (19 Dec 2026, was +10); Flank 40 + 30 on de Bank (29 Dec 2026, was 20 + 20); Rush A 60', () => {
     const s = board({ active: mos('fps-west', ['D', 'D', 'D']) }, { active: JEFF(), bench: [mos('youri-speedrunner')] });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(60);
     s.players[0].bench = [mos('fps-coert')];
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(90);
     const f = attack(s, 0, { target: s.players[1].bench[0].uid });
-    expect([f.players[1].active.damage, f.players[1].bench[0].damage]).toEqual([50, 20]);
+    expect([f.players[1].active.damage, f.players[1].bench[0].damage]).toEqual([70, 30]);
   });
 });
 
@@ -61,14 +61,14 @@ describe('Jisca, The Maestro', () => {
     t = withDice([4], () => play(t, 'laat-me-chillen'));
     expect(t.players[0].hand).toHaveLength(0);
   });
-  it('Dirigeren 30; Crescendo 30 + 10 per Piecie played this turn (max +40)', () => {
+  it('Dirigeren 30; Crescendo 50 + 20 per Piecie played this turn (max +80; 29 Dec 2026, was 30 + 10, max +40)', () => {
     const s = board({ active: mos('jisca-maestro', ['C', 'C', 'C']) }, { active: mos('ming-natural') });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(30);
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(30);
-    s.players[0].piecesPlayed = 2;
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(50);
+    s.players[0].piecesPlayed = 2;
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(90);
     s.players[0].piecesPlayed = 6;
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(70);
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(130);
   });
   it('the count goes up when you play a Piecie and starts at 0 each turn', () => {
     let s = board({ active: mos('jisca-maestro', ['C']), hand: ['laat-me-chillen'] }, { active: JEFF() });

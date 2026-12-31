@@ -5,15 +5,15 @@
   'use strict';
   const hpLeft = (m) => E.hpLeft(m);
   /* Tools that add damage: [on anyone, on their friend]. */
-  const HIT = { 'koksmes': [20, 40], 'boxing-gloves': [30, 60], 'yoke-pedals': [60, 90], 'racestuur': [30, 30], 'jeffreys-plates': [60, 60], 'malibu-cola': [30, 30], 'rugbybal': [20, 20] };
-  const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'], 'boxing-gloves': ['Gandoe', 'Michelle'] };
+  const HIT = { 'koksmes': [20, 40], 'yoke-pedals': [60, 90], 'racestuur': [30, 30], 'jeffreys-plates': [60, 60], 'malibu-cola': [30, 30], 'rugbybal': [20, 20] };
+  const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'] };
   const LATER = ['jeffreys-plates', 'malibu-cola'];   // these add nothing the turn they go on
   /* A guess for the rest: a card now and then, a cheaper retreat. */
-  const OTHER = { 'tezloezoe': 45, 'dancepad': 15, 'draaitafels': 25, 'youris-beta': 10, 'grip-schoenen': 10, 'gekke-vogels': 10, 'toploader': 5 };
+  const OTHER = { 'tezloezoe': 45, 'dancepad': 15, 'draaitafels': 25, 'youris-beta': 10, 'grip-schoenen': 10, 'red-rebel': 10, 'gekke-vogels': 10, 'toploader': 5, 'headset': 5 };
   /* KO: a Knock Out in damage (as in bot-value.js). RATE: a tool that adds damage must bring twice the Energy it costs; at even
      odds Big Hit and Sniper lost 0.7 and 1.1 points (8,000 fights each). Pets are worth more than they look: see cut below. */
   const KO = 60, RATE = 2;
-  const cutOf = (id, m) => (E.PETS[id] ? E.petReduction(id, m) : id === 'senor-wests-sombrero' ? 30 : 0);
+  const cutOf = (id, m) => (E.PETS[id] ? E.petReduction(id, m) : id === 'senor-wests-sombrero' ? 30 : id === 'boxing-gloves' && hits(m, 1) ? E.GLOVES_N : 0);   // Boxing Gloves guard only a Mosje that attacks
   const printed = (a) => parseInt(a.damage, 10) || 0;
   /* Does m pay an attack that does damage, with n more Energy of its own type? */
   const hits = (m, n) => { const more = Array(n).fill({ id: 'energy-' + E.def(m).type.toLowerCase() });
@@ -32,15 +32,17 @@
       if (id === 'jeffreys-plates') return doomed ? 0 : n * later - now - (att && att.calc.ko ? KO : 0);   // no attack the turn they go on
       return n * ((now && LATER.indexOf(id) < 0 ? 1 : 0) + (doomed ? 0 : later));
     }
-    const cut = cutOf(id, t), hp = E.TOOL_HP[id] || 0;
+    const cut = id === 'headset' ? (E.hasMosje(pl, 'fps-west') ? E.HEADSET_N : 0) : cutOf(id, t), hp = E.TOOL_HP[id] || 0;
     /* Less damage from every attack: measured, Tank won 1.8 points more with these weights and 0.7 less with a third of them. */
     if (cut) return act ? (doomed ? (threat - cut < hpLeft(t) ? KO : 0) : cut * (threat > 0 ? 3 : 2)) : cut * 1.5;
     if (hp) return act ? (doomed ? (threat < hpLeft(t) + hp ? KO : 0) : hp * 0.7) : hp * 0.5;
+    /* Sniper: 30 more on de Bank from every Flank, so it needs somebody there. */
+    if (id === 'sniper') { const n = opp.bench.some((b) => !E.bankSafe(s, b, p)) ? 30 : 10; return act ? (doomed ? 0 : n * 2) : n; }
     if (id === 'knijpkat') return act ? (doomed ? 0 : 40) : t.damage >= 30 ? 30 : 15;
     if (id === 'firewall') return opp.active && E.def(opp.active).type === E.def(t).weakness ? (act ? 30 : 15) : 5;
     if (id === 'hawaiishirt') return E.retreatCost(t) ? 10 * E.retreatCost(t) + (E.isFriend(t, ['Coert']) ? 20 : 0) : 0;
     /* Autoclicker: worth an Energy a turn, but only for an attack that discards one. */
-    if (id === 'autoclicker') return E.def(t).attacks.some((a) => /Discard 1 Energy from this Mosje/.test(a.text || '')) && !E.keepsEnergy(t) ? 35 : 0;
+    if (id === 'autoclicker') return E.dropsEnergy(t) && !E.keepsEnergy(s, t) ? 35 : 0;
     return OTHER[id] || 10;
   };
   /* The Mosje of ts the tool does most on, or null when it does nothing anywhere. */

@@ -20,21 +20,22 @@
   W.reset = function () { played = {}; };
   W.played = () => Object.assign({}, played);
 
+  const own = (c) => c.alt || c.id;   // an Alt Art wears itself, not its normal card
   function scanField(into, s, seat) {
     const pl = s.players[seat];
     [pl.active].concat(pl.bench).forEach((m) => {
       if (!m) return;
-      into[m.uid] = m.id;
-      (m.energy || []).concat(m.tools || []).forEach((c) => { into[c.uid] = c.id; });
+      into[m.uid] = own(m);
+      (m.energy || []).concat(m.tools || []).forEach((c) => { into[c.uid] = own(c); });
     });
-    if (s.place && s.place.owner === seat) into[s.place.uid] = s.place.id;
+    if (s.place && s.place.owner === seat) into[s.place.uid] = own(s.place);
   }
   /* One move (prev → next) into a list of played cards, for one seat. prev null: only what lies on the board. */
   W.note = function (into, seat, prev, next, a, actor) {
     if (actor === seat && a && prev) {
       const hand = prev.players[seat].hand;
-      if (a.uid) { const c = hand.find((x) => x.uid === a.uid); if (c) into[c.uid] = c.id; }
-      if (a.type === 'respond' && a.use) { const c = hand.find((x) => x.id === a.use && !into[x.uid]); if (c) into[c.uid] = c.id; }
+      if (a.uid) { const c = hand.find((x) => x.uid === a.uid); if (c) into[c.uid] = own(c); }
+      if (a.type === 'respond' && a.use) { const c = hand.find((x) => x.id === a.use && !into[x.uid]); if (c) into[c.uid] = own(c); }
     }
     scanField(into, next, seat);
   };

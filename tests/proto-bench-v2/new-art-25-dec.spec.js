@@ -1,7 +1,8 @@
-// Bench v2: the pictures Gandalf picked on 25 Dec 2026 (and the drieluik of 27 Dec: Dikke Jonko, Affoe, Straffoe; and Tikker; four Special Energies show their old picture again since 30 Dec), in the real game: hand, pop-up, on a Mosje (tools) and as the Place.
+// Bench v2: the pictures Gandalf picked on 25 Dec 2026 (and the drieluik of 27 Dec: Dikke Jonko, Affoe, Straffoe; and Tikker; and four Special Energies in gold), in the real game: hand, pop-up, on a Mosje (tools) and as the Place.
 // SHOT_DIR=<folder> saves screenshots for a look by eye.
 // Run: BENCH_PORT=5538 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs new-art-25-dec
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -11,16 +12,16 @@ const PICKED = {
   'a-mili': 'Dobbeltje.webp',
   'je-weet-niet': 'Je Weet Niet.webp',
   'terras-aad': 'Terras Aad Woonkamer.webp',
-  'shadowboxen': 'Shadowboxen Shadow.webp',
+  'shadowboxen': 'Shadowboxen Container.webp',
   'bowie-stormey': 'Bowie and Stormey.webp',
   'yoke-pedals': 'Yoke and Pedals.webp',
   'jantje-jantje': 'Jantje Jantje Whisper.webp',
   'slecht-gezet': 'Slecht Gezet.webp',
-  'dikke-jonko': 'Dikke Jonko Drieluik.webp',
-  'affoe': 'Affoe Drieluik.webp',
-  'tikker': 'Tikker.jpeg',
-  'straffoe': 'Straffoe Drieluik.webp',
-  'varkenspootjes': 'varkenspootjes.jpeg',
+  'dikke-jonko': 'Dikke Jonko Blunt.webp',
+  'affoe': 'Affoe Blunt.webp',
+  'tikker': 'Tikker Peuken.webp',
+  'straffoe': 'Straffoe Blunt.webp',
+  'varkenspootjes': 'Varkenspootjes Lantaarn.webp',
   'ronald-kip': 'Ronald Kip.jpeg',
   'late-night-clicks': 'Late Night clicks.jpeg',
   'perfect-stepchart': 'Perfect stepchart.jpeg',
@@ -28,7 +29,9 @@ const PICKED = {
   'perron': 'Perron Club.webp',
   'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
 };
-const IDS = Object.keys(PICKED);
+/* Since 29 Dec 2026 a picture that took an older one's place is on the Alt Art of its card. */
+const ALT = JSON.parse(fs.readFileSync(new globalThis.URL('../../prototypes/bench-v2/data/deck.json', import.meta.url), 'utf8')).alts.map((a) => a.of).filter((id) => PICKED[id] && id !== 'de-belt');
+const IDS = Object.keys(PICKED), inGame = (id) => (ALT.includes(id) ? { id, alt: id + '-alt' } : { id });
 
 /* The picture with this file name is inside loc and has loaded. */
 const shows = (loc, file) => expect.poll(() => loc.evaluate((el, file) =>
@@ -58,10 +61,10 @@ for (const [name, use] of [
       const s = UI.st.g, me = s.players[0], opp = s.players[1];
       me.active = E.toPlay({ uid: 'act', id: 'flightsim-coert' }); me.bench = [];
       opp.active = E.toPlay({ uid: 'opp', id: 'jeffrey-strongman' }); opp.hand = [];
-      me.hand = ids.map((id) => ({ uid: 'h-' + id, id }));
-      s.place = { uid: 'pl', id: 'ronnies-kitchen', owner: 0 };
+      me.hand = ids.map((c) => ({ uid: 'h-' + c.id, ...c }));
+      s.place = { uid: 'pl', id: 'ronnies-kitchen', alt: 'ronnies-kitchen-alt', owner: 0 };
       UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
-    }, IDS);
+    }, IDS.map(inGame));
     for (let i = 0; i < 40 && await page.locator('#popup .popup').count(); i++) {
       await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {});
       await page.waitForTimeout(30);
@@ -71,7 +74,7 @@ for (const [name, use] of [
     await shot('board');
     for (const id of IDS) {
       // One card in hand: in a full hand the cards overlap and the click lands on the neighbour.
-      await page.evaluate((id) => { const UI = window.UI; UI.st.g.players[0].hand = [{ uid: 'h-' + id, id }]; UI.render(); }, id);
+      await page.evaluate((c) => { const UI = window.UI; UI.st.g.players[0].hand = [{ uid: 'h-' + c.id, ...c }]; UI.render(); }, inGame(id));
       await page.locator('#app .handbtn[data-uid="h-' + id + '"]').click();
       await shows(page.locator('#layer .panel').first(), PICKED[id]);
       await shot(id);

@@ -12,6 +12,16 @@
   P['magicprompt'] = E.FX.searchPiecie({ from: 'MagicPrompt', what: 'card', kind: 'magicprompt', secret: true, test: () => true });
   P['zwoele-ming-power'] = E.FX.searchPiecie({ from: 'Zwoele Ming Power', what: 'Place', kind: 'zwoele-ming-power', test: (c) => E.def(c).kind === 'place' });
 
+  /* Airdrop (30 Dec 2026): TUTOR twice, a tool and then a Special Energy. One of them missing: you still get the other. */
+  const DROP = [{ from: 'Airdrop', what: 'tool', kind: 'airdrop-tool', test: (c) => E.isTool(c) },
+    { from: 'Airdrop', what: 'Special Energy', kind: 'airdrop-energy', test: (c) => E.def(c).kind === 'energy' && !E.FX.isBasic(c) }];
+  const drop = (s, f, from) => { for (f.step = from; f.step < DROP.length; f.step++) if (E.FX.search(s, f.p, DROP[f.step])) { f.stage = 'chosen'; return; } };
+  P['airdrop'] = {
+    check: deckOk,
+    run(s, f) { drop(s, f, 0); },
+    after(s, f) { E.FX.searchTake(s, f.p, f.choice, DROP[f.step]); drop(s, f, f.step + 1); }
+  };
+
   P['roast-boekje'] = {
     check: (s, p) => (opp(s, p).hand.length ? '' : 'Your opponent has no cards in hand'),
     run(s, f) { E.FX.discardRandom(s, f.p, 2, 'Roast-boekje'); }
@@ -21,6 +31,7 @@
     run(s, f) {
       log(s, f, s.players[f.p].name + ' looks at ' + opp(s, f.p).name + '’s hand.');
       f.stage = 'chosen'; E.ask(s, f.p, 'night-vision', { show: opp(s, f.p).hand.map((c) => c.uid), from: 'oppHand', optional: true });
+      if (E.hasMosje(s.players[f.p], 'fps-coert')) draws(s, f, 1);   // 30 Dec 2026: the FPS duo
     },
     after() {}
   };
@@ -44,7 +55,7 @@
       else if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
-  /* Doorroken (Gandalf, 20 Dec 2026): one joint in three stages. Dikke Jonko → Affoe → Straffoe; each heals less and fetches
+  /* Doorroken (Gandalf, 20 Dec 2026): one joint in three stages. Dikke Jonko → Affoe → Baffoe (was Straffoe until 29 Dec, id stays straffoe); each heals less and fetches
      the next stage from the deck (the search above, filtered to one card name). Straffoe, the last bit: a die (like Kan het?!). */
   const own = (s, p) => E.mosjesOf(s.players[p]);
   const tgt = (s, f) => { const x = E.findMos(s, f.a.target); return x && x.mos; };
@@ -60,14 +71,14 @@
       after: fetch.after
     };
   };
-  P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 40, 'affoe', 'Affoe');
-  P['affoe'] = healThenFetch('affoe', 'Affoe', 20, 'straffoe', 'Straffoe');
+  P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 80, 'affoe', 'Affoe');
+  P['affoe'] = healThenFetch('affoe', 'Affoe', 40, 'straffoe', 'Baffoe');
   P['straffoe'] = {
     check(s, p, res) { if (!s.players[p].active) return 'No Active'; res.targets = own(s, p).map((m) => m.uid); return ''; },
-    run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 4, 'Straffoe'); },
+    run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 4, 'Baffoe'); },
     after(s, f) {
       const t = tgt(s, f), a = s.players[f.p].active;
-      if (E.hits(f)) { if (t) log(s, f, E.nm(t) + ' heals ' + E.heal(t, 10) + '.'); }
+      if (E.hits(f)) { if (t) log(s, f, E.nm(t) + ' heals ' + E.heal(t, 40) + '.'); }
       else if (a && E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
@@ -79,6 +90,10 @@
       if (E.handsOff(s, opp(s, p))) return 'Afblijven!: their Mosjes can’t be touched';
       res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
     },
-    run(s, f) { E.FX.switchOpp(s, f.p, f.a.target, 'Minimap'); }
+    run(s, f) {
+      E.FX.switchOpp(s, f.p, f.a.target, 'Minimap');
+      const a = s.players[f.p].active;   // 30 Dec 2026: FPS Coert calls the target, FPS West hits it
+      if (a && a.id === 'fps-west') { a.boosts.push(['Minimap', 30]); log(s, f, E.nm(a) + '’s attacks do +30 this turn.'); }
+    }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

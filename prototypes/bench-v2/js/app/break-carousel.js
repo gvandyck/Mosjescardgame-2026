@@ -8,7 +8,7 @@
   'use strict';
   const EVERY = 3000;
   /* Gandalf, 20 Dec: "make them wavey/confetti etc, random! more fun": every card a random shiny finish, new on every visit. */
-  const FINISHES = ['holo', 'confetti', 'wavey', 'dubbel'];
+  const FINISHES = ['holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'];
   const finish = () => FINISHES[Math.floor(Math.random() * FINISHES.length)];
 
   /* 20 Dec, later: "i want all!": every card of the game, #1 to the last. */
@@ -19,7 +19,7 @@
     const art = (c) => (global.UI && global.UI.art ? global.UI.art(c) : c.art);
     return '<div class="bc" role="region" aria-roledescription="carousel" aria-label="The rarest cards"><ul class="bc-stage">' +
       list.map((c, i) => '<li class="bc-card' + (i ? '' : ' on') + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
-        global.MosjesCards.renderCard(c, { art: art(c), width: 'var(--bc-w)', finish: finish() }) + '</li>').join('') + '</ul></div>';
+        global.MosjesCards.renderCard(c, { art: art(c), width: 'var(--bc-w)', finish: c.foils ? c.foils[Math.floor(Math.random() * c.foils.length)] : finish() }) + '</li>').join('') + '</ul></div>';
   }
   function mount(root) {
     const box = root.querySelector('.bc');

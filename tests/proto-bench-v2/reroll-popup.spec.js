@@ -41,7 +41,7 @@ test.describe('reroll pop-up', () => {
     await expect(sheet.locator('h2')).toHaveText('Drop de Beat');
     await expect(sheet.locator('.die')).toHaveCount(3);
     await expect(sheet.locator('.die.hit')).toHaveCount(1);
-    await expect(sheet.locator('.rr-src')).toHaveText('Roll 3 dice. If 2 or more are 4+: 90 damage. Otherwise 10.');
+    await expect(sheet.locator('.rr-src')).toHaveText('Roll 3 dice. If 2 or more are 4+: 120 damage. Otherwise 40.');
     await expect(sheet.locator('p')).toHaveCount(2);   // the card text + "Pick 1 die to roll again", nothing else
     // Gandalf 19 Dec: "make more obvious how many die you re-roll/which ones": 1 die, named on the button, marked ↻.
     await expect(sheet.locator('.rr-ask')).toHaveText('Pick 1 die to roll again');
@@ -56,9 +56,9 @@ test.describe('reroll pop-up', () => {
     await expect(sheet.locator('.die[aria-pressed=true]')).toHaveText('1');
     await expect(sheet.getByRole('button', { name: 'Roll the 1 again' })).toBeVisible();
     await sheet.locator('.die').nth(1).click();
-    await sheet.getByRole('button', { name: 'Roll the 2 again' }).click();   // the 2 becomes a 5 → 90
+    await sheet.getByRole('button', { name: 'Roll the 2 again' }).click();   // the 2 becomes a 5 → 120
     await expect(page.getByText('DJ 80/20 rolls the 2 again: 5.')).toBeVisible();
-    expect(await page.evaluate(() => window.UI.st.g.log.map((l) => l.text).join('\n'))).toMatch(/rolls the 2 again: 5[\s\S]*Drop de Beat \(2× 4\+\) 90/);
+    expect(await page.evaluate(() => window.UI.st.g.log.map((l) => l.text).join('\n'))).toMatch(/rolls the 2 again: 5[\s\S]*Drop de Beat \(2× 4\+\) 120/);
     expect(errors).toEqual([]);
   });
 
@@ -67,7 +67,7 @@ test.describe('reroll pop-up', () => {
     const sheet = page.locator('[role=dialog]:has(.dice)');
     await sheet.getByRole('button', { name: 'Cancel' }).click();
     await expect(sheet).toHaveCount(0);
-    expect(await page.evaluate(() => window.UI.st.g.log.map((l) => l.text).join('\n'))).toMatch(/Drop de Beat \(1× 4\+\) 10/);
+    expect(await page.evaluate(() => window.UI.st.g.log.map((l) => l.text).join('\n'))).toMatch(/Drop de Beat \(1× 4\+\) 40/);
   });
 
   /* Gandalf's screenshot (19 Dec): "You rolled 5 (a hit is 5+)" with 1 die was a Kan het?! with DJ 80/20 in play (legit). */

@@ -15,8 +15,8 @@
   function slab(s) {
     const P = global.MosjesMarketPrices, g = +s.grade;
     if (s.ruil) return 0;   // a Traded Slab can't be sold
-    const low = global.MosjesLowNo ? global.MosjesLowNo.factor(s) : 1;   // a low No. (js/market/low-no.js)
-    return P && P.sellFor && g > 0 ? P.sellFor(Math.round(P.live(s.cardId, g, finishOf(s), 1, false) * low), g, finishOf(s)) : 0;
+    const Low = global.MosjesLowNo, own = (v) => (Low ? Low.price(v, s) : Math.round(v));   // a low No., and an autograph on a No. 1 (js/market/low-no.js)
+    return P && P.sellFor && g > 0 ? P.sellFor(own(P.live(s.cardId, g, finishOf(s), 1, false)), g, finishOf(s)) : 0;
   }
 
   /* A slab in the Vault, its pop-up and Sell multiple (Gandalf, 20 Dec: "martin is 90k, but te hard gaan is 110k.. but it's

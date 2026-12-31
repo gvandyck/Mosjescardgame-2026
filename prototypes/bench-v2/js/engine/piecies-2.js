@@ -12,7 +12,7 @@
     check(s, p, res, inst) {
       const d = E.def(inst), en = E.energyCount(s.players[p]);
       const ok = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst) && E.toolCost(s, inst, m) <= en);
-      if (!ok.length) return d.onlyFriend ? 'No ' + d.onlyFriend[0] + ' has room for it' : E.isPet(inst) ? 'No Mosje has room for a Pet' : d.onlyType ? 'No ' + d.onlyType + ' Mosje has room for it' : 'No Mosje has room for a tool';
+      if (!ok.length) return d.onlyFriend ? 'No ' + (d.onlyId ? E.onlyName(d) : d.onlyFriend[0]) + ' has room for it' : E.isPet(inst) ? 'No Mosje has room for a Pet' : d.onlyType ? 'No ' + d.onlyType + ' Mosje has room for it' : 'No Mosje has room for a tool';
       res.targets = ok.map((m) => m.uid);
       res.costs = {};   // Jeffrey, The Strongman: the cost can depend on who gets it
       ok.forEach((m) => { res.costs[m.uid] = E.toolCost(s, inst, m); });
@@ -28,7 +28,7 @@
   };
   ['bowie-stormey', 'koksmes', 'hawaiishirt', 'dumbbells', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
+    'chestpress', 'glute-day', 'headset', 'sniper', 'red-rebel', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
 
   /* ENERGY_STRIP or TOOL_DESTROY. a.toolUid = the attached card picked: a tool or an Energy. */
   P['bong-hit-demolition'] = {
@@ -46,12 +46,12 @@
       log(s, f, E.nm(gone) + ' on ' + E.nm(t) + ' is destroyed.');
     }
   };
-  /* De Belt: a tool of theirs that fits one of your Mosjes. */
-  const fits = (s, p, t) => E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, t));
+  /* De Belt: a tool of theirs that fits one of your Physical Mosjes (31 Dec 2026: Physical only). beltFits: which of them; the UI asks it too. */
+  const fits = E.beltFits = (s, p, t) => E.mosjesOf(s.players[p]).filter((m) => E.def(m).type === 'Physical' && E.toolFits(m, t));
   P['de-belt'] = {
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => m.tools.some((t) => fits(s, p, t).length));
-      if (!ok.length) return 'None of their tools fits one of your Mosjes';
+      if (!ok.length) return 'None of their tools fits one of your Physical Mosjes';
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); res.pickTool = true; res.pickDest = true; return '';
     },
@@ -66,10 +66,18 @@
   };
 
   /* Choices: the run asks (E.ask), after() reads f.choice. */
-  /* Mouse and Keyboard (Gandalf, 6 Dec 2026): "same as Mouse, same exact effect, just different art". */
-  const digital = (id, from) => E.FX.searchPiecie({ from, what: 'Digital Mosje', kind: id, test: (c) => E.def(c).kind === 'mosje' && E.def(c).type === 'Digital' });
-  P['mouse'] = digital('mouse', 'Mouse');
-  P['keyboard'] = digital('keyboard', 'Keyboard');
+  /* Mouse → Keyboard → a Digital Mosje: a chain like Dikke Jonko → Affoe → Straffoe (Gandalf, 29 Dec 2026; both found a Digital Mosje before). */
+  P['keyboard'] = E.FX.searchPiecie({ from: 'Keyboard', what: 'Digital Mosje', kind: 'keyboard', test: (c) => E.def(c).kind === 'mosje' && E.def(c).type === 'Digital' });
+  const fetchKeyboard = E.FX.searchPiecie({ from: 'Mouse', what: 'Keyboard', kind: 'mouse', test: (c) => c.id === 'keyboard' });
+  P['mouse'] = {
+    check: fetchKeyboard.check,
+    run(s, f) {
+      const n = E.draw(s, f.p, 1);
+      log(s, f, s.players[f.p].name + ' draws ' + n + '.');
+      fetchKeyboard.run(s, f);
+    },
+    after: fetchKeyboard.after
+  };
   P['tempiecie'] = {
     check: (s, p) => (s.players[p].discard.some((c) => E.def(c).kind === 'piecie' && c.id !== 'tempiecie') ? '' : 'No Piecie in your discard pile'),
     run(s, f) {

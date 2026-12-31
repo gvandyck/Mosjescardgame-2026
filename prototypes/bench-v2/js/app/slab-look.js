@@ -6,7 +6,7 @@
    caseCls(slab) → the classes of its Slab Studio case colour, '' for the plain case (css/slab-cases.css). */
 (function (global) {
   'use strict';
-  const STYLE = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const STYLE = { normal: 'Common', holo: 'Holo', woozy: 'Trippy', grinna: 'Grinna', coderegen: 'Elite', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const fin = (finish) => (STYLE[finish] ? finish : 'normal');
   const ten = (grade) => grade != null && +grade === 10;   // a grade still rolling is not a 10 yet
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

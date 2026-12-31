@@ -6,7 +6,7 @@
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
   const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
+    'chestpress', 'glute-day', 'headset', 'sniper', 'red-rebel', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
 
   /* Worth healing n: it takes off most of that, or it saves a Mosje that would be Knocked Out next turn. */
   const heals = (s, p, m, n) => m.damage >= n * 0.65 || (m === s.players[p].active && m.damage >= 20 && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(n, m.damage));
@@ -68,8 +68,8 @@
       case 'stripje-bennies': { const t = most(ts, hpLeft); return t && hpLeft(t) > 40 && pl.hand.length <= 4 && pl.deck.length >= 6 ? { target: t.uid } : null; }
       case 'larry-zegeltje': { const t = most(ts.filter((m) => m.damage >= 20 && hpLeft(m) > 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'grammetje-pieter': { const t = most(ts.filter((m) => m.damage >= 30 && hpLeft(m) > 20), (m) => m.damage); return t ? { target: t.uid } : null; }
-      /* Tikker costs an attack, so the bot only gives it to a hurt Mosje on de Bank. */
-      case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
+      /* Tikker: both discard 1, then draw 1. Only with a cheap card to throw away (or an empty hand), and when they have one to lose. */
+      case 'tikker': { const rest = pl.hand.filter((x) => x.uid !== c.uid); return opp.hand.length && pl.deck.length >= 4 && (!rest.length || rest.some((x) => B.cardValue(x) < 25)) ? {} : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
       case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && survives(act, 20) ? {} : null;
       /* Worth it when its damage (E.WARM_MELK_N) finishes their Active, or when it stops an attack that hurts (not when ours Knocks it Out). */
@@ -80,23 +80,25 @@
       case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && B.dosisGain(s, p, att) >= 20 ? {} : null; }
       /* 9 Dec set cards */
       case 'magicprompt': return {};
+      case 'airdrop': return pl.deck.some((x) => E.isTool(x) || (E.def(x).kind === 'energy' && !E.FX.isBasic(x))) ? {} : null;
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
-      case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
+      case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 || (c.id === 'night-vision' && opp.hand.length && E.hasMosje(pl, 'fps-coert') && pl.deck.length > 6) ? {} : null;
       case 'track-highscore': return pl.deck.length >= 3 ? {} : null;
       /* Pull up the Mosje this turn's attacks do most to: a Knock Out, or clearly more damage than on their Active. */
       case 'minimap': {
         const best = (t) => E.attackInfo(s, p).reduce((n, x) => { const o = x.ok ? B.outlook(s, p, act, t, x.index) : { dmg: 0, ko: 0 }; return Math.max(n, o.dmg + 60 * o.ko); }, 0);
         const t = most(ts, best);
-        return best(t) > best(opp.active) + 20 ? { target: t.uid } : null;
+        return best(t) + (act && act.id === 'fps-west' ? 30 : 0) > best(opp.active) + 20 ? { target: t.uid } : null;
       }
       case 'boosterpackkie': return att && !att.calc.ko && B.pullGain(s, p, att) >= 20 ? {} : null;   // the attack still pays (piecieMove)
       /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
-      case 'dikke-jonko': return healed(s, p, ts, () => 40);
-      case 'affoe': return healed(s, p, ts, () => 20);
+      case 'dikke-jonko': return healed(s, p, ts, () => 80);
+      case 'affoe': return healed(s, p, ts, () => 40);
       case 'straffoe': { const t = most(ts, (m) => m.damage); return t && t.damage >= 10 && hpLeft(act) > 10 ? { target: t.uid } : null; }
       /* Only when there is something to protect: a tool, a Mosje that is nearly done, or damage still to come. */
       case 'afblijven': return E.mosjesOf(pl).some((m) => m.tools.length || m.endDamage || hpLeft(m) <= 30) ? {} : null;
-      case 'mouse': case 'keyboard': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;
+      case 'mouse': return pl.deck.length >= 4 ? {} : null;   // draws 1 and fetches a Keyboard, free
+      case 'keyboard': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;
       case 'tempiecie': return pl.discard.some((x) => ['harde-didde', 'super-saiyan-mos', 'protein-shake', 'texas-pizza'].indexOf(x.id) >= 0) ? {} : null;
       case 'stookerino': case 'jantje-jantje': return opp.hand.length >= 2 ? {} : null;
       case 'bong-hit-demolition': return B.stripPick(s, p, ts);

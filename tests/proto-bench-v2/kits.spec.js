@@ -100,6 +100,44 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="opb0"]').click();
       expect(await game(page, () => window.UI.st.g.players[1].active.id)).toBe('ming-natural');
     });
+    test('Sniper: FPS West picks their Mosje on de Bank for 60 with Flank', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital', 'energy-digital'], tools: ['sniper'] } }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
+      expect(await page.evaluate(() => window.MosjesEngine.BENCH_HIT.Flank(window.UI.st.g, 0))).toBe(60);
+      await page.evaluate(() => window.UI.flow.attack(0));
+      await expect(page.locator('body')).toContainText('Flank: pick their Mosje on de Bank (60 damage)');
+      await shot(page, size + '-sniper');
+      await page.locator('#app [data-mos="opb1"]').click();
+      await expect.poll(() => game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 60]);
+    });
+    test('One Deag hits their Active, Hart van Goud asks which Gandoe', async ({ page }) => {
+      await board(page, { active: { id: 'fps-coert' }, hand: ['one-deag'] });
+      await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'meh0', target: 'me' }));
+      expect(await game(page, () => window.UI.st.g.players[1].active.damage)).toBe(30);
+      await board(page, { active: { id: 'michelle-iron-tuk', damage: 50 }, bench: [{ id: 'gandoe-destroyer', damage: 60 }, { id: 'gandoe-cloude-wizard', damage: 20 }], hand: ['hart-van-goud'] });
+      await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'meh0', target: 'me' }));
+      await skip(page);
+      await expect(page.locator('#layer .panel')).toContainText('Pick a Gandoe');
+      await shot(page, size + '-hart');
+      await page.locator('#layer [data-do=pick][data-uid=meb0]').click();
+      expect(await game(page, () => { const p = window.UI.st.g.players[0]; return [p.active.damage, ...p.bench.map((m) => m.damage)]; })).toEqual([10, 20, 20]);
+    });
+    test('the FPS duo: Airdrop asks for a tool and an Energy, Perfect Shot for their Mosje on de Bank', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['airdrop'], deck: ['headset', 'perfect-shot', 'energy-digital'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
+      await page.evaluate(() => window.UI.flow.playHand('meh0'));
+      await skip(page);
+      await shot(page, size + '-airdrop');
+      await page.locator('#layer [data-do=pick][data-uid=med0]').click();
+      await skip(page);   // "Airdrop finds Headset"
+      await page.locator('#layer [data-do=pick][data-uid=med1]').click();
+      expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['headset', 'perfect-shot']);
+      await skip(page);
+      await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'med1', target: 'me' }));
+      await skip(page);
+      await expect(page.locator('#layer .panel')).toContainText('It takes 30 damage');
+      await shot(page, size + '-perfect-shot');
+      await page.locator('#layer [data-do=pick][data-uid=opb1]').click();
+      expect(await game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 30]);
+    });
     test('a tool on The Strongman is free, on another Mosje it asks for its Energy', async ({ page }) => {
       const me = { active: { id: 'jeffrey-strongman', energy: ['energy-physical'] }, bench: [{ id: 'gandoe-destroyer', energy: ['energy-physical', 'energy-digital'] }], hand: ['boxing-gloves', 'boxing-gloves'] };
       await board(page, me);
@@ -122,6 +160,117 @@ const game = (page, fn) => page.evaluate(fn);
       expect(await active()).toBe('gandoe-destroyer');
       await btn.click(); await page.locator('#app [data-mos="me"]').click(); await skip(page);
       expect(await active()).toBe('parkour-west');
+    });
+    test('the Tarkovia maps: a card opens with its own picture, and an FPS Mosje shows what he brought back', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, hand: ['tarkovia', 'tarkovia-woods', 'tarkovia-icebreaker'] });
+      const src = (uid) => page.locator('#app .handbtn[data-uid="' + uid + '"] .art img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
+      expect([await src('meh0'), await src('meh1'), await src('meh2')]).toEqual(['Tarkovia Factory.webp', 'Tarkovia Woods.webp', 'Tarkovia Icebreaker.webp']);
+      await page.evaluate(() => { window.UI.flow.playHand('meh1'); });
+      await skip(page);
+      expect(await game(page, () => { const p = window.UI.st.g.place; return p && p.id; })).toBe('tarkovia-woods');
+      await page.evaluate(() => { const s = window.UI.st.g; s.players[0].active.woods = 2; s.players[0].active.raids = 1; s.players[0].active.ice = 1; window.UI.render(); window.UI.inspectMos('me'); });
+      await expect(page.locator('#layer')).toContainText('Takes 20 less damage from attacks');
+      await expect(page.locator('#layer')).toContainText('Attacks do +20');
+      await expect(page.locator('#layer')).toContainText('it takes another 10 less from attacks');
+      await expect(page.locator('#layer')).toContainText('+20 HP (130 HP)');
+      await shot(page, size + '-tarkovia');
+    });
+    test('Red Rebel: attached by hand, FPS West retreats for free', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['red-rebel'] });
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      await page.locator('#app [data-mos="me"]').click(); await skip(page);
+      expect(await game(page, () => { const g = window.UI.st.g; return [g.players[0].active.tools.map((t) => t.id), window.MosjesEngine.retreatInfo(g, 0).cost]; })).toEqual([['red-rebel'], 0]);
+      await page.evaluate(() => window.UI.inspectMos('me'));
+      await expect(page.locator('#layer')).toContainText('Retreat costs 0');
+      await shot(page, size + '-red-rebel');
+    });
+    test('Elites: attached by hand, every attack can be used this turn', async ({ page }) => {
+      await board(page, { active: { id: 'ming-natural' }, hand: ['elites'] });
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      await page.locator('#app [data-mos="me"]').click(); await skip(page);
+      await expect(page.locator('#app [data-do=attack][data-i="1"]')).toBeEnabled();   // C** with one card
+      await shot(page, size + '-elites-battle');
+      await page.evaluate(() => window.UI.inspectMos('me'));
+      await expect(page.locator('#layer')).toContainText('Can use any of its attacks this turn');
+      await shot(page, size + '-elites-detail');
+    });
+    test('Elites: last in the Collection, #1337, with the Top Tier label', async ({ page }) => {
+      await page.goto('/prototypes/bench-v2/index.html?local');
+      await page.evaluate(() => {
+        const S = window.MosjesSave; S.reset(); S.create('Tester');
+        S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 't', at: 0 }; ['protector', 'elites', 'hospitality-awards', 'instant-dining'].forEach((id) => window.MosjesCopies.add(p, id, id === 'elites' ? 'coderegen' : 'holo')); });
+      });
+      await page.goto('/prototypes/bench-v2/index.html?local#collection');
+      const cell = page.locator('#screen .cell').last();
+      await cell.scrollIntoViewIfNeeded();
+      await expect(cell).toContainText(/1337.*#1337/s);
+      await expect(cell.locator('.top-tier')).toHaveText('Top Tier');
+      await shot(page, size + '-elites-collection');
+      await cell.locator('button').first().click(); await page.waitForTimeout(1500);
+      /* The Elite foil and the gold code in the name are drawn, move, and stand still with Animations off. */
+      const mc = page.locator('.coll-view-card .mc.fin-coderegen').first();
+      const sum = (sel) => mc.locator(sel).evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n = (n * 31 + d[i] + d[i + 3]) % 1000003; return n; });
+      await page.evaluate(() => { delete document.documentElement.dataset.anim; document.dispatchEvent(new Event('pointermove')); });   // Animations on
+      const code = await sum('canvas.codename'), foil = await sum('canvas.fxc');
+      expect(code).toBeGreaterThan(0); expect(foil).toBeGreaterThan(0);
+      await expect.poll(() => sum('canvas.codename')).not.toBe(code);
+      await shot(page, size + '-elites-viewer');
+      await page.evaluate(() => { document.documentElement.dataset.anim = 'off'; }); await page.waitForTimeout(400);
+      const still = await sum('canvas.codename'); await page.waitForTimeout(500);
+      expect(await sum('canvas.codename')).toBe(still);
+      /* 13:37 in Amsterdam: the huge 1337 lights up and the picture round it goes darker, until 13:38, and never with Animations off. */
+      const at = (min) => page.evaluate((m) => { const real = window.__now || (window.__now = Date.now.bind(Date)), d = Date.UTC(2027, 0, 1, 12, m, 10) - real(); Date.now = () => real() + d; }, min);
+      const light = () => mc.locator('canvas.fxc').evaluate((c) => { const h = c.height, d = c.getContext('2d').getImageData(0, Math.round(h * .55), c.width, Math.round(h * .15)).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i]; return n / d.length; });
+      await at(37); await page.waitForTimeout(400); const off = await sum('canvas.fxc'); await page.waitForTimeout(300); expect(await sum('canvas.fxc')).toBe(off);
+      await at(36); await page.evaluate(() => { delete document.documentElement.dataset.anim; document.dispatchEvent(new Event('pointermove')); }); await page.waitForTimeout(800);
+      const plain = await light();
+      await at(37); await expect.poll(light, { timeout: 15000 }).toBeLessThan(plain * .8);
+      await page.waitForTimeout(2500); await shot(page, size + '-1337-moment');
+      await at(38); await expect.poll(light, { timeout: 15000 }).toBeGreaterThan(plain * .92);
+    });
+    test('Elites: The Protector in the code rain has no 1337 in it, and 1337 also comes as Holo', async ({ page }) => {
+      await page.goto('/prototypes/bench-v2/index.html?local');
+      await page.evaluate(() => {
+        const S = window.MosjesSave; S.reset(); S.create('Tester');
+        S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 't', at: 0 }; window.MosjesCopies.add(p, 'protector', 'coderegen'); window.MosjesCopies.add(p, 'elites', 'holo'); });
+      });
+      for (const [i, id, fin] of [[0, 'protector', 'coderegen'], [1, 'elites', 'holo']]) {
+        await page.goto('/prototypes/bench-v2/index.html?local=' + i + '#collection');
+        const cell = page.locator('#screen .cell').filter({ has: page.locator('.top-tier') })[i ? 'last' : 'first']();
+        await cell.scrollIntoViewIfNeeded(); await cell.locator('button').first().click();
+        const mc = page.locator('.coll-view-card .mc.fin-' + fin).first(); await expect(mc).toBeVisible(); await page.waitForTimeout(1500);
+        await expect(mc.locator('canvas.codename')).toHaveCount(0);
+        await expect(mc.locator('canvas.fxc[data-fx="coderegen"]')).toHaveCount(i ? 0 : 1);
+        await expect(mc.locator('[data-codename]')).toHaveCount(0);
+        await shot(page, size + '-' + id + '-' + fin);
+      }
+    });
+    test('Instant Dining: played by hand, Ming hits 30 harder', async ({ page }) => {
+      await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['instant-dining'] });
+      const hit = () => game(page, () => { const g = window.UI.st.g; return window.MosjesEngine.calcAttack(g, g.players[0].active, g.players[1].active, 0).total; });
+      const before = await hit();
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      await skip(page);
+      expect(await game(page, () => { const p = window.UI.st.g.place; return p && p.id; })).toBe('instant-dining');
+      expect(await hit()).toBe(before + 30);
+      await expect.poll(() => page.locator('#app').evaluate((el) => [...el.querySelectorAll('img')].some((i) => /instant.dining/i.test(decodeURIComponent(i.src)) && i.naturalWidth > 0))).toBe(true);
+      await shot(page, size + '-instant-dining');
+    });
+    test('De Belt: only a Physical Mosje gets the tool, so one Gandoe is not asked about', async ({ page }) => {
+      await board(page, { active: { id: 'cless-grinder', energy: ['energy-digital', 'energy-digital'] }, bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }], hand: ['de-belt'] }, { active: { id: 'jeffrey-strongman', tools: ['koksmes'] } });
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      await page.locator('#app [data-mos="op"]').click(); await skip(page);
+      expect(await game(page, () => window.MosjesEngine.mosjesOf(window.UI.st.g.players[0]).map((m) => m.tools.length))).toEqual([0, 0, 1]);
+    });
+    test('Hospitality Awards: attached by hand, Ming hits 30 harder with a Place in play', async ({ page }) => {
+      await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['hospitality-awards'] });
+      await page.evaluate(() => { window.UI.st.g.place = { uid: 'pl', id: 'instant-dining', owner: 0 }; window.UI.render(); window.UI.flow.playHand('meh0'); });
+      await page.locator('#app [data-mos="me"]').click(); await skip(page);
+      expect(await game(page, () => { const g = window.UI.st.g; return window.MosjesEngine.calcAttack(g, g.players[0].active, g.players[1].active, 0).parts.map((p) => p[0]); })).toContain('Hospitality Awards');
+      await page.evaluate(() => window.UI.inspectMos('me'));
+      await expect(page.locator('#layer')).toContainText('Attacks do +30');
+      await expect(page.locator('#layer')).toContainText('Hospitality Awards');
+      await shot(page, size + '-hospitality-awards');
     });
     test('Bong Hit Demolition: pick an Energy or a tool', async ({ page }) => {
       await board(page, { active: { id: 'alyssa-bulldozer', energy: ['energy-physical'] }, hand: ['bong-hit-demolition'] }, { active: { id: 'jeffrey-strongman', energy: ['energy-physical', 'energy-digital'], tools: ['koksmes'] } });

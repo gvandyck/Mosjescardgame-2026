@@ -147,7 +147,7 @@
       const lim = C().dailySellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
       const l = line(s.cardId, s.grade, s.finish || 'normal');
       return ok({ live: quote(s), sell: sellSlab(s), maxList: global.MosjesResale.maxList(quote(s)), change: change(s.cardId), mark: H().mark(l),
-        line: l.map(([t, v]) => [t, P().sellFor(Math.round(v * global.MosjesLowNo.factor(s)), s.grade, s.finish || 'normal')]), trending: W.trendingNow(s.cardId),
+        line: l.map(([t, v]) => [t, P().sellFor(global.MosjesLowNo.price(v, s), s.grade, s.finish || 'normal')]), trending: W.trendingNow(s.cardId),
         quickLeft: lim ? Math.max(0, lim - used) : null });   // sells left today (null = no limit)
     },
     /* Grade check before "Send to grading": what a slab in the guessed range sells for on average (half grades weighted by pull odds). */

@@ -21,7 +21,7 @@ test('Two players, one pot: packs grow it, the winner takes it, it starts again'
   for (const page of [me, friend]) await page.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 2000; }));
   expect(await me.evaluate(() => MosjesStore.buy('obby-crew', 5).cost)).toBe(1250);
   await expect.poll(() => potInDb(request)).toBe(5125);
-  expect(await friend.evaluate(() => MosjesStore.buy('duure', 1).cost)).toBe(500);
+  expect(await friend.evaluate(() => MosjesStore.buy('alt-art', 1).cost)).toBe(500);
   await expect.poll(() => potInDb(request)).toBe(5175);
   await expect(pot(me)).toHaveText('5.175');   // the friend's pack, live on my screen
   await saved(me);

@@ -14,8 +14,8 @@ const P = ctx.MosjesMarketPrices, C = ctx.MosjesMarketConfig;
 const ID = 'protector';
 
 describe('Top Tier', () => {
-  it('lists only The Protector', () => {
-    expect(Array.from(C.topTier.cards)).toEqual([ID]);
+  it('lists The Protector and Elites (31 Dec) only', () => {
+    expect(Array.from(C.topTier.cards)).toEqual([ID, 'elites']);
     expect(P.isTopTier(ID)).toBe(true);
     expect(P.isTopTier('ronald-kip')).toBe(false);
   });
@@ -36,11 +36,11 @@ describe('Top Tier', () => {
       S.source = () => ({ [ID + '|' + finish]: n });
       try { return P.live(ID, g, finish, 1, false); } finally { S.source = null; }
     };
-    expect([1, 2, 3, 4, 50].map((n) => price(n))).toEqual([1500000, 1200000, 1200000, 1000000, 1000000]);
+    expect([1, 2, 3, 4, 50].map((n) => price(n))).toEqual([4500000, 3600000, 3600000, 3000000, 3000000]);
     expect(price(1, 'holo')).toBe(225000);
-    expect(price(2, 'confetti')).toBe(480000);
-    expect(price(1, 'wavey', 9.5)).toBe(Math.round(1.5 * 1000000 * P.gradePrice(ID, 9.5) / P.gradePrice(ID, 10)));
+    expect(price(2, 'confetti')).toBe(900000);
+    expect(price(1, 'wavey', 9.5)).toBe(Math.round(1.5 * 3000000 * P.gradePrice(ID, 9.5) / P.gradePrice(ID, 10)));
     S.source = () => ({ [ID + '|holo']: 50, [ID + '|wavey']: 1 });
-    try { expect(P.live(ID, 10, 'wavey', 1, false)).toBe(1500000); } finally { S.source = null; }
+    try { expect(P.live(ID, 10, 'wavey', 1, false)).toBe(4500000); } finally { S.source = null; }
   });
 });

@@ -47,15 +47,16 @@
   /* Jensen! answers these (the ones that hurt); not heals, searches or Kan het?!. */
   B.JENSEN = ['harde-didde', 'super-saiyan-mos', 'te-hard-gaan', 'kleine-taks', 'de-belt', 'bong-hit-demolition', 'jantje-jantje', 'stookerino',
     'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'firewall', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk',
-    'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap'];
+    'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'glute-day', 'headset', 'sniper', 'red-rebel', 'airdrop', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap'];
   /* Dubbele Temmings: worth doubling these. */
   B.TWICE = ['pot-of-weed', 'super-saiyan-mos', 'kleine-taks', 'dikke-taks', 'track-highscore', 'roast-boekje'];
 
   function choose(s, p, q) {
     if (!q.options.length) return { type: 'choose', uid: null };
     const cards = q.options.map((u) => findCard(s, u));
-    if (q.kind === 'stookerino' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
-    if (q.kind === 'mouse' || q.kind === 'keyboard') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
+    if (q.kind === 'stookerino' || q.kind === 'tikker' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
+    if (q.kind === 'mouse') return { type: 'choose', uid: cards[0].uid };   // all Keyboards
+    if (q.kind === 'keyboard') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
     if (q.kind === 'look' || q.kind === 'chefs' || q.kind === 'night-vision') return { type: 'choose', uid: null };
     /* 9 Dec: discard the cheapest card (Cless, Punto Banco); a cheap top card goes to the bottom (Homeschool). */
     if (q.kind === 'teacher' || q.kind === 'punto') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
@@ -70,6 +71,10 @@
     }
     /* The bigger heal, when a Mosje has that much damage or it is all there is. */
     if (q.kind === 'even-prepjes') return { type: 'choose', uid: ((mine.some((m) => m.damage >= 40) ? cards.find((c) => c.id === 'ronald-kip') : cards.find((c) => c.id === 'kannetje-melk')) || cards[0]).uid };
+    if (q.kind === 'airdrop-tool') { const fit = cards.filter((c) => mine.some((m) => E.toolFits(m, c))); return { type: 'choose', uid: (fit.length ? B.bestTool(s, p, fit, mine) : cards[0]).uid }; }
+    if (q.kind === 'airdrop-energy') return { type: 'choose', uid: (cards.find((c) => E.def(c).onlyId && mine.some((m) => E.friendFits(m, c))) || cards.find((c) => mine.some((m) => E.friendFits(m, c))) || cards[0]).uid };
+    if (q.kind === 'perfect-shot') return { type: 'choose', uid: cards.slice().sort((a, b) => hpLeft(a) - hpLeft(b))[0].uid };
+    if (q.kind === 'hart-van-goud') return { type: 'choose', uid: B.top(cards, (m) => m.damage).uid };
     if (q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };
     if (q.kind === 'sleuteltje-mosje') return { type: 'choose', uid: (B.toolTarget(s, p, findCard(s, s.flow.keyTool), cards, null) || cards[0]).uid };
     if (q.kind === 'place-from-deck') return { type: 'choose', uid: B.top(cards, (c) => B.placeGain(s, p, c)).uid };

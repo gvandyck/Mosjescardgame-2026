@@ -26,7 +26,7 @@
 :is(.mslab-label, .slab-label) .sl-mark { flex: none; object-fit: contain; filter: brightness(0); opacity: .88; }
 .mslab-label .sl-mark { width: 1.9em; height: 2.8em; }
 .slab-label .sl-mark { width: 11px; height: 18px; }
-:is(.lk-confetti-10, .lk-dubbel-10) .sl-mark { filter: brightness(0) invert(1); opacity: .95; }
+:is(.lk-confetti-10, .lk-dubbel-10, .lk-woozy-10, .lk-coderegen-10) .sl-mark { filter: brightness(0) invert(1); opacity: .95; }
 :is(.mslab-label .sl-text, .slab-label .slab-txt) { text-align: left; }
 .vault .slab .slab-label { gap: 4px; padding-left: 6px; padding-right: 6px; }
 .vault .slab .slab-grade { padding-left: 4px; }
@@ -45,8 +45,13 @@
 .lk-dubbel :is(.mslab-label b, .mslab-label .num, .slab-txt i, .slab-grade b) { text-shadow: -.08em 0 0 var(--slab-dz-red), .08em 0 0 var(--slab-dz-cyan); }
 .lk-dubbel :is(.sl-name, .slab-txt b) { text-shadow: -.05em 0 0 rgba(255,42,60,.7), .05em 0 0 rgba(0,230,255,.8); }
 
+/* Woozy: wobbling lines. Grinna: printed dots (both 29 Dec 2026, only Alt Arts). */
+.lk-woozy :is(.mslab-label, .slab-label)::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cpath d='M0 5q7.5-6 15 0t15 0 15 0 15 0M0 15q7.5-6 15 0t15 0 15 0 15 0' fill='none' stroke='%236a3fc4' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 4.5em 1.5em; opacity: .22; }
+.lk-grinna :is(.mslab-label, .slab-label)::before { background: radial-gradient(circle, #1a1030 0 .13em, transparent .16em) 0 0 / .55em .55em; opacity: .3;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.25) 45%, #000 85%); mask-image: linear-gradient(90deg, rgba(0,0,0,.25) 45%, #000 85%); }
+
 /* ===== A 10: ink, then each label ===== */
-:is(.lk-normal-10, .lk-holo-10, .lk-confetti-10, .lk-wavey-10, .lk-dubbel-10) :is(.sl-grade, .slab-grade) { border-left-color: rgba(13,11,20,.3); }
+:is(.lk-normal-10, .lk-holo-10, .lk-confetti-10, .lk-wavey-10, .lk-dubbel-10, .lk-woozy-10, .lk-grinna-10) :is(.sl-grade, .slab-grade) { border-left-color: rgba(13,11,20,.3); }
 .slab.ten.lk .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; }
 
 /* Common 10: brushed gold */
@@ -69,6 +74,21 @@
     radial-gradient(circle at 80% 86%, #fff 0 .14em, transparent .28em),
     linear-gradient(90deg, transparent, #fff, transparent) 86% 86% / 2.4em .09em no-repeat,
     linear-gradient(0deg, transparent, #fff, transparent) 80% 134% / .09em 2.4em no-repeat; }
+
+/* Woozy 10: deep violet, the wobbling lines glow in it. */
+.lk-woozy-10 :is(.mslab-label, .slab-label) { background: linear-gradient(112deg, #1d1140, #3c2380 50%, #1b3f63); color: #fff; text-shadow: 0 0 4px #1d1140, 0 0 8px #1d1140; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.lk-woozy-10 :is(.mslab-label, .slab-label)::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cpath d='M0 5q7.5-6 15 0t15 0 15 0 15 0M0 15q7.5-6 15 0t15 0 15 0 15 0' fill='none' stroke='%239ee8ff' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 6em 2em; opacity: .26; }
+.lk-woozy-10 :is(.sl-grade, .slab-grade) { border-left-color: rgba(255,255,255,.35); }
+/* Grinna 10: warm paper with a halftone that gets heavier to the right. */
+.lk-grinna-10 :is(.mslab-label, .slab-label) { background: linear-gradient(112deg, #fff7eb, #ffd9c2 60%, #ff9fcf); color: #1a1030; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
+.lk-grinna-10 :is(.mslab-label, .slab-label)::before { background: radial-gradient(circle, #1a1030 0 .15em, transparent .19em) 0 0 / .6em .6em; opacity: .5;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 40%, #000 92%); mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 40%, #000 92%); }
+
+/* Elite 10: a night label with gold code lines falling through it, heavier to the right. */
+.lk-coderegen-10 :is(.mslab-label, .slab-label) { background: linear-gradient(112deg, #120c04, #2a1b06 60%, #4a2f08); color: #ffe9a8; text-shadow: 0 0 4px #120c04, 0 0 8px #120c04; box-shadow: inset 0 1px 0 rgba(255,214,110,.35); }
+.lk-coderegen-10 :is(.mslab-label, .slab-label)::before { background: repeating-linear-gradient(180deg, transparent 0 .3em, #120c04 .3em .38em), linear-gradient(180deg, transparent, #ffc53d 70%, #fff3c9) 0 0 / .8em 2.6em, linear-gradient(180deg, transparent, #f0a21b) .4em 1.1em / 1.3em 3.4em; opacity: .55;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.08) 40%, #000 92%); mask-image: linear-gradient(90deg, rgba(0,0,0,.08) 40%, #000 92%); }
+.lk-coderegen-10 :is(.sl-grade, .slab-grade) { border-left-color: rgba(255,214,110,.35); }
 
 /* Confetti 10: a night label full of rainbow Obby heads */
 .lk-confetti-10 :is(.mslab-label, .slab-label) { background: #14102a; color: #fff; text-shadow: 0 0 4px #14102a, 0 0 8px #14102a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }

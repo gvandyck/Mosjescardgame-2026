@@ -12,7 +12,7 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = (n) => global.MosjesMarketUI.num(n);
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-  const FIN = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const FIN = { holo: 'Holo', woozy: 'Trippy', grinna: 'Grinna', coderegen: 'Elite', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const label = (s) => esc(global.MosjesMarketUI.cardName(s.cardId)) + '<small>' + (FIN[s.finish] ? FIN[s.finish] + ' · ' : '') + 'grade ' + esc(s.grade) + '</small>';
   const lowest = () => CFG().minListPrice;
   const lowText = () => 'The lowest price is ' + lowest() + (lowest() === 1 ? ' coin.' : ' coins.');

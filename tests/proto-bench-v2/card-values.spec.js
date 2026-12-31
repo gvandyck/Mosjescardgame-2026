@@ -28,6 +28,7 @@ test('Data: every card has a weight and its own price; inside a rarity a stronge
       else if (M.base(c.id).p6 !== v.p6 || M.base(c.id).p10 !== v.p10) bad.push(c.id + ' not used by the market');
     });
     cards.forEach((a) => cards.forEach((b) => {
+      if (a.altOf || b.altOf) return;   // Alt Arts have their own price and odds (alt-art.test.ts)
       if (P.rarity[a.id] !== P.rarity[b.id] || V[a.id].strength <= V[b.id].strength) return;
       if (V[a.id].weight > V[b.id].weight || V[a.id].p6 < V[b.id].p6) odd.push(a.id + ' vs ' + b.id);
     }));

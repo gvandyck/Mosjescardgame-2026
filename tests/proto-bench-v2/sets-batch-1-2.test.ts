@@ -59,12 +59,20 @@ describe('Batch 2', () => {
     expect(E.abilities(bench, 0).some((a: any) => a.key === 'dancepad')).toBe(false);
   });
   it('Night Vision: look at the opponent’s hand (nothing else happens)', () => {
-    let s = board({ active: mos('flightsim-coert'), hand: ['night-vision'] }, { active: JEFF(), hand: ['gym', 'jensen'] });
+    let s = board({ active: mos('fps-west'), hand: ['night-vision'], deck: ['gym', 'gym'] }, { active: JEFF(), hand: ['gym', 'jensen'] });
     s = play(s, 'night-vision');
     expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'night-vision', from: 'oppHand' });
     expect(s.queue[0].show).toHaveLength(2);
     s = choose(s, null);
     expect(s.players[1].hand).toHaveLength(2);
+  });
+  it('Night Vision (30 Dec, FPS West\'s own): needs FPS West; with FPS Coert in play too you draw 1', () => {
+    const at = (active: string, bench: any[] = []) => board({ active: mos(active), bench, hand: ['night-vision'], deck: ['gym', 'gym'] }, { active: JEFF(), hand: ['gym'] });
+    const info = (s: any) => E.playInfo(s, 0, s.players[0].hand[0]);
+    expect([info(at('fps-west')).ok, info(at('jeffrey-strongman', [mos('fps-west')])).ok]).toEqual([true, true]);
+    for (const id of ['fps-coert', 'parkour-west']) expect(info(at(id))).toMatchObject({ ok: false, reason: 'Play only with FPS West in play' });
+    expect(play(at('fps-west'), 'night-vision').players[0].hand).toHaveLength(0);
+    expect(play(at('fps-west', [mos('fps-coert')]), 'night-vision').players[0].hand).toHaveLength(1);
   });
   it('De Cockpit: a Coert takes 30 less damage from attacks (18 Dec: was 10)', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('coert-kasteluck') }, { place: { uid: 'pl', id: 'de-cockpit', owner: 1 } });
@@ -107,7 +115,7 @@ describe('Batch 2', () => {
     const place = { place: { uid: 'pl', id: 'silverstone', owner: 1 } };
     const calc = (id: string, en: string[]) => { const s = board({ active: mos(id, en) }, { active: JEFF() }, place); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
     expect(calc('gandoe-destroyer', ['P'])).toBe(50);
-    expect(calc('parkour-west', ['P', 'P'])).toBe(60);
+    expect(calc('parkour-west', ['P', 'P'])).toBe(80);
     expect(calc('cless-grinder', ['D'])).toBe(50);   // Grinden 20 (20 Dec: was 30) + 30
     expect(calc('azn-cless-wild-card', ['P'])).toBe(50);
     expect(calc('jeffrey-strongman', ['P'])).toBe(20);

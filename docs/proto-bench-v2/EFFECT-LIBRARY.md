@@ -17,24 +17,24 @@
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `DAMAGE_UP` | [who]’s attacks do +X. | **This turn:** Te Hard Gaan, Super Saiyan Mos, Sloepoe, Dobbeltje, Ronald's Fles Fireman, Scroll Gokken<br>**While attached:** Koksmes, Yoke & Pedals, Boxing Gloves, Racestuur, Jeffrey's Plates, Shadowboxen, Malibu Cola<br>**Place:** Gym, #Woonkamer, Het Podium, De Box, Eendjes Voeren, De Daken, Silverstone, Obby #1, Youri's Woonkamer | 22 | Links voor (new Place); new Place for attacks that roll dice | attack.js, costs.js, damage.js, piecies-2.js, piecies-3.js, piecies.js, sets-piecies.js, sets.js, setup.js, substance-ticks.js | One handler. The friend, the type and the amount are parameters. |
+| `DAMAGE_UP` | [who]’s attacks do +X. | **This turn:** Te Hard Gaan, Super Saiyan Mos, Sloepoe, Dobbeltje, Ronald's Fles Fireman, Scroll Gokken<br>**While attached:** Koksmes, Yoke & Pedals, Racestuur, Jeffrey's Plates, Tarkovia: Factory (stays on the Mosje; Tarkovia: Woods gives less damage taken instead, Tarkovia: Icebreaker more HP), Shadowboxen, Hospitality Awards, Malibu Cola<br>**Place:** Gym, #Woonkamer, Het Podium, De Box, Eendjes Voeren, De Daken, Silverstone, Obby #1, Instant Dining, Youri's Woonkamer | 20 | Links voor (new Place); new Place for attacks that roll dice | attack.js, costs.js, damage.js, piecies-2.js, piecies-3.js, piecies.js, sets-piecies.js, sets.js, setup.js, substance-ticks.js | One handler. The friend, the type and the amount are parameters. |
 | `DAMAGE_UP_IF` | If [condition]: +X. | **Attack:** Op Slot, World Record Run, Zwoele Ming Power (attack)<br>**Ability:** Alyssa, The Bulldozer, FPS West, FPS Coert<br>**While attached:** Perfect stepchart (every die is 4+) | 8 |  | attack-2.js, damage.js, react.js, sets-piecies.js, sets.js | Ironman is a plain 50 since the kits. |
 | `DAMAGE_UP_PER` | +X for each [thing] (max +Y). | **Piecie:** Boosterpekkie (the top 3 cards)<br>**Attack:** Crescendo, Proefwerk (each card in your hand), Aloha Tech Support (each extra Energy)<br>**Place:** Terras Aad (each tool attached) | 4 |  | actions.js, attack.js, damage.js, react.js, sets-attacks.js |  |
-| `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade | 14 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
+| `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero, Headset (FPS Coert and FPS West)<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade, Boxing Gloves (after its attack) | 15 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
 | `PREVENT` | [who] takes no damage from [source]. | **Card:** The Protector, Zo is Natuur, Toploader, Afblijven!, Nog Niet Klaar (and it heals 60)<br>**Ability:** Over Alle Daken (your Active), Ronald, Dr. Phil-osoof (your Bank) | 7 |  | attack.js, core.js, damage.js, piecies-2.js, piecies-4.js, piecies.js, react.js, sets.js |  |
 | `REDIRECT` | … takes that damage instead. | **Snelle:** The Protector, Bodyguard | 2 |  | attack.js, react.js |  |
 | `THORNS` | Put X damage on the attacking Mosje. | **Snelle:** Aansteker | 1 |  | react.js |  |
-| `PUT_DAMAGE` | Put X damage on [target]. | **Piecie:** Kleine Taks, Dikke Taks, Warm Kannetje Melk, Straffoe<br>**Ability:** Headshot, Binti Brandt<br>**Attack:** Flank<br>**Tool:** Rugbybal | 8 |  | attack.js, damage.js, legal.js, piecies-2.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets.js | Not an attack: no Weakness, no reductions. |
+| `PUT_DAMAGE` | Put X damage on [target]. | **Piecie:** Kleine Taks, Dikke Taks, Warm Kannetje Melk, Baffoe<br>**Ability:** Headshot, Binti Brandt<br>**Attack:** Flank (60 with the tool Sniper)<br>**Tool:** Rugbybal<br>**Special Energy:** Perfect Shot (on de Bank), One Deag (their Active)<br>**Place:** Tarkovia (your own Active) | 10 |  | attack.js, damage.js, legal.js, piecies-2.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets.js | Not an attack: no Weakness, no reductions. |
 | `SELF_DAMAGE` | Put X damage on [your own Mosje]. (a price) | **Piecie:** Te Hard Gaan, Sloepoe, Blikje Monsteros, Stripje Bennies<br>**Attack:** Charge!, Tot De Ochtend | 6 |  | attack.js, damage.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, substance-ticks.js | Always written after the reward on Bench cards. |
 | `KO` | Target 1 opponent Mosje with X HP or less left. It is Knocked Out. | **Piecie:** Harde Didde | 1 |  | piecies.js |  |
-| `HP_UP` | It gets +X HP. | **Tool:** Dumbbells, ChestPress | 2 |  | core.js, piecies-2.js |  |
+| `HP_UP` | It gets +X HP. | **Tool:** Dumbbells, ChestPress, Glute Day | 3 |  | core.js, piecies-2.js |  |
 | `NO_WEAKNESS` | It has no Weakness. | **Tool:** Firewall | 1 |  | damage.js, piecies-2.js |  |
 
 ## Healing
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `HEAL` | Remove X damage from [target]. | **When attached:** Kannetje Melk, Ronald Kip, Varkenspootjes<br>**Piecie:** Protein Shake, Texas Pizza, Tikker, Broodje Döner, Chef's Special, Dikke Jonko, Affoe<br>**Snelle:** Thuiszorg, Bijna Welloe, Nog Niet Klaar<br>**Every turn:** Knijpkat, Señor West's Sombrero, Bank Chilling, Perron<br>**Attack:** Butter Landing<br>**Ability:** Alyssa, Fissa Fissa! | 19 |  | actions.js, attack.js, costs.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, setup.js | Most-used effect in the game. |
+| `HEAL` | Remove X damage from [target]. | **When attached:** Kannetje Melk, Ronald Kip, Varkenspootjes, Hart van Goud (a Michelle and a Gandoe)<br>**Piecie:** Protein Shake, Texas Pizza, Broodje Döner, Chef's Special, Dikke Jonko, Affoe<br>**Snelle:** Thuiszorg, Bijna Welloe, Nog Niet Klaar<br>**Every turn:** Knijpkat, Señor West's Sombrero, Bank Chilling, Perron<br>**Attack:** Butter Landing<br>**Ability:** Alyssa, Fissa Fissa! | 19 |  | actions.js, attack.js, costs.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, setup.js | Most-used effect in the game. |
 | `HEAL_UP` | … removes X more. | **Place:** Ronnie's Kitchen | 1 |  | costs.js |  |
 | `OVER_3_TURNS` | Put this on one of your Mosjes. At the start of your next 3 turns: … Then discard this. | **Substance:** Larry, Stripje Bennies, Grammetje Pieter<br>**Tool:** Malibu Cola | 4 |  | damage.js, piecies-2.js, piecies-3.js, sets.js, substance-ticks.js | RULES.md §8b. |
 
@@ -42,7 +42,7 @@
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Straffoe<br>**Attack:** Scroll Gokken<br>**Ability:** Over Alle Daken, Tuk, The Healing Spirit, Jisca, The Maestro, Dikke Beat Maken<br>**Over 3 turns:** Larry, Grammetje Pieter | 11 |  | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
+| `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Baffoe<br>**Attack:** Scroll Gokken<br>**Ability:** Tuk, The Healing Spirit, Jisca, The Maestro, Dikke Beat Maken<br>**Over 3 turns:** Larry, Grammetje Pieter | 10 |  | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
 | `DOUBLE_OR_NOTHING` | You may roll 1 die, up to 2 times. 4+: double this damage. 3 or lower: this attack does 0 and you stop. | **Attack:** Dubbel of Niks | 1 |  | attack-2.js, damage.js | Gandalf, 25 Dec 2026. Only the printed damage doubles; boosts go on top. |
 | `DIE_AS` | Each 3 you roll counts as a 4. | **Ability:** Jeffrey, The Silent Gambler (Shady Dice) | 1 |  | react.js (E.shadyDice) | Gandalf, 25 Dec 2026. All your dice, also while he is on de Bank. Two of him do the same as one. |
 | `DICE_ATTACK` | Roll N dice. X damage for each 4+. | **For each 4+:** Hocus Pocus, Wild Card, Stepchart (Chris, The Beatmaker)<br>**All or nothing:** Drop de Beat<br>**Keep rolling:** Full Combo | 5 |  | attack-2.js, damage.js, piecies-4.js, react.js, sets-attacks.js, sets-piecies.js | Hocus Pocus, Wild Card and Stepchart are the same attack on three Mosjes (30 for each 4+ since the kits). |
@@ -56,10 +56,10 @@
 |---|---|---|---|---|---|---|
 | `DRAW` | Draw X. | **Piecie:** Pot of Weed, Track Highscore, Dikke Taks, Blikje Monsteros<br>**Attack:** Overhoren<br>**Ability:** Youri, The Speedrunner, Jisca, The Maestro, Dikke Beat Maken, Checklist<br>**Tool:** Dancepad, Youri's Beta<br>**Snelle:** Ff Haaltje Nemen, Kanji Flashcards<br>**Place:** Pre-order Market<br>**Over 3 turns:** Larry, Stripje Bennies | 17 |  | actions.js, attack.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, substance-ticks.js | Second most-used effect. |
 | `LOOT` | Discard 1 card. If you do, draw 1. | **Ability:** Cless, The Teacher<br>**Place:** Punto Banco | 2 |  | sets-abilities.js, sets.js |  |
-| `TUTOR` | Search your deck for a [card], show it and put it into your hand. Shuffle your deck. | **To your hand:** Mouse, Keyboard, Zwoele Ming Power (Piecie), Dikke Jonko, Affoe, Even Prepjes (ability)<br>**Any card, not shown:** MagicPrompt<br>**Attached straight away:** Sleuteltje Bijmaken (ability)<br>**Played straight away:** Gandoe, The Cloude Wizard (a Place) | 9 | new Piecie (up to 2 Basic Energy) | effects-lib.js (FX.search, FX.toolFromDeck) | Mouse and Keyboard have the same text. |
-| `SCRY` | Look at the top X cards of your deck. Put them back in any order. | **Put back in any order:** Stepchart (Chris, Widestance; ability)<br>**Top card, may move or take it:** Homeschool<br>**Keep 2 of the top 5:** Pakje Openen (ability)<br>**Show and count:** Boosterpekkie | 5 |  | attack-2.js, attack.js, damage.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets.js |  |
+| `TUTOR` | Search your deck for a [card], show it and put it into your hand. Shuffle your deck. | **To your hand:** Mouse, Keyboard, Zwoele Ming Power, Airdrop (a tool and a Special Energy) (Piecie), Dikke Jonko, Affoe, Even Prepjes (ability)<br>**Any card, not shown:** MagicPrompt<br>**Attached straight away:** Sleuteltje Bijmaken (ability)<br>**Played straight away:** Gandoe, The Cloude Wizard (a Place) | 9 | new Piecie (up to 2 Basic Energy) | effects-lib.js (FX.search, FX.toolFromDeck) | Mouse and Keyboard have the same text. |
+| `SCRY` | Look at the top X cards of your deck. Put them back in any order. | **Put back in any order:** Stepchart (Chris, Widestance; ability)<br>**Top card, may move or take it:** Homeschool<br>**Keep 3 of the top 5:** Pakje Openen (ability)<br>**Show and count:** Boosterpekkie | 5 |  | attack-2.js, attack.js, damage.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets.js |  |
 | `PEEK_HAND` | Look at your opponent’s hand. | **Attack:** Bluf<br>**Piecie:** Night Vision, Chef's Special | 3 |  | attack.js, piecies-4.js, react.js, sets-piecies.js |  |
-| `DISCARD_OPP` | Your opponent discards X cards from their hand. | **Piecie:** Stookerino, Jantje jantje jantje..., Roast-boekje | 3 |  | piecies-2.js, sets-piecies.js | Who chooses is a parameter: they, you, or random. |
+| `DISCARD_OPP` | Your opponent discards X cards from their hand. | **Piecie:** Stookerino, Jantje jantje jantje..., Roast-boekje, Tikker (both players) | 3 |  | piecies-2.js, sets-piecies.js | Who chooses is a parameter: they, you, or random. |
 | `RECYCLE` | Put 1 [card] from your discard pile into your hand. | **Piecie:** TemPiecie | 1 |  | piecies-2.js |  |
 
 ## Energy
@@ -67,17 +67,18 @@
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `ENERGY_BACK` | Attach 1 Basic Energy from your discard pile to [target]. | **Attack:** Aloha Tech Support, Grinden<br>**When attached:** Late Night clicks, Tezloezoe (up to 2) | 4 |  | effects-lib.js (FX.energyBack) |  |
-| `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
+| `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool)<br>**Switched off for a Gandoe:** De Box (Place) | 6 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
-| `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
+| `ENERGY_ALL` | This counts as all the Energy for any attack this Mosje makes this turn. (then 1 Energy of any type) | **Special Energy:** 1337 (id elites) | 1 |  | costs.js, sets-abilities.js (e.all) | New on 31 Dec, Gandalf's words. |
+| `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Red Rebel, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 
 ## Moving and locks
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `SWITCH` | Switch [a Mosje] with one of [its owner’s] Mosjes on de Bank. | **Their Active:** Minimap (Piecie)<br>**Place, yours, free:** Circuit Zandvoort (a West in or out)<br>**Snelle:** Bodyguard | 4 | Kom Dan! (new Piecie, the opponent’s Active) | effects-lib.js (FX.switchOpp), attack.js, react.js | Switching the opponent’s Active is new on 24 Dec. |
-| `LOCK` | [who] can’t [do this] [for how long]. | **Ability:** ¡Olé! (once during the game)<br>**Attack:** Ongevraagd Advies, Op Slot<br>**Piecie:** Warm Kannetje Melk, Tikker, Texas Pizza, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 10 |  | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
+| `LOCK` | [who] can’t [do this] [for how long]. | **Ability:** ¡Olé! (once during the game)<br>**Attack:** Ongevraagd Advies, Op Slot<br>**Piecie:** Warm Kannetje Melk, Texas Pizza, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 10 |  | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
 | `EXTRA_ATTACK` | Your Active may attack twice this turn. | **Piecie:** Redbouleh, Blikje Monsteros | 2 |  | piecies-4.js, piecies.js |  |
 | `TOOL_LIMIT` | [Mosje] can hold X tools. | **Ability:** Jeffrey, The Strongman | 1 |  | legal.js |  |
 
@@ -88,7 +89,7 @@
 | `CANCEL` | Cancel it. | **Snelle:** Jensen!, Jammertje Gepakt!, Those Eyelashes Tho..., Frenssen!, Blensen! | 5 |  | react.js, sets-snelle.js |  |
 | `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos | 2 |  | sets-snelle.js |  |
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
-| `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
+| `TOOL_MOVE` | Move 1 tool attached to it to one of your Physical Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |
 | `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
 
@@ -105,7 +106,7 @@ Gandalf, 24 Dec 2026: "make sure the effects have all universal Action words". E
 | Let both players see a card | Show it. | reveal, turn over |
 | Throw away a card or an Energy | Discard 1 Energy from this Mosje. | throw away, drop, lose, remove |
 | Take a tool or a Place out of play | Destroy 1 tool attached to it. | discard, remove, break |
-| Take over a tool | Move 1 tool attached to it to one of your Mosjes. | take, steal, grab |
+| Take over a tool | Move 1 tool attached to it to one of your Physical Mosjes. | take, steal, grab |
 | Damage from an effect | Put 30 damage on your opponent’s Active. | deal, do, hit, "it takes 30 damage" |
 | More damage from attacks | His attacks do +30. | deal, hit for, gets +30 damage |
 | Less damage from attacks | He takes 30 less damage from attacks. | reduce, block, "that attack does 30 less" |
@@ -142,10 +143,9 @@ These are the same effect with the same numbers on more than one card. They are 
 
 | Same text | Cards | Why it stays |
 |---|---|---|
-| "30×. Roll 3 dice. 30 damage for each 4+." | Hocus Pocus (Gandoe, The Cloude Wizard), Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, ChestPress, Perfect stepchart). |
+| "30×. Roll 3 dice. 30 damage for each 4+." | Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, Glute Day, Perfect stepchart). |
 | "90. Discard 1 Energy from this Mosje." | Lichten Uit (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | Different types and different kits. |
-| "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey. |
-| "Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck." | Mouse, Keyboard | They sit in two different kits (FPS Coert and Gandoe, The Cloude Wizard). |
+| "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey, De Box for a Gandoe. |
 
 The five pets (Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony) and the Places that give a type +30 are one effect with a different friend each. That is on purpose.
 

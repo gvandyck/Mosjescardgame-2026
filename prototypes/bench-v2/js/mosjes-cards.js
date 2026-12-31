@@ -39,6 +39,16 @@
     var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
     return '<i class="dz dz-red" style="' + pic + '" aria-hidden="true"></i><i class="dz dz-cyan" style="' + pic + '" aria-hidden="true"></i>';
   };
+  /* Trippy (29 Dec 2026, "Golfje" in the foil library): one copy of the art that css/finish-woozy.css bends with the filters in the page. */
+  FINISH.woozy = function (card, artUrl) {
+    if (!artUrl) return '';
+    var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
+    return '<i class="gf" aria-hidden="true"><b style="' + pic + '"></b></i>';
+  };
+  /* Grinna ("Korrel" there): the art in dots, drawn by js/foil-grinna.js (loaded before this file). */
+  FINISH.grinna = function (card, artUrl) { return global.MosjesFoilGrinna ? global.MosjesFoilGrinna.layer(card, artUrl) : ''; };
+  /* Elite: the code, drawn by js/foil-elite.js (loaded before this file). */
+  FINISH.coderegen = function (card, artUrl) { return global.MosjesFoilElite ? global.MosjesFoilElite.layer(card, artUrl) : ''; };
   function artLayer(card, artUrl, opts) {
     /* No art yet (Gandalf, 2 Dec): the plain pattern with a small "Art coming" label; Basic Energy never has art. */
     var soon = card.kind === 'energy' && card.energy === 'basic' ? '' : '<span class="soon">Art coming</span>';
@@ -48,10 +58,11 @@
   }
 
   function nameBlock(card) {
+    var second = card.altOf ? card.title : card.epithet;   // an Alt Art says it on its left edge (edges), not here
     var len = card.name.length + (card.nameFit || 0);   // nameFit: extra letters for a wide name (Grip-schoenen, 9 Dec)
     var long = len > 18 ? ' long xlong xxlong' : len > 15 ? ' long xlong' : len > 13 ? ' long' : '';   // xlong: e.g. 'Jammertje Gepakt!' next to a cost (Gandalf 6 Dec: no '…')
     return '<div class="names"><div class="n1' + long + '">' + esc(card.name) + '</div>' +
-      (card.epithet ? '<div class="n2">' + esc(card.epithet) + '</div>' : '') + '</div>';
+      (second ? '<div class="n2">' + esc(second) + '</div>' : '') + '</div>';
   }
 
   function costBlock(cost) {
@@ -61,14 +72,14 @@
 
   /* Kind line (in the black frame; a Mosje never has one, in any finish: Gandalf, 15 Dec) and the two edge labels:
      left reading up = kind · subtype, right reading down = OBBY CARD GAME · #number (+ ✦ on a foil copy). */
-  function num(card) { return card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
+  function num(card) { return card.no ? ' · #' + card.no.replace(' Alt', '') : card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
   function edges(card, left, opts) {
     var foil = !!FINISH[opts.finish];
     return (card.kind !== 'mosje' ? '<div class="fline"></div>' : '') +
-      '<div class="elab l"><span>' + esc(left) + '</span></div>' +
+      '<div class="elab l"><span>' + esc(left) + (card.altOf ? ' · <b class="altm">Alt Art</b>' : '') + '</span></div>' +
       '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>';
   }
-
+  /* An Alt Art has its card's #number, and "Alt Art" on the left edge behind the kind (Gandalf, 29 Dec 2026, pinned there). */
   /* An ability with a name ("Kattenknuffel. Once during your turn: ...") shows the name bold, like an attack's name. */
   function abilityText(text) {
     var named = /^([^.:,]{2,30}\.) (?=[A-Z])/.exec(text);
@@ -106,9 +117,9 @@
   function specialEnergy(card, artUrl, opts) {
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock(card) + '</div>' +
-      '<div class="body"><p class="fans">Favourite of: ' + esc(card.fans) + '</p>' +
+      '<div class="body">' + (card.fans ? '<p class="fans">Favourite of: ' + esc(card.fans) + '</p>' : '') +
       '<p>' + esc(card.text) + '</p>' +
-      '<p class="rule">Counts as 1 Energy, but only pays the any part of a cost.</p></div>' +
+      '<p class="rule">' + (card.paysAll ? 'After that it counts as 1 Energy of any type.' : 'Counts as 1 Energy, but only pays the any part of a cost.') + '</p></div>' +
       '<div class="tag">Special Energy' + sub(card) + ' · max ' + card.limit + '</div>' + edges(card, 'special energy' + sub(card).toLowerCase(), opts);
   }
 
@@ -146,6 +157,7 @@
     var style = vars ? ' style="' + vars + '"' : '';
     if (worn) { cls += ' mc-cond'; inner = '<div class="print">' + inner + '</div>' + worn.layers; }
     var label = card.kind === 'mosje' && card.epithet ? card.name + ', ' + card.epithet : card.name;
+    if (card.altOf) label += ', Alt Art';
     return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
   }
 

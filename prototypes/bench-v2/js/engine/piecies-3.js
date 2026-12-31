@@ -6,12 +6,6 @@
   const tgt = (s, f) => { const x = E.findMos(s, f.a.target); return x && x.mos; };
   const log = (s, f, text) => E.log(s, text, { p: f.p });
   const anyOwn = (s, p, res) => { res.targets = own(s, p).map((m) => m.uid); return ''; };
-  const hurtOwn = (s, p, res) => {
-    const ok = own(s, p).filter((m) => m.damage > 0);
-    if (!ok.length) return 'None of your Mosjes has damage';
-    res.targets = ok.map((m) => m.uid); return '';
-  };
-  const heals = (s, f, t, n, lead) => log(s, f, (lead || '') + E.nm(t) + ' heals ' + E.heal(t, n) + '.');
   const draws = (s, f, n) => { const got = E.draw(s, f.p, n); log(s, f, s.players[f.p].name + ' draws ' + got + '.'); };
 
 
@@ -28,14 +22,22 @@
   /* Gandalf, 7 Dec 2026: with Zo is Natuur, a Mosje on de Bank takes no damage from this. Keep it that way. */
   P['stripje-bennies'] = lasting((s, p, res) => (s.players[p].deck.length ? anyOwn(s, p, res) : 'Your deck is empty'));
 
-  /* Tikker: tiredOn is its own field, so it never moves or clears a Redbouleh sugar crash. */
+  /* Tikker (Gandalf, 29 Dec 2026: "everyone discards something, onto the tray"; it healed 120 before): first you, then your
+     opponent picks 1 card to discard, then you draw 1. An empty hand is skipped. f.tray = who had their turn at the ashtray. */
+  const tray = (s, f) => {
+    const p = [f.p, E.other(f.p)].find((x) => f.tray.indexOf(x) < 0 && s.players[x].hand.length);
+    if (p === undefined) { draws(s, f, 1); return; }
+    f.tray.push(p); f.stage = 'chosen';
+    E.ask(s, p, 'tikker', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand' });
+  };
   P['tikker'] = {
-    check: hurtOwn,
-    run(s, f) {
-      const t = tgt(s, f);
-      heals(s, f, t, 120);
-      t.tiredOn = s.turn + 2;
-      log(s, f, E.nm(t) + ' can’t attack during your next turn.');
+    check: (s, p) => (s.players[p].hand.some((c) => c.id !== 'tikker') || s.players[p].hand.length > 1 || s.players[E.other(p)].hand.length ? '' : 'Nobody has a card to discard'),
+    run(s, f) { f.tray = []; tray(s, f); },
+    after(s, f) {
+      const p = f.tray[f.tray.length - 1], pl = s.players[p], c = E.takeFromHand(pl, f.choice);
+      pl.discard.push(c);
+      E.log(s, 'Tikker: ' + pl.name + ' discards ' + E.nm(c) + '.', { p });
+      tray(s, f);
     }
   };
 

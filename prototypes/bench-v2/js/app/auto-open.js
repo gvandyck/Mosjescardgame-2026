@@ -8,10 +8,10 @@
   const esc = Shell.esc;
   const PACE = 900, SHOWN = 24;
   const GUARD = 700;   // after it stops by itself the button waits, so a tap meant for Stop does not start it again
-  const STOPPED = { you: 'Stopped', coins: 'Not enough coins', full: Store.FULL, unsaved: 'Not saved: reload the game', error: 'Something went wrong',
+  const STOPPED = { you: 'Stopped', coins: 'Not enough coins', gone: 'No packs left', full: Store.FULL, unsaved: 'Not saved: reload the game', error: 'Something went wrong',
     nocard: 'Pick a card first', nofoil: 'Pick a foil first', elsewhere: 'Not in this booster' };
   const canSee = () => !!(global.MosjesCardIndex && global.MosjesCardIndex.canSee());
-  const boosters = () => Store.data.packs.filter((p) => !p.free);
+  const boosters = () => Store.data.packs.filter((p) => Store.onShelf(p) || (!p.free && (Save.me().packs[p.id] || 0) > 0))   // and what you still have of one off the shelf;
   const coin = () => global.MosjesCoin.icon('coin-s');
 
   let pick = 'obby-crew';   // the booster, remembered while the game is open
@@ -76,6 +76,7 @@
     const me = Save.me(), pk = Store.pack(pick);
     if (Save.mode === 'cloud' && Save.cloud.failed()) return 'unsaved';
     if (!Store.room(pk)) return 'full';
+    if (!me.packs[pk.id] && !Store.onShelf(pk)) return 'gone';
     if (!me.packs[pk.id] && !Store.maxBuy(pk, me.coins)) return 'coins';
     return Cards.stuck(pk);
   }
@@ -86,7 +87,7 @@
   function note() {
     if (run.done) return [run.spent ? run.spent + ' coins spent' : '', run.fresh ? run.fresh + ' new' : '', run.shiny ? run.shiny + ' shiny' : ''].filter(Boolean).join(' · ');
     const pk = Store.pack(pick), have = Save.me().packs[pk.id] || 0;
-    return have ? have + ' unopened first' : global.MosjesCoin.icon('coin-s') + ' ' + Store.price(pk, Run.PER_STEP) + ' for ' + Run.PER_STEP + ' packs';
+    return have ? have + ' unopened first' : !Store.onShelf(pk) ? '' : global.MosjesCoin.icon('coin-s') + ' ' + Store.price(pk, Run.PER_STEP) + ' for ' + Run.PER_STEP + ' packs';
   }
   /* Everything that changes is painted in place: the button is never rebuilt, so a tap on Stop can't get lost. */
   function paint(waiting) {

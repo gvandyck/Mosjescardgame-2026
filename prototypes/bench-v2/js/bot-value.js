@@ -67,10 +67,10 @@
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
     let v = o.dmg + KO * o.ko + (EXTRA[E.attackKey(E.def(m), atk)] || 0);
     if (E.BENCH_HIT[atk.name] && opp.bench.some((b) => !E.bankSafe(s, b, p))) {
-      const n = E.BENCH_HIT[atk.name](s, p);
+      const n = E.BENCH_HIT[atk.name](s, p, m);
       v += n + (opp.bench.some((b) => hpLeft(b) <= n) ? KO : 0);
     }
-    if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(m)) v -= 8;
+    if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(s, m)) v -= 8;
     if (SELF[atk.name]) v -= hpLeft(m) <= SELF[atk.name] ? 150 : 5;   // never Knock Out your own Mosje for a hit
     return v;
   }
@@ -99,9 +99,10 @@
   /* ---- Energy ---- */
   /* How many Energy an attack still misses. */
   function missing(energy, cost) {
-    let short = 0;
+    let short = 0, wild = E.wildEnergy(energy);
+    if (energy.some((e) => e.all)) return 0;
     const left = E.energySyms(energy);
-    cost.filter((c) => c !== '*').forEach((c) => { const i = left.indexOf(c); if (i >= 0) left.splice(i, 1); else short++; });
+    cost.filter((c) => c !== '*').forEach((c) => { const i = left.indexOf(c); if (i >= 0) left.splice(i, 1); else if (wild-- > 0) left.splice(left.indexOf('S'), 1); else short++; });
     return short + Math.max(0, cost.filter((c) => c === '*').length - left.length);
   }
   const printed = (a) => parseInt(a.damage, 10) || 10;

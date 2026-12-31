@@ -9,7 +9,8 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 const deck = JSON.parse(readFileSync(resolve(__dirname, '../../prototypes/bench-v2/data/deck.json'), 'utf8'));
-const cards = deck.cards.slice().sort((a: any, b: any) => a.number - b.number);
+/* Elites is #1337 on purpose (Gandalf, 31 Dec 2026), after every other card: the one gap there is. */
+const cards = deck.cards.filter((c: any) => c.id !== 'elites').sort((a: any, b: any) => a.number - b.number);
 
 const SETS: string[][] = [
   ['protector'],   // The Protector

@@ -69,7 +69,7 @@
     effects(s, f) {
       f.stage = 'ko';
       const p = s.current, att = s.players[p].active;
-      if (att && att.uid === f.attacker) { sideEffects(s, p, atkOf(s, f), att, f); E.rugbybal(s, p, att, f.target); }
+      if (att && att.uid === f.attacker) { att.guardOn = s.turn + 1; sideEffects(s, p, atkOf(s, f), att, f); E.rugbybal(s, p, att, f.target); }
     },
     look(s, f) { f.stage = 'ko'; },
     ko(s) { s.flow = null; E.checkKOs(s); }
@@ -95,7 +95,7 @@
       case 'Aloha Tech Support': if (pl.bench.length) E.FX.energyBack(s, p, benchT(pl.bench), 'Aloha Tech Support'); break;
       case 'Grinden': E.FX.energyBack(s, p, att, 'Grinden'); break;
       case 'Vol Gas': case 'Lichten Uit': case 'Hoogste Level': case 'Bossen':   // discard 1 Energy from this Mosje (Gandalf, 20 Dec: the big hits)
-        if (E.keepsEnergy(att)) E.log(s, 'Autoclicker: ' + E.nm(att) + ' keeps his Energy.', { p });
+        if (E.keepsEnergy(s, att)) E.log(s, E.keepsEnergy(s, att) + ': ' + E.nm(att) + ' keeps the Energy.', { p });
         else if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
         break;
       case 'Butter Landing': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)

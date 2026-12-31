@@ -90,7 +90,7 @@
 
   /* A random card that has art, as a loose Wavey with four 10s. Never a foil-only card (The Protector). Returns its id. */
   function giveCard(p) {
-    const pool = ((global.MOSJES_DECK || {}).cards || []).filter((c) => c.art && !c.foilOnly);
+    const pool = ((global.MOSJES_DECK || {}).cards || []).filter((c) => c.art && !c.foilOnly && !c.altOf);
     const id = pool[Math.floor(Math.random() * pool.length)].id, C = global.MosjesCopies;
     p.collection = Object.assign({}, p.collection);
     C.put(p, id, { finish: 'wavey', scores: C.scoresFor(10), got: Date.now() });

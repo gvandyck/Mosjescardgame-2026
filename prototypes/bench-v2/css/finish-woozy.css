@@ -1,0 +1,47 @@
+/* The foil shown as "Trippy" (Gandalf renamed it from "Woozy" on 30 Dec 2026; the id stays woozy; "Woozy" in the foil library of 22 Dec, strength Medium): straight lines look wavy,
+   like warm air over a road, with a tiny red/cyan split. Only Alt Arts come in it. One copy of the art (FINISH.woozy in
+   js/mosjes-cards.js) lies over the <img> inside .art, under the fades, so name, cost, text and frame stay sharp. The
+   bending is an SVG filter in the page (index.html, cards.html):
+   - #woozy-still: the wave, standing still. Collection, Vault, Market tiles, hand; a card in a list sways a little (.shim).
+   - #woozy-live:  the same wave, drifting (SMIL in the filter). Only on the ONE card that is big, pulled or tilted. */
+
+:root {
+  --gf-tilt: .6%;          /* the copy also slides a little with the tilt (js/holo.js sets --dzx / --dzy) */
+  --dur-gf-in: 500ms;      /* pack opening: the card turns over normal, then the wave fades in */
+  --gf-in-delay: 450ms;
+}
+
+.mc .art .gf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* inset −4%: the copy is a bit bigger than the art, so the bent edges never pull in empty (dark) pixels */
+.mc .art .gf b { position: absolute; inset: -4%; background-size: cover; background-repeat: no-repeat;
+  transform: translate(calc(var(--dzx, 0) * var(--gf-tilt)), calc(var(--dzy, 0) * var(--gf-tilt)));
+  filter: url(#woozy-still); }
+
+/* the drift: only on the one card you look at (a moving filter costs too much on a whole grid) */
+:is(.mc.anim, .holo-3d.live .mc, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-woozy .art .gf b { filter: url(#woozy-live); will-change: filter; }
+
+/* The pointer calms the wave (Gandalf, 23 Dec): around the mouse the copy fades out, so the straight art shows there.
+   js/holo.js sets --mx / --my (where) and --o (0..1): the calm spot grows in, follows, and closes again by itself. */
+:root { --gf-calm: 13em; }   /* how far the fade reaches; a card is 27.5em wide. Many small steps, so no circle shows (Gandalf, 23 Dec) */
+.holo-3d.live .mc.fin-woozy .art .gf {
+  --gf-spot: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,0) calc(var(--o, 0) * var(--gf-calm) * 0), rgba(0,0,0,0.05) calc(var(--o, 0) * var(--gf-calm) * 0.12), rgba(0,0,0,0.18) calc(var(--o, 0) * var(--gf-calm) * 0.24), rgba(0,0,0,0.37) calc(var(--o, 0) * var(--gf-calm) * 0.36), rgba(0,0,0,0.57) calc(var(--o, 0) * var(--gf-calm) * 0.48), rgba(0,0,0,0.74) calc(var(--o, 0) * var(--gf-calm) * 0.6), rgba(0,0,0,0.87) calc(var(--o, 0) * var(--gf-calm) * 0.72), rgba(0,0,0,0.96) calc(var(--o, 0) * var(--gf-calm) * 0.86), rgba(0,0,0,1) calc(var(--o, 0) * var(--gf-calm) * 1 + .01em));
+  -webkit-mask-image: var(--gf-spot); mask-image: var(--gf-spot); }
+
+/* In a list (js/app/foil-shimmer.js) the bent copy sways: transform only, so the filter is never drawn again. */
+.mc.shim.fin-woozy .art .gf { animation: gf-sway 4.2s ease-in-out var(--shim-delay, 0s) infinite alternate; }
+@keyframes gf-sway { from { transform: translateX(-1.2%) scale(1.03); } to { transform: translateX(1.2%) scale(1.03); } }
+
+/* Pack opening */
+.rcard.up .mc.fin-woozy .gf { animation: gf-in var(--dur-gf-in) ease-out var(--gf-in-delay) backwards; }
+@keyframes gf-in { from { opacity: 0; } }
+
+/* Animations Off and reduced motion: keep the bend, stop the drift (SMIL ignores CSS, so swap to the still filter) */
+html[data-anim=off] .mc .art .gf b { filter: url(#woozy-still) !important; transform: none; }
+html[data-anim=off] .mc .art .gf { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mc .art .gf b { filter: url(#woozy-still) !important; transform: none; }
+  .mc .art .gf { animation: none !important; }
+}
+
+/* The "Grinna" foil: one canvas inside .art, over the <img>, under the fades (js/foil-grinna.js). */
+.mc .art .fxc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

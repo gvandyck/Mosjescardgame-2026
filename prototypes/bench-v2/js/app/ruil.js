@@ -17,8 +17,8 @@
   const C = () => global.MosjesSinks.ruil;
   const T = () => global.MosjesMarketTime;
   const P = () => global.MosjesMarketPrices;
-  const FINISHES = ['normal', 'holo', 'confetti', 'wavey', 'dubbel'];
-  const NAMES = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const FINISHES = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'coderegen', 'dubbel'];
+  const NAMES = { holo: 'Holo', woozy: 'Trippy', grinna: 'Grinna', coderegen: 'Elite', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const TYPES = ['Physical', 'Digital', 'Creative'];
   const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
 
@@ -97,7 +97,7 @@
 
   function visit(week) {
     const rng = dice(week), rules = C().requests.slice(), requests = [];
-    const prizes = C().prizes || P().cards().map((c) => c.id);
+    const prizes = C().prizes || P().cards().filter((c) => !c.altOf && !c.noPrize).map((c) => c.id);   // an Alt Art comes only out of its own booster (29 Dec 2026); noPrize: Elites, harder to get than one a week
     const n = Math.min(C().perVisit, rules.length, 3);
     for (let i = 0; i < n; i++) {
       const r = request(rules.splice(Math.floor(rng() * rules.length), 1)[0], rng);

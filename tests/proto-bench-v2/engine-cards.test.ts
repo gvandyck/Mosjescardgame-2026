@@ -45,9 +45,9 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(127);   // + Affoe (20 Dec)   // + Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
-    deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
-    deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
+    expect(deck.cards.filter((c: any) => c.number > 25 && !c.altOf)).toHaveLength(141);   // + the FPS duo, + Glute Day (30 Dec)   // + Affoe (20 Dec)   // + Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
+    deck.cards.forEach((c: any) => expect(packs.rarity[c.altOf || c.id], c.id).toBeTruthy());
+    deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.altOf || c.id], c.id).toBeTruthy());
   });
   it('the two starter decks follow the deck rules (6 Mosjes, 13 Energy, 7 Piecies, 2 Snelle, 2 Places)', () => {
     deck.decks.filter((d: any) => d.starter).forEach((d: any) => {
@@ -148,7 +148,7 @@ describe('New Mosjes', () => {
       expect(x.queue[0]).toMatchObject({ type: 'reroll', player: 0 });
       return E.apply(x, { type: 'reroll', die: 0 });
     });
-    expect(s.players[1].active.damage).toBe(30);
+    expect(s.players[1].active.damage).toBe(40);
   });
   it('Jeffrey, The Maple: Scroll Gokken does 20 damage, hit or miss, and still rolls for +30 next turn (Gandalf, 24 Dec)', () => {
     const foe = () => ({ active: mos('jeffrey-strongman') });
@@ -198,12 +198,7 @@ describe('New Piecies', () => {
     const s = board({ active: mos('coert-tech-savant', [], 100), hand: ['texas-pizza'] }, { active: mos('jeffrey-strongman') });
     expect(play(s, 'texas-pizza', { target: s.players[0].active.uid }).players[0].active.damage).toBe(0);
   });
-  it('Mouse finds a Digital Mosje; TemPiecie returns a Piecie from the discard', () => {
-    let s = board({ active: mos('jeffrey-strongman'), hand: ['mouse'], deck: ['gym', 'cless-grinder'] }, { active: mos('jeffrey-strongman') });
-    s = play(s, 'mouse');
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'mouse' });
-    s = E.apply(s, { type: 'choose', uid: s.queue[0].options[0] });
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['cless-grinder']);
+  it('TemPiecie returns a Piecie from the discard', () => {
     let t = board({ active: mos('jeffrey-strongman'), hand: ['tempiecie'], discard: ['harde-didde'] }, { active: mos('jeffrey-strongman') });
     t = play(t, 'tempiecie');
     t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
@@ -225,23 +220,38 @@ describe('New Piecies', () => {
     expect(info.total).toBe(without + 90);   // a Coert: +90
     expect(info.parts.some((x: any) => x[0] === 'Yoke & Pedals' && x[1] === 90)).toBe(true);
   });
-  it('Boxing Gloves (9 Dec): in the Destroyer set; only on a Physical Mosje; +30, a Gandoe or Michelle +60 (18 Dec: was +10 / +20)', () => {
+  it('Boxing Gloves (30 Dec: protection, was +30 / +60): only on a Physical Mosje; after it attacks, it takes 30 less damage in the next turn only', () => {
     expect(E.def('boxing-gloves')).toMatchObject({ kind: 'piecie', subtype: 'Tool · Gear', cost: 1, onlyType: 'Physical', number: 8 });
     const s = board({ active: mos('cless-grinder', ['D']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);   // Cless is Digital: no Physical Mosje to attach to
-    for (const [id, plus] of [['parkour-west', 30], ['gandoe-destroyer', 60], ['michelle-iron-tuk', 60]] as [string, number][]) {
-      let d = board({ active: mos(id, ['P', 'P', 'P', 'P']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
-      const base = E.attackInfo(d, 0)[0].calc.total;
-      d = play(d, 'boxing-gloves', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
-      const info = E.attackInfo(d, 0)[0].calc;
-      expect(info.total, id).toBe(base + plus);
-      expect(info.parts.some((x: any) => x[0] === 'Boxing Gloves' && x[1] === plus)).toBe(true);
+    let d = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P', 'P']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P', 'P']) });
+    const base = E.attackInfo(d, 0)[0].calc.total;
+    d = play(d, 'boxing-gloves', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
+    expect(E.attackInfo(d, 0)[0].calc.total).toBe(base);   // no extra damage any more
+    const me = d.players[0].active, foe = d.players[1].active;
+    const cut = (turn: number) => { d.turn = turn; const x = E.calcAttack(d, foe, me, 0, {}).parts.find((q: any) => q[0] === 'Boxing Gloves'); return x ? x[1] : 0; };
+    const t = d.turn;
+    expect(cut(t + 1)).toBe(0);   // did not attack: no guard
+    d.turn = t; d.flow = { kind: 'attack', stage: 'effects', index: 0, target: null, attacker: me.uid };
+    E.ATTACK_STEPS.effects(d, d.flow);
+    expect([cut(t + 1), cut(t + 2), cut(t + 3)]).toEqual([-30, 0, 0]);
+    me.tools = [];
+    expect(cut(t + 1)).toBe(0);   // De Belt took the gloves away
+  });
+  it('De Box (31 Dec: only for a Gandoe): his attacks discard no Energy from him, whoever played the Place', () => {
+    for (const [id, i, place, left] of [['gandoe-destroyer', 1, 'de-box', 4], ['gandoe-destroyer', 1, 'gym', 3], ['jeffrey-maple', 1, 'de-box', 3]] as [string, number, string, number][]) {
+      const d = board({ active: mos(id, ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman') });
+      d.place = { id: place, uid: 'pl1', owner: 1 };
+      d.flow = { kind: 'attack', stage: 'effects', index: i, target: null, attacker: d.players[0].active.uid };
+      E.ATTACK_STEPS.effects(d, d.flow);
+      expect(d.players[0].active.energy.length, id + ' ' + place).toBe(left);
+      if (place === 'de-box' && left === 4) expect(d.log.map((l: any) => l.text).join(' ')).toContain('De Box: ');
     }
   });
-  it('De Box and Eendjes Voeren, 9 Dec: Places; attacks by a Gandoe / a Michelle do +60 (18 Dec: was +20), others nothing', () => {
+  it('De Box and Eendjes Voeren, 9 Dec: Places; attacks by a Michelle do +60 at Eendjes Voeren (18 Dec: was +20), De Box +30 for a Gandoe or a Michelle (31 Dec)', () => {
     expect(E.def('de-box')).toMatchObject({ kind: 'place', number: 9 });
     expect(E.def('eendjes-voeren')).toMatchObject({ kind: 'place', number: 16 });
-    for (const [place, id, plus] of [['de-box', 'gandoe-destroyer', 60], ['de-box', 'michelle-iron-tuk', 0], ['eendjes-voeren', 'michelle-iron-tuk', 60], ['eendjes-voeren', 'gandoe-destroyer', 0]] as [string, string, number][]) {
+    for (const [place, id, plus] of [['de-box', 'gandoe-destroyer', 30], ['de-box', 'michelle-iron-tuk', 30], ['de-box', 'tuk-healing-spirit', 30], ['de-box', 'jeffrey-maple', 0], ['eendjes-voeren', 'michelle-iron-tuk', 60], ['eendjes-voeren', 'gandoe-destroyer', 0]] as [string, string, number][]) {
       const d = board({ active: mos(id, ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman') });
       const base = E.attackInfo(d, 0)[0].calc.total;
       d.place = { id: place, uid: 'pl1', owner: 0 };
@@ -255,11 +265,11 @@ describe('New Piecies', () => {
     expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('Eendjes Voeren');
     expect(E.petReduction('bowie-stormey', mos('tuk-healing-spirit'))).toBe(30);
   });
-  it('DJ 80/20 is Gandoe (Gandalf, 9 Dec): De Box and Bowie & Stormey work on him too', () => {
+  it('DJ 80/20 is Gandoe (Gandalf, 9 Dec): Obby #1 and Bowie & Stormey work on him too', () => {
     expect(E.isFriend(mos('dj-8020'), ['Gandoe'])).toBe(true);
     const d = board({ active: mos('dj-8020', ['C', 'C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
-    d.place = { id: 'de-box', uid: 'pl1', owner: 0 };
-    expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('De Box');
+    d.place = { id: 'obby-1', uid: 'pl1', owner: 0 };
+    expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain(E.nm({ id: 'obby-1' }));
     expect(E.petReduction('bowie-stormey', mos('dj-8020'))).toBe(30);
   });
   it('Martin is West (Gandalf, 9 Dec): "a West" cards count him', () => {
@@ -278,16 +288,6 @@ describe('New Piecies', () => {
     expect(hurt.total).toBe(base + 30);
     s.players[0].active.damage = 0;   // healed to 0: no bonus again
     expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);
-  });
-  it('Keyboard (6 Dec): the same effect as Mouse, under its own name', () => {
-    expect(E.def('keyboard')).toMatchObject({ kind: 'piecie', subtype: 'Gear', cost: 0, number: 5, text: E.def('mouse').text });
-    let s = board({ active: mos('jeffrey-strongman'), hand: ['keyboard'], deck: ['gym', 'cless-grinder', 'parkour-west'] }, { active: mos('jeffrey-strongman') });
-    s = play(s, 'keyboard');
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'keyboard' });
-    expect(s.queue[0].options).toHaveLength(1);   // only the Digital Mosje
-    s = E.apply(s, { type: 'choose', uid: s.queue[0].options[0] });
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['cless-grinder']);
-    expect(JSON.stringify(s.log)).toContain('Keyboard finds');
   });
   it('Super Saiyan Mos +60; Laat me chillen! −60 on their next attack (18 Dec: were +30 / −20)', () => {
     const s = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['super-saiyan-mos'] }, { active: mos('jeffrey-strongman') }), 'super-saiyan-mos');
@@ -373,6 +373,15 @@ describe('New Piecies', () => {
     const d = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['de-belt'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
     const d2 = play(d, 'de-belt', { target: d.players[1].active.uid });
     expect(d2.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
+  });
+  it('De Belt (31 Dec): the tool goes to a Physical Mosje only', () => {
+    const field = (mine: string, bench: string[]) => board({ active: mos(mine, ['D', 'D', 'P', 'P']), bench: bench.map((b) => mos(b)), hand: ['de-belt'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
+    const none = field('cless-grinder', ['ming-natural']);
+    expect(E.playInfo(none, 0, none.players[0].hand[0])).toMatchObject({ ok: false, reason: 'None of their tools fits one of your Physical Mosjes' });
+    const s = field('cless-grinder', ['ming-natural', 'gandoe-destroyer']);
+    const pay = s.players[0].active.energy.slice(0, 2).map((e: any) => e.uid);
+    const d = play(s, 'de-belt', { target: s.players[1].active.uid, dest: s.players[0].active.uid, pay });   // asked for the Digital Active: it still goes to Gandoe
+    expect(E.mosjesOf(d.players[0]).map((m: any) => m.tools.length)).toEqual([0, 0, 1]);
   });
 });
 
@@ -544,23 +553,32 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = play(s, 'stripje-bennies', { target: on(s) });
     expect([dmg(s), s.players[0].hand.length, s.players[0].active.subs.length]).toEqual([0, 0, 1]);
   });
-  it('Tikker heals 120 (18 Dec) and blocks that Mosje’s attacks during your next turn only', () => {
-    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), hand: ['tikker'] }, { active: mos('michelle-iron-tuk') });
-    s = play(s, 'tikker', { target: on(s) });
-    expect(dmg(s)).toBe(0);
-    expect(E.attackInfo(s, 0)[0].ok).toBe(true);                        // still this turn
-    s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
-    expect(E.attackInfo(s, 0)[0].reason).toContain('Tikker');
-    s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
-    expect(E.attackInfo(s, 0)[0].ok).toBe(true);
+  it('Tikker (29 Dec): you discard 1, they discard 1, then you draw 1', () => {
+    const A = () => mos('alyssa-bulldozer');
+    let s = play(board({ active: A(), hand: ['tikker', 'gym', 'mouse'], deck: ['jensen', 'arcade'] }, { active: A(), hand: ['perron', 'jensen'] }), 'tikker');
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'tikker', player: 0 });
+    expect(s.queue[0].options).toHaveLength(2);                          // not the Tikker itself
+    s = E.apply(s, { type: 'choose', uid: s.players[0].hand.find((c: any) => c.id === 'gym').uid });
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'tikker', player: 1 });
+    expect(s.players[0].hand).toHaveLength(1);                           // no draw before they discarded
+    s = E.apply(s, B.next(s, 1));
+    expect(s.queue).toHaveLength(0);
+    expect([s.players[0].hand.length, s.players[0].deck.length, s.players[1].hand.length]).toEqual([2, 1, 1]);
+    expect(s.players[0].discard.map((c: any) => c.id).sort()).toEqual(['gym', 'tikker']);
+    expect(s.players[1].discard).toHaveLength(1);
+    expect(E.attackInfo(s, 0).some((x: any) => /Tikker/.test(x.reason || ''))).toBe(false);
   });
-  it('Tikker does not lift a sugar crash, and needs damage', () => {
-    const crashed = { ...mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), crashOn: 3 };
-    let s = board({ active: crashed, hand: ['tikker'] }, { active: mos('michelle-iron-tuk') });
-    s = play(s, 'tikker', { target: on(s) });
-    expect(E.attackInfo(s, 0)[0].ok).toBe(false);
-    const healthy = two({ board: { hand: ['tikker'] } });
-    expect(E.playInfo(healthy, 0, healthy.players[0].hand[0]).ok).toBe(false);
+  it('Tikker: an empty hand is skipped; with nobody holding a card it can’t be played', () => {
+    const A = () => mos('alyssa-bulldozer');
+    let s = play(board({ active: A(), hand: ['tikker'], deck: ['mouse'] }, { active: A(), hand: ['perron'] }), 'tikker');
+    expect(s.queue[0]).toMatchObject({ kind: 'tikker', player: 1 });
+    s = E.apply(s, B.next(s, 1));
+    expect([s.players[0].hand.length, s.players[1].hand.length]).toEqual([1, 0]);
+    let t = play(board({ active: A(), hand: ['tikker', 'gym'], deck: ['mouse'] }, { active: A() }), 'tikker');
+    t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
+    expect([t.queue.length, t.players[0].hand.map((c: any) => c.id)]).toEqual([0, ['mouse']]);
+    const none = board({ active: A(), hand: ['tikker'] }, { active: A() });
+    expect(E.playInfo(none, 0, none.players[0].hand[0]).ok).toBe(false);
   });
   it('Grammetje Pieter (19 Dec): goes onto your Mosje, nothing now', () => {
     let s = two({ damage: 40, board: { hand: ['grammetje-pieter'] } });
@@ -699,14 +717,14 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
 
   it('Dubbele Dosis: every die of the next attack roll counts as a 6, then it is used up', () => {
     const w = roller('Hocus Pocus');
-    const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('jeffrey-strongman') });
+    const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('coert-tech-savant') });
     const total = (s: any) => withDice([2, 2, 3], () => answer(attack(s, w.index))).players[1].active.damage;
     const plain = total(make());
     let s = make();
     s.players[0].active.energy.push(inst('energy-digital'));
     s = play(s, 'dubbele-dosis', { pay: [s.players[0].active.energy[3].uid] });
     expect(can({ ...s, players: [{ ...s.players[0], hand: [inst('dubbele-dosis')] }, s.players[1]] }, 0, 'dubbele-dosis').ok).toBe(false);
-    expect(total(s)).toBe(plain + 90);
+    expect(total(s)).toBe(plain + 120);
     expect(s.players[0].dosisOn).toBe(3);            // `total` worked on a copy
   });
   it('Dubbele Dosis does nothing for Full Combo, and needs a dice attack', () => {

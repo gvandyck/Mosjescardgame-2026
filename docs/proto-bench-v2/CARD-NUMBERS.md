@@ -171,7 +171,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #149 | new | piecie | Firewall |
 | #150 | #101 | substance | Dikke Jonko (moved 20 Dec: Doorroken) |
 | #151 | new | substance | Affoe (20 Dec: Doorroken) |
-| #152 | #129 | substance | Straffoe (moved 20 Dec: Doorroken) |
+| #152 | #129 | substance | Baffoe (was Straffoe until 29 Dec; moved 20 Dec: Doorroken) |
 
 **20 Dec 2026 (Doorroken, Gandalf's pick):** Dikke Jonko, Affoe and Straffoe sit together at the end.
 
@@ -179,3 +179,17 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 Every card after #101 moved up one, after #129 up two; the order did not change. So the numbers run #001–#152 with no gaps,
 the same as the 152 cards in "Cards collected". The table above shows the numbers after this change. No number gaps, ever:
 the test checks it.
+
+**30 Dec 2026:** #153 Glute Day, a tool for Cless (+40 HP, what ChestPress did before). ChestPress (#079) is now for every Physical Mosje, +20 HP, the same as Dumbbells (Gandalf, 30 Dec).
+
+**30 Dec 2026, the FPS duo:** #154 Headset, #155 Airdrop, #156 Perfect Shot, #157 Tarkovia: Factory, #158 Sniper, #159 One Deag, for FPS Coert and FPS West. All six are in the Frosty Booster; Dubbele Dosis, Aansteker and Stookerino moved to Eclipse, so both boosters stay the same size. #160 Hart van Goud (Michelle's own Energy) is in Eclipse. #161 Tarkovia: Woods is the second map (one per FPS Mosje, both work for both; also in Frosty). #162 Tarkovia: Icebreaker is the third map (+20 HP each time), in Frosty; Bodyguard moved to Eclipse. #163 Red Rebel (tool for either FPS Mosje: his retreat costs 0) is in Frosty. #164 Instant Dining (Place, a Ronald or Ming do +30) and #165 Hospitality Awards (Ming's own Energy, +30 while a Place is in play) are in Eclipse.
+
+**31 Dec 2026:** #1337, named "1337" since 04:44 (Gandalf; first "Elites", the id stays `elites`) (Special Energy, Top Tier like The Protector, foil only). Its number is on purpose (Gandalf): it stays the
+last card of the Collection and is the ONE gap. The next new card still gets the next number after #165. Its odds are its own
+(`foilOnly.own` in `data/packs.json`), and the Weekend Trader never has it (`noPrize`). It only comes from packs: Holo 1 in 40,000, the code rain (Elite) 1 in 1,000,000, the same as The Protector's (Gandalf, 31 Dec).
+
+## Alt Arts (29 Dec 2026)
+A card whose picture was replaced keeps its first picture; the newer picture is a card of its own that keeps the SAME
+#number ("#150 Alt") and says "Alt Art" on its left edge (Gandalf, 29 Dec); its certs and No. 1s are its own. Only a truly new card
+gets a new number. Alt Arts are one line each under `alts` in `prototypes/bench-v2/data/deck.json` (`of`, `art`, `artPos`). Then run `make-deck-js`, `make-packs-js`, `make-card-values` and `make-card-thumbs`. An Alt Art plays exactly like its
+card, shares its deck limit, and comes only out of the Alt Art Booster.

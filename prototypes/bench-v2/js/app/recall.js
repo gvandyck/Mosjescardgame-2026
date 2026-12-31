@@ -23,7 +23,7 @@
     const D = global.MosjesDeck, cards = global.MOSJES_DECK.cards;
     p.deck = p.deck.filter((u) => uids.indexOf(u) < 0);
     uids.forEach(() => ['snelle', 'piecie', 'energy', 'place', 'mosje'].some((kind) =>
-      cards.some((c) => c.kind === kind && !c.foilOnly && D.add(p, c.id))));
+      cards.some((c) => c.kind === kind && !c.foilOnly && !c.altOf && D.add(p, c.id))));
   }
 
   /* Take every old copy out of a save, in place. true = something moved. (Waits until the deck code is loaded.) */

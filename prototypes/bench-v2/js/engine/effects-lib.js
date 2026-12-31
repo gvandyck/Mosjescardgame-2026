@@ -124,7 +124,7 @@
   /* PLACE_DESTROY: the Place in play goes to its owner's discard pile. */
   FX.destroyPlace = function (s, p) {
     const old = s.place;
-    s.players[old.owner].discard.push({ uid: old.uid, id: old.id });
+    s.players[old.owner].discard.push(E.altOn(old, { uid: old.uid, id: old.id }));
     log(s, p, E.nm(old) + ' is destroyed.');
     s.place = null;
   };
@@ -134,7 +134,7 @@
   FX.putPlace = function (s, p, c) {
     const pl = s.players[p];
     if (s.place) FX.destroyPlace(s, p);
-    s.place = { uid: c.uid, id: c.id, owner: p };
+    s.place = E.altOn(c, { uid: c.uid, id: c.id, owner: p });
     pl.placed = true;
     log(s, p, pl.name + ' plays the Place ' + E.nm(c) + '.');
     E.mosjesOf(pl).filter((m) => m.id === 'alyssa-fissa-fissa').forEach((m) => {   // Alyssa, Fissa Fissa! (9 Dec)
@@ -149,7 +149,7 @@
     const pl = s.players[p];
     if (f.top) f.took.push(f.choice); else { f.top = pl.deck.slice(0, o.look).map((c) => c.uid); f.took = []; }
     const left = f.top.filter((u) => f.took.indexOf(u) < 0);
-    if (f.took.length < o.take && left.length) { E.ask(s, p, kind + (f.took.length ? '2' : ''), { options: left, from: 'deck' }); return true; }
+    if (f.took.length < o.take && left.length) { E.ask(s, p, kind + (f.took.length ? f.took.length + 1 : ''), { options: left, from: 'deck' }); return true; }
     const top = pl.deck.splice(0, f.top.length);
     f.took.forEach((u) => pl.hand.push(pull(top, u)));
     pl.deck.push.apply(pl.deck, top);

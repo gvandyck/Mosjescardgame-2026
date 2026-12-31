@@ -26,7 +26,7 @@ describe('Ask for a card rules', () => {
     await assertSucceeds(deleteDoc(doc(as('san'), 'swapAsks/san')));
   });
   it('one version, several or any', async () => {
-    for (const finish of ['dubbel', 'any', [], ['holo'], ['normal', 'holo', 'confetti', 'wavey', 'dubbel']]) await assertSucceeds(setDoc(doc(as('san'), 'swapAsks/san_1'), ask({ finish })));
+    for (const finish of ['dubbel', 'any', [], ['holo'], ['normal', 'holo', 'confetti', 'wavey', 'dubbel'], ['woozy', 'grinna', 'coderegen'], ['normal', 'holo', 'woozy', 'grinna', 'coderegen', 'confetti', 'wavey', 'dubbel']]) await assertSucceeds(setDoc(doc(as('san'), 'swapAsks/san_1'), ask({ finish })));
   });
   it('six places of your own, no seventh, none of somebody else’s', async () => {
     for (let i = 1; i <= 6; i++) await assertSucceeds(setDoc(doc(as('san'), 'swapAsks/san_' + i), ask()));
@@ -43,7 +43,7 @@ describe('Ask for a card rules', () => {
     await t({ grade: '11' });
     await t({ finish: 'gold' });
     await t({ finish: ['holo', 'gold'] });
-    await t({ finish: ['holo', 'holo', 'holo', 'holo', 'holo', 'holo'] });
+    await t({ finish: Array(9).fill('holo') });   // 8 versions since the Alt Art foils and Elite (31 Dec)
     await t({ no: -1 });
     await t({ no: 1, grade: '9' });
     await t({ at: 'now' });

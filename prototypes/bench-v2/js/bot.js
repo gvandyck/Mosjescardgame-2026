@@ -8,6 +8,12 @@
   const top = B.top, energyValue = B.energyValue;   // bot-value.js
 
   const HEALS = { 'kannetje-melk': 30, 'ronald-kip': 60, 'varkenspootjes': 90 };
+  /* Elites on the Active: how much more its best attack does this turn (a Knock Out counts as 60 damage more). */
+  function elitesGain(s, p, c) {
+    const pl = s.players[p], def = s.players[E.other(p)].active, act = Object.assign({}, pl.active, { energy: pl.active.energy.concat([Object.assign({}, c, { all: true })]) });
+    const best = (t) => E.attackInfo(t, p).reduce((n, x) => { if (!x.ok || x.calc.noDamage) return n; const o = B.outlook(t, p, t.players[p].active, def, x.index); return Math.max(n, o.dmg + 60 * o.ko); }, 0);
+    return best(Object.assign({}, s, { players: s.players.map((x, i) => (i === p ? Object.assign({}, x, { active: act }) : x)) })) - best(s);
+  }
   /* The best Energy to attach now, and to whom. A healing Energy waits until it heals or pays for something. */
   function attachPlan(s, p) {
     const pl = s.players[p], moves = [];
@@ -20,6 +26,10 @@
       if (heals) v += Math.min(heals, m.damage) / 2;
       if (heals && m.damage < 20) v -= 3;   // a Basic Energy does the same: keep the healing one
       if (c.id === 'late-night-clicks') v += pl.discard.some((x) => E.def(x).energy === 'basic') ? 15 : -30;   // it brings a Basic Energy back: better later than for nothing
+      if (c.id === 'perfect-shot') v += E.shotTargets(s, p).length ? 15 + (E.shotTargets(s, p).some((t) => hpLeft(t) <= E.SHOT_N) ? 60 : 0) : -30;   // it waits for a target
+      if (c.id === 'one-deag') { const t = E.deagTarget(s, p); v += t ? 15 + (hpLeft(t) <= E.SHOT_N ? 60 : 0) : -30; }
+      if (c.id === 'hart-van-goud') { const off = Math.min(E.HART_N, m.damage) + Math.max(0, ...E.mosjesOf(pl).map((g) => (E.isFriend(g, ['Gandoe']) ? Math.min(E.HART_N, g.damage) : 0))); if (off < 20 && more <= 0) return; v += off / 2; }
+      if (c.id === 'elites') { if (!act || !s.players[E.other(p)].active || elitesGain(s, p, c) < 60) return; v += 200; }   // it works for one turn only: it waits until that matters
       if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
       const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
       if (waits && more <= 0 && v < 20) return;
@@ -117,7 +127,9 @@
     const fp = E.FRIEND_PLACE[id];
     if (TYPE_PLACE[id]) return per((m) => E.def(m).type === TYPE_PLACE[id], E.TYPE_PLACE_N);
     if (id === 'terras-aad') return all.reduce((v, m) => v + (E.isFriend(m, ['Aad']) ? 20 * Math.max(1, m.tools.length) * (m === a ? 1 : 0.2) : 0), 0);
-    if (fp) return per((m) => E.isFriend(m, fp.who), fp.n);
+    if (E.RAID.maps[id]) return E.canRaid(a, id) && hpLeft(a) > E.RAID.damage ? 30 : 0;
+    /* De Box also saves a Gandoe an Energy a turn, as Autoclicker. */
+    if (fp) return per((m) => E.isFriend(m, fp.who), fp.n) + (id === 'de-box' ? per((m) => E.isFriend(m, ['Gandoe']) && E.dropsEnergy(m), 35) : 0);
     if (E.GUARD_PLACE[id]) return per((m) => E.isFriend(m, E.GUARD_PLACE[id]), E.GUARD_N);
     if (E.PLACE_FRIENDS[id]) return all.some((m) => E.isFriend(m, E.PLACE_FRIENDS[id])) ? 12 : 0;
     if (id === 'bank-chilling') return pl.bench.reduce((v, m) => v + Math.min(30, m.damage) * 0.6, 0);

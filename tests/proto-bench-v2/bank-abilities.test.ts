@@ -29,15 +29,17 @@ const start = onBank(id, [e, e]);
 
 describe('Coert, KasteLuck', () => {
   const five = ['gym', 'koksmes', 'jensen', 'mouse', 'boxing-gloves', 'energy-physical'];
-  it('Pakje Openen: 2 of the top 5, the rest on the bottom, not shown to them', () => {
+  it('Pakje Openen: 3 of the top 5 (29 Dec 2026, was 2), the rest on the bottom, not shown to them', () => {
     let s = press(onBank('coert-kasteluck', ['P'], undefined, { deck: five }), 'pakje-openen');
     expect(s.queue[0]).toMatchObject({ kind: 'pakje-openen', player: 0, from: 'deck' });
     expect(s.queue[0].options).toHaveLength(5);
     s = choose(s, s.queue[0].options[1]);
     expect(s.queue[0].options).toHaveLength(4);
     s = choose(s, s.queue[0].options[3]);
-    expect(ids(s.players[0].hand)).toEqual(['koksmes', 'boxing-gloves']);
-    expect(ids(s.players[0].deck)).toEqual(['energy-physical', 'gym', 'jensen', 'mouse']);
+    expect(s.queue[0]).toMatchObject({ kind: 'pakje-openen3' });
+    s = choose(s, s.queue[0].options[0]);
+    expect(ids(s.players[0].hand)).toEqual(['koksmes', 'boxing-gloves', 'gym']);
+    expect(ids(s.players[0].deck)).toEqual(['energy-physical', 'jensen', 'mouse']);
     expect(log(s)).not.toMatch(/Koksmes/);
   });
   it('a small deck: takes what is there', () => {
@@ -48,14 +50,14 @@ describe('Coert, KasteLuck', () => {
   it('not during your next turn, and again the turn after', () => {
     let s = onBank('coert-kasteluck', ['P', 'P', 'P'], undefined, { deck: Array(20).fill('gym') });
     s = press(s, 'pakje-openen', { pay: [s.players[0].bench[0].energy[0].uid] });
-    s = choose(s, s.queue[0].options[0]); s = choose(s, s.queue[0].options[0]);
+    for (let i = 0; i < 3; i++) s = choose(s, s.queue[0].options[0]);
     s = round(s);
     expect(ab(s, 'pakje-openen')).toMatchObject({ ok: false, reason: 'Used last turn: not this turn' });
     expect(ab(round(s), 'pakje-openen').ok).toBe(true);
   });
   it('one plain attack, no Lucky Pull ability any more', () => {
     const d = E.def('coert-kasteluck');
-    expect(d.attacks).toEqual([{ name: 'Lucky Pull', cost: ['P', '*'], damage: 40 }]);
+    expect(d.attacks).toEqual([{ name: 'Lucky Pull', cost: ['P', '*'], damage: 60 }]);
     expect([d.hp, d.ability.split('.')[0]]).toEqual([100, 'Pakje Openen']);
   });
 });
@@ -95,8 +97,8 @@ describe('the Digital tank: Coert, The Hawaiian Tech Savant', () => {
     expect(B.next(s, 0)).toMatchObject({ type: 'attach' });
     expect(B.energyValue(s.players[0].active, mos('coert-tech-savant', ['D', 'D', 'D']).energy)).toBe(40);
   });
-  it('FPS Coert, Headshot from de Bank: 30 on their Active, 50 with a West, and it can Knock Out', () => {
-    expect(press(onBank('fps-coert'), 'headshot').players[1].active.damage).toBe(30);
+  it('FPS Coert, Headshot from de Bank: 50 on their Active, 70 with a West, and it can Knock Out', () => {
+    expect(press(onBank('fps-coert'), 'headshot').players[1].active.damage).toBe(50);
     const west = board({ active: mos('parkour-west'), bench: [mos('fps-coert', ['D'])] }, { active: JEFF([], 80), bench: [mos('ming-natural')] });
     const s = press(west, 'headshot');
     expect(s.players[0].ko).toHaveLength(1);
@@ -115,7 +117,7 @@ describe('the Creative tank: Ronald, Dr. Phil-osoof', () => {
   });
   it('as the Active, his Bank takes no damage from their attacks, abilities or Piecies', () => {
     const flank = (where: any) => attack(board({ active: mos('fps-west', ['D', 'D']) }, phil(where)), 0).players[1].bench[0].damage;
-    expect([flank('active'), flank('bench')]).toEqual([0, 20]);
+    expect([flank('active'), flank('bench')]).toEqual([0, 30]);
     let s = board({ active: JEFF(['P']), hand: ['kleine-taks'] }, phil('active'));
     const active = s.players[1].active.uid;
     expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([active]);
@@ -136,9 +138,9 @@ describe('the Creative tank: Ronald, Dr. Phil-osoof', () => {
 });
 
 describe('Parkour West, Señor West, Flightsim Coert', () => {
-  it('Over Alle Daken: 4+ and your Active takes no damage during their next turn', () => {
+  it('Over Alle Daken: your Active takes no damage during their next turn, whatever the dice (30 Dec 2026)', () => {
     const go = (die: number) => withDice([die], () => { let s = onBank('parkour-west', ['P'], { active: JEFF(['P']) }); s = E.apply(press(s, 'alle-daken'), { type: 'endTurn' }); return attack(s, 0).players[0].active.damage; });
-    expect([go(4), go(3)]).toEqual([0, 20]);
+    expect([go(4), go(3)]).toEqual([0, 0]);
   });
   it('¡Olé!: free, once during the game, also with a second Señor West', () => {
     let s = board({ active: JEFF(), bench: [mos('martin-senor-west'), mos('martin-senor-west')] }, { active: JEFF(['P', 'P', 'P']) });

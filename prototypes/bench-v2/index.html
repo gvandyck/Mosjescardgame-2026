@@ -92,6 +92,8 @@
 <link rel="stylesheet" href="css/fx-pull.css">
 <link rel="stylesheet" href="css/fx-foil.css">
 <link rel="stylesheet" href="css/finish-dubbel.css">
+<link rel="stylesheet" href="css/finish-woozy.css">
+<link rel="stylesheet" href="css/finish-elite.css">
 <link rel="stylesheet" href="css/case-foils.css">
 <link rel="stylesheet" href="css/fx-seal.css">
 <link rel="stylesheet" href="css/fx-grade.css">
@@ -113,6 +115,27 @@
 <link rel="stylesheet" href="css/theme-light.css">
 </head>
 <body>
+<!-- The Woozy foil (css/finish-woozy.css). Not display:none: some browsers then drop the filter. -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <filter id="woozy-still" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+  <filter id="woozy-live" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feOffset in="n" dx="0" dy="0" result="o">
+      <animate attributeName="dx" values="0;30;0;-30;0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+      <animate attributeName="dy" values="22;0;-22;0;22" dur="12.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+    </feOffset>
+    <feDisplacementMap in="SourceGraphic" in2="o" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+</svg>
 <main id="screen" class="shell" hidden></main>
 <main id="app" class="phone" aria-live="polite" hidden></main>
 <div id="layer"></div>
@@ -125,6 +148,9 @@
 <script src="js/mosjes-wear-marks.js"></script>
 <script src="js/mosjes-wear-face.js"></script>
 <script src="js/mosjes-wear-look.js"></script>
+<script src="js/foil-grinna.js"></script>
+<script src="js/foil-elite-name.js"></script>
+<script src="js/foil-elite.js"></script>
 <script src="js/mosjes-cards.js"></script>
 <script src="js/holo.js"></script>
 <script src="js/inspect-zoom.js"></script>

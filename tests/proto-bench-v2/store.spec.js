@@ -76,7 +76,7 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   await expect(page.locator('#screen .odds')).toHaveCount(0);   // no drop rates (Gandalf, 7 Dec)
   await expect(page.locator('#screen')).not.toContainText('%');
   await expect(page.locator('#screen')).not.toContainText(/1 in \d/);
-  await expect(page.locator('#screen .booster')).toHaveCount(3);   // Eclipse, Frosty, Duure side by side
+  await expect(page.locator('#screen .booster')).toHaveCount(3);   // Eclipse, Frosty, Alt Art side by side
   await expect(page.locator('#screen .inside')).toHaveCount(0);    // the "Cards in this pack" list is hidden for now (Gandalf, 9 Dec: players stay surprised)
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/store-phone.png', fullPage: true });

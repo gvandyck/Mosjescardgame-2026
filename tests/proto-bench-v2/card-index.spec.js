@@ -31,10 +31,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await openAdmin(page, 'Card index');
       await expect(page).toHaveURL(/#card-index$/);
 
-      const cards = await page.evaluate(() => window.MOSJES_DECK.cards.map((c) => c.number).sort((a, b) => a - b));
+      const cards = await page.evaluate(() => window.MOSJES_DECK.cards.slice().sort((a, b) => a.number - b.number).map((c) => c.no || String(c.number).padStart(3, '0')));   // Alt Arts: 150 Alt, at the end
       const rows = page.locator('.ci-list tbody tr');
       await expect(rows).toHaveCount(cards.length);
-      expect(await rows.locator('.ci-no').allTextContents()).toEqual(cards.map((n) => '#' + String(n).padStart(3, '0')));
+      expect(await rows.locator('.ci-no').allTextContents()).toEqual(cards.map((n) => '#' + n));
       await expect(rows.first()).toContainText('The Protector');   // card #001 since 7 Dec
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
@@ -80,8 +80,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(art);
 
       await page.fill('.ci-search', 'iron tuk');
-      await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(1);
-      await expect(page.locator('.ci-list tbody tr:visible')).toContainText('#012');   // Michelle, Iron Tuk since the sets plan (9 Dec)
+      await expect(page.locator('.ci-list tbody tr:visible .ci-no')).toHaveText(['#012', '#012 Alt']);   // Michelle, Iron Tuk since the sets plan (9 Dec), and her Alt Art
       await page.fill('.ci-search', 'zzzz');
       await expect(page.locator('.ci-empty')).toBeVisible();
       expect(errors).toEqual([]);
@@ -92,7 +91,7 @@ for (const [name, viewport, mobile] of SIZES) {
 test('every small picture is made from the art as it is now', () => {
   // Fails after new or changed art: run node prototypes/bench-v2/tools/make-card-thumbs.cjs
   const read = (f) => readFileSync(f), made = JSON.parse(read('prototypes/bench-v2/img/card-thumbs/sources.json'));
-  const arts = JSON.parse(read('prototypes/bench-v2/data/deck.json')).cards.map((c) => c.art).filter(Boolean);
+  const deck = JSON.parse(read('prototypes/bench-v2/data/deck.json')), arts = deck.cards.concat(deck.alts).map((c) => c.art).filter(Boolean);
   expect(Object.values(made).map((m) => m.art).sort()).toEqual([...new Set(arts)].sort());
   const old = Object.values(made).filter((m) => createHash('sha1').update(read(m.art)).digest('hex') !== m.sha).map((m) => m.art);
   expect(old).toEqual([]);

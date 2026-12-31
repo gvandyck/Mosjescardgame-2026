@@ -4,10 +4,10 @@
 
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
-    'Hocus Pocus': { n: 3, need: 4, per: 30 }, 'Stepchart': { n: 3, need: 4, per: 30 },
+    'Hocus Pocus': { n: 3, need: 4, per: 40 }, 'Stepchart': { n: 3, need: 4, per: 30 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Dubbel of Niks': { n: 1, need: 4, double: 2 }, 'Scroll Gokken': { n: 1, need: 4 },
     'Wild Card': { n: 3, need: 4, per: 30 },
-    'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
+    'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 120, small: 40 }   // DJ 80/20 (30 Dec 2026, was 90 / 10): 2+ hits = 120, otherwise 40
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
@@ -27,11 +27,12 @@
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? E.PET_CUT.fan : E.PET_CUT.base);
   /* Is a Michelle, Iron Tuk in play on the same side as Mosje m? */
   const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
-  /* FPS Coert's Headshot (bank-abilities.js): 30 on their Active, 50 while player p has a West in play (19 Dec 2026). */
-  E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 50 : 30);
-  /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
+  /* FPS Coert's Headshot (bank-abilities.js): 50 on their Active, 70 while player p has a West in play (30 Dec 2026, was 30 / 50). */
+  E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 70 : 50);
+  /* Attacks that also put damage on one of their Mosjes on de Bank: how much, for player p (m = the attacker, p's Active when left out).
+     The target pick, the bot and the prompt read it. Flank: 60 with the Sniper (30 Dec 2026). */
   E.BENCH_HIT = {
-    'Flank': () => 20
+    'Flank': (s, p, m) => ((m || s.players[p].active).tools.some((t) => t.id === 'sniper') ? 60 : 30)
   };
   /* Attacks that do more for each Energy above their cost (Tech Savant, 26 Dec 2026). The bot reads it too (energyValue). */
   E.EXTRA_ENERGY = { 'Aloha Tech Support': 20 };
@@ -53,7 +54,7 @@
       const six = E.sixes(s, att, dice);
       if (six >= dice.n) return calc(s, att, def, atkIndex, dice.n, opts);   // nothing left to chance
       const lo = calc(s, att, def, atkIndex, six, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
-      /* either: one of two numbers, not a range (Drop de Beat shows "10/90"). */
+      /* either: one of two numbers, not a range (Drop de Beat shows "40/120"). */
       return Object.assign(lo, { total: null, range: [lo.total, hi.total], either: !!dice.atLeast, ko: lo.ko, canKo: hi.ko });
     }
     return calc(s, att, def, atkIndex, opts.hits || 0, opts);
@@ -75,21 +76,20 @@
     const extra = E.extraEnergy(atk, att.energy);
     if (extra) add('extra Energy', extra);
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
-    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 40);
+    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 30) add('Alyssa', 40);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 40);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
     att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
     att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 90 : 60); });   // 6 Dec 2026
-    att.tools.forEach((t) => { if (t.id === 'boxing-gloves') add('Boxing Gloves', E.isFriend(att, ['Gandoe', 'Michelle']) ? 60 : 30); });   // 9 Dec 2026
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
-    const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
+    const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
     if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), fp.n);
     if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
     if (dice && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
-    if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
+    if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(80, 20 * pl.piecesPlayed));
     if (atk.name === 'Proefwerk' && pl && pl.hand.length) add('cards in hand', Math.min(40, 10 * pl.hand.length));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
     if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once
@@ -120,7 +120,7 @@
         const wasActive = pl.active === m;
         if (wasActive) pl.active = null; else pl.bench.splice(pl.bench.indexOf(m), 1);
         pl.discard.push(...m.energy.concat(m.tools, m.subs || []).map(E.plain || ((c) => c)));   // 19 Dec: and Substances working on it
-        s.players[E.other(p)].ko.push({ uid: m.uid, id: m.id, finish: m.finish });
+        s.players[E.other(p)].ko.push(E.altOn(m, { uid: m.uid, id: m.id, finish: m.finish }));
         knocked.push({ p, m, wasActive });
         E.log(s, E.nm(m) + ' is Knocked Out! (' + s.players[E.other(p)].name + ': ' + s.players[E.other(p)].ko.length + '/3)', { p, big: true });
       });

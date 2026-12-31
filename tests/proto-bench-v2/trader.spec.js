@@ -177,6 +177,29 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
+    test('signing a No. 1 says it is worth 10.000 more, and it is; a No. 2 stays the same (Gandalf, 29 Dec)', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(() => { window.MosjesMarketConfig.swing.amount = 0; });   // the market's mood drifts by the second
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => {
+        p.stats = Object.assign({}, p.stats, { freeSigns: 2 });
+        const [a, b] = p.slabs;
+        a.topper = { no: 1, of: 1 }; Object.assign(b, { cardId: a.cardId, topper: { no: 2, of: 2 } });
+      }));
+      const now = (id) => page.evaluate((id) => { const s = window.MosjesSave.me().slabs.find((x) => x.id === id); return [window.MarketService.sellNow(s), window.MosjesWorth.slab(s), window.MosjesSwapWorth.of(s)]; }, id);
+      for (const [id, plus, line] of [['t0', 10000, 'This is a No. 1: signed, it is worth 10.000 more.'], ['t1', 0, 'the sell price stays the same.']]) {
+        const was = await now(id);
+        await page.evaluate((id) => window.MosjesTraderSign.open(id), id);
+        await page.locator('[data-next]').click();
+        await expect(page.locator('.tr-warn')).toContainText(line);
+        if (plus) await shot(page, 'sign-no1-' + name);
+        await page.locator('[data-write]').click();
+        await expect(page.locator('.tr-mid .tr-note')).toBeVisible();
+        expect(await now(id)).toEqual(was.map((v) => v + plus));
+        await page.locator('[data-done]').click();
+      }
+      expect(errors).toEqual([]);
+    });
+
     test('late: after the told time he is "running a bit late" (no word on how long), then he is in town', async ({ page }) => {
       const { errors } = await seed(page);
       await page.evaluate(async () => {

@@ -26,11 +26,11 @@ const hit = Packs.dubbelPct / 100;   // a version roll under this is a Fuzzy
 
 const SUBSTANCES = ['Dikke Jonko', 'Te Hard Gaan', 'Redbouleh', 'Kan het?!', 'Ff Haaltje Nemen', "Coert's Bong", "Ronald's Fles Fireman",
   'Bong Hit Demolition', 'Malibu Cola', 'Larry', 'Pot of Weed', 'Stripje Bennies', 'Tikker', 'Grammetje Pieter', 'Sloepoe', 'Blikje Monsteros',
-  'Straffoe', 'Turblow', 'Affoe', 'Warm Kannetje Melk'];   // 26 Dec: Warm Kannetje Melk (and not Kannetje Melk); 20 Dec: Affoe (Doorroken); 9 Dec: Straffoe, and Turblow (Aad's dad's homemade bong); 19 Dec: Dobbeltje is no Substance any more
+  'Baffoe', 'Turblow', 'Affoe', 'Warm Kannetje Melk'];   // 26 Dec: Warm Kannetje Melk (and not Kannetje Melk); 20 Dec: Affoe (Doorroken); 9 Dec: Straffoe, and Turblow (Aad's dad's homemade bong); 19 Dec: Dobbeltje is no Substance any more
 
 describe('the substance tag', () => {
   it('is on exactly the 20 cards Gandalf approved', () => {
-    expect(DECK.filter((c) => c.substance).map((c) => c.name).sort()).toEqual([...SUBSTANCES].sort());
+    expect(DECK.filter((c) => c.substance && !c.altOf).map((c) => c.name).sort()).toEqual([...SUBSTANCES].sort());
   });
   it('a card without art yet cannot get the finish: there is nothing to double', () => {
     const can = Array.from(Store.dubbelCards()) as any[];
@@ -97,9 +97,9 @@ describe('the odds', () => {
 });
 
 describe('rank and value', () => {
-  it('Common < Holo < Confetti < Wavey < Fuzzy < The Protector foils', () => {
-    expect(['normal', 'holo', 'confetti', 'wavey', 'dubbel'].map((f) => Copies.rank('kan-het', f))).toEqual([0, 1, 2, 3, 4]);
-    expect(Math.min(...['holo', 'confetti', 'wavey'].map((f) => Copies.rank('protector', f)))).toBeGreaterThan(4);
+  it('Common < Holo < Trippy < Grinna < Confetti < Wavey < Fuzzy < The Protector foils', () => {
+    expect(['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel'].map((f) => Copies.rank('kan-het', f))).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(Math.min(...['holo', 'confetti', 'wavey'].map((f) => Copies.rank('protector', f)))).toBeGreaterThan(6);
     expect(Copies.NAMES.dubbel).toBe('Fuzzy');
   });
   it('is worth 30 times the plain card: more than its Wavey, less than any Protector', () => {

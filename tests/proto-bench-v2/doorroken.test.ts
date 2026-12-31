@@ -19,23 +19,22 @@ describe('Doorroken: the cards', () => {
     ['dikke-jonko', 'affoe', 'straffoe'].forEach((id) => { expect(c(id).fans).toBeUndefined(); expect(c(id).onlyFriend).toBeUndefined(); });
   });
   it('the texts', () => {
-    expect(c('dikke-jonko').text).toBe('Remove 40 damage from one of your Mosjes. Search your deck for an Affoe, show it and put it into your hand. Shuffle your deck.');
-    expect(c('affoe').text).toBe('Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe, show it and put it into your hand. Shuffle your deck.');
-    expect(c('straffoe').text).toBe('Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.');
+    expect(c('dikke-jonko').text).toBe('Remove 80 damage from one of your Mosjes. Search your deck for an Affoe, show it and put it into your hand. Shuffle your deck.');
+    expect(c('affoe').text).toBe('Remove 40 damage from one of your Mosjes. Search your deck for a Baffoe, show it and put it into your hand. Shuffle your deck.');
+    expect(c('straffoe').text).toBe('Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.');
   });
-  it('numbers #150–152 at the end (no empty numbers since 20 Dec), next to each other; all Common; one drieluik as pictures (27 Dec)', () => {
+  it('numbers #150–152 at the end (no empty numbers since 20 Dec), next to each other; all Common; their first pictures (29 Dec: the drieluik is on their Alt Arts)', () => {
     expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => c(id).number)).toEqual([150, 151, 152]);
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => packs.rarity[id])).toEqual(['common', 'common', 'common']);
-    expect(c('dikke-jonko').art).toBe('assets/piecie-art/Dikke Jonko Drieluik.webp');
-    expect(c('straffoe').art).toBe('assets/piecie-art/Straffoe Drieluik.webp');
-    expect(c('affoe').art).toBe('assets/piecie-art/Affoe Drieluik.webp');
+    expect(c('dikke-jonko').art).toBe('assets/piecie-art/Dikke Jonko.jpeg');
+    expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => c(id + '-alt').art)).toEqual(['Dikke Jonko', 'Affoe', 'Straffoe'].map((n) => 'assets/piecie-art/' + n + ' Blunt.webp'));
   });
 });
 
-describe('Dikke Jonko: remove 40 from one of your Mosjes, fetch an Affoe', () => {
+describe('Dikke Jonko: remove 80 from one of your Mosjes, fetch an Affoe', () => {
   it('heals the Mosje you pick (a non-fan on de Bank too), then you pick an Affoe from the deck', () => {
-    const bank = mos('jeffrey-strongman'); bank.damage = 60;
+    const bank = mos('jeffrey-strongman'); bank.damage = 100;
     let s = board({ active: MING(), bench: [bank], hand: ['dikke-jonko'], deck: ['energy-physical', 'affoe', 'straffoe', 'affoe'] }, { active: MING() });
     s = play(s, 'dikke-jonko', { target: bank.uid, pay: payAll(s) });
     expect(s.players[0].bench[0].damage).toBe(20);
@@ -57,9 +56,9 @@ describe('Dikke Jonko: remove 40 from one of your Mosjes, fetch an Affoe', () =>
   });
 });
 
-describe('Affoe: remove 20, fetch a Straffoe', () => {
-  it('heals 20 and puts a Straffoe in your hand', () => {
-    const m = mos('ming-natural', ['C']); m.damage = 50;
+describe('Affoe: remove 40, fetch a Straffoe', () => {
+  it('heals 40 and puts a Straffoe in your hand', () => {
+    const m = mos('ming-natural', ['C']); m.damage = 70;
     let s = board({ active: m, hand: ['affoe'], deck: ['straffoe', 'affoe', 'energy-creative'] }, { active: MING() });
     s = play(s, 'affoe', { target: m.uid, pay: payAll(s) });
     expect(s.players[0].active.damage).toBe(30);
@@ -75,10 +74,10 @@ describe('Straffoe: roll 1 die', () => {
     const bank = mos('jeffrey-strongman'); bank.damage = 40;
     return board({ active: MING(), bench: [bank], hand: ['straffoe'] }, { active: MING() });
   };
-  it('4–6: remove 10 from the Mosje you picked', () => {
+  it('4–6: remove 40 from the Mosje you picked', () => {
     let s = start();
     s = withDice([4], () => play(s, 'straffoe', { target: s.players[0].bench[0].uid }));
-    expect(s.players[0].bench[0].damage).toBe(30);
+    expect(s.players[0].bench[0].damage).toBe(0);
     expect(s.players[0].active.damage).toBe(0);
     expect(s.players[1].active.damage).toBe(0);   // never touches the opponent any more
   });
@@ -91,14 +90,14 @@ describe('Straffoe: roll 1 die', () => {
 });
 
 describe('the whole chain in one turn', () => {
-  it('Dikke Jonko → Affoe → Straffoe: 40 + 20 + 10 removed', () => {
-    const m = mos('ming-natural', ['C', 'C', 'C']); m.damage = 80;
+  it('Dikke Jonko → Affoe → Straffoe: 80 + 40 + 40 removed (more since 29 Dec: was 40 + 20 + 10)', () => {
+    const m = mos('ming-natural', ['C', 'C', 'C']); m.damage = 160;
     let s = board({ active: m, hand: ['dikke-jonko'], deck: ['affoe', 'straffoe', 'energy-creative', 'energy-creative'] }, { active: MING() });
     const e = s.players[0].active.energy.map((x: any) => x.uid);
     s = play(s, 'dikke-jonko', { target: m.uid, pay: [e[0], e[1]] }); s = choose(s, s.queue[0].options[0]);
     s = play(s, 'affoe', { target: m.uid, pay: [e[2]] }); s = choose(s, s.queue[0].options[0]);
     s = withDice([6], () => play(s, 'straffoe', { target: m.uid }));
-    expect(s.players[0].active.damage).toBe(10);
+    expect(s.players[0].active.damage).toBe(0);
     expect(ids(s.players[0].discard).filter((id: string) => !id.startsWith('energy-')).sort()).toEqual(['affoe', 'dikke-jonko', 'straffoe']);
   });
 });

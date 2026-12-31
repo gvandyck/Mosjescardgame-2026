@@ -21,23 +21,25 @@
     /* Top Tier (Gandalf, 7 Dec: "i want the highest of tier cards to be near 1million coins. like the top TOP cards").
        cards: add an id here to make it Top Tier; players see a "Top Tier" label on it (js/app/top-tier.js).
        price: the price of its grade 10 per foil, in place of the card's value × finish. Few copies make it dearer, like any
-       card (`supply`, Gandalf, 26 Dec: "i want it to be dynamic too"): a Wavey 10 is 1.5 million when it is the only one.
+       card (`supply`, Gandalf, 26 Dec: "i want it to be dynamic too"): a Wavey 10 is 4.5 million when it is the only one.
+       31 Dec, Gandalf: a 10 "at LEAST 2 or 3 mill" in Wavey, "up to 5mill" in the code rain (coderegen, shown as Elite), and no limit on what the
+       shop pays ("nah, its fine"). Holo stays 150.000, so people play it.
        Lower grades follow the card's own grade curve, and each foil stays above every ordinary card at the same grade.
        Heat, swing and Trending still move it; Sell and Buy are the usual parts of it. */
-    topTier: { cards: ['protector'], price: { holo: 150000, confetti: 400000, wavey: 1000000 } },
+    topTier: { cards: ['protector', 'elites'], price: { holo: 150000, confetti: 750000, wavey: 3000000, coderegen: 5000000 } },
     /* Supply (Gandalf, 7 Dec: the market responds to packs opened; js/market/supply.js). Copies of the card in that version
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.
        It is part of the price on screen, for buying and for selling. */
     supply: { on: true, normal: [[5, 1.3], [20, 1], [0, 0.8]], foil: [[1, 1.5], [3, 1.2], [0, 1]] },
     /* Top versions (7 Dec): the computer never makes a 10 in these (a deal, Trade offer or test bot gives a 9.5 instead).
        This is NOT the list of what gets a "No.": every 10 does (js/market/toppers.js). */
-    toppers: { wavey: true, confetti: true, dubbel: true },
+    toppers: { woozy: true, grinna: true, coderegen: true, wavey: true, confetti: true, dubbel: true },
     /* A low "No." is worth more (Gandalf, 26 Dec; js/market/low-no.js): × this for the lowest number left of that card and
        foil, the second and the third. When No. 1 breaks, No. 2 takes the first one. */
-    lowNo: { on: true, place: [1.5, 1.25, 1.1] },
+    lowNo: { on: true, place: [1.5, 1.25, 1.1], signed: 10000 },   // signed: an autograph on a No. 1 adds this many coins (Gandalf, 29 Dec)
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
-    finish: { normal: 1, holo: 1.8, confetti: 5, wavey: 15, dubbel: 30 },   // Wavey 15: placeholder (7 Dec). Dubbel zien 30: half as common as Wavey, twice the factor
-    finishMinGrade: { holo: 8, confetti: 8.5, wavey: 9.5, dubbel: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
+    finish: { normal: 1, holo: 1.8, woozy: 4, grinna: 4, confetti: 5, wavey: 15, coderegen: 25, dubbel: 30 },   // Wavey 15: placeholder (7 Dec). Dubbel zien 30: half as common as Wavey, twice the factor
+    finishMinGrade: { holo: 8, woozy: 8.5, grinna: 8.5, confetti: 8.5, wavey: 9.5, coderegen: 9.5, dubbel: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
     grailBonus: 2,                           // a Confetti 10: extra ×2
     trendingBonus: 1.5,
 
@@ -58,11 +60,11 @@
     /* ---------- selling and buying: ONE Sell price, ONE Buy price (Gandalf, 7 Dec 2026) ----------
        The price on screen = value × Heat × swing × Trending × supply (js/market/prices.js).
        Buy: every shop seller asks that price × shopMarkup, Daily Deals too (frozen for the day).
-       Sell: a grade 10 gets the whole price; a Wavey or Dubbel zien 9 / 9.5 half (`half`: their lowest grade is 9.5,
+       Sell: a grade 10 gets the whole price; a Wavey, Elite or Dubbel zien 9 / 9.5 half (`half`: their lowest grade is 9.5,
        Gandalf 7 Dec); a 9 or 9.5, or any Holo / Confetti below 10, a quarter; the rest 8%.
        Buying and selling straight back never earns (tests/proto-bench-v2/market-loops.test.ts). */
     shopMarkup: 1.2,                         // keep between 1 and 2 (firestore.rules)
-    sellPart: { ten: 1, top: 0.5, half: ['wavey', 'dubbel'], good: 0.25, rest: 0.08 },
+    sellPart: { ten: 1, top: 0.5, half: ['wavey', 'coderegen', 'dubbel'], good: 0.25, rest: 0.08 },
     maxListShare: 0,                         // 0 = no cap (Gandalf, 21 Dec: "set its price, like 100k, no limits"); was 3× the price
     /* The swing (the market's mood): every card slowly rises and falls on its own, the same for everyone.
        amount 0.22 = between about 0.80× and 1.25×, a new high or low every knotHours. 0 = off. */
@@ -109,7 +111,7 @@
     /* Grading fee (Gandalf, 6 Dec, second call): a small step by rarity, the same for every finish
        (the first try, 200/500/1300 × 1.5 Holo × 3 Confetti, was far too expensive). prices.js gradingFee(). */
     gradingFee: { common: 50, uncommon: 100, rare: 200 },
-    gradingFinish: { normal: 1, holo: 1, confetti: 1, wavey: 1, dubbel: 1 },
+    gradingFinish: { normal: 1, holo: 1, woozy: 1, grinna: 1, coderegen: 1, confetti: 1, wavey: 1, dubbel: 1 },
     /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"; 7 Dec: half that): a sent card comes back after `hours`;
        Express: after `expressHours`, for `expressFee` × the fee. At most `slots` cards at the grader at once. js/app/slabs.js. */
     gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, fastMinutes: 0, slots: 3 },   // fastMinutes 0 = Instant (Gandalf, 22 Dec: "the fast tickets but 0min")

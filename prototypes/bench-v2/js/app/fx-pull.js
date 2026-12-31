@@ -9,7 +9,7 @@
    window.MosjesPullFx = { tier(card), play(screenEl, i, card) }. */
 (function (global) {
   'use strict';
-  const BUZZ = { holo: [30, 40, 60], confetti: [40, 50, 40, 50, 140], wavey: [60, 50, 60, 50, 60, 50, 260], dubbel: [60, 90, 60, 160, 60, 90, 60] };
+  const BUZZ = { holo: [30, 40, 60], woozy: [40, 60, 40, 60, 80], grinna: [20, 30, 20, 30, 20, 30, 80], coderegen: [60, 90, 60, 160, 60, 90, 60], confetti: [40, 50, 40, 50, 140], wavey: [60, 50, 60, 50, 60, 50, 260], dubbel: [60, 90, 60, 160, 60, 90, 60] };
   const tier = (card) => (card && BUZZ[card.finish] ? card.finish : null);
 
   /* The light behind the card: the first child of its slot, under the card (css .pull-aura). */

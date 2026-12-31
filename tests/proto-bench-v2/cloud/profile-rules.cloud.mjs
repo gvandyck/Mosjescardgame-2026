@@ -77,6 +77,7 @@ describe('Shared profile rules: benchProfiles', () => {
     await assertFails(p({ showcase: [slab({ finish: 'gold' })] }));
     await assertSucceeds(p({ showcase: [slab({ finish: 'wavey' })] }));
     await assertSucceeds(p({ showcase: [slab({ finish: 'dubbel' })] }));
+    for (const finish of ['woozy', 'grinna', 'coderegen']) await assertSucceeds(p({ showcase: [slab({ finish }), slab({ finish }), slab({ finish })] }));   // 31 Dec: Trippy, Grinna, Elite
     await assertFails(p({ showcase: [slab({ finish: 'vissa' })] }));   // its first name, from an old tab
     await assertFails(p({ showcase: [slab({ owner: 'x' })] }));
     await assertFails(p({ showcase: [slab({ cardId: 'x'.repeat(61) })] }));

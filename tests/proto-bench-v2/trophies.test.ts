@@ -47,7 +47,7 @@ describe('what you reach', () => {
     expect(R.reached(player({ slabs: [ten(coert[0]), ten(coert[1]), ten(coert[2]), ten(coert[3], 'normal', { grade: 9.5 })] }), 'set-coert')).toBe(0);
   });
   it('every Mosje card is in exactly one friend\'s set', () => {
-    const mosjes = g.MOSJES_DECK.cards.filter((c: any) => c.kind === 'mosje').map((c: any) => c.id).sort();
+    const mosjes = g.MOSJES_DECK.cards.filter((c: any) => c.kind === 'mosje' && !c.altOf).map((c: any) => c.id).sort();
     expect(Object.values(g.MosjesSinks.flex.trophies.friends).flat().sort()).toEqual(mosjes);
   });
 });

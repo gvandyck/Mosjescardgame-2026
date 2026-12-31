@@ -15,15 +15,17 @@
   E.energyOn = (m) => m.energy.reduce((n, e) => n + E.energyN(e), 0);
 
   /* Can these attached Energy cards pay this attack cost? Typed pips need Basic of that type;
-     '*' pips take anything left over (Special Energy only ever pays '*'). */
+     '*' pips take anything left over (Special Energy only ever pays '*'). Elites ("paysAll") is 1 Energy of any type. */
+  E.wildEnergy = (energy) => energy.filter((e) => E.def(e).paysAll).length;
   E.canPayAttack = function (energy, cost) {
+    if (energy.some((e) => e.all)) return true;   // Elites (31 Dec 2026): all Energy for any attack on the turn it is attached
     const basic = { P: 0, D: 0, C: 0 };
-    let special = 0;
+    let special = 0, wild = E.wildEnergy(energy);   // wild: also among the specials, for what is left
     E.energySyms(energy).forEach((sym) => { if (sym === 'S') special++; else basic[sym]++; });
     let any = 0;
     for (const sym of cost) {
       if (sym === '*') { any++; continue; }
-      if (basic[sym] <= 0) return false;
+      if (basic[sym] <= 0) { if (wild-- <= 0) return false; special--; continue; }
       basic[sym]--;
     }
     return basic.P + basic.D + basic.C + special >= any;

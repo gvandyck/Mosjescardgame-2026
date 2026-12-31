@@ -9,7 +9,7 @@
 
   UI.cardGrid = function (o) {
     const esc = UI.esc;
-    const cards = o.cards.map((c) => '<button class="cg-card" data-do="card" data-uid="' + esc(c.uid) + '" data-id="' + esc(c.id) + '" aria-label="' + esc(E.nm(c)) + '">' +
+    const cards = o.cards.map((c) => '<button class="cg-card" data-do="card" data-uid="' + esc(c.uid) + '" data-id="' + esc(E.faceId(c)) + '" aria-label="' + esc(E.nm(c)) + '">' +
       UI.card(c, 'var(--cgw)') + '</button>').join('');
     const h = '<header class="cg-head"><h2>' + esc(o.title) + (o.count === undefined ? '' : ' <small>' + (+o.count) + '</small>') + '</h2>' + X + '</header>' +
       (o.tabs ? UI.seg('tab', o.tabs, o.tab) : '') +
