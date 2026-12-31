@@ -51,7 +51,6 @@
     const scene = '<div class="mh-sales">' + (list.length ? podium(list) : '<div class="mh-cap"><b class="mh-name">No sales yet</b><small>The dearest sales stand here</small></div>') +
       '<div class="mh-lists">' + best(week) + (sales.length ? just(sales.filter(known), M().now()) : '') + '</div></div>';
     el.innerHTML = H().page('market-history', scene, { primary: true, below: every(sales) });
-    X().ui.msg = '';
     if (quiet) global.scrollTo(0, y);
     H().wire(el, 'market-history');
     el.onclick = (ev) => {

@@ -100,7 +100,7 @@ test('two friends: same board, a live listing, bought in real time, coins and sl
   // 3. Bob buys it (real buttons, the shared confirm dialog).
   await buyBtn.click();
   await bob.locator('.mk-confirm [data-c=yes]').click();
-  await expect(bob.locator('.mk-msg')).toContainText('Bought!');
+  await expect(bob.locator('#toast:visible')).toContainText('Bought!');
   expect(await bob.evaluate(() => MosjesSave.me().coins)).toBe(200);
 
   // 4. Anna's game collects by itself: +300, the slab leaves her vault.
@@ -173,7 +173,7 @@ test('On the shelf (6 + 7 Dec): a slab one friend sold shows live for another, a
   await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 99999; }));
   await bob.locator('.mk-shelf [data-stockbuy]').click();
   await bob.locator('.mk-confirm [data-c=yes]').click();
-  await expect(bob.locator('.mk-msg')).toContainText('Bought!');
+  await expect(bob.locator('#toast:visible')).toContainText('Bought!');
   await expect(bob.locator('.mk-shelf')).toHaveCount(0);
   expect((await docs(request, 'stock')).length).toBe(0);
   expect(anna.errors.concat(bob.errors)).toEqual([]);

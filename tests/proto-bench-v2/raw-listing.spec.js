@@ -75,7 +75,7 @@ test('list a raw Holo for 100.000 from the Collection pop-up; another player buy
   if (SHOTS) await page.screenshot({ path: SHOTS + '/raw-listing-3-for-sale.png' });
   await row.locator('[data-listing]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toHaveText('Bought! It is in your Collection.');
+  await expect(page.locator('#toast:visible')).toHaveText('Bought! It is in your Collection.');
   const coert = await me(page);
   expect(coert.coins).toBe(100000);
   expect(copyOf(coert, 'g-holo')).toEqual(before);   // same uid, same scores
@@ -96,7 +96,7 @@ test('cancel brings the copy back exactly; a copy in the deck can not be listed'
   await page.evaluate(() => { location.hash = 'market'; });
   await page.locator('[data-new-down]').click();   // your raw card: straight to "Cancel this listing?"
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toHaveText('Listing cancelled. The card is back in your collection.');
+  await expect(page.locator('#toast:visible')).toHaveText('Listing cancelled. The card is back in your collection.');
   expect(copyOf(await me(page), 'g-wavey')).toEqual(before);
   await expect(page.locator('[data-new-down]')).toHaveCount(0);
 

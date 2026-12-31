@@ -92,7 +92,7 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Let Gandoe make an offer');
       await shot(page, '5-offer');
       await page.locator('.tp .tp-acts .primary').click();
-      await expect(page.locator('.mk-msg')).toContainText('Gandoe');
+      await expect(page.locator('#toast:visible')).toContainText('Gandoe');
 
       // Gandoe finds it under "Found for you", offers a slab, Coert says yes: the ask goes away by itself
       await as(page, 'Gandoe');
@@ -105,7 +105,7 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await found.filter({ hasText: 'No. 2' }).locator('[data-offer]').click();
       await page.locator('.tp [data-slab=g]').click();
       await page.locator('.tp .tp-acts .primary').click();
-      await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+      await expect(page.locator('#toast:visible')).toContainText('Offer sent');
       await as(page, 'Coert');
       await go(page, 'market-swap');
       await page.locator('#screen .sw-offer [data-yes]').click();

@@ -54,7 +54,7 @@ async function upAndOffer(page) {
   await page.locator('#screen [data-offer]').click();
   await page.locator('.tp [data-slab=g1]').click();
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent');
 }
 
 test('his Gandoe for 3 of my slabs + 500 coins: he counters, I say yes, everything moves', async ({ page }) => {
@@ -74,7 +74,7 @@ test('his Gandoe for 3 of my slabs + 500 coins: he counters, I say yes, everythi
   if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await shot(page, 'swap-counter-0-pick'); await page.setViewportSize({ width: 390, height: 844 }); }
   await coins(page, 'get', '500');
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.');
+  await expect(page.locator('#toast:visible')).toHaveText('Counter sent to Gandalf.');
   await expect(page.locator('#screen .sw-offer')).toContainText('Your counter is with Gandalf');
   let s = await state(page);
   expect(s.g.slabs).toEqual([102, 103, 104]);   // only g1 is held so far; nothing else moved yet
@@ -90,7 +90,7 @@ test('his Gandoe for 3 of my slabs + 500 coins: he counters, I say yes, everythi
   await page.locator('#screen [data-ask-yes]').click();
   await expect(page.locator('.mk-confirm')).toContainText('You give');
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('Traded! It is in your vault.');
+  await expect(page.locator('#toast:visible')).toHaveText('Traded! It is in your vault.');
 
   s = await state(page);
   expect(s.g.slabs).toEqual([104, 8020]);
@@ -119,7 +119,7 @@ test('back and forth: I counter back, he says no, he counters again adding coins
   await page.locator('.tp [data-slab=g2]').click();
   await coins(page, 'give', '100');
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Coert.');
+  await expect(page.locator('#toast:visible')).toHaveText('Counter sent to Coert.');
   let s = await state(page);
   expect(s.g.slabs).toEqual([103, 104]);
   expect(s.g.coins).toBe(2900);
@@ -134,7 +134,7 @@ test('back and forth: I counter back, he says no, he counters again adding coins
   await coins(page, 'give', '300');   // coins go one way: his own 300 take the asked 100 off
   await expect(page.locator('.tp [data-side=get] .tp-c')).toHaveCount(0);
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.');
+  await expect(page.locator('#toast:visible')).toHaveText('Counter sent to Gandalf.');
 
   // Gandalf first says no (his offer stays as it was), then Coert counters the same again and Gandalf says yes
   await as(page, 'Gandalf');
@@ -143,7 +143,7 @@ test('back and forth: I counter back, he says no, he counters again adding coins
   await expect(page.locator('#screen .sw-offer [data-side-of=get] .mh-and')).toContainText('300');
   await page.locator('#screen [data-ask-no]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('You said no. Your offer stays.');
+  await expect(page.locator('#toast:visible')).toHaveText('You said no. Your offer stays.');
   s = await state(page);
   expect(s.g.slabs).toEqual([103, 104]);
   expect(s.g.coins).toBe(2900);
@@ -155,7 +155,7 @@ test('back and forth: I counter back, he says no, he counters again adding coins
   await go(page, 'market-swap');
   await page.locator('#screen [data-ask-yes]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('Traded! It is in your vault.');
+  await expect(page.locator('#toast:visible')).toHaveText('Traded! It is in your vault.');
 
   s = await state(page);
   expect(s.g.slabs).toEqual([101, 104, 8020]);   // g1 came back home, g2 + g3 went
@@ -181,7 +181,7 @@ test('both sides: I offer 3 of mine for his DJ 8020 + his other slab, he says ye
   await expect(send(page)).toHaveText('Send: 3 for 2');
   if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await shot(page, 'swap-both-0-ask'); await page.setViewportSize({ width: 390, height: 844 }); }
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent');
   await expect(page.locator('#screen .sw-offer .mh-thing')).toHaveCount(5);   // my 3 + his 2, all as cards
 
   await as(page, 'Coert');
@@ -211,7 +211,7 @@ test('both sides in a counter: he adds his own slab, I say yes', async ({ page }
   await page.locator('.tp [data-slab=c2]').click();
   await expect(send(page)).toHaveText('Send counter: 2 for 2');
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.');
+  await expect(page.locator('#toast:visible')).toHaveText('Counter sent to Gandalf.');
 
   await as(page, 'Gandalf');
   await go(page, 'market-swap');
@@ -219,7 +219,7 @@ test('both sides in a counter: he adds his own slab, I say yes', async ({ page }
   await expect(card.locator('.mh-thing')).toHaveCount(4);   // asked g1 + g2, you get his Gandoe + c2
   await page.locator('#screen [data-ask-yes]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('Traded! It is in your vault.');
+  await expect(page.locator('#toast:visible')).toHaveText('Traded! It is in your vault.');
   const s = await state(page);
   expect(s.g.slabs).toEqual([103, 104, 201, 8020]);
   expect(s.c.slabs).toEqual([101, 102]);
@@ -240,7 +240,7 @@ test('sort chips on the offer screen and the counter screen', async ({ page }) =
   await expect(first()).toHaveAttribute('data-slab', 'g4');   // grade 6, turned round
   await page.locator('.tp [data-slab=g1]').click();
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent');
 
   await as(page, 'Coert');
   await go(page, 'market-swap');
@@ -273,7 +273,7 @@ test('a counter gives an old slab of a big vault: the other side sees it too, an
   await page.locator('.tp [data-slab=c2]').click();
   await expect(send(page)).toHaveText('Send counter: 2 for 1');
   await send(page).click();
-  await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.');
+  await expect(page.locator('#toast:visible')).toHaveText('Counter sent to Gandalf.');
   await expect(page.locator('#screen .sw-offer', { hasText: 'Your counter' }).locator('.mh-thing')).toHaveCount(3);   // Coert: g1 for Gandoe + c2
 
   await as(page, 'Gandalf');
@@ -282,7 +282,7 @@ test('a counter gives an old slab of a big vault: the other side sees it too, an
   await expect(card.locator('.mh-thing')).toHaveCount(3);   // Gandalf sees the same: g1 for Gandoe + c2
   await page.locator('#screen [data-ask-yes]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('Traded! It is in your vault.');
+  await expect(page.locator('#toast:visible')).toHaveText('Traded! It is in your vault.');
   const s = await state(page);
   expect(s.g.slabs).toEqual([102, 103, 104, 201, 8020]);
   expect(errors).toEqual([]);

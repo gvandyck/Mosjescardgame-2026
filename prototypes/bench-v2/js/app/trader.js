@@ -14,7 +14,7 @@
     global.MosjesHead.bar({ title, back, cls: 'slab-bar', coins: Save.me().coins }) +
     body + '</div>';
   /* His own page is a tab of the Market's hero (Gandalf, 30 Dec 2026); picking and signing keep their own page. */
-  const scene = (el, body, white) => { el.innerHTML = global.MosjesMarketHero.page('trader', '<div class="trader-page mh-dag">' + body + '</div>', { primary: !white }); global.MosjesMarketScreens.ui.msg = ''; global.MosjesMarketHero.wire(el, 'trader'); };
+  const scene = (el, body, white) => { el.innerHTML = global.MosjesMarketHero.page('trader', '<div class="trader-page mh-dag">' + body + '</div>', { primary: !white }); global.MosjesMarketHero.wire(el, 'trader'); };
   const who = (title, line) => '<div class="tr-who"><img class="tr-ava" src="img/pics/daggoe.webp" alt=""><div><b>' + title + '</b><i>“' + line + '”</i></div></div>';
 
   /* What you get, before you have it: the weekend's card as a Traded Slab. Its cert is not made yet ("New cert"); its No.

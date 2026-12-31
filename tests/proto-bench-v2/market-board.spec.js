@@ -137,7 +137,7 @@ test('Today: tap the Prime slab or a deal → the Look dialog → Buy', async ({
   await expect(look).not.toContainText('only one');
   await look.locator('[data-look=go]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toContainText('Bought');
+  await expect(page.locator('#toast:visible')).toContainText('Bought');
   expect(await page.evaluate(() => window.MosjesSave.me().slabs.some((s) => s.cardId === 'coert-tech-savant' && s.grade === 10))).toBe(true);
 
   const deal = page.locator('.mk-t-deal').first();
@@ -147,7 +147,7 @@ test('Today: tap the Prime slab or a deal → the Look dialog → Buy', async ({
   await expect(look).toContainText('Market price · first come, first served');
   await look.locator('[data-look=go]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toContainText('Bought');
+  await expect(page.locator('#toast:visible')).toContainText('Bought');
   await expect(page.locator('.mk-t-deal[data-today="deal:' + id + '"]')).toContainText('Sold to you');
   expect(errors).toEqual([]);
 });

@@ -56,7 +56,7 @@ test.describe('desktop 1920x1080', () => {
     await prime.click();
     await page.locator('.mk-look [data-look=go]').click();
     await yes(page);
-    await expect(page.locator('.mk-msg')).toContainText('Bought');
+    await expect(page.locator('#toast:visible')).toContainText('Bought');
     expect((await me(page)).slabs.some((s) => s.cardId === 'coert-tech-savant' && s.grade === 10)).toBe(true);
     await expect(page.locator('.mk-t-prime')).not.toContainText('Coert');   // the next best (Kannetje Melk) takes the spot
     expect(errors).toEqual([]);
@@ -90,7 +90,7 @@ test.describe('desktop 1920x1080', () => {
     await page.locator('#screen .mk-tile').click();
     await page.locator('#screen [data-stock]').click();
     await yes(page);
-    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    await expect(page.locator('#toast:visible')).toContainText('Bought');
     p = await me(page);
     expect(p.slabs.length).toBe(2);
     expect(p.coins).toBe(3000 + quick - Math.round(Math.round(g9 * 0.94 * few) * 1.2));   // Heat ×0.94 on the sale; the shop asks + a fifth
@@ -168,7 +168,7 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen .market-page')).not.toContainText(/live price|% over|% under|−\d+%/);
     await deal.first().click();   // not enough coins: the Buy in the dialog says so
     await page.locator('.mk-look [data-look=go]').click();
-    await expect(page.locator('#screen .mk-msg')).toContainText('You need');
+    await expect(page.locator('#toast:visible')).toContainText('You need');
     await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 99999; }); });
     await go(page, 'dashboard');
     await go(page, 'market-deals');
@@ -177,7 +177,7 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('.mk-look')).toContainText('Daily Deal');
     await page.locator('.mk-look [data-look=go]').click();
     await yes(page);
-    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    await expect(page.locator('#toast:visible')).toContainText('Bought');
     expect((await me(page)).slabs.length).toBe(3);
     await expect(page.locator('#screen .mk-t-sold')).toHaveCount(1);
     expect(errors).toEqual([]);
@@ -211,7 +211,7 @@ test.describe('desktop 1920x1080', () => {
     await page.locator('#screen .mk-tile[data-card=gandoe-cloude-wizard]').click();
     await page.locator('#screen [data-stock]').first().click();
     await yes(page);
-    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    await expect(page.locator('#toast:visible')).toContainText('Bought');
     expect((await me(page)).slabs.some((s) => s.cardId === 'gandoe-cloude-wizard')).toBe(true);
     expect(errors).toEqual([]);
   });
@@ -230,7 +230,7 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen [data-stock="' + item.id + '"]').locator('xpath=..')).not.toContainText('ago');   // room to read (7 Dec)
     await page.locator('#screen [data-stock="' + item.id + '"]').click();
     await yes(page);
-    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    await expect(page.locator('#toast:visible')).toContainText('Bought');
     expect((await me(page)).coins).toBe(999999 - item.price);
     expect(errors).toEqual([]);
   });
@@ -279,7 +279,7 @@ test.describe('desktop 1920x1080', () => {
     const o = await page.evaluate(async () => (await window.MarketService.getTradeOffers()).offers[0]);
     await page.locator('#screen [data-accept="' + o.id + '"]').click();
     await yes(page);
-    await expect(page.locator('#screen .mk-msg')).toContainText('Traded');
+    await expect(page.locator('#toast:visible')).toContainText('Traded');
     const p = await me(page);
     expect(p.coins).toBe(before.coins + o.coins);
     expect(p.slabs.some((s) => s.id === o.ask)).toBe(false);

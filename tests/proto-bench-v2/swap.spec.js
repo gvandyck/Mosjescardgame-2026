@@ -45,14 +45,14 @@ async function putUp(page, id) {
   await page.locator('#screen [data-do=swap]').click();
   await yes(page);
   await expect(page.locator('body')).toHaveAttribute('data-route', 'market-swap');
-  await expect(page.locator('.mk-msg')).toHaveText('It is up for trade.');
+  await expect(page.locator('#toast:visible')).toHaveText('It is up for trade.');
 }
 async function offer(page, slabIds) {
   await go(page, 'market-swap');
   await page.locator('#screen [data-offer]').first().click();
   for (const id of slabIds) await page.locator('.tp [data-slab="' + id + '"]').click();
   await page.locator('.tp .tp-acts .primary').click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent');
 }
 
 test('put up, offer, swap: both get told, the slabs keep everything, no coins and no XP', async ({ page }) => {
@@ -80,7 +80,7 @@ test('put up, offer, swap: both get told, the slabs keep everything, no coins an
   await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Send: 2 for 1');
   await shot(page, 'swap-3-pick-phone');
   await page.locator('.tp .tp-acts .primary').click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent to Gandalf');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent to Gandalf');
   expect(await ids(page)).toEqual(['e']);
   await expect(page.locator('#screen .sw-offer')).toContainText('Your offer is with Gandalf');
   await expect(page.locator('#screen [data-offer]')).toHaveCount(0);   // one offer per slab
@@ -94,7 +94,7 @@ test('put up, offer, swap: both get told, the slabs keep everything, no coins an
   await page.locator('#screen [data-yes]').click();
   await expect(page.locator('.mk-confirm')).toContainText('You give');
   await yes(page);
-  await expect(page.locator('.mk-msg')).toContainText('Traded!');
+  await expect(page.locator('#toast:visible')).toContainText('Traded!');
   await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('Traded with Coert');
   expect(await ids(page)).toEqual(['b', 'c', 'd', 'r']);
   let p = await me(page);
@@ -124,7 +124,7 @@ test('take back and "no thanks" give every slab back; a Traded Slab swaps but ne
   await as(page, 'Coert');
   await offer(page, ['c']);
   await page.locator('#screen [data-withdraw]').click();
-  await expect(page.locator('.mk-msg')).toContainText('back with you');
+  await expect(page.locator('#toast:visible')).toContainText('back with you');
   expect(await ids(page)).toEqual(['c', 'd', 'e']);
 
   // an offer, turned down by the owner
@@ -133,7 +133,7 @@ test('take back and "no thanks" give every slab back; a Traded Slab swaps but ne
   await go(page, 'market-swap');
   await page.locator('#screen [data-no]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('You said no.');
+  await expect(page.locator('#toast:visible')).toHaveText('You said no.');
   await as(page, 'Coert');
   expect(await ids(page)).toEqual(['c', 'd', 'e']);
   await go(page, 'market-swap');
@@ -200,7 +200,7 @@ test('put several slabs up at once: each is its own post, the room is kept to, a
   await go1.click();
   await yes(page);
   await expect(page.locator('body')).toHaveAttribute('data-route', 'market-swap');
-  await expect(page.locator('.mk-msg')).toHaveText('2 slabs are up for trade.');
+  await expect(page.locator('#toast:visible')).toHaveText('2 slabs are up for trade.');
   expect(await ids(page)).toEqual(['r']);                                       // both left the save, the third stayed
   const posts = await page.evaluate(() => window.MarketService.getSwaps().then((d) => d.mine.map((x) => x.slab.id).sort()));
   expect(posts).toEqual(['a', 'b']);
@@ -274,17 +274,17 @@ test('coins on top from both sides: held with the slab, back after a no, across 
 
   // more than you have: nothing is put up
   await putUpFor('a', 999999);
-  await expect(page.locator('.mk-msg')).toContainText('You do not have that many coins.');
+  await expect(page.locator('#toast:visible')).toContainText('You do not have that many coins.');
   expect(await ids(page)).toEqual(['a', 'b', 'r']);
   await putUpFor('a', 200);
-  await expect(page.locator('.mk-msg')).toHaveText('It is up for trade.');
+  await expect(page.locator('#toast:visible')).toHaveText('It is up for trade.');
   expect(await coins()).toBe(2800);
 
   await as(page, 'Coert');
   await go(page, 'market-swap');
   await expect(page.locator('#screen .mh-ln:has([data-offer])')).toContainText('200');
   await offerFor('c', 300);
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent');
   expect(await coins()).toBe(2700);
 
   await as(page, 'Gandalf');
@@ -293,7 +293,7 @@ test('coins on top from both sides: held with the slab, back after a no, across 
   await shot(page, 'swap-coins-owner-phone');
   await page.locator('#screen [data-no]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toContainText('You said no.');
+  await expect(page.locator('#toast:visible')).toContainText('You said no.');
   await as(page, 'Coert');
   expect(await coins()).toBe(3000);   // back after a no
 
@@ -370,7 +370,7 @@ test('a slab that is up goes into an offer; on the yes its own post comes down a
   await page.locator('#screen .mh-ln', { hasText: 'Coert trades' }).locator('[data-offer]').click();
   await page.locator('.tp [data-slab=m]').click();
   await page.locator('.tp .tp-acts .primary').click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent to Coert');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent to Coert');
 
   await as(page, 'Coert');
   await go(page, 'market-swap');
@@ -381,7 +381,7 @@ test('a slab that is up goes into an offer; on the yes its own post comes down a
   await page.locator('.tp [data-slab=d]').click();
   await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Send: 2 for 1');
   await page.locator('.tp .tp-acts .primary').click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent to Gandalf');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent to Gandalf');
   expect(await ids(page)).toEqual(['e']);                                     // c is still in its post, d is held
   await expect(page.locator('#screen .mh-ln', { hasText: 'Take down' })).toHaveCount(1);   // Coert's post is still up
 
@@ -390,7 +390,7 @@ test('a slab that is up goes into an offer; on the yes its own post comes down a
   await expect(page.locator('#screen .sw-offer')).toContainText('Gandoe');      // the slab that is up shows in the offer
   await page.locator('#screen [data-yes]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toContainText('Traded!');
+  await expect(page.locator('#toast:visible')).toContainText('Traded!');
   expect(await ids(page)).toEqual(['b', 'c', 'd', 'r']);
 
   await as(page, 'Coert');

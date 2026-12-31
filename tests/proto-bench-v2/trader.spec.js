@@ -413,7 +413,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect((await one('x0')).signedBy).toBe('player');
       await off.click();
       await page.locator('[data-erase]').click();
-      await expect(page.locator('.mk-msg')).toHaveText('Signature removed.');
+      await expect(page.locator('#toast:visible')).toHaveText('Signature removed.');
       await expect(off).toHaveCount(0);
       const s = await one('x0');
       expect([s.signedBy, s.sign, (await me(page)).coins]).toEqual([undefined, undefined, 0]);
