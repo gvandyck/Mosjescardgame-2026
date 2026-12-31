@@ -96,3 +96,14 @@ describe('play sleeves', () => {
     expect(worn).toBeGreaterThan(0);
   });
 });
+
+describe('sleeve colours', () => {
+  it('have the game’s own colour for every card type (Gandalf, 31 Dec 2026)', async () => {
+    const fs = await import('node:fs'), root = 'prototypes/bench-v2/';
+    const look = fs.readFileSync(root + 'js/app/sleeve-look.js', 'utf8'), css = fs.readFileSync(root + 'css/mosjes-ui.css', 'utf8');
+    for (const [name, token] of [['Physical', 'physical'], ['Digital', 'digital'], ['Creative', 'creative'], ['Special Energy', 'special'], ['Snelle', 'snelle'], ['Place', 'place'], ['Piecie', 'piecie']]) {
+      const hex = new RegExp('--t-' + token + ': (#\\w{6})').exec(css)![1].toLowerCase();
+      expect(look).toContain(`['${name}', '${hex}']`);
+    }
+  });
+});

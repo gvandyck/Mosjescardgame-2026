@@ -19,8 +19,8 @@
   function stage(p, look) {
     const top = deck(p)[0] || { id: 'protector', copy: null };
     const card = L().html(face(top.id, top.copy, L().inner('var(--slv-w)')), look, { width: 'var(--slv-w)', turn: true, cls: (turned ? 'turned' : '') + (slip ? ' slip' : '') });
-    return '<div class="slv-stage"><button type="button" class="slv-turn" data-sl="turn" aria-label="Turn the card over">' + global.MosjesHolo.wrap(card) + '</button>' +
-      '<button type="button" class="btn small" data-sl="turn">' + (turned ? 'Show the front' : 'Show the back') + '</button></div>';
+    return '<div class="slv-stage">' + global.MosjesHolo.wrap(card) +
+      '<button type="button" class="btn small" data-sl="turn">Rotate</button></div>';   // only this button turns the card (Gandalf, 31 Dec 2026)
   }
 
   function stock(s) {
@@ -39,11 +39,12 @@
       const b = L().back(Object.assign({}, look, { back: k }));
       return '<button type="button" class="slv-opt" data-back="' + k + '" aria-pressed="' + (k === look.back) + '"><i class="' + b.cls + '" style="' + b.style + '"></i>' + n + '</button>';
     }).join('');
+    const named = (v) => (L().COLOURS.find((x) => x[1] === v) || ['Your own'])[0];
     const dots = (part, label) => '<div class="slv-cols-row">' + L().COLOURS.map(([n, c]) => '<button type="button" class="slv-dot" data-' + part + '="' + c + '" style="--slc:' + c + '" title="' + n + '" aria-label="' + label + ': ' + n + '" aria-pressed="' + (c === look[part]) + '"><i></i></button>').join('') +
-      '<label class="slv-dot own" title="Your own colour" aria-pressed="' + !L().COLOURS.some((c) => c[1] === look[part]) + '" style="--slc:' + look[part] + '"><i></i><input type="color" data-own="' + part + '" aria-label="' + label + ': your own colour" value="' + look[part] + '"></label></div>';
-    return '<section class="glass slv-panel"><div><h2>Colour</h2>' + dots('colour', 'Colour') + '</div>' +
+      (C().ownColour ? '<label class="slv-dot own" title="Your own colour" aria-pressed="' + !L().COLOURS.some((c) => c[1] === look[part]) + '" style="--slc:' + look[part] + '"><i></i><input type="color" data-own="' + part + '" aria-label="' + label + ': your own colour" value="' + look[part] + '"></label>' : '') + '</div>';
+    return '<section class="glass slv-panel"><div><h2>Colour <small>' + named(look.colour) + '</small></h2>' + dots('colour', 'Colour') + '</div>' +
       '<div><h2>Front</h2><div class="slv-row" style="--n:3">' + fronts + '</div></div><div><h2>Back</h2><div class="slv-row" style="--n:4">' + backs + '</div></div>' +
-      (look.back === 'plain' ? '' : '<div><h2>Print colour</h2>' + dots('ink', 'Print colour') + '</div>') + '</section>';
+      (look.back === 'plain' ? '' : '<div><h2>Print colour <small>' + named(look.ink) + '</small></h2>' + dots('ink', 'Print colour') + '</div>') + '</section>';
   }
 
   const set = (key, on, label, sub) => '<button type="button" class="slv-set" role="switch" aria-checked="' + on + '" data-sl="' + key + '"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><i></i></button>';
@@ -90,15 +91,14 @@
       const t = ev.target.closest('[data-front],[data-back],[data-colour],[data-ink],[data-pick],[data-sl]');
       if (!t || !el.contains(t)) return;
       const d = t.dataset;
-      if (d.front) { turned = false; return paint('front', d.front); }
-      if (d.back) { turned = true; return paint('back', d.back); }
-      if (d.colour) { turned = true; return paint('colour', d.colour); }   // the colour is on the back
-      if (d.ink) { turned = true; return paint('ink', d.ink); }
+      if (d.front) return paint('front', d.front);
+      if (d.back) return paint('back', d.back);
+      if (d.colour) return paint('colour', d.colour);
+      if (d.ink) return paint('ink', d.ink);
       if (d.pick) return change((s) => { if (s.pick[d.pick]) delete s.pick[d.pick]; else s.pick[d.pick] = 1; }, '[data-pick="' + d.pick + '"]');
       if (d.sl === 'turn') {   // no redraw, so it turns smoothly
         turned = !turned;
         el.querySelector('.slv-stage .slv').classList.toggle('turned', turned);
-        el.querySelector('.slv-stage .btn').textContent = turned ? 'Show the front' : 'Show the back';
       } else if (d.sl === 'buy') { const first = !S().has(Save.me()) || !S().state(Save.me()).sleeved; if (await buy() && el.querySelector('.sleeves-page')) { slip = first; turned = turned && !first; draw(el, '[data-sl=buy]'); } }
       else change((s) => {
         s[d.sl] = !s[d.sl];
@@ -112,7 +112,7 @@
       el.querySelectorAll('.slv, .slv-opt > i').forEach((x) => x.style.setProperty(part === 'ink' ? '--sli' : '--slc', ev.target.value));
       ev.target.parentNode.style.setProperty('--slc', ev.target.value);
     };
-    el.onchange = (ev) => { const part = ev.target.dataset.own; if (part) turned = true; if (part) change((s) => { s.look = Object.assign(L().read(s.look), { [part]: ev.target.value }); }, '[data-own=' + part + ']'); };
+    el.onchange = (ev) => { const part = ev.target.dataset.own; if (part) change((s) => { s.look = Object.assign(L().read(s.look), { [part]: ev.target.value }); }, '[data-own=' + part + ']'); };
   }
 
   function door(me) {

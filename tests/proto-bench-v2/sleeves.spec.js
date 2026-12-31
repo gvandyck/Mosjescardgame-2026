@@ -46,13 +46,18 @@ test('Studio: buy 100, the whole deck is in a sleeve, and your own look is still
   await page.locator('[data-colour="#2b6be0"]').click();
   await page.locator('[data-ink="#d6a53a"]').click();
   await page.locator('[data-front=rainbow]').click();
+  expect((await page.locator('.slv-opt[data-back=waves] > i').boundingBox()).width).toBeGreaterThan(40);   // the back's picture shows on a phone
   await page.locator('[data-back=waves]').click();
-  await expect(page.locator('.slv-stage .slv')).toHaveClass(/turned/);   // a new back is shown from the back
-  await page.locator('[data-own=colour]').evaluate((i) => { i.value = '#12ab9f'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
+  // only Rotate turns the card, never a new colour or print (Gandalf, 31 Dec 2026)
+  await expect(page.locator('.slv-stage .slv')).not.toHaveClass(/turned/);
+  await page.getByRole('button', { name: 'Rotate' }).click();
+  await page.locator('[data-colour="#0e7490"]').click();
+  await expect(page.locator('.slv-stage .slv')).toHaveClass(/turned/);
+  await expect(page.locator('input[type=color]')).toHaveCount(0);   // hidden for now
   await page.reload();
   await expect(page.locator('.slv-stage .slv')).toBeVisible();
   const { s, coins } = await mine(page);
-  expect(s.look).toEqual({ front: 'rainbow', back: 'waves', colour: '#12ab9f', ink: '#d6a53a' });
+  expect(s.look).toEqual({ front: 'rainbow', back: 'waves', colour: '#0e7490', ink: '#d6a53a' });
   expect(coins).toBe(25000);   // looks are free
   // like a real sleeve: only a hair bigger than the card (Gandalf, 31 Dec 2026)
   const [card, sleeve] = await page.evaluate(() => ['.slv-stage .mc', '.slv-stage .slv'].map((q) => document.querySelector(q).offsetWidth));

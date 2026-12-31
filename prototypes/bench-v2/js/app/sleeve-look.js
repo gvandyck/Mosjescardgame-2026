@@ -8,9 +8,14 @@
   'use strict';
   const FRONTS = [['clear', 'Glossy'], ['matte', 'Matte'], ['rainbow', 'Rainbow']];
   const BACKS = [['obby', 'Obby'], ['obbies', 'Obbies'], ['waves', 'Waves'], ['stripes', 'Stripes'], ['rays', 'Rays'], ['split', 'Split'], ['eclipse', 'Eclipse'], ['plain', 'Plain']];
-  const COLOURS = [['Obby red', '#be1e2c'], ['Midnight', '#1d2140'], ['Smoke', '#6b6f7c'], ['Snow', '#e9e8f0'], ['Gold', '#d6a53a'],
-    ['Forest', '#1f7a4d'], ['Blue', '#2b6be0'], ['Purple', '#7a3fd0'], ['Pink', '#e0559f']];
-  const FIRST = { front: 'clear', back: 'obby', colour: COLOURS[0][1], ink: COLOURS[3][1] };
+  /* 24 colours, in rows of 6 (phone) and 12 (desktop). First every card type (Gandalf, 31 Dec 2026): the first seven are the
+     game's own type colours (--t-... in css/mosjes-ui.css), the Piecie kinds after that got theirs here. Then colours that
+     come back most in the card pictures (measured 31 Dec 2026), and neutrals. */
+  const COLOURS = [['Physical', '#c2410c'], ['Digital', '#0e7490'], ['Creative', '#a21caf'], ['Special Energy', '#f59e0b'], ['Snelle', '#2dd4bf'], ['Place', '#6d28d9'],
+    ['Piecie', '#15803d'], ['Substance', '#93b83a'], ['Food', '#f2c879'], ['Pet', '#a9714b'], ['Gear', '#5a7699'], ['Trick', '#e05a9c'],
+    ['Attack', '#ef4a3a'], ['Obby red', '#be1e2c'], ['Burgundy', '#76203a'], ['Gold', '#d6a53a'], ['Blue', '#2b6be0'], ['Sky', '#37a6d4'],
+    ['Midnight', '#1d2140'], ['Plum', '#552a6b'], ['Snow', '#e9e8f0'], ['Silver', '#b4b8c4'], ['Smoke', '#6b6f7c'], ['Black', '#17161d']];
+  const FIRST = { front: 'clear', back: 'obby', colour: '#be1e2c', ink: '#e9e8f0' };
   const hex = (v, or) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : or);
   const one = (list, v, or) => (list.some((x) => x[0] === v) ? v : or);
   /* Whatever is in a save: only known looks and a plain colour ever reach the page. */

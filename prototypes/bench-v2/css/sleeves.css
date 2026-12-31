@@ -29,7 +29,7 @@
 .slv-back { box-shadow: inset 0 0 calc(var(--slw, 60px) * .012) rgba(255,255,255,.3); }
 .slv-back::before { content: ""; position: absolute; inset: 0; background: var(--sli, #e9e8f0); opacity: .92; -webkit-mask: var(--print); mask: var(--print); }
 :is(.slv-b-obby.slv-back, .slv-b-obby .slv-back)::before { --print: url("../img/card/obby-mark.svg") 50% 50% / 44% auto no-repeat; }
-:is(.slv-b-obbies.slv-back, .slv-b-obbies .slv-back)::before { --print: url("../img/card/sleeve-obbies.svg") 50% 50% / 34% auto repeat; }
+:is(.slv-b-obbies.slv-back, .slv-b-obbies .slv-back)::before { --print: url("../img/card/sleeve-obbies.svg") 50% 0 / 35.69% 33.334% repeat; }
 :is(.slv-b-waves.slv-back, .slv-b-waves .slv-back)::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 25% auto repeat; opacity: .8; }
 :is(.slv-b-stripes.slv-back, .slv-b-stripes .slv-back)::before { --print: linear-gradient(125deg, transparent 34%, #000 34% 44%, transparent 44% 49%, #000 49% 52%, transparent 52% 57%, #000 57% 67%, transparent 67%); }
 :is(.slv-b-rays.slv-back, .slv-b-rays .slv-back)::before { --print: repeating-conic-gradient(from 4deg at 50% 62%, #000 0 9deg, transparent 9.4deg 18deg); opacity: .75; }
@@ -43,7 +43,7 @@
 
 /* Small (the pick buttons, the deck pile): bigger prints, or they turn to grain */
 :is(.slv-opt > i, .pstk > i).slv-b-waves.slv-back::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 50% auto repeat; }
-:is(.slv-opt > i, .pstk > i).slv-b-obbies.slv-back::before { --print: url("../img/card/sleeve-obbies.svg") 50% 50% / 60% auto repeat; }
+:is(.slv-opt > i, .pstk > i).slv-b-obbies.slv-back::before { --print: url("../img/card/sleeve-obbies.svg") 50% 0 / 53.53% 50% repeat; }
 
 /* ---------- The Sleeve Studio ---------- */
 .sleeves-page { --slv-w: clamp(150px, min(52vw, calc((100dvh - 470px) / 1.4)), 250px); }
@@ -52,15 +52,14 @@
 .slv-stage .slv { transition: transform .7s cubic-bezier(.3,.8,.3,1); }
 .slv-stage :is(.slv-front, .slv-turned) { box-shadow: 0 14px 28px rgba(0,0,0,.45); }   /* never a filter on .slv: that flattens the turn */
 .slv-stage .slv.turned { transform: rotateY(180deg); }
-.slv-stage .holo-host { cursor: pointer; touch-action: none; }
-.slv-turn { all: unset; cursor: pointer; border-radius: 12px; }
-.slv-turn:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 6px; }
+.slv-stage .holo-host { touch-action: none; }
 .slv-stage .slv.slip .slv-in { animation: slv-slip calc(1s * var(--fx-k, 1)) cubic-bezier(.25,.8,.3,1) both; }
 @keyframes slv-slip { 0% { transform: translateY(-60%) rotate(-3deg); opacity: 0; } 25% { opacity: 1; transform: translateY(-55%); } 100% { transform: none; } }
 
 .slv-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .slv-panel { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
 .slv-panel h2 { margin: 0 0 8px; font: 800 15px/1.2 var(--font-head); }
+.slv-panel h2 small { margin-left: 6px; color: var(--ui-muted); font: 600 13px/1.2 var(--font-body); }
 .slv-stock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .slv-stock p { flex: 1 1 165px; margin: 0; color: var(--ui-muted); font: 600 14px/1.35 var(--font-body); }
 .slv-stock b { display: block; color: var(--ui-text); font: 800 24px/1.15 var(--font-head); }
@@ -71,9 +70,10 @@
 .slv-opt { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 9px 2px 8px; border: 0; border-radius: 14px; background: transparent; color: var(--ui-muted); font: 700 12.5px/1.2 var(--font-body); cursor: pointer; }
 .slv-opt[aria-pressed=true] { background: var(--ui-panel-strong); color: var(--ui-text); }
 .slv-opt > .slv, .slv-opt > i { box-shadow: 0 3px 8px rgba(0,0,0,.35); }
-.slv-opt > i { position: relative; display: block; width: 40 0 4px 4px; aspect-ratio: 5 / 7; border-radius: 0 0 4px 4px; }
+.slv-opt > i { position: relative; display: block; width: 44px; aspect-ratio: 5 / 7; border-radius: 0 0 4px 4px; }
 .slv-opt .slv-art { display: block; width: calc(var(--slw) * .972); aspect-ratio: 5 / 7; border-radius: 3px; object-fit: cover; background: #0b0910; }
-.slv-cols-row { display: flex; flex-wrap: wrap; gap: 2px; }
+.slv-cols-row { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; }
+@media (min-width: 620px) { .slv-cols-row { grid-template-columns: repeat(12, 1fr); margin: 0 -6px; } .slv-cols-row .slv-dot { width: 40px; height: 42px; } }
 .slv-dot { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .slv-dot i { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(160deg, color-mix(in srgb, var(--slc) 70%, #fff), var(--slc) 60%); transition: transform .18s; }
 .slv-dot[aria-pressed=true] i { transform: scale(1.38); }
