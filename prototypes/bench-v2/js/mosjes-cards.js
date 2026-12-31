@@ -117,7 +117,7 @@
       '<div class="hd">' + nameBlock(card) + '</div>' +
       '<div class="body"><p class="fans">Favourite of: ' + esc(card.fans) + '</p>' +
       '<p>' + esc(card.text) + '</p>' +
-      '<p class="rule">' + (card.paysAll ? 'Pays for any attack by itself.' : 'Counts as 1 Energy, but only pays the any part of a cost.') + '</p></div>' +
+      '<p class="rule">' + (card.paysAll ? 'After that it c' : 'C') + 'ounts as 1 Energy, but only pays the any part of a cost.</p></div>' +
       '<div class="tag">Special Energy' + sub(card) + ' · max ' + card.limit + '</div>' + edges(card, 'special energy' + sub(card).toLowerCase(), opts);
   }
 

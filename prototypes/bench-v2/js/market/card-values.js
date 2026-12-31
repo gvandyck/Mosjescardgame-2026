@@ -170,7 +170,7 @@
     "red-rebel":                 {strength: 8, weight: 1666, p6: 40, p10: 600},
     "instant-dining":            {strength: 32, weight: 554, p6: 215, p10: 3210},
     "hospitality-awards":        {strength: 10, weight: 1395, p6: 50, p10: 740},
-    "elites":                    {strength: 40, weight: 464, p6: 170, p10: 2560},   // by hand: its own odds (data/packs.json) and Top Tier price; the 1337 in its text is no strength
+    "elites":                    {strength: 40, weight: 464, p6: 170, p10: 2560},   // by hand: its own odds (data/packs.json) and Top Tier price
     "shadowboxen-alt":           {strength: 6, weight: 209, p6: 80, p10: 1200},
     "varkenspootjes-alt":        {strength: 10, weight: 140, p6: 100, p10: 1480},
     "ronnies-kitchen-alt":       {strength: 22, weight: 75, p6: 260, p10: 3960},

@@ -1,54 +1,43 @@
 // Bench v2, Elites (#1337, Gandalf, 31 Dec 2026): a Special Energy like The Protector: Top Tier, foil only, last in the Collection.
-// Effect and odds are a proposal until Gandalf picks. Through the real engine, bot and Store.
+// The effect is Gandalf's; the odds are a proposal. Through the real engine, bot and Store.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 // @ts-ignore: plain .mjs helper
-import { E, B, ROOT, mos, board, attack, respond, handUid, log, withDice, deck } from '../sets-load.mjs';
+import { E, B, ROOT, mos, board, attack, handUid, deck } from '../sets-load.mjs';
 
 const tank = () => mos('jeffrey-strongman');
 const attach = (s: any, target = s.players[0].active.uid) => E.apply(s, { type: 'attach', uid: handUid(s, 0, 'elites'), target });
 const calc = (s: any, i: number) => E.calcAttack(s, s.players[0].active, s.players[1].active, i);
 
 describe('Elites in battle', () => {
-  it('pays for any attack of any Mosje by itself', () => {
+  it('is all the Energy for any attack of any Mosje on that turn, and changes no damage', () => {
     for (const c of deck.cards.filter((x: any) => x.kind === 'mosje')) {
-      const m = mos(c.id, ['elites']);
+      const s = attach(board({ active: mos(c.id), hand: ['elites'] }, { active: tank() }));
+      const m = s.players[0].active;
       c.attacks.forEach((a: any) => expect(E.canPayAttack(m.energy, a.cost), c.id + ' ' + a.name).toBe(true));
+      expect(E.canPayAttack(mos(c.id).energy, c.attacks[0].cost)).toBe(false);
     }
+    const s = attach(board({ active: mos('ming-natural'), hand: ['elites'] }, { active: tank() }));
+    expect(calc(s, 1).total).toBe(calc(board({ active: mos('ming-natural', ['C', 'C', 'C']) }, { active: tank() }), 1).total);
   });
-  it('every attack that does damage does exactly 1337 on that turn, dice or not', () => {
-    for (const c of deck.cards.filter((x: any) => x.kind === 'mosje')) {
-      let s = board({ active: mos(c.id), hand: ['elites'] }, { active: mos('michelle-iron-tuk'), bench: [tank()] });
-      s = attach(s);
-      c.attacks.forEach((a: any, i: number) => { const x = calc(s, i); expect(x.noDamage ? 1337 : x.total, c.id + ' ' + a.name).toBe(1337); });
-    }
-  });
-  it('Knocks Out, and rolls no dice for the damage', () => {
-    let s = board({ active: mos('gandoe-cloude-wizard'), hand: ['elites'] }, { active: tank(), bench: [mos('ming-natural')] });
-    const i = E.def('gandoe-cloude-wizard').attacks.findIndex((a: any) => a.name === 'Hocus Pocus');
-    s = withDice([1], () => attack(attach(s), i));
-    expect(s.players[0].ko).toHaveLength(1);
-    expect(log(s)).toMatch(/Elites 1337.* damage to Jeffrey/);
-  });
-  it('The Protector sends all 1337 back', () => {
-    let s = board({ active: mos('ming-natural'), bench: [tank()], hand: ['elites'] }, { active: tank(), bench: [tank()], hand: ['protector'] });
-    s = attack(attach(s), 0);
-    s = respond(s, 'protector');
-    expect([s.players[0].ko.length, s.players[1].ko.length, s.players[1].active.damage]).toEqual([0, 1, 0]);
-  });
-  it('is only that turn; it keeps paying afterwards', () => {
+  it('the big attack really goes off with only this card', () => {
     let s = board({ active: mos('ming-natural'), hand: ['elites'] }, { active: tank() });
-    const plain = calc(board({ active: mos('ming-natural', ['elites']) }, { active: tank() }), 0).total;
-    s = E.apply(attach(s), { type: 'endTurn' });
-    expect(s.players[0].active.elites).toBe(false);
-    expect(calc(s, 0).total).toBe(plain);
+    expect(() => attack(s, 1)).toThrow();
+    s = attack(attach(s), 1);
+    expect(s.players[1].active.damage).toBeGreaterThanOrEqual(50);
+    expect(s.players[0].active.energy.map((e: any) => e.id)).toEqual(['elites']);
   });
-  it('the bot keeps it until it Knocks Out, then attaches it to its Active', () => {
-    const s = board({ active: mos('ming-natural'), bench: [tank()], hand: ['elites'] }, { active: tank(), bench: [tank()] });
+  it('after that turn it counts as 1 Energy for the any part', () => {
+    const s = E.apply(attach(board({ active: mos('ming-natural'), hand: ['elites'] }, { active: tank() })), { type: 'endTurn' });
+    const en = s.players[0].active.energy;
+    expect([E.canPayAttack(en, ['*']), E.canPayAttack(en, ['C']), E.canPayAttack(en, ['*', '*'])]).toEqual([true, false, false]);
+  });
+  it('the bot uses it for a big attack now, and keeps it when it already has the Energy', () => {
+    const s = board({ active: mos('ming-natural'), hand: ['elites'] }, { active: mos('jeffrey-strongman', [], E.def('jeffrey-strongman').hp - 50) });
     expect(B.next(s, 0)).toMatchObject({ type: 'attach', target: s.players[0].active.uid });
-    const t = board({ active: mos('ming-natural', ['C', 'C', 'C']), hand: ['elites'] }, { active: mos('jeffrey-strongman', [], E.def('jeffrey-strongman').hp - 10) });
+    const t = board({ active: mos('ming-natural', ['C', 'C', 'C']), hand: ['elites'] }, { active: tank() });
     expect(B.next(t, 0)?.type).not.toBe('attach');
   });
 });

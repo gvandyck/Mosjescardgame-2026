@@ -184,15 +184,14 @@ const game = (page, fn) => page.evaluate(fn);
       await expect(page.locator('#layer')).toContainText('Retreat costs 0');
       await shot(page, size + '-red-rebel');
     });
-    test('Elites: attached by hand, 1337 damage this turn', async ({ page }) => {
+    test('Elites: attached by hand, every attack can be used this turn', async ({ page }) => {
       await board(page, { active: { id: 'ming-natural' }, hand: ['elites'] });
       await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
       await page.locator('#app [data-mos="me"]').click(); await skip(page);
-      await expect(page.locator('#app [data-do=attack][data-i="0"]')).toBeEnabled();
-      await expect(page.locator('#app [data-do=attack][data-i="0"]')).toContainText('1337');
+      await expect(page.locator('#app [data-do=attack][data-i="1"]')).toBeEnabled();   // C** with one card
       await shot(page, size + '-elites-battle');
       await page.evaluate(() => window.UI.inspectMos('me'));
-      await expect(page.locator('#layer')).toContainText('Attacks do 1337 damage this turn');
+      await expect(page.locator('#layer')).toContainText('Can use any of its attacks this turn');
       await shot(page, size + '-elites-detail');
     });
     test('Elites: last in the Collection, #1337, with the Top Tier label', async ({ page }) => {

@@ -107,7 +107,7 @@
     if (en.id === 'perfect-shot') { shoot(s, p, en); return true; }
     if (en.id === 'one-deag') { deag(s, p); return true; }
     if (en.id === 'hart-van-goud') { golden(s, p, en, mos); return true; }
-    if (en.id === 'elites') { mos.elites = true; E.log(s, 'Elites: ' + E.nm(mos) + "'s attacks do " + E.ELITES_N + ' damage this turn.', { p, big: true }); return true; }
+    if (en.id === 'elites') { en.all = true; E.log(s, 'Elites: all the Energy for any attack ' + E.nm(mos) + ' makes this turn.', { p, big: true }); return true; }
     return false;
   };
 

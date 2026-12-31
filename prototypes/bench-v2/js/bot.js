@@ -8,11 +8,11 @@
   const top = B.top, energyValue = B.energyValue;   // bot-value.js
 
   const HEALS = { 'kannetje-melk': 30, 'ronald-kip': 60, 'varkenspootjes': 90 };
-  /* Elites on the Active: does it Knock Out their Active this turn, when no attack does so already? */
-  function elitesKO(s, p, c) {
-    const ko = (t) => E.attackInfo(t, p).some((x) => x.ok && !x.calc.noDamage && x.calc.ko);
-    const pl = s.players[p], act = Object.assign({}, pl.active, { elites: true, energy: pl.active.energy.concat([c]) });
-    return !ko(s) && ko(Object.assign({}, s, { players: s.players.map((x, i) => (i === p ? Object.assign({}, x, { active: act }) : x)) }));
+  /* Elites on the Active: how much more its best attack does this turn (a Knock Out counts as 60 damage more). */
+  function elitesGain(s, p, c) {
+    const pl = s.players[p], def = s.players[E.other(p)].active, act = Object.assign({}, pl.active, { energy: pl.active.energy.concat([Object.assign({}, c, { all: true })]) });
+    const best = (t) => E.attackInfo(t, p).reduce((n, x) => { if (!x.ok || x.calc.noDamage) return n; const o = B.outlook(t, p, t.players[p].active, def, x.index); return Math.max(n, o.dmg + 60 * o.ko); }, 0);
+    return best(Object.assign({}, s, { players: s.players.map((x, i) => (i === p ? Object.assign({}, x, { active: act }) : x)) })) - best(s);
   }
   /* The best Energy to attach now, and to whom. A healing Energy waits until it heals or pays for something. */
   function attachPlan(s, p) {
@@ -29,7 +29,7 @@
       if (c.id === 'perfect-shot') v += E.shotTargets(s, p).length ? 15 + (E.shotTargets(s, p).some((t) => hpLeft(t) <= E.SHOT_N) ? 60 : 0) : -30;   // it waits for a target
       if (c.id === 'one-deag') { const t = E.deagTarget(s, p); v += t ? 15 + (hpLeft(t) <= E.SHOT_N ? 60 : 0) : -30; }
       if (c.id === 'hart-van-goud') { const off = Math.min(E.HART_N, m.damage) + Math.max(0, ...E.mosjesOf(pl).map((g) => (E.isFriend(g, ['Gandoe']) ? Math.min(E.HART_N, g.damage) : 0))); if (off < 20 && more <= 0) return; v += off / 2; }
-      if (c.id === 'elites') { if (!act || !elitesKO(s, p, c)) return; v += 200; }   // it waits for the turn it Knocks Out
+      if (c.id === 'elites') { if (!act || !s.players[E.other(p)].active || elitesGain(s, p, c) < 60) return; v += 200; }   // it works for one turn only: it waits until that matters
       if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
       const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
       if (waits && more <= 0 && v < 20) return;

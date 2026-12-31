@@ -61,7 +61,7 @@
     const pl = s.players[p];
     pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false; pl.piecesPlayed = 0; pl.switches = 0;
     E.mosjesOf(pl).forEach((m) => {
-      m.movedUp = false; m.boosts = []; m.elites = false; m.energyAttached = false;
+      m.movedUp = false; m.boosts = []; m.energyAttached = false;
       if (m.nextBoost && m.nextBoost.turn === s.turn) m.boosts.push(['Scroll Gokken', m.nextBoost.n]);
     });
     if (s.turnLimit && s.turn > s.turnLimit * 2) {
@@ -101,7 +101,7 @@
       m.endDamage = 0;
     });
     E.tarkovia(s, p);   // sets.js; last, so it knows if he survives
-    E.mosjesOf(s.players[p]).forEach((m) => { m.boosts = []; m.elites = false; });
+    E.mosjesOf(s.players[p]).forEach((m) => { m.boosts = []; m.energy.forEach((e) => { if (e.all) e.all = false; }); });
     s.afterQueue = null;
     E.checkKOs(s);
     if (s.phase === 'over') return;
