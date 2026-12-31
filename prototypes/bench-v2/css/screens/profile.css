@@ -12,6 +12,8 @@
   padding: 80px 18px 18px; color: #fff; text-shadow: 0 1px 10px rgba(8,6,16,.7); }
 .pf-ban { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 45% 80% at 12% 15%, #a8402f, transparent), radial-gradient(ellipse 50% 90% at 88% 85%, #3659b8, transparent),
   radial-gradient(ellipse 45% 80% at 55% 40%, #6b3fa0, transparent), #1b1630; background-position: 50% 28%; background-size: cover; }
+/* Manta Sea keeps its top, where the whole ray is; 16%: a phone cuts the sides too (Gandalf, 31 Dec 2026) */
+.pf-ban[style*="mat-manta-sea"] { background-position: 16% 0; }
 .pf-ban::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,18,.05), rgba(12,9,18,.62) 45%, rgba(12,9,18,.9)); transition: opacity var(--dur-fast, 150ms); }
 @media (hover: hover) { a.pf-ban:hover::after { opacity: .85; } }
 .pf-ban:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: -4px; }
