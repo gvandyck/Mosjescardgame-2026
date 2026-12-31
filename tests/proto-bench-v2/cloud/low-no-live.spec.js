@@ -111,7 +111,7 @@ test('The only Wavey Protector 10, No. 1: millions, and the shared Market sells 
     s.topper = { no: r.no, of: r.no };
     MosjesSave.changeMe((p) => { p.slabs.push(s); });
   });
-  await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 5000000; }));
+  await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 50000000; }));
   await saved(anna); await saved(bob);
   await go(anna, 'market'); await go(bob, 'market');
   await expect.poll(() => anna.evaluate(() => MosjesSupply.of('protector', 'wavey')), { timeout: 15000 }).toBe(1);
