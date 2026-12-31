@@ -29,10 +29,14 @@ describe('Elites in battle', () => {
     expect(s.players[1].active.damage).toBeGreaterThanOrEqual(50);
     expect(s.players[0].active.energy.map((e: any) => e.id)).toEqual(['elites']);
   });
-  it('after that turn it counts as 1 Energy for the any part', () => {
+  it('after that turn it counts as 1 Energy of any type', () => {
     const s = E.apply(attach(board({ active: mos('ming-natural'), hand: ['elites'] }, { active: tank() })), { type: 'endTurn' });
-    const en = s.players[0].active.energy;
-    expect([E.canPayAttack(en, ['*']), E.canPayAttack(en, ['C']), E.canPayAttack(en, ['*', '*'])]).toEqual([true, false, false]);
+    const en = s.players[0].active.energy, pays = (extra: string[], cost: string[]) => E.canPayAttack(en.concat(mos('ming-natural', extra).energy), cost);
+    for (const sym of ['P', 'D', 'C', '*']) expect(pays([], [sym]), sym).toBe(true);
+    expect([pays([], ['*', '*']), pays([], ['P', 'P']), pays([], ['P', '*'])]).toEqual([false, false, false]);   // 1 Energy, not more
+    expect([pays(['D'], ['P', 'D']), pays(['D'], ['P', '*']), pays(['D'], ['P', 'P']), pays(['D'], ['P', 'D', '*'])]).toEqual([true, true, false, false]);
+    expect(pays(['turblow'], ['P', '*', '*'])).toBe(true);
+    expect(E.canPayAttack(mos('ming-natural', ['turblow']).energy, ['C'])).toBe(false);   // other Special Energy: as before
   });
   it('the bot uses it for a big attack now, and keeps it when it already has the Energy', () => {
     const s = board({ active: mos('ming-natural'), hand: ['elites'] }, { active: mos('jeffrey-strongman', [], E.def('jeffrey-strongman').hp - 50) });
