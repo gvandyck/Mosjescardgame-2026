@@ -29,7 +29,8 @@
 
   /* Places for a friend. Boost: their attacks do +n. Guard: they take 30 less damage from attacks. */
   E.FRIEND_PLACE = { 'eendjes-voeren': { who: ['Michelle'], n: 60 },
-    'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe', 'Ronald'], n: 30 }, 'de-daken': { who: ['West'], n: 30 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 30 } };
+    'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe', 'Ronald'], n: 30 }, 'de-daken': { who: ['West'], n: 30 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 30 },
+    'instant-dining': { who: ['Ronald', 'Ming'], n: 30 }, 'de-box': { who: ['Gandoe', 'Michelle'], n: 30 } };   // 31 Dec 2026
   E.GLOVES_N = 30;   // Boxing Gloves (30 Dec 2026): less damage in the opponent's turn right after its attack (attack.js sets guardOn)
   E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
   E.GUARD_PLACE = { 'rugby-training': ['Alyssa'], 'de-cockpit': ['Coert'], 'obby-keuken': ['Ronald'], 'obby-2': ['Chris', 'Gandoe'] };
@@ -88,8 +89,8 @@
   };
 
   /* What makes m's attacks keep their Energy, or '' (ENERGY_DROP; the bot reads it too): Autoclicker on a Jeffrey, or De Box
-     for every Mosje (30 Dec 2026). dropsEnergy: does m have an attack that discards Energy? */
-  E.keepsEnergy = (s, m) => (has(m, 'autoclicker') > 0 && E.isFriend(m, ['Jeffrey']) ? 'Autoclicker' : E.placeIs(s, 'de-box') ? 'De Box' : '');
+     for a Gandoe (31 Dec 2026). dropsEnergy: does m have an attack that discards Energy? */
+  E.keepsEnergy = (s, m) => (has(m, 'autoclicker') > 0 && E.isFriend(m, ['Jeffrey']) ? 'Autoclicker' : E.placeIs(s, 'de-box') && E.isFriend(m, ['Gandoe']) ? 'De Box' : '');
   E.dropsEnergy = (m) => E.def(m).attacks.some((a) => /Discard 1 Energy from this Mosje/.test(a.text || ''));
 
   /* Toploader: the opponent's Piecies can't put damage on that Coert (core.js putDamage). */

@@ -591,6 +591,10 @@
   "art": "assets/place-art/Homeschool.jpeg",
   "sha": "b6e6a22151a63fca674ddfc624d6869a754c033a"
  },
+ "place-art-instant-dining-webp.webp": {
+  "art": "assets/place-art/Instant Dining.webp",
+  "sha": "8a83145aba151b09c604f2b62293e902e8f99a75"
+ },
  "place-art-obby-1-jpeg.webp": {
   "art": "assets/place-art/Obby 1.jpeg",
   "sha": "fa9020b396e1e900d075a4d25bc575d611a116ae"

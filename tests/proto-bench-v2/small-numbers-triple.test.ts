@@ -70,9 +70,9 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(board({ active: mos('coert-tech-savant', [], 0, ['yoke-pedals']) }, { active: FOE() }), 'Yoke')).toBe(90);
     expect(text('yoke-pedals')).toContain('its attacks do +60. A Coert does +90 instead.');
   });
-  it('Boxing Gloves and De Box (30 Dec): protection and stamina, no extra damage', () => {
-    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['boxing-gloves']) }, { active: FOE() }, place('de-box')), 'Box')).toBe(undefined);
-    expect([text('boxing-gloves'), text('de-box')]).toEqual(["Attach to a Physical Mosje. After it attacks, it takes 30 less damage during your opponent's next turn.", "Attacks don't discard Energy from the attacking Mosje."]);
+  it('Boxing Gloves: protection, no extra damage; De Box: +30 for a Gandoe or Michelle (31 Dec)', () => {
+    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['boxing-gloves']) }, { active: FOE() }, place('de-box')), 'De Box')).toBe(30);
+    expect([text('boxing-gloves'), text('de-box')]).toEqual(["Attach to a Physical Mosje. After it attacks, it takes 30 less damage during your opponent's next turn.", "Attacks by a Gandoe or Michelle do +30. A Gandoe's attacks also don't discard Energy."]);
   });
   it('Malibu Cola (19 Dec): +30 during one of its 3 turns, once it has damage', () => {
     const on = (dmg: number) => { const m = mos('gandoe-destroyer', [], dmg, ['malibu-cola']); m.tools[0].onTurn = 3; return m; };

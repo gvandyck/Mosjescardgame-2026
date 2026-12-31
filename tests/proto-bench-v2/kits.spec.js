@@ -184,6 +184,23 @@ const game = (page, fn) => page.evaluate(fn);
       await expect(page.locator('#layer')).toContainText('Retreat costs 0');
       await shot(page, size + '-red-rebel');
     });
+    test('Instant Dining: played by hand, Ming hits 30 harder', async ({ page }) => {
+      await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['instant-dining'] });
+      const hit = () => game(page, () => { const g = window.UI.st.g; return window.MosjesEngine.calcAttack(g, g.players[0].active, g.players[1].active, 0).total; });
+      const before = await hit();
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      await skip(page);
+      expect(await game(page, () => { const p = window.UI.st.g.place; return p && p.id; })).toBe('instant-dining');
+      expect(await hit()).toBe(before + 30);
+      await expect.poll(() => page.locator('#app').evaluate((el) => [...el.querySelectorAll('img')].some((i) => /instant.dining/i.test(decodeURIComponent(i.src)) && i.naturalWidth > 0))).toBe(true);
+      await shot(page, size + '-instant-dining');
+    });
+    test('De Belt: only a Physical Mosje gets the tool, so one Gandoe is not asked about', async ({ page }) => {
+      await board(page, { active: { id: 'cless-grinder', energy: ['energy-digital', 'energy-digital'] }, bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }], hand: ['de-belt'] }, { active: { id: 'jeffrey-strongman', tools: ['koksmes'] } });
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      await page.locator('#app [data-mos="op"]').click(); await skip(page);
+      expect(await game(page, () => window.MosjesEngine.mosjesOf(window.UI.st.g.players[0]).map((m) => m.tools.length))).toEqual([0, 0, 1]);
+    });
     test('Bong Hit Demolition: pick an Energy or a tool', async ({ page }) => {
       await board(page, { active: { id: 'alyssa-bulldozer', energy: ['energy-physical'] }, hand: ['bong-hit-demolition'] }, { active: { id: 'jeffrey-strongman', energy: ['energy-physical', 'energy-digital'], tools: ['koksmes'] } });
       await page.evaluate(() => window.UI.flow.playHand('meh0'));

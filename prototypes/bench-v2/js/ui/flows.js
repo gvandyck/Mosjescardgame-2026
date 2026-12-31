@@ -42,7 +42,7 @@
     const dest = () => {
       if (!info.pickDest) return finish();
       const tool = E.findMos(s, a.target).mos.tools.find((x) => x.uid === a.toolUid);
-      const ok = E.mosjesOf(pl).filter((m) => E.toolFits(m, tool)).map((m) => m.uid);
+      const ok = E.beltFits(s, v, tool).map((m) => m.uid);
       if (ok.length === 1) { a.dest = ok[0]; return finish(); }
       F.pick('De Belt: ' + E.nm(tool) + ' goes to…', ok, (t) => { a.dest = t; finish(); });
     };
@@ -51,7 +51,7 @@
       if (!info.pickTool) return finish();
       let tools = E.findMos(s, a.target).mos.tools;
       if (info.pickEnergy) tools = tools.concat(E.findMos(s, a.target).mos.energy);
-      if (info.pickDest) tools = tools.filter((x) => E.mosjesOf(pl).some((m) => E.toolFits(m, x)));
+      if (info.pickDest) tools = tools.filter((x) => E.beltFits(s, v, x).length);
       if (tools.length === 1) { a.toolUid = tools[0].uid; return dest(); }
       UI.pickCards(name + (info.pickEnergy ? ': which card?' : ': which tool?'), tools, (tu) => { a.toolUid = tu; dest(); });
     };

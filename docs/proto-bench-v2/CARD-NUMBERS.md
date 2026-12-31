@@ -182,7 +182,7 @@ the test checks it.
 
 **30 Dec 2026:** #153 Glute Day, a tool for Cless (+40 HP, what ChestPress did before). ChestPress (#079) is now for every Physical Mosje, +20 HP, the same as Dumbbells (Gandalf, 30 Dec).
 
-**30 Dec 2026, the FPS duo:** #154 Headset, #155 Airdrop, #156 Perfect Shot, #157 Tarkovia: Factory, #158 Sniper, #159 One Deag, for FPS Coert and FPS West. All six are in the Frosty Booster; Dubbele Dosis, Aansteker and Stookerino moved to Eclipse, so both boosters stay the same size. #160 Hart van Goud (Michelle's own Energy) is in Eclipse. #161 Tarkovia: Woods is the second map (one per FPS Mosje, both work for both; also in Frosty). #162 Tarkovia: Icebreaker is the third map (+20 HP each time), in Frosty; Bodyguard moved to Eclipse. #163 Red Rebel (tool for either FPS Mosje: his retreat costs 0) is in Frosty.
+**30 Dec 2026, the FPS duo:** #154 Headset, #155 Airdrop, #156 Perfect Shot, #157 Tarkovia: Factory, #158 Sniper, #159 One Deag, for FPS Coert and FPS West. All six are in the Frosty Booster; Dubbele Dosis, Aansteker and Stookerino moved to Eclipse, so both boosters stay the same size. #160 Hart van Goud (Michelle's own Energy) is in Eclipse. #161 Tarkovia: Woods is the second map (one per FPS Mosje, both work for both; also in Frosty). #162 Tarkovia: Icebreaker is the third map (+20 HP each time), in Frosty; Bodyguard moved to Eclipse. #163 Red Rebel (tool for either FPS Mosje: his retreat costs 0) is in Frosty. #164 Instant Dining (Place, a Ronald or Ming do +30) is in Eclipse.
 
 ## Alt Arts (29 Dec 2026)
 A card whose picture was replaced keeps its first picture; the newer picture is a card of its own that keeps the SAME
