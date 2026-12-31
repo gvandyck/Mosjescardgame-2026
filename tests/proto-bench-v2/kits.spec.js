@@ -201,6 +201,16 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="op"]').click(); await skip(page);
       expect(await game(page, () => window.MosjesEngine.mosjesOf(window.UI.st.g.players[0]).map((m) => m.tools.length))).toEqual([0, 0, 1]);
     });
+    test('Hospitality Awards: attached by hand, Ming hits 30 harder with a Place in play', async ({ page }) => {
+      await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['hospitality-awards'] });
+      await page.evaluate(() => { window.UI.st.g.place = { uid: 'pl', id: 'instant-dining', owner: 0 }; window.UI.render(); window.UI.flow.playHand('meh0'); });
+      await page.locator('#app [data-mos="me"]').click(); await skip(page);
+      expect(await game(page, () => { const g = window.UI.st.g; return window.MosjesEngine.calcAttack(g, g.players[0].active, g.players[1].active, 0).parts.map((p) => p[0]); })).toContain('Hospitality Awards');
+      await page.evaluate(() => window.UI.inspectMos('me'));
+      await expect(page.locator('#layer')).toContainText('Attacks do +30');
+      await expect(page.locator('#layer')).toContainText('Hospitality Awards');
+      await shot(page, size + '-hospitality-awards');
+    });
     test('Bong Hit Demolition: pick an Energy or a tool', async ({ page }) => {
       await board(page, { active: { id: 'alyssa-bulldozer', energy: ['energy-physical'] }, hand: ['bong-hit-demolition'] }, { active: { id: 'jeffrey-strongman', energy: ['energy-physical', 'energy-digital'], tools: ['koksmes'] } });
       await page.evaluate(() => window.UI.flow.playHand('meh0'));

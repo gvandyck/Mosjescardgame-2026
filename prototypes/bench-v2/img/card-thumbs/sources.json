@@ -9,7 +9,11 @@
  },
  "energy-art-hart-van-goud-webp.webp": {
   "art": "assets/energy-art/Hart van Goud.webp",
-  "sha": "d0abb16a261193748b988ca28945d0285a2fa3c4"
+  "sha": "c4f477e893e1fc0bb36c8fce9f91f7aa37177a1b"
+ },
+ "energy-art-hospitality-awards-webp.webp": {
+  "art": "assets/energy-art/Hospitality Awards.webp",
+  "sha": "32e81b22ec2c69d55207c5bf16e9e5fb91fa37c8"
  },
  "energy-art-one-deag-webp.webp": {
   "art": "assets/energy-art/One Deag.webp",

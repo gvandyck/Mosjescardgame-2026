@@ -67,6 +67,7 @@
       if (t.id === 'jeffreys-plates' && E.isFriend(att, ['Jeffrey'])) add("Jeffrey's Plates", 60);
     });
     if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 30);
+    if (s.place && att.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(att, ['Ming'])) add('Hospitality Awards', 30);   // 31 Dec 2026
     if (E.def(att).id === 'fps-west' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Coert']))) add('Coert in play', 30);   // 19 Dec 2026: was +10
     if (att.raids) add('Tarkovia: Factory', E.RAID.up * att.raids);
     if (E.placeIs(s, 'youris-woonkamer') && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
