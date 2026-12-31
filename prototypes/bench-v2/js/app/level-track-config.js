@@ -1,7 +1,7 @@
 /* Bench v2 reward track for levels 5 to 75 (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Data only, no logic.
    Odd levels give a mat, even levels coins, round levels Duure packs (packs: how many). The free booster at every
    level-up is separate (js/app/level-reward.js). A mat with no art yet is kept for the player (matReady).
-   Each entry: { level, mat?: id, name?: shown name, case?: id and caseName? (a look for the display case, on top of what the level gave), frame?: id and frameName? (around your picture), coins?, packs?, speed? }. Only playmats with finished art are on the track; they are spread up to level 75. Nebula, Milky Way, Galaxy, Water and Fire (Gandalf, 26 Dec) sit on coin levels that keep their coins. was: what this level gave before; a player who got that is not paid again (13: the Het Podium playmat, out of the game since 26 Dec). speed: an Auto opener speed (js/app/auto-speed.js). A speed every 10th level from 30: 2x at 30, 2.5x at 40, 3x at 50, 4x at 60, 5x at 70 (27 Dec). Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
+   Each entry: { level, mat?: id, name?: shown name, case?: id and caseName? (a look for the display case, on top of what the level gave), frame?: id and frameName? (around your picture), coins?, packs?, speed? }. Only playmats with finished art are on the track; they are spread up to level 75. Nebula, Milky Way, Galaxy, Water and Fire (Gandalf, 26 Dec) sit on coin levels that keep their coins. was: what this level gave before; a player who got that is not paid again (13: the Het Podium playmat, out of the game since 26 Dec). speed: an Auto opener speed (js/app/auto-speed.js). 2x at 30, 2.5x at 40, 3x at 50; 3x is the fastest (Gandalf, 31 Dec). Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
 (function (G) {
   'use strict';
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
@@ -61,7 +61,7 @@
   { level: 57, mat: 'mat-fire-swirl', name: 'Fire Swirl'  },
   { level: 58, coins: 2500  },
   { level: 59, mat: 'mat-red-tree', name: 'Red Tree'  },
-  { level: 60, packs: 6  , speed: '4x' },
+  { level: 60, packs: 6  },
   { level: 61, mat: 'mat-manta-sea', name: 'Manta Sea'  },
   { level: 62, coins: 3000, case: 'case-museum', caseName: 'Museum' },
   { level: 63, mat: 'mat-milky-way', name: 'Milky Way', coins: 3000  },
@@ -71,7 +71,7 @@
   { level: 67, mat: 'mat-red-skyline', name: 'Red Skyline'  },
   { level: 68, coins: 3000, case: 'case-land', caseName: 'Land' },
   { level: 69, mat: 'mat-night-wave', name: 'Night Wave'  },
-  { level: 70, packs: 7  , speed: '5x', case: 'case-air', caseName: 'Air' },
+  { level: 70, packs: 7  , case: 'case-air', caseName: 'Air' },
   { level: 71, mat: 'mat-galaxy', name: 'Galaxy', coins: 3500  },
   { level: 72, mat: 'mat-water', name: 'Water', coins: 3500, case: 'case-water', caseName: 'Water' },
   { level: 73, mat: 'mat-dragon-waves', name: 'Dragon in Waves'  },
