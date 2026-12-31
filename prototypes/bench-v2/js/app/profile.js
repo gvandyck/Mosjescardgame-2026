@@ -8,7 +8,6 @@
   const esc = Shell.esc;
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const coin = () => global.MosjesHead.coinIcon;
-  const def = (id) => (global.MosjesEngine && global.MosjesEngine.def(id)) || null;
 
   const P = () => global.MosjesProfilePanel;
   /* Your own numbers that hang on slab prices: '…' until those are in (js/app/profile-worth.js ready). */
@@ -40,15 +39,12 @@
 
   /* Which slabs the shared profile shows (the first 3): the ones you picked (slabVault.profile), else the most valuable.
      The showcase itself, free row or display case, is js/app/case-ui.js. */
-  const mine = (me) => (me.slabs || []).filter((s) => def(s.cardId));
-  const picks = (me) => ((me.slabVault && me.slabVault.profile) || []).filter((id) => mine(me).some((s) => s.id === id)).slice(0, 3);
   /* redraw(): your open Profile's cabinet again, after a setting in your menu changed it (js/app/me-menu.js). */
   global.MosjesProfile = { chosen: (me) => chosen(me), openFriend: (key) => openFriend(key),
     redraw: () => { const slot = document.querySelector('#screen .profile-page.own [data-sc=cabinet]'); if (slot && global.MosjesCabinetUI) global.MosjesCabinetUI.mount(slot, () => render(document.getElementById('screen'))); } };
   function chosen(me) {
-    const W = global.MosjesWorth, ids = picks(me);
-    if (ids.length) return ids.map((id) => { const s = mine(me).find((x) => x.id === id); return { s, v: W.slab(s) }; });
-    return mine(me).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
+    const W = global.MosjesWorth;
+    return global.MosjesVitrine.list(me, W.slab).slice(0, 3).filter(Boolean).map((s) => ({ s, v: W.slab(s) }));
   }
 
   /* The order is the same for you and a friend: the card, the slabs. */

@@ -56,7 +56,7 @@ test('a raw card up, a raw card and a slab offered for it, swapped: every copy a
   await shot(page, 'swap-raw-1-pick');
   await page.locator('.tp [data-act="0"]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('It is up for trade.');
+  await expect(page.locator('#toast:visible')).toHaveText('It is up for trade.');
   expect(await uids(page, 'ming-natural', 'holo')).toEqual([]);
   expect(await uids(page, 'ming-natural', 'normal')).toEqual(['g-norm']);
   await expect(page.locator('#screen .mh-ln:has([data-unpost]) .sw-raw')).toHaveCount(1);
@@ -75,7 +75,7 @@ test('a raw card up, a raw card and a slab offered for it, swapped: every copy a
   await page.locator('.tp [data-slab=c]').click();
   await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Send: 2 for 1');
   await page.locator('.tp .tp-acts .primary').click();
-  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  await expect(page.locator('#toast:visible')).toContainText('Offer sent');
   expect(await uids(page, 'binti-sharp-tongue', 'wavey')).toEqual([]);
   await expect(page.locator('#screen .sw-offer')).toContainText('Raw card · ✦ Wavey');
 
@@ -88,7 +88,7 @@ test('a raw card up, a raw card and a slab offered for it, swapped: every copy a
   await card.locator('[data-yes]').click();
   await expect(page.locator('.mk-confirm')).toContainText('Binti · The Sharp Tongue (raw card · ✦ wavey)');
   await yes(page);
-  await expect(page.locator('.mk-msg')).toContainText('Traded!');
+  await expect(page.locator('#toast:visible')).toContainText('Traded!');
   expect(await uids(page, 'binti-sharp-tongue', 'wavey')).toEqual(['c-wavey']);
   expect((await page.evaluate(() => window.MosjesSave.me().slabs.map((s) => s.id))).sort()).toEqual(['a', 'c']);
   await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('Traded with Coert');
@@ -117,9 +117,9 @@ test('a copy in your deck stays out; taking the post back brings the copy home',
   await page.locator('.tp [data-raw="ming-natural_holo"]').click();
   await page.locator('.tp [data-act="0"]').click();
   await yes(page);
-  await expect(page.locator('.mk-msg')).toHaveText('It is up for trade.');
+  await expect(page.locator('#toast:visible')).toHaveText('It is up for trade.');
   await page.locator('#screen [data-unpost]').click();
-  await expect(page.locator('.mk-msg')).toContainText('back');
+  await expect(page.locator('#toast:visible')).toContainText('back');
   expect(await uids(page, 'ming-natural', 'holo')).toEqual(['g-holo']);
   expect(errors).toEqual([]);
 });

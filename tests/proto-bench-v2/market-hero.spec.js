@@ -62,7 +62,7 @@ for (const [name, use] of SIZES) {
       await send(page).click();
       await yes(page);
       await expect(page.locator('body')).toHaveAttribute('data-route', 'market');
-      await expect(page.locator('.mk-msg')).toContainText('now new on the market');
+      await expect(page.locator('#toast:visible')).toContainText('now new on the market');
       await expect(page.locator('.mh-cap')).toContainText('Coert');
       await expect(page.locator('.mh-cap')).toContainText('New on the market');
       const got = (await have(page)).coins - 3000, price = await page.evaluate(async () => (await window.MarketService.getStock()).stock.find((x) => x.cardId === 'coert-tech-savant').price);
@@ -91,7 +91,13 @@ for (const [name, use] of SIZES) {
       await shot(page, 'give');
       await expect(send(page)).toHaveText('Send: 1 for 2');
       await send(page).click();
-      await expect(page.locator('.mk-msg')).toHaveText('Offer sent to Michelle.');
+      await expect(page.locator('#toast:visible')).toHaveText('Offer sent to Michelle.');
+      /* The message lies at the bottom, not as a bar under the buttons (Gandalf, 31 Dec: "bug"). */
+      const box = (q) => page.locator(q).boundingBox(), told = await box('#toast'), acts = await box('.mh-acts'), hero = await box('.mh-hero');
+      expect(told.y).toBeGreaterThan(acts.y + acts.height);
+      expect(acts.y + acts.height).toBeLessThanOrEqual(hero.y);
+      await expect(page.locator('#screen .mk-msg')).toHaveCount(0);
+      await shot(page, 'offer-sent');
       await expect(page.locator('.sw-offer')).toContainText('Your offer is with Michelle');
 
       // Michelle: too much, one slab and 100 coins
@@ -106,13 +112,13 @@ for (const [name, use] of SIZES) {
       await page.locator('.tp [data-slab=m1]').click();
       await page.locator('.tp [data-coin]').fill('100');
       await send(page).click();   // the typed coins go along without Add
-      await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.');
+      await expect(page.locator('#toast:visible')).toHaveText('Counter sent to Gandalf.');
 
       await as(page, 'Gandalf');
       await go(page, 'market-swap');
       await page.locator('.sw-offer [data-yes]').click();
       await yes(page);
-      await expect(page.locator('.mk-msg')).toContainText('Traded!');
+      await expect(page.locator('#toast:visible')).toContainText('Traded!');
       expect(await have(page)).toEqual({ coins: 3100, slabs: ['g1', 'g3', 'g4', 'm2'] });
       await as(page, 'Michelle');
       expect(await have(page)).toEqual({ coins: 2900, slabs: ['g2', 'm1', 'm3'] });
@@ -132,23 +138,23 @@ for (const [name, use] of SIZES) {
         await page.locator('.tp [data-slab=m1]').click();
         await expect(send(page)).toHaveText('Send: 2 for 1');
         await send(page).click();
-        await expect(page.locator('.mk-msg')).toHaveText('Offer sent to Michelle.');
+        await expect(page.locator('#toast:visible')).toHaveText('Offer sent to Michelle.');
         await as(page, 'Michelle');
         await go(page, 'market-swap');
       };
       await ask();
       await page.locator('[data-wish-no]').click();
       await yes(page);
-      await expect(page.locator('.mk-msg')).toHaveText('You said no.');
+      await expect(page.locator('#toast:visible')).toHaveText('You said no.');
       await as(page, 'Gandalf');
       await go(page, 'market-swap');
       await expect(page.locator('.mh-ln', { hasText: 'Michelle said no, still up' })).toHaveCount(1);
       await page.locator('[data-unpost]').click();
-      await expect(page.locator('.mk-msg')).toContainText('back in your vault');
+      await expect(page.locator('#toast:visible')).toContainText('back in your vault');
       await ask();
       await page.locator('[data-wish-yes]').click();
       await yes(page);
-      await expect(page.locator('.mk-msg')).toHaveText('Traded! It is in your vault.');
+      await expect(page.locator('#toast:visible')).toHaveText('Traded! It is in your vault.');
       expect(await have(page)).toEqual({ coins: 3000, slabs: ['g2', 'g3', 'm2', 'm3'] });
       await as(page, 'Gandalf');
       expect(await have(page)).toEqual({ coins: 3000, slabs: ['g1', 'g4', 'm1'] });

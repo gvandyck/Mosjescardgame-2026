@@ -34,23 +34,28 @@
   const hidesPrices = (p) => !!(p && p.stats && p.stats.hidePrices);
   const pricesHidden = (f) => !!(f && f.worth && f.worth.coins === 1 && !f.worth.total && !f.worth.cards && !f.worth.slabs);
 
+  /* One showcase slab as friends get it. An empty place is a slab without a card (31 Dec 2026): firestore.rules take it as
+     it is, and a game opened before that day skips it. */
+  function shape(s) {
+    if (!s) return { cardId: '', grade: 1, finish: 'normal' };
+    const o = { cardId: s.cardId, grade: +s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal'), cert: Number.isInteger(s.cert) && s.cert >= 0 ? s.cert : 0 };
+    if (s.topper && Number.isInteger(s.topper.no) && s.topper.no > 0) o.no = s.topper.no;   // a 10's "No."
+    if (s.scores) { o.scores = {}; ['centering', 'corners', 'surface', 'print', 'v'].forEach((k) => { if (typeof s.scores[k] === 'number') o.scores[k] = s.scores[k]; }); }
+    if (global.MosjesSlabExtras) global.MosjesSlabExtras.copy(s, o);   // Slab Studio, signature, Traded Slab
+    return o;
+  }
+
   /* The public summary of a player: their Profile's numbers, without the coins. */
   function summary(p) {
     const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], rec = global.MosjesWinRecord.of(p);
-    const show = global.MosjesProfile ? global.MosjesProfile.chosen(p) : [];
+    const show = global.MosjesVitrine ? global.MosjesVitrine.list(p, global.MosjesWorth.slab).slice(0, 3) : [];
     const lv = global.MosjesLevel && p.xp ? global.MosjesLevel.info(p) : null;
     return Object.assign(lv ? { level: lv.level, xpSplit: global.MosjesLevel.shared(p) } : {}, {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
       worth: hidesPrices(p) ? Object.assign({}, HIDDEN) : { total: int(W.cards.coins) + int(W.slabs.coins), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: 0 },
       owned: global.MosjesOwned.count(p, all), total: all.length, slabs: (p.slabs || []).length,
       wins: rec.wins, losses: rec.losses, games: rec.games, packsOpened: int(global.MosjesPacksOpened.of(p)),
-      showcase: show.map((x) => {
-        const s = x.s, o = { cardId: s.cardId, grade: +s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal'), cert: Number.isInteger(s.cert) && s.cert >= 0 ? s.cert : 0 };
-        if (s.topper && Number.isInteger(s.topper.no) && s.topper.no > 0) o.no = s.topper.no;   // a 10's "No."
-        if (s.scores) { o.scores = {}; ['centering', 'corners', 'surface', 'print', 'v'].forEach((k) => { if (typeof s.scores[k] === 'number') o.scores[k] = s.scores[k]; }); }
-        if (global.MosjesSlabExtras) global.MosjesSlabExtras.copy(s, o);   // Slab Studio, signature, Traded Slab
-        return o;
-      })
+      showcase: show.map(shape)
     });
   }
   const ref = (uid) => { const a = Save.cloud.api(); return a.fs.doc(a.db, 'benchProfiles', uid); };
@@ -62,7 +67,7 @@
     return out.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
   }
   const Share = {
-    summary, hidesPrices, pricesHidden, every: 30 * 60 * 1000,
+    summary, shape, hidesPrices, pricesHidden, every: 30 * 60 * 1000,
     /* Put your profile online (cloud only) when it changed since the last time. */
     async publish() {
       if (!cloud() || !Save.me()) return false;

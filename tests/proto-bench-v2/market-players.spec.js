@@ -70,7 +70,7 @@ for (const [label, use] of [['phone', {}], ['desktop', DESK]]) {
       await look.locator('[data-look=go]').click();
       await expect(page.locator('.mk-confirm')).toContainText('Buy from Coert?');
       await page.locator('.mk-confirm [data-c=yes]').click();
-      await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+      await expect(page.locator('#toast:visible')).toContainText('Bought');
       expect(await page.evaluate(() => window.MosjesSave.me().slabs.some((s) => s.cardId === 'coert-tech-savant'))).toBe(true);
       await expect(it(page)).toHaveCount(2);   // a sold slab leaves
       await slabsOnly(page);
@@ -89,7 +89,7 @@ for (const [label, use] of [['phone', {}], ['desktop', DESK]]) {
       for (let i = 0; i < at; i++) await page.locator('#screen .mh-stage').press('ArrowRight');
       await page.locator('#screen [data-new-down]').click();
       await page.locator('.mk-confirm [data-c=yes]').click();
-      await expect(page.locator('#screen .mk-msg')).toContainText('back in your vault');
+      await expect(page.locator('#toast:visible')).toContainText('back in your vault');
       await expect(it(page)).toHaveCount(3);
       expect(await page.evaluate(() => window.MosjesSave.me().slabs.find((s) => s.id === 'g1').listing || null)).toBe(null);
       await noSideScroll(page);

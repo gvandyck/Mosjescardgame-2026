@@ -14,7 +14,7 @@
   const R = () => global.MosjesCards;
   const E = () => global.MosjesEngine;
   const H = () => global.MosjesMarketHeat;
-  const ui = { card: null, msg: '', since: 0, visit: false, dealsX: 0 };
+  const ui = { card: null, since: 0, visit: false, dealsX: 0 };
   /* The one header (js/app/app-head.js): ‹ back · title · coins. back 'home' = Play. */
   function bar(heading, back) {
     return global.MosjesHead.bar({ title: heading, back: back === 'home' ? 'dashboard' : back, cls: 'slab-bar mk-bar', coins: Save.me().coins });
@@ -36,15 +36,8 @@
       redraw();
     });
   }
-  /* A message stays a few seconds, also when news comes in and the page is drawn again. */
-  let told = null;
-  function msg() {
-    const here = Shell.current(), now = Date.now();
-    if (ui.msg) told = { text: ui.msg, here, at: now };
-    else if (told && (told.here !== here || now - told.at > 5000)) told = null;
-    return told ? '<p class="mk-msg" role="status">' + esc(told.text) + '</p>' : '';
-  }
-  const say = (t) => { ui.msg = t; };
+  /* What just happened: the small glass message at the bottom, so the page stays as it is, also when it is drawn again. */
+  const say = (t) => { if (t) global.UI.toast(t, 5000); };
 
   /* Not enough coins: Buy is switched off (Gandalf, 7 Dec: "disabling the buy button should be plenty"). */
   const short = (price) => ((Save.me() || {}).coins < price ? ' disabled' : '');
@@ -90,7 +83,6 @@
       global.MosjesTrackUI.strip() });
     paintAll(el);
     if (quiet) global.scrollTo(0, keepY);
-    ui.msg = '';
     HERO.wire(el, here);
     const redraw = () => renderBoard(el, true, here);
     if (!deals) N.wire(el, fresh, now, { redraw, buyStock: (o) => buyStock(o, redraw), cancel: (id, raw) => cancel(id, redraw, raw) });
@@ -208,7 +200,7 @@
         '<span class="mk-li-n"><b>' + esc(RW().text(o)) + '</b><small>' + who + '</small></span>' + (mine ? U().coins(o.price) : '') + btn + '</li>';
     };
     const all = c.stock.map((x) => row(x)).concat(c.listings.map((l) => row(Object.assign({ kind: 'listing' }, l))));
-    el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') + msg() +
+    el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') +
       '<div class="mk-card-cols"><div class="mk-card-big">' + R().renderCard(d, { art: global.UI.art(d), width: 'var(--mk-big-w)', ability: true }) + global.MosjesTopTier.tag(id) + global.MosjesTrackUI.button(id) + global.MosjesTrackUI.elsewhere(id) +
       '<p>' + U().change(c.change) + ' today' + (c.trending ? ' · <i class="mk-hot">🔥 trending ×1.5</i>' : '') + '</p></div>' +
       '<div class="mk-card-side"><section class="glass mk-pricebox"><div class="mk-hd"><h2>Last 7 days</h2>' + U().markTag(H().mark(top.line)) + '</div>' +
@@ -216,7 +208,6 @@
       (all.length || !(c.loose || []).length ? '<section class="mk-forsale"><div class="mk-hd"><h2>For sale</h2><small>' + all.length + '</small></div>' +
       (all.length ? '<ul>' + all.join('') + '</ul>' : '<p class="mk-empty">Nobody is selling this card right now. Sell one of yours from the Slab Vault.</p>') + '</section>' : '') +
       global.MosjesMarketCardTrade.html(sw, id) + global.MosjesMarketLoose.block(c.loose) + '</div></div></div>';
-    ui.msg = '';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer],[data-loosebuy],[data-tradeoffer],[data-tradedown],[data-tradelook]');
       if (!b) return;
@@ -241,5 +232,5 @@
 
   ['market', 'market-deals'].forEach((here) => Shell.route(here, { render: (el) => { ui.visit = true; ui.dealsX = 0; global.MosjesMarketFilters.st.shown = 0; return renderBoard(el, false, here); }, needsPlayer: true }));
   Shell.route('market-card', { render: renderCard, needsPlayer: true });
-  global.MosjesMarketScreens = { ui, live, bar, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
+  global.MosjesMarketScreens = { ui, live, bar, trendBanner, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
 })(window, window.Shell, window.MosjesSave);

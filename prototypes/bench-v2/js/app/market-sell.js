@@ -40,11 +40,10 @@
         '<p class="mk-sub" data-youget></p>' +
         '<button class="btn big" data-do="list">List for players</button>' +
         '</section>';
-    el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sell this slab', 'slab', 'Back to the slab') + X().msg() +
+    el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sell this slab', 'slab', 'Back to the slab') +
       '<div class="sell-cols"><div class="sell-stage">' + global.MosjesSlabs.slab(s, { width: 'var(--sell-w)', holo: true }) + '</div>' +
       '<div class="sell-side">' + listed + (q.error ? '</div></div></div>' : '<section class="glass mk-pricebox"><div class="mk-hd"><h2>Last 7 days</h2>' + U().markTag(q.mark) + '</div>' +
       '<div class="mk-graph">' + U().spark(q.line, 320, 72) + '</div><p class="mk-sub">' + esc(U().gradeText(s.grade, s.finish || 'normal')) + ' · ' + U().change(q.change) + ' today' + (q.trending ? ' · 🔥 trending' : '') + '</p></section></div></div></div>');
-    X().ui.msg = '';
     const youGet = () => {
       const n = Math.floor(+st.price || 0), out = el.querySelector('[data-youget]');
       if (!out) return;

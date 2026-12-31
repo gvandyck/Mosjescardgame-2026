@@ -25,7 +25,7 @@
   function page(here, scene, o) {
     o = o || {};
     if (factsOf !== (Save.me() || {}).id) { facts = {}; factsOf = (Save.me() || {}).id; }
-    return '<div class="shell-page market-page mh-page" data-mh="' + here + '">' + global.MosjesMarketScreens.bar('Market', 'home') + global.MosjesMarketScreens.msg() + top(o.primary) +
+    return '<div class="shell-page market-page mh-page" data-mh="' + here + '">' + global.MosjesMarketScreens.bar('Market', 'home') + top(o.primary) +
       '<section class="mh-hero"><div class="mh-scene">' + scene + '</div><nav class="mh-tabs" aria-label="Market">' + tabs(here) + '</nav></section>' + (o.below || '') + '</div>';
   }
   function loading(el, here) {

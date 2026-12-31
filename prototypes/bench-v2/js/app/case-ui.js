@@ -20,6 +20,7 @@
   const ctx = (p) => ({ level: g.MosjesLevel ? g.MosjesLevel.of(p) : 0, now: Date.now() });
   const label = (s) => esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade);
   let picking = false, jump = false, emptied = false;   // emptied: you took the last pick out, so the list waits for new ones instead of filling up by value
+  let aim = -1;   // the empty place you tapped: the next slab you tap goes there
   let sort = 'value', turned = false;   // the picker's order (Gandalf, 14 Dec): the Vault's chips, best first to start
 
   /* The Vault's search bar and its Cards and Show rows (Gandalf, 26 Dec: "exact same filter/sorts"). A slab they hide stays
@@ -33,9 +34,9 @@
   /* ---------- the two looks ---------- */
   /* The free row: your best slab (or first pick) in the middle. attr(x, i) = the tap. */
   function row(list, attr, worth, aria) {
-    return '<section class="pf-show" aria-label="' + aria + '">' + list.map((s, i) =>
+    return '<section class="pf-show" aria-label="' + aria + '">' + list.map((s, i) => (!s ? '<span class="pf-slab' + (i === 0 ? ' first' : '') + '" aria-hidden="true"><i class="pf-gap"></i></span>' :
       '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" ' + attr(s, i) + ' aria-label="' + label(s) + '">' +
-      S().slab(s, { width: 'var(--pf-sw)', holo: true }) + (worth ? '<span class="pf-slab-worth">' + coin() + (g.MosjesWorth.ready() ? num(worth(s)) : '…') + '</span>' : '') + '</button>').join('') + '</section>';
+      S().slab(s, { width: 'var(--pf-sw)', holo: true }) + (worth ? '<span class="pf-slab-worth">' + coin() + (g.MosjesWorth.ready() ? num(worth(s)) : '…') + '</span>' : '') + '</button>')).join('') + '</section>';
   }
 
   /* The case. Slots 10-12 are a 4th column on the right, or with o.row a 4th row below, so the others never move.
@@ -51,28 +52,30 @@
       const s = list[i], [r, c] = at(i, !!o.row);
       const cls = 'vf-hole', style = ' style="grid-area:' + r + '/' + c + '"';
       if (s) return '<button class="' + cls + ' vf-slab"' + style + ' ' + o.attr(s, i) + ' aria-label="' + label(s) + '">' + S().slab(s, { width: 'var(--vf-w)', comets: true }) + '</button>';   /* the comets fly here too, like in the row of 3 */
-      return o.own ? '<button class="' + cls + ' vf-empty"' + style + ' data-pf="pick" aria-label="Empty spot: choose slabs">+</button>' : '<div class="' + cls + '"' + style + '></div>';
+      return o.own ? '<button class="' + cls + ' vf-empty"' + style + ' data-pf="pick" data-place="' + i + '" aria-label="Empty spot: choose slabs">+</button>' : '<div class="' + cls + '"' + style + '></div>';
     }).join('');
     return '<div class="vf-wrap"><section class="vf' + (wide ? ' c4' : '') + look.cls + '" aria-label="' + o.aria + '">' + look.bars + '<div class="vf-mat' + look.mat + '">' + holes + '</div>' +
       '<span class="vf-glass" aria-hidden="true"></span></section></div>';
   }
 
   /* ---------- your own ---------- */
-  /* The slabs your showcase has now, in order: your picks, else the ones it shows by value. */
-  const chosen = (me) => (emptied && !g.MosjesVitrine.picks(me).length ? [] : g.MosjesVitrine.list(me, g.MosjesWorth.slab).map((s) => s.id));
+  /* The slabs your showcase has now, by place ('' = empty): your picks, else the ones it shows by value. */
+  const chosen = (me) => (emptied && !g.MosjesVitrine.picks(me).length ? [] : g.MosjesVitrine.list(me, g.MosjesWorth.slab).map((s) => (s ? s.id : '')));
   const CROSS = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
   const GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true">' + [6, 12, 18].map((y) => '<circle cx="9" cy="' + y + '" r="2"/><circle cx="15" cy="' + y + '" r="2"/>').join('') + '</svg>';
 
   /* The list of your chosen slabs that you drag into order (Gandalf, 25 Dec 2026); on a phone a strip of small slabs. */
   function orderRows(me, slots) {
     const ids = chosen(me), slabs = mine(me);
-    return ids.map((id, i) => {
+    return Array.from({ length: slots }, (_, i) => {
+      const id = ids[i];
+      if (!id) return '<button class="sc-item none' + (i === aim ? ' aim' : '') + '" data-drag-id="gap-' + i + '" data-drag-gap data-pf-aim="' + i + '" aria-pressed="' + (i === aim) + '" aria-label="Empty place ' + (i + 1) + '"><b class="dl-n">' + (i + 1) + '</b><span>' + (i === aim ? 'Now pick a slab' : 'Empty') + '</span></button>';
       const s = slabs.find((x) => x.id === id), c = def(s.cardId);
       return '<div class="sc-item" data-drag-id="' + esc(id) + '"><b class="pf-pick-n dl-n">' + (i + 1) + '</b><span class="sc-thumb" aria-hidden="true">' + S().slab(s, { width: 'var(--sc-w)' }) + '</span>' +
         '<span class="sc-name"><strong>' + esc(c.name) + '</strong><small>' + (c.epithet ? esc(c.epithet) + ' · ' : '') + 'Grade ' + esc(s.grade) + '</small></span>' +
         '<button class="sc-x" data-pf-drop="' + esc(id) + '" aria-label="Remove ' + label(s) + '">' + CROSS + '</button>' +
         '<button class="dl-grip" aria-label="Move ' + label(s) + ', place ' + (i + 1) + ': arrow keys">' + GRIP + '</button></div>';
-    }).join('') + Array.from({ length: Math.max(0, slots - ids.length) }, () => '<div class="sc-item none"><span>Pick a slab</span></div>').join('');
+    }).join('');
   }
 
   function picker(me, slots) {
@@ -164,7 +167,7 @@
       slot.innerHTML = own(Save.me());
       typing();
       Looks().paint(slot);
-      g.MosjesDragList.attach(slot.querySelector('.sc-order'), { vars: ['--sc-w'], onHover: mark, onOrder: (ids) => change((p) => g.MosjesVitrine.arrange(p, ids)) });
+      g.MosjesDragList.attach(slot.querySelector('.sc-order'), { vars: ['--sc-w'], onHover: mark, onOrder: (ids) => change((p) => g.MosjesVitrine.arrange(p, ids.map((id) => (/^gap-/.test(id) ? '' : id)))) });
     };
     /* The red numbers in the grid, without drawing every slab again. */
     const mark = (ids) => slot.querySelectorAll('[data-pf-pick]').forEach((b) => {
@@ -180,6 +183,7 @@
       Save.changeMe((p) => { g.MosjesVitrine.arrange(p, chosen(p)); fn(p); });   // from By value, what you saw becomes your picks
       const me = Save.me(), box = slot.querySelector('.sc-order');
       emptied = !g.MosjesVitrine.picks(me).length;
+      aim = -1;
       if (!box) { draw(); return; }
       box.innerHTML = orderRows(me, Shop().slots(me));
       mark(chosen(me));
@@ -211,20 +215,26 @@
         const a = act.dataset.pf;
         picking = a === 'pick';
         emptied = false;
+        aim = picking && act.dataset.place ? +act.dataset.place : -1;
         showAll();
         if (a === 'value') Save.changeMe((p) => { if (p.slabVault) delete p.slabVault.profile; });
         draw();
         toList();
         return;
       }
+      const gap = ev.target.closest('[data-pf-aim]');
+      if (gap) {   // an empty place: tap it, then the slab that goes there (again: never mind)
+        const i = +gap.dataset.pfAim, me = Save.me(), box = slot.querySelector('.sc-order');
+        aim = aim === i ? -1 : i;
+        box.innerHTML = orderRows(me, Shop().slots(me));
+        box.querySelector('[data-pf-aim="' + i + '"]').focus({ preventScroll: true });
+        return;
+      }
       const drop = ev.target.closest('[data-pf-drop]');
       if (drop) { change((p) => g.MosjesVitrine.toggle(p, drop.dataset.pfDrop)); return; }
       if (pick) {
-        change((p) => {
-          const id = pick.dataset.pfPick, at = g.MosjesVitrine.picks(p).indexOf(id);
-          g.MosjesVitrine.toggle(p, id);
-          if (at >= Shop().slots(p)) g.MosjesVitrine.toggle(p, id);   // a pick kept from a lapsed column looks unpicked: pick it
-        });
+        const to = aim;
+        change((p) => g.MosjesVitrine.toggle(p, pick.dataset.pfPick, to));
       }
     };
     slot.onclick = click;
@@ -237,7 +247,8 @@
   /* A friend's slab is outside data: only a known card, numbers as numbers. Their No. comes as `no`. */
   const outside = (s, i) => Object.assign({}, s, { id: 'fs' + i, grade: +s.grade || 0, finish: String(s.finish || 'normal').replace(/[^a-z]/g, ''),
     cert: Number.isInteger(s.cert) ? s.cert : 0, topper: Number.isInteger(s.no) && s.no > 0 ? { no: s.no } : undefined });
-  const known = (l) => (Array.isArray(l) ? l : []).filter((s) => s && def(s.cardId));
+  /* A slab without a card is a place they left empty (js/app/profile-share.js shape): null. */
+  const known = (l) => (Array.isArray(l) ? l : []).filter((s) => s && (s.cardId === '' || def(s.cardId))).map((s) => (s.cardId === '' ? null : s));
 
   /* onLook(x): what they wear and won is in (their banner, js/app/profile.js). */
   function friend(slot, cabinet, f, key, onLook) {
@@ -246,7 +257,7 @@
     const hide = g.MosjesShare && g.MosjesShare.pricesHidden(f);   // their worth under each slab, unless they hide prices
     let shown = [];
     function draw(raw, slots, look, row4) {
-      shown = raw.map(outside);
+      shown = raw.map((s, i) => s && outside(s, i));
       if (!shown.length && slots === 3) { slot.innerHTML = ''; return; }
       const tap = (s, i) => 'data-pf-fslab="' + i + '"';
       slot.innerHTML = '<div class="pf-show-hd"><small>Their showcase</small></div>' +
@@ -272,6 +283,6 @@
   }
 
   /* From your menu: the next time your Profile is drawn it shows the picker. */
-  const choose = () => { picking = jump = true; showAll(); };
+  const choose = () => { picking = jump = true; aim = -1; showAll(); };
   g.MosjesCaseUI = { mount, friend, choose, move, moveLabel };
 })(window, window.Shell, window.MosjesSave);

@@ -38,7 +38,7 @@ test('ask, banner with the other player, offer, found, taken down', async ({ bro
   await bar.click();
   await expect(b.locator('.tp [data-slab=c2]')).toHaveAttribute('aria-pressed', 'true');
   await b.locator('.tp .tp-acts .primary').click();
-  await expect(b.locator('.mk-msg')).toContainText('It is up for trade.', { timeout: 20000 });
+  await expect(b.locator('#toast:visible')).toContainText('It is up for trade.', { timeout: 20000 });
 
   await expect(a.locator('#screen .mh-ln', { hasText: 'you asked for it' })).toContainText('Coert trades this', { timeout: 20000 });
   await a.locator('#screen .mh-ln', { hasText: 'You want this, Grade 10' }).locator('[data-ask-drop]').click();
@@ -70,7 +70,7 @@ test('you have it, for one of their slabs and coins; they say yes and it is done
   await b.locator('.tp [data-slab=a1]').click({ timeout: 20000 });
   await b.locator('.tp [data-coin]').fill('200');
   await b.locator('.tp .tp-acts .primary').click();
-  await expect(b.locator('.mk-msg')).toHaveText('Offer sent to Gandoe.', { timeout: 20000 });
+  await expect(b.locator('#toast:visible')).toHaveText('Offer sent to Gandoe.', { timeout: 20000 });
   await saved(b);
 
   await go(a, 'market-swap');
@@ -78,7 +78,7 @@ test('you have it, for one of their slabs and coins; they say yes and it is done
   await expect(card.locator('[data-side-of=give] .mh-and')).toContainText('200', { timeout: 30000 });
   await card.locator('[data-wish-yes]').click();
   await yes(a);
-  await expect(a.locator('.mk-msg')).toContainText('You said yes', { timeout: 20000 });
+  await expect(a.locator('#toast:visible')).toContainText('You said yes', { timeout: 20000 });
   const has = (page) => page.evaluate(() => { const p = MosjesSave.me(); return [p.coins, ...p.slabs.map((s) => s.cert).sort((x, y) => x - y)]; });
   await expect.poll(() => has(b), { timeout: 40000 }).toEqual([3200, 1, 13]);
   await expect.poll(() => has(a), { timeout: 40000 }).toEqual([2800, 2, 11, 12]);

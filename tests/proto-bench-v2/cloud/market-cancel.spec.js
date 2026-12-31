@@ -72,7 +72,7 @@ async function cancelOnSellSheet(page, slabId) {
   const cancel = page.locator('#screen .mk-listed [data-do=cancel]');
   await expect(cancel).toBeVisible({ timeout: 15000 });
   await cancel.click();
-  await expect(page.locator('#screen .mk-msg')).toContainText('Listing cancelled');
+  await expect(page.locator('#toast:visible')).toContainText('Listing cancelled');
 }
 const two = (browser) => join(browser, 'gandalf@test.nl', 'Gandalf', [SLAB('coert', 'flightsim-coert', 7, 'holo'), SLAB('ron', 'ronald-master-chef', 7.5, 'holo')]);
 async function listBoth(request, g) {

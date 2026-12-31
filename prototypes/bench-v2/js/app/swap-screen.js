@@ -163,7 +163,6 @@
     const scene = '<div class="mh-trades">' + '<div class="mh-main">' + (d.error ? '<p class="mk-msg">' + esc(d.error) + '</p>' : big(all)) + '</div>' +
       '<div class="mh-lists">' + tile('Friends are looking for', asking(d), 'Nobody is looking for a card') + tile('Up for trade', posted(d), 'Nothing up for trade') + tile('What happened', d.news.slice(0, NEWS).map(happened)) + '</div></div>';
     el.innerHTML = H().page('market-swap', scene, { primary: !all.length || !!all.find((q) => q.id === seenNow && q.mine) });
-    X().ui.msg = '';
     if (quiet) global.scrollTo(0, y);
     H().wire(el, 'market-swap');
     const fresh = d.news.filter((n) => n.isNew).map((n) => n.id)

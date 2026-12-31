@@ -28,8 +28,8 @@ async function open(page, { slots = 6, picks = ['sl0', 'sl1', 'sl2', 'sl3', 'sl4
   await page.goto(URL + '#profile');
   await menuButton(page, 'Showcase', 'Choose slabs');
 }
-const saved = (page) => page.evaluate(() => ((window.MosjesSave.me().slabVault || {}).profile || []).map((x) => +x.slice(2)));
-const items = (page) => page.locator('#screen .sc-order [data-drag-id]');
+const saved = (page) => page.evaluate(() => ((window.MosjesSave.me().slabVault || {}).profile || []).map((x) => (x ? +x.slice(2) : '')));
+const items = (page) => page.locator('#screen .sc-order [data-drag-id]:not([data-drag-gap])');
 const mid = async (l) => { const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
 
 /* Drag item a onto place b, with the mouse or a finger. */
@@ -74,16 +74,16 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
-    test('× takes one out, a tap in the grid adds it at the end, and Escape puts a dragged slab back', async ({ page }) => {
+    test('× takes one out, a tap in the grid puts it back in the empty place, and Escape puts a dragged slab back', async ({ page }) => {
       await open(page);
       await page.locator('#screen .sc-order [data-pf-drop=sl1]').click();
-      expect(await saved(page)).toEqual([0, 2, 3, 4, 5]);
+      expect(await saved(page)).toEqual([0, '', 2, 3, 4, 5]);   // its place stays empty (31 Dec)
       await expect(page.locator('#screen [data-pf-pick=sl1]')).toHaveAttribute('aria-pressed', 'false');
       await page.locator('#screen [data-pf-pick=sl1]').click();
-      expect(await saved(page)).toEqual([0, 2, 3, 4, 5, 1]);
+      expect(await saved(page)).toEqual([0, 1, 2, 3, 4, 5]);
       await expect(items(page)).toHaveCount(6);
       await drag(page, mobile, 0, 4, () => page.keyboard.press('Escape'));
-      expect(await saved(page)).toEqual([0, 2, 3, 4, 5, 1]);
+      expect(await saved(page)).toEqual([0, 1, 2, 3, 4, 5]);
     });
 
     test('nothing picked yet: the list has the slabs your showcase shows, and dragging keeps them', async ({ page }) => {

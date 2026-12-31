@@ -40,7 +40,7 @@ test('a Daily Deal opens big with its grade report; Buy inside goes to the same 
   await look.locator('[data-look=go]').click();
   await expect(page.locator('.mk-confirm')).toBeVisible();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('#screen .mk-msg')).toContainText('Bought!');
+  await expect(page.locator('#toast:visible')).toContainText('Bought!');
   expect(errors).toEqual([]);
 });
 

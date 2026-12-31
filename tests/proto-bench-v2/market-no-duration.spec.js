@@ -59,7 +59,7 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       await page.locator('.mk-confirm [data-c=yes]').click();
       await expect(page.locator('#screen .mk-listed')).toContainText('Listed for players');
       await expect(page.locator('#screen .mk-listed')).not.toContainText(TIME_WORDS);
-      await expect(page.locator('#screen .mk-msg')).not.toContainText(TIME_WORDS);
+      await expect(page.locator('#toast:visible')).not.toContainText(TIME_WORDS);
       const l = await page.evaluate(() => window.MosjesMarketWorld.load().listings.find((x) => x.slab.id === 'g1'));
       expect(l.ends).toBeUndefined();
       expect(errors).toEqual([]);
@@ -73,7 +73,7 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       await page.locator('#screen [data-price]').fill('0');
       await expect(page.locator('#screen [data-youget]')).toContainText('The lowest price is 1 coin.');
       await page.locator('#screen [data-do=list]').click();
-      await expect(page.locator('#screen .mk-msg')).toContainText('The lowest price is 1 coin.');
+      await expect(page.locator('#toast:visible')).toContainText('The lowest price is 1 coin.');
       expect((await page.evaluate(() => window.MarketService.listForPlayers('g1', 0))).error).toMatch(/lowest price is 1 coin\./);
       await page.locator('#screen [data-price]').fill('1');
       await expect(page.locator('#screen [data-youget]')).toContainText('when someone buys it');
@@ -119,7 +119,7 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       await expect(page.locator('.mk-confirm')).toContainText('Buy from Coert?');
       await expect(page.locator('.mk-confirm')).not.toContainText(TIME_WORDS);
       await page.locator('.mk-confirm [data-c=yes]').click();
-      await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+      await expect(page.locator('#toast:visible')).toContainText('Bought');
 
       await page.evaluate(() => window.MosjesSlabs.open('g2'));
       await page.locator('#screen [data-do=sell]').click();
