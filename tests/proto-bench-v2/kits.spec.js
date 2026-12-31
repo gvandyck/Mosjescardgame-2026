@@ -218,6 +218,15 @@ const game = (page, fn) => page.evaluate(fn);
       await page.evaluate(() => { document.documentElement.dataset.anim = 'off'; }); await page.waitForTimeout(400);
       const still = await sum('canvas.codename'); await page.waitForTimeout(500);
       expect(await sum('canvas.codename')).toBe(still);
+      /* 13:37 in Amsterdam: the huge 1337 lights up and the picture round it goes darker, until 13:38, and never with Animations off. */
+      const at = (min) => page.evaluate((m) => { const real = window.__now || (window.__now = Date.now.bind(Date)), d = Date.UTC(2027, 0, 1, 12, m, 10) - real(); Date.now = () => real() + d; }, min);
+      const light = () => mc.locator('canvas.fxc').evaluate((c) => { const h = c.height, d = c.getContext('2d').getImageData(0, Math.round(h * .55), c.width, Math.round(h * .15)).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i]; return n / d.length; });
+      await at(37); await page.waitForTimeout(400); const off = await sum('canvas.fxc'); await page.waitForTimeout(300); expect(await sum('canvas.fxc')).toBe(off);
+      await at(36); await page.evaluate(() => { delete document.documentElement.dataset.anim; document.dispatchEvent(new Event('pointermove')); }); await page.waitForTimeout(800);
+      const plain = await light();
+      await at(37); await expect.poll(light, { timeout: 15000 }).toBeLessThan(plain * .8);
+      await page.waitForTimeout(2500); await shot(page, size + '-1337-moment');
+      await at(38); await expect.poll(light, { timeout: 15000 }).toBeGreaterThan(plain * .92);
     });
     test('Instant Dining: played by hand, Ming hits 30 harder', async ({ page }) => {
       await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['instant-dining'] });

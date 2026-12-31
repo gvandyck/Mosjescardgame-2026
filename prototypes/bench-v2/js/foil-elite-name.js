@@ -1,10 +1,10 @@
 /* The name of the card 1337 (id elites, first called Elites; Gandalf, 31 Dec 2026: "i like that it goes through the title"): it stays white, with small
-   gold code falling inside the letters. draw(mc, t) paints one moment of it; js/foil-elite.js calls it with every frame it draws,
+   gold 1337 code falling inside the letters. draw(mc, t) paints one moment of it; js/foil-elite.js calls it with every frame it draws,
    so it stands still when the foil does (Animations off, reduced motion, small cards in a list). The letters themselves are the
    card's normal text; this canvas only lies over them and is cut to their shape. A name too small to see code in stays plain. */
 (function (global) {
   'use strict';
-  const S = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!', MIN = 18, D = 2;
+  const S = '1337', MIN = 18, D = 2;
   const h = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
   const made = new WeakMap();
 

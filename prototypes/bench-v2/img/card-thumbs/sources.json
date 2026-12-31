@@ -1,4 +1,8 @@
 {
+ "energy-art-1337-webp.webp": {
+  "art": "assets/energy-art/1337.webp",
+  "sha": "71217fffdd23057bfec8d33480f8757773e2fc71"
+ },
  "energy-art-creative-nebula-webp.webp": {
   "art": "assets/energy-art/Creative Nebula.webp",
   "sha": "233dc6fb4ce5c526590e6db778a835aa4c0f9f9d"
@@ -6,10 +10,6 @@
  "energy-art-digital-nebula-webp.webp": {
   "art": "assets/energy-art/Digital Nebula.webp",
   "sha": "4b987a541d37ab175fa10d270a97e1a410af45ad"
- },
- "energy-art-elites-webp.webp": {
-  "art": "assets/energy-art/Elites.webp",
-  "sha": "712785b5b6cf33efdab2c2bf51d39ee45ad08808"
  },
  "energy-art-hart-van-goud-webp.webp": {
   "art": "assets/energy-art/Hart van Goud.webp",

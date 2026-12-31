@@ -117,7 +117,7 @@
   function specialEnergy(card, artUrl, opts) {
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock(card) + '</div>' +
-      '<div class="body"><p class="fans">Favourite of: ' + esc(card.fans) + '</p>' +
+      '<div class="body">' + (card.fans ? '<p class="fans">Favourite of: ' + esc(card.fans) + '</p>' : '') +
       '<p>' + esc(card.text) + '</p>' +
       '<p class="rule">' + (card.paysAll ? 'After that it counts as 1 Energy of any type.' : 'Counts as 1 Energy, but only pays the any part of a cost.') + '</p></div>' +
       '<div class="tag">Special Energy' + sub(card) + ' · max ' + card.limit + '</div>' + edges(card, 'special energy' + sub(card).toLowerCase(), opts);
