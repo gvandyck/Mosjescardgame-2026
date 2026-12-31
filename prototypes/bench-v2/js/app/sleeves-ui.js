@@ -1,5 +1,6 @@
 /* Bench v2: the Sleeve Studio, #sleeves (Gandalf, 31 Dec 2026: "good UX for this like Slab Studio, but for sleeves").
-   Your best deck card in its sleeve; beside it how many you have, front, back and colour (free, saved as you tap) and which cards
+   Your best deck card in its sleeve, turn it over for the back you design; beside it how many you have, the back's print and two colours, the
+   film on the front (free, saved as you tap) and which cards
    wear one. The rules are js/app/sleeves.js, the drawing js/app/sleeve-look.js, looks css/sleeves.css.
    MosjesSleevesUI: door(me) = the way in (Shop, Edit deck); end(sum) = the line on the Game over screen; buy() = the pop-up. */
 (function (global, Shell, Save) {
@@ -38,11 +39,11 @@
       const b = L().back(Object.assign({}, look, { back: k }));
       return '<button type="button" class="slv-opt" data-back="' + k + '" aria-pressed="' + (k === look.back) + '"><i class="' + b.cls + '" style="' + b.style + '"></i>' + n + '</button>';
     }).join('');
-    const own = !L().COLOURS.some((c) => c[1] === look.colour);
-    const dots = L().COLOURS.map(([n, c]) => '<button type="button" class="slv-dot" data-colour="' + c + '" style="--slc:' + c + '" title="' + n + '" aria-label="' + n + '" aria-pressed="' + (c === look.colour) + '"><i></i></button>').join('') +
-      '<label class="slv-dot own" title="Your own colour" aria-pressed="' + own + '" style="--slc:' + look.colour + '"><i></i><input type="color" data-own aria-label="Your own colour" value="' + look.colour + '"></label>';
-    return '<section class="glass slv-panel"><div><h2>Colour</h2><div class="slv-cols-row">' + dots + '</div></div>' +
-      '<div><h2>Front</h2><div class="slv-row" style="--n:4">' + fronts + '</div></div><div><h2>Back</h2><div class="slv-row" style="--n:6">' + backs + '</div></div></section>';
+    const dots = (part, label) => '<div class="slv-cols-row">' + L().COLOURS.map(([n, c]) => '<button type="button" class="slv-dot" data-' + part + '="' + c + '" style="--slc:' + c + '" title="' + n + '" aria-label="' + label + ': ' + n + '" aria-pressed="' + (c === look[part]) + '"><i></i></button>').join('') +
+      '<label class="slv-dot own" title="Your own colour" aria-pressed="' + !L().COLOURS.some((c) => c[1] === look[part]) + '" style="--slc:' + look[part] + '"><i></i><input type="color" data-own="' + part + '" aria-label="' + label + ': your own colour" value="' + look[part] + '"></label></div>';
+    return '<section class="glass slv-panel"><div><h2>Colour</h2>' + dots('colour', 'Colour') + '</div>' +
+      '<div><h2>Front</h2><div class="slv-row" style="--n:3">' + fronts + '</div></div><div><h2>Back</h2><div class="slv-row" style="--n:4">' + backs + '</div></div>' +
+      (look.back === 'plain' ? '' : '<div><h2>Print colour</h2>' + dots('ink', 'Print colour') + '</div>') + '</section>';
   }
 
   const set = (key, on, label, sub) => '<button type="button" class="slv-set" role="switch" aria-checked="' + on + '" data-sl="' + key + '"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><i></i></button>';
@@ -86,12 +87,13 @@
     const paint = (part, v) => change((s) => { s.look = Object.assign(L().read(s.look), { [part]: v }); }, '[data-' + part + '="' + v + '"]');
     draw(el);
     el.onclick = async (ev) => {
-      const t = ev.target.closest('[data-front],[data-back],[data-colour],[data-pick],[data-sl]');
+      const t = ev.target.closest('[data-front],[data-back],[data-colour],[data-ink],[data-pick],[data-sl]');
       if (!t || !el.contains(t)) return;
       const d = t.dataset;
       if (d.front) { turned = false; return paint('front', d.front); }
       if (d.back) { turned = true; return paint('back', d.back); }
-      if (d.colour) return paint('colour', d.colour);
+      if (d.colour) { turned = true; return paint('colour', d.colour); }   // the colour is on the back
+      if (d.ink) { turned = true; return paint('ink', d.ink); }
       if (d.pick) return change((s) => { if (s.pick[d.pick]) delete s.pick[d.pick]; else s.pick[d.pick] = 1; }, '[data-pick="' + d.pick + '"]');
       if (d.sl === 'turn') {   // no redraw, so it turns smoothly
         turned = !turned;
@@ -104,8 +106,13 @@
       }, '[data-sl=' + d.sl + ']');
     };
     /* Your own colour: only the sleeves on screen while you drag, saved when you let go. */
-    el.oninput = (ev) => { if (ev.target.matches('[data-own]')) el.querySelectorAll('.slv, .slv-opt > i, .slv-dot.own').forEach((x) => x.style.setProperty('--slc', ev.target.value)); };
-    el.onchange = (ev) => { if (ev.target.matches('[data-own]')) change((s) => { s.look = Object.assign(L().read(s.look), { colour: ev.target.value }); }, '[data-own]'); };
+    el.oninput = (ev) => {
+      const part = ev.target.dataset.own;
+      if (!part) return;
+      el.querySelectorAll('.slv, .slv-opt > i').forEach((x) => x.style.setProperty(part === 'ink' ? '--sli' : '--slc', ev.target.value));
+      ev.target.parentNode.style.setProperty('--slc', ev.target.value);
+    };
+    el.onchange = (ev) => { const part = ev.target.dataset.own; if (part) turned = true; if (part) change((s) => { s.look = Object.assign(L().read(s.look), { [part]: ev.target.value }); }, '[data-own=' + part + ']'); };
   }
 
   function door(me) {

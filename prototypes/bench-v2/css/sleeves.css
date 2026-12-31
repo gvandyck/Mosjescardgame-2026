@@ -1,43 +1,41 @@
 /* Bench v2: play sleeves (js/app/sleeve-look.js) and the Sleeve Studio, #sleeves (js/app/sleeves-ui.js). Gandalf, 31 Dec 2026.
    --slc = the sleeve's colour, --slw = its width. The light on the plastic follows the pointer with js/holo.js (--mx --my --o). */
-.slv { --slr: calc(var(--slw) * .04); position: relative; display: block; width: var(--slw); aspect-ratio: 5 / 7; flex: none; border-radius: var(--slr); transform-style: preserve-3d; }
-.slv-front, .slv-turned, .slv-sheet, .slv-film { position: absolute; inset: 0; display: block; border-radius: var(--slr); }
+.slv { --slr: calc(var(--slw) * .028); position: relative; display: block; width: var(--slw); aspect-ratio: 5 / 7; flex: none; border-radius: var(--slr); transform-style: preserve-3d; }
 .slv-front, .slv-turned { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .slv-turned { transform: rotateY(180deg); }
-.slv-in { position: absolute; left: 3%; top: 3%; display: block; }
+.slv-front, .slv-turned, .slv-sheet, .slv-film { position: absolute; inset: 0; display: block; border-radius: var(--slr); }
+.slv-in { position: absolute; left: 1.4%; top: 1.4%; display: block; }
 .slv-film { overflow: hidden; pointer-events: none; }
-.slv .mc { --cw: calc(var(--slw) * .94) !important; }   /* the card follows its sleeve, whatever a screen says about card sizes */
+.slv .mc { --cw: calc(var(--slw) * .972) !important; }   /* the card follows its sleeve, whatever a screen says about card sizes */
 .panel .cardwrap .slv { --slw: min(78vw, 320px) !important; }
 .panel.md .cardwrap .slv { --slw: var(--card) !important; }
 
-.slv-sheet { background: linear-gradient(160deg, color-mix(in srgb, var(--slc) 84%, #fff), var(--slc) 45%, color-mix(in srgb, var(--slc) 72%, #000)); }
-.slv-film::before { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 8%, rgba(255,255,255,.15) 20%, rgba(255,255,255,.04) 33%, transparent 34%, transparent 62%, rgba(255,255,255,.07) 70%, transparent 80%); }
-.slv-film::after { content: ""; position: absolute; inset: 0; opacity: var(--o, 0); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.3), rgba(255,255,255,.06) 26%, transparent 48%); }
-
-.slv-f-clear .slv-sheet { background: color-mix(in srgb, var(--slc) 42%, rgba(200,198,214,.3)); }
-.slv-f-clear .slv-film { background: color-mix(in srgb, var(--slc) 6%, transparent); }
-.slv-f-matte .slv-sheet { background: linear-gradient(170deg, color-mix(in srgb, var(--slc) 82%, #8a8798), color-mix(in srgb, var(--slc) 82%, #14121c)); }
-.slv-f-matte .slv-film { background: rgba(214,212,228,.09); }
+/* The front: clear plastic a hair bigger than the card (the back shines through that edge), and a very thin film over it */
+.slv-sheet { background: color-mix(in srgb, var(--slc) 45%, rgba(214,212,226,.5)); }
+.slv-film { box-shadow: inset 0 0 calc(var(--slw) * .012) rgba(255,255,255,.35); }
+.slv-film::before { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 10%, rgba(255,255,255,.075) 21%, rgba(255,255,255,.02) 33%, transparent 34%); }
+.slv-film::after { content: ""; position: absolute; inset: 0; opacity: var(--o, 0); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.2), rgba(255,255,255,.04) 26%, transparent 48%); }
+.slv-f-matte .slv-film { background: rgba(214,212,228,.055); }
 .slv-f-matte .slv-film::before { background: none; }
-.slv-f-matte .slv-film::after { background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.14), transparent 75%); }
+.slv-f-matte .slv-film::after { background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.09), transparent 75%); }
 .slv-f-rainbow { --slrb: repeating-linear-gradient(115deg, #ff5fc4 0, #ffd36e 9%, #6dffc9 18%, #62a0ff 27%, #c58bff 36%, #ff5fc4 45%); }
-.slv-f-rainbow .slv-sheet { background: var(--slrb) var(--bx, 40%) var(--by, 40%) / 220% 220%, var(--slc); background-blend-mode: overlay; }
-.slv-f-rainbow .slv-film::before { background: var(--slrb) var(--bx, 40%) var(--by, 40%) / 220% 220%; mix-blend-mode: soft-light; opacity: .45; }
+.slv-f-rainbow .slv-film::before { background: var(--slrb) var(--bx, 40%) var(--by, 40%) / 220% 220%; mix-blend-mode: soft-light; opacity: .38; }
 
 /* The back: colour, print, light. One element, so the deck pile's layers and a flying card can wear it too. */
 .slv-back { --print: linear-gradient(transparent, transparent); --slb: linear-gradient(160deg, color-mix(in srgb, var(--slc) 84%, #fff), var(--slc) 45%, color-mix(in srgb, var(--slc) 72%, #000));
   overflow: hidden; background: var(--slbg) !important;   /* over the eclipse back of the pile and of a flying card */
   --slbg: linear-gradient(112deg, transparent 8%, rgba(255,255,255,.17) 20%, rgba(255,255,255,.05) 33%, transparent 34%, transparent 62%, rgba(255,255,255,.08) 70%, transparent 80%), var(--slb); }
-.slv-back::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--slc) 40%, #fff); opacity: .5; -webkit-mask: var(--print); mask: var(--print); }
+.slv-back { box-shadow: inset 0 0 calc(var(--slw, 60px) * .012) rgba(255,255,255,.3); }
+.slv-back::before { content: ""; position: absolute; inset: 0; background: var(--sli, #e9e8f0); opacity: .92; -webkit-mask: var(--print); mask: var(--print); }
 :is(.slv-b-obby.slv-back, .slv-b-obby .slv-back)::before { --print: url("../img/card/obby-mark.svg") 50% 50% / 44% auto no-repeat; }
-:is(.slv-b-obbies.slv-back, .slv-b-obbies .slv-back)::before { --print: url("../img/card/sleeve-obbies.svg") 50% 50% / 34% auto repeat; opacity: .34; }
-:is(.slv-b-waves.slv-back, .slv-b-waves .slv-back)::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 25% auto repeat; opacity: .5; }
-:is(.slv-b-stripes.slv-back, .slv-b-stripes .slv-back)::before { --print: linear-gradient(125deg, transparent 34%, #000 34% 44%, transparent 44% 49%, #000 49% 52%, transparent 52% 57%, #000 57% 67%, transparent 67%); opacity: .42; }
-:is(.slv-b-eclipse.slv-back, .slv-b-eclipse .slv-back)::before { --print: radial-gradient(circle at 50% 50%, transparent 0 24%, #000 24.6%, rgba(0,0,0,.5) 27%, transparent 46%); opacity: .95; }
+:is(.slv-b-obbies.slv-back, .slv-b-obbies .slv-back)::before { --print: url("../img/card/sleeve-obbies.svg") 50% 50% / 34% auto repeat; }
+:is(.slv-b-waves.slv-back, .slv-b-waves .slv-back)::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 25% auto repeat; opacity: .8; }
+:is(.slv-b-stripes.slv-back, .slv-b-stripes .slv-back)::before { --print: linear-gradient(125deg, transparent 34%, #000 34% 44%, transparent 44% 49%, #000 49% 52%, transparent 52% 57%, #000 57% 67%, transparent 67%); }
+:is(.slv-b-rays.slv-back, .slv-b-rays .slv-back)::before { --print: repeating-conic-gradient(from 4deg at 50% 62%, #000 0 9deg, transparent 9.4deg 18deg); opacity: .75; }
+:is(.slv-b-split.slv-back, .slv-b-split .slv-back)::before { --print: linear-gradient(125deg, transparent 49.8%, #000 50%); }
+:is(.slv-b-eclipse.slv-back, .slv-b-eclipse .slv-back)::before { --print: radial-gradient(circle at 50% 50%, transparent 0 24%, #000 24.6%, rgba(0,0,0,.5) 27%, transparent 46%); }
 :is(.slv-b-eclipse.slv-back, .slv-b-eclipse .slv-back)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: color-mix(in srgb, var(--slc) 26%, #050409); }
 :is(.slv-b-plain.slv-back, .slv-b-plain .slv-back)::before { content: none; }
-:is(.slv-f-matte.slv-back, .slv-f-matte .slv-back) { --slbg: linear-gradient(170deg, color-mix(in srgb, var(--slc) 82%, #8a8798), color-mix(in srgb, var(--slc) 82%, #14121c)); }
-:is(.slv-f-rainbow.slv-back, .slv-f-rainbow .slv-back) { --slbg: var(--slrb) var(--bx, 40%) var(--by, 40%) / 220% 220%, var(--slc); background-blend-mode: overlay; }
 
 /* Small (the pick buttons, the deck pile): bigger prints, or they turn to grain */
 :is(.slv-opt > i, .pstk > i).slv-b-waves.slv-back::before { --print: url("../img/card/sleeve-waves.svg") 50% 50% / 50% auto repeat; }
@@ -70,7 +68,7 @@
 .slv-opt[aria-pressed=true] { background: var(--ui-panel-strong); color: var(--ui-text); }
 .slv-opt > .slv, .slv-opt > i { box-shadow: 0 3px 8px rgba(0,0,0,.35); }
 .slv-opt > i { position: relative; display: block; width: 44px; aspect-ratio: 5 / 7; border-radius: 4px; }
-.slv-opt .slv-art { display: block; width: calc(var(--slw) * .94); aspect-ratio: 5 / 7; border-radius: 3px; object-fit: cover; background: #0b0910; }
+.slv-opt .slv-art { display: block; width: calc(var(--slw) * .972); aspect-ratio: 5 / 7; border-radius: 3px; object-fit: cover; background: #0b0910; }
 .slv-cols-row { display: flex; flex-wrap: wrap; gap: 2px; }
 .slv-dot { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .slv-dot i { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(160deg, color-mix(in srgb, var(--slc) 70%, #fff), var(--slc) 60%); transition: transform .18s; }

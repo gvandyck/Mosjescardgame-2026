@@ -44,15 +44,20 @@ test('Studio: buy 100, the whole deck is in a sleeve, and your own look is still
   await expect(page.locator('.slv-stock b')).toHaveText('69 spare');
   expect((await mine(page)).coins).toBe(25000);
   await page.locator('[data-colour="#2b6be0"]').click();
+  await page.locator('[data-ink="#d6a53a"]').click();
   await page.locator('[data-front=rainbow]').click();
   await page.locator('[data-back=waves]').click();
   await expect(page.locator('.slv-stage .slv')).toHaveClass(/turned/);   // a new back is shown from the back
-  await page.locator('[data-own]').evaluate((i) => { i.value = '#12ab9f'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.locator('[data-own=colour]').evaluate((i) => { i.value = '#12ab9f'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.reload();
   await expect(page.locator('.slv-stage .slv')).toBeVisible();
   const { s, coins } = await mine(page);
-  expect(s.look).toEqual({ front: 'rainbow', back: 'waves', colour: '#12ab9f' });
+  expect(s.look).toEqual({ front: 'rainbow', back: 'waves', colour: '#12ab9f', ink: '#d6a53a' });
   expect(coins).toBe(25000);   // looks are free
+  // like a real sleeve: only a hair bigger than the card (Gandalf, 31 Dec 2026)
+  const [card, sleeve] = await page.evaluate(() => ['.slv-stage .mc', '.slv-stage .slv'].map((q) => document.querySelector(q).offsetWidth));
+  expect(card / sleeve).toBeGreaterThan(0.96);
+  expect(card).toBeLessThan(sleeve);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
