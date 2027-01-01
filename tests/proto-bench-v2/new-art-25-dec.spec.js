@@ -27,7 +27,7 @@ const PICKED = {
   'perfect-stepchart': 'Perfect stepchart.jpeg',
   'jammertje-gepakt': 'Jammertje Gepakt.webp',
   'perron': 'Perron Club.webp',
-  'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
+  'ronnies-kitchen': 'Ronnies Kitchen Fire.webp'
 };
 /* Since 29 Dec 2026 a picture that took an older one's place is on the Alt Art of its card. */
 const ALT = JSON.parse(fs.readFileSync(new globalThis.URL('../../prototypes/bench-v2/data/deck.json', import.meta.url), 'utf8')).alts.map((a) => a.of).filter((id) => PICKED[id] && id !== 'de-belt');
