@@ -109,7 +109,7 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="opb1"]').click();
       await expect.poll(() => game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 60]);
     });
-    test('One Deag hits their Active, Hart van Goud asks which Gandoe', async ({ page }) => {
+    test('Glock 18C hits their Active, Hart van Goud asks which Gandoe', async ({ page }) => {
       await board(page, { active: { id: 'fps-coert' }, hand: ['one-deag'] });
       await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'meh0', target: 'me' }));
       expect(await game(page, () => window.UI.st.g.players[1].active.damage)).toBe(30);

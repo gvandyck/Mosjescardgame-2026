@@ -81,12 +81,12 @@
   }
   E.ABILITY_AFTER['perfect-shot'] = (s, f) => E.FX.benchDamage(s, f.p, f.choice, E.SHOT_N, 'Perfect Shot');
 
-  /* One Deag (30 Dec 2026): FPS Coert's own, PUT_DAMAGE on their Active. */
+  /* Glock 18C (first One Deag; the id stays one-deag): FPS Coert's own, PUT_DAMAGE on their Active. */
   E.deagTarget = (s, p) => { const t = s.players[E.other(p)].active; return t && !E.handsOff(s, s.players[E.other(p)]) ? t : null; };
   function deag(s, p) {
     const t = E.deagTarget(s, p);
     if (!t || !E.putDamage(s, t, E.SHOT_N, p)) return;
-    E.log(s, 'One Deag: ' + E.nm(t) + ' takes ' + E.SHOT_N + ' damage.', { p, big: true });
+    E.log(s, 'Glock 18C: ' + E.nm(t) + ' takes ' + E.SHOT_N + ' damage.', { p, big: true });
     E.checkKOs(s);
   }
 

@@ -11,6 +11,10 @@
   "art": "assets/energy-art/Digital Nebula.webp",
   "sha": "4b987a541d37ab175fa10d270a97e1a410af45ad"
  },
+ "energy-art-glock-18c-webp.webp": {
+  "art": "assets/energy-art/Glock 18C.webp",
+  "sha": "d6fbba02dd4069e347f2ebf870ecdb1fab0c98ad"
+ },
  "energy-art-hart-van-goud-webp.webp": {
   "art": "assets/energy-art/Hart van Goud.webp",
   "sha": "d0abb16a261193748b988ca28945d0285a2fa3c4"
@@ -18,10 +22,6 @@
  "energy-art-hospitality-awards-webp.webp": {
   "art": "assets/energy-art/Hospitality Awards.webp",
   "sha": "32e81b22ec2c69d55207c5bf16e9e5fb91fa37c8"
- },
- "energy-art-one-deag-webp.webp": {
-  "art": "assets/energy-art/One Deag.webp",
-  "sha": "ec780ce7133119eddac4a172f49e69ddf64334cf"
  },
  "energy-art-perfect-shot-webp.webp": {
   "art": "assets/energy-art/Perfect Shot.webp",

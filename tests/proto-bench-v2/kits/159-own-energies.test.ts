@@ -1,4 +1,4 @@
-// Bench v2, every Mosje its own Energy (Gandalf, 30 Dec 2026): Perfect Shot for FPS West only, One Deag for FPS Coert,
+// Bench v2, every Mosje its own Energy (Gandalf, 30 Dec 2026): Perfect Shot for FPS West only, Glock 18C for FPS Coert,
 // Hart van Goud for a Michelle. Through the real engine and the bot.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
@@ -15,7 +15,7 @@ describe('Perfect Shot', () => {
   });
 });
 
-describe('One Deag', () => {
+describe('Glock 18C (was One Deag)', () => {
   const field = (dmg = 0) => board({ active: mos('fps-west', ['D']), bench: [mos('fps-coert'), mos('flightsim-coert')], hand: ['one-deag'] }, { active: tank(dmg), bench: [mos('ming-natural')] });
   it('goes on FPS Coert only and puts 30 on their Active, also from de Bank', () => {
     let s = field(); const coert = s.players[0].bench[0];
@@ -23,7 +23,7 @@ describe('One Deag', () => {
     s = attach(s, 'one-deag', coert.uid);
     expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([30, 0]);
     expect(s.players[0].bench[0].energy.map((e: any) => e.id)).toEqual(['one-deag']);
-    expect(log(s)).toMatch(/One Deag: Jeffrey.* takes 30 damage/);
+    expect(log(s)).toMatch(/Glock 18C: Jeffrey.* takes 30 damage/);
   });
   it('can Knock Out, and pays for his Headshot', () => {
     let s = field(E.def('jeffrey-strongman').hp - 30); s = attach(s, 'one-deag', s.players[0].bench[0].uid);
