@@ -4,8 +4,19 @@ const fs = require('fs'), path = require('path'), P = path.resolve(__dirname, '.
 const put = (from, to) => { const t = path.join(OUT, to); fs.mkdirSync(path.dirname(t), { recursive: true }); fs.copyFileSync(from, t); };
 const js = [...fs.readFileSync(path.join(B, 'index.html'), 'utf8').matchAll(/<script src="(js\/(?:deck|bot[^"\/]*|engine\/[^"]+|app\/bot-decks)\.js)"/g)].map((m) => m[1]);
 js.forEach((f) => put(path.join(B, f), 'game/' + f.slice(3)));
-['rules', 'ui'].forEach((d) => fs.readdirSync(path.join(P, d)).forEach((f) => put(path.join(P, d, f), d + '/' + f)));
+['rules', 'ui', 'board'].forEach((d) => fs.readdirSync(path.join(P, d)).forEach((f) => put(path.join(P, d, f), d + '/' + f)));
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));
 ['Sora', 'DMSans'].forEach((f) => put(path.resolve(P, '../../assets/fonts', f + '-Variable.woff2'), 'fonts/' + f + '-Variable.woff2'));
 const tags = js.map((f) => `<script src="game/${f.slice(3)}"></script>`).join('\n') + '\n<script>MosjesEngine.setDeck(MOSJES_DECK)</script>';
 fs.writeFileSync(path.join(OUT, 'index.html'), fs.readFileSync(path.join(P, 'index.html'), 'utf8').replace('<!-- ENGINE -->', tags));
+
+/* The live match: the game's own battle board, its scripts and its styles in one file each. */
+const page = fs.readFileSync(path.join(B, 'index.html'), 'utf8'), read = (f) => fs.readFileSync(path.join(B, f), 'utf8');
+const all = [...page.matchAll(/<script src="(js\/[^"]+\.js)"/g)].map((m) => m[1]);
+const board = all.slice(all.indexOf('js/deck.js'), all.indexOf('js/ui/app.js') + 1).concat('js/app/bot-decks.js', 'js/app/autobattle-rules.js');
+fs.writeFileSync(path.join(OUT, 'game/board.js'), board.map((f) => read(f).replace(/ · Auto battle/g, ' · League')).join('\n;\n'));
+const css = [...page.matchAll(/href="(css\/[^"]+\.css)"/g)].map((m) => m[1]).filter((f) => !/theme-light/.test(f));
+fs.mkdirSync(path.join(OUT, 'css'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'css/board.css'), css.map(read).join('\n').replace(/\.\.\/\.\.\/\.\.\/assets\/fonts/g, '../fonts').replace(/\.\.\/\.\.\/img\//g, '../img/'));
+['img/card-back.svg', ...['img/card', 'img/dice'].flatMap((d) => fs.readdirSync(path.join(B, d)).map((f) => d + '/' + f))].forEach((f) => put(path.join(B, f), f));
+fs.renameSync(path.join(OUT, 'board/board.html'), path.join(OUT, 'board.html'));

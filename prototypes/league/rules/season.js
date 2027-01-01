@@ -54,8 +54,9 @@
     const ids = (i) => (i === 0 ? mine : L.CLUBS[i].decks[0]);
     const before = table(S).map((c) => c.i);
     const games = ROUNDS[S.night].map(([a, b]) => (b === 0 ? [b, a] : [a, b])).sort((x, y) => (y[0] === 0) - (x[0] === 0)).map(([a, b]) => {
-      const f = L.fight(S.seed + ':' + S.night + ':' + a + ':' + ids(a), [L.CLUBS[a].name, L.CLUBS[b].name], [L.deck(ids(a)), L.deck(ids(b))], [S.clubs[a].boost, S.clubs[b].boost]);
-      return { a, b, da: ids(a), db: ids(b), f };
+      const live = { seed: S.seed + ':' + S.night + ':' + a + ':' + ids(a), names: [L.CLUBS[a].name, L.CLUBS[b].name], ids: [ids(a), ids(b)],
+        boosts: JSON.parse(JSON.stringify([S.clubs[a].boost, S.clubs[b].boost])), faces: [ids(a), ids(b)].map((d) => L.mosjes(d)[0].id) };   // all the live board needs
+      return { a, b, da: ids(a), db: ids(b), live, f: L.fight(live.seed, live.names, live.ids.map(L.deck), live.boosts) };
     });
     games.forEach((g) => { book(S, g.a, g.f, 0); book(S, g.b, g.f, 1); });
     const mineGame = games.find((g) => g.a === 0);

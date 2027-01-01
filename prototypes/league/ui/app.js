@@ -21,7 +21,7 @@
     X.screen = 'morning'; keep();
     if (away) return draw();
     app.dataset.screen = 'match'; window.scrollTo(0, 0);
-    stop = U.match(app, night, draw);
+    stop = U.match(app, night.games[0].live, draw);
   }
   const DO = {
     pick: (b) => { const y = window.scrollY; X.pick = b.dataset.id; keep(); draw(); window.scrollTo(0, y); app.querySelector('.deck.on .choose').focus({ preventScroll: true }); },

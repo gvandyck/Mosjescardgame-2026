@@ -1,18 +1,4 @@
-/* League try-out: the match screen. */
-.match{display:grid;gap:16px;justify-items:center;max-width:1180px;margin:auto}
-.match header{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:16px}.match header div{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font:600 clamp(20px,2.4vw,30px) Sora}.match header .them{justify-content:end}
-.pips{display:flex;gap:7px}.pips i{width:20px;height:20px;border-radius:50%;background:var(--in2)}.pips.you .on{background:var(--you)}.pips.them .on{background:var(--them)}
-.ring{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,40px);width:100%}.ring>div{display:grid;gap:12px;align-content:start}
-.fighter{position:relative;height:clamp(290px,52vh,560px);border-radius:26px;overflow:hidden}.fighter.you{box-shadow:0 24px 60px rgba(70,130,255,.22)}.fighter.them{box-shadow:0 24px 60px rgba(255,70,90,.22)}
-.fighter>img{width:100%;height:100%}.fighter::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(8,6,14,.92))}
-.fighter>div{position:absolute;z-index:1;inset:auto 18px 16px;display:grid;gap:7px}.fighter b{font-size:clamp(17px,1.9vw,24px);line-height:1.2}.fighter.gone{background:var(--in)}
-.hp{height:12px;border-radius:6px;background:var(--in2);overflow:hidden}.hp i{display:block;height:100%;border-radius:6px;background:var(--good)}.hp .mid{background:var(--gold)}.hp .low{background:#ff5a6e}
-.dmg{position:absolute;z-index:2;inset:0;display:grid;place-items:center;font:700 clamp(60px,9vw,120px) Sora;text-shadow:0 6px 30px rgba(0,0,0,.8);animation:pop 1.2s both}
-.hit>img{animation:shake .4s}
-@keyframes pop{0%{opacity:0;scale:.5}20%{opacity:1;scale:1.1}35%{scale:1}75%{opacity:1}100%{opacity:0}}
-@keyframes shake{25%{translate:-10px 0}50%{translate:9px 0}75%{translate:-5px 0}}
-.bench{display:flex;gap:8px;flex-wrap:wrap;min-height:66px}.bench.them{justify-content:end}.bench li{position:relative;width:66px;height:66px;border-radius:14px;overflow:hidden}.bench img{width:100%;height:100%}.bench small{position:absolute;inset:auto 0 0;text-align:center;background:rgba(8,6,14,.72);color:var(--text)}
-.say{min-height:104px;width:100%;text-align:center;font-size:clamp(16px,1.5vw,20px);display:grid;gap:4px;align-content:center;background:var(--glass);border-radius:20px;padding:12px 18px}.say .you{color:var(--you-t)}.say .them{color:var(--them-t)}.say .ko{font-weight:700;color:var(--text)}
-.bar{width:100%;height:5px;border-radius:3px;background:var(--in)}.bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--in2);transition:width .4s}
-@media(max-width:760px){.fighter{height:40vh;border-radius:20px}.fighter>div{inset:auto 12px 12px}.bench li{width:44px;height:44px;border-radius:10px}.bench{min-height:44px;gap:6px}.pips i{width:16px;height:16px}}
-.fighter.gone>img{filter:grayscale(1) brightness(.45)}
+/* League try-out: the live match. The board fills the whole window. */
+.match{display:grid;gap:20px;place-content:center;justify-items:center;min-height:80vh}
+.live{position:fixed;inset:0;z-index:20;width:100%;height:100%;border:0;background:#0c0b11;opacity:0;pointer-events:none;transition:opacity .3s}
+.live.on{opacity:1;pointer-events:auto}

@@ -1,35 +1,19 @@
 /* League try-out: one fight between two decks, played by the game's own engine and bot (like Auto battle: 30 turns each).
    boosts = [of seat 0, of seat 1], each { hp: { cardId: n }, dmg: { cardId: n }, draw: n }: only in the league.
-   fight(...) → { winner: 0|1|null, ko: [a, b], turns, frames: [...], stats: [{ cardId: { ko, dmg } } x2], top: biggest hit, low: [worst gap x2] } */
+   fight(...) → { winner: 0|1|null, ko: [a, b], turns, stats: [{ cardId: { ko, dmg } } x2], top: biggest hit, low: [worst gap x2] } */
 (function (G) {
   'use strict';
   const E = G.MosjesEngine, B = G.MosjesBot;
-  let now = [{}, {}];                                   // the boosts of the fight that is being played
-  const plain = E.maxHp;
-  E.maxHp = (m) => plain(m) + (((now[String(m.uid).startsWith('p1-') ? 1 : 0] || {}).hp || {})[m.id] || 0);
-
-  const mos = (m) => (m ? { uid: m.uid, id: m.id, hp: Math.max(0, E.hpLeft(m)), max: E.maxHp(m), en: m.energy.length } : null);
-  const side = (pl) => ({ active: mos(pl.active), bench: pl.bench.map(mos), ko: pl.ko.length });
-  const LABEL = 'League bonus';
-  function power(s) {                                   // +damage for the Mosjes of the player whose turn it is
-    const dmg = (now[s.current] || {}).dmg || {};
-    E.mosjesOf(s.players[s.current]).forEach((m) => {
-      if (dmg[m.id] && !m.boosts.some((b) => b[0] === LABEL)) m.boosts.push([LABEL, dmg[m.id]]);
-    });
-  }
-
   function fight(seed, names, decks, boosts) {
-    now = boosts;
-    let s = E.newGame({ seed, names, decks, turnLimit: 30, tieBreak: 'ko' });
-    boosts.forEach((b, p) => { if (b.draw) E.draw(s, p, b.draw); });
+    let s = G.League.deal(E.newGame({ seed, names, decks, turnLimit: 30, tieBreak: 'ko' }), boosts);
     s.log = [];
-    const frames = [], stats = [{}, {}], low = [0, 0];
+    const stats = [{}, {}], low = [0, 0];
     let top = { n: 0, p: 0, id: '' };
     const note = (p, id) => stats[p][id] || (stats[p][id] = { ko: 0, dmg: 0 });
     for (let i = 0; i < 5000 && s.phase !== 'over'; i++) {
       const p = E.actor(s), before = s.players.map((pl) => pl.ko.length);
       const att = s.players.map((pl) => pl.active && pl.active.id);
-      if (s.phase === 'main') power(s);
+      G.League.power(s);
       const a = B.next(s, p) || { type: 'endTurn' };
       s.log = [];
       try { s = E.apply(s, a); } catch (e) { s = E.apply(s, { type: 'endTurn' }); }
@@ -43,10 +27,8 @@
         const hit = / = (\d+) damage|for (\d+) damage/.exec(l.text), n = hit ? +(hit[1] || hit[2]) : 0;
         if (n && att[l.p]) { note(l.p, att[l.p]).dmg += n; if (n > top.n) top = { n, p: l.p, id: att[l.p] }; }
       });
-      const lines = s.log.filter((l) => l.big || / attacks with /.test(l.text)).filter((l) => !/^Turn /.test(l.text));
-      if (lines.length) frames.push({ turn: s.turn, by: lines[0].p, lines: lines.map((l) => ({ p: l.p, text: l.text })), sides: s.players.map(side) });
     }
-    return { winner: s.winner, ko: s.players.map((pl) => pl.ko.length), turns: s.turn, reason: s.reason, frames, stats, top, low };
+    return { winner: s.winner, ko: s.players.map((pl) => pl.ko.length), turns: s.turn, reason: s.reason, stats, top, low };
   }
   G.League = Object.assign(G.League || {}, { fight });
 })(typeof window !== 'undefined' ? window : globalThis);
