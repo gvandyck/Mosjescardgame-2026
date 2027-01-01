@@ -4,7 +4,7 @@ const ctx = vm.createContext({ console, Date, Math, JSON }); ctx.globalThis = ct
 const run = (f) => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
 [...fs.readFileSync(path.join(B, 'index.html'), 'utf8').matchAll(/<script src="(js\/(?:deck|bot[^"\/]*|engine\/[^"]+|app\/bot-decks)\.js)"/g)].map((m) => m[1]).forEach((f) => run(path.join(B, f)));
 ctx.MosjesEngine.setDeck(ctx.MOSJES_DECK);
-['bonus', 'style', 'fight', 'clubs', 'season', 'news'].forEach((f) => run(path.join(P, 'rules', f + '.js')));
+['bonus', 'style', 'fight', 'clubs', 'swap', 'season', 'news'].forEach((f) => run(path.join(P, 'rules', f + '.js')));
 const L = ctx.League, N = +(process.argv[2] || 40), t0 = Date.now();
 for (const mode of ['random', 'best', 'none']) {
   let pts = 0, pl = 0, champs = {}, open = 0, n = 0, tp = 0;

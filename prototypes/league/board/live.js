@@ -1,5 +1,5 @@
 /* League try-out: one league match on the game's own battle board, as in Auto battle. The address says which match:
-   board.html#{ seed, names, ids: [deck, deck], boosts, styles, faces, mine, late }. late = how many seconds ago it began: you drop in at that moment. It tells the page around it 'ready', and 'done' at the end and 'skip' for the button. */
+   board.html#{ seed, names, ids: [deck, deck], swaps, boosts, styles, faces, mine, late }. late = how many seconds ago it began: you drop in at that moment. It tells the page around it 'ready', and 'done' at the end and 'skip' for the button. */
 (function (G) {
   'use strict';
   const L = G.League, UI = G.UI, E = G.MosjesEngine, B = G.MosjesBot, M = JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -18,7 +18,7 @@
   UI.skipToEnd = () => { clearTimeout(UI.st.botTimer); tell('skip'); };
   UI.showEnd = () => tell('done');                      // the morning paper is the end screen here
   G.MosjesPics.faces = M.faces;
-  UI.st.auto = { opp: {}, names: M.names.map((n) => (n === 'You' ? 'Your team' : n)), decks: M.ids.map(L.deck) };
+  UI.st.auto = { opp: {}, names: M.names.map((n) => (n === 'You' ? 'Your team' : n)), decks: [L.tuned(M.ids[0], M.swaps), L.deck(M.ids[1])] };
   UI.st.mode = 'watch';
   if (!M.mine) UI.fxOver = (s) => (s.winner === null || UI.animMode() === 'off' ? false : (UI.fxRun([{ kind: 'win', name: s.players[s.winner].name, coins: 0, packs: 0, showName: true }]), true));
   UI.startGame(M.seed);

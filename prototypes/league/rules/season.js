@@ -49,14 +49,14 @@
     if (o.kind === 'draw') b.draw = o.n; else b[o.kind][o.id] = Math.min(MAX[o.kind], (b[o.kind][o.id] || 0) + o.n);
   }
 
-  /* Everybody plays. style = how your deck plays. Your fight comes first, seen from your side (seat 0). The other clubs pick their own reward at once. */
-  function playNight(S, mine, style) {
+  /* Everybody plays. style = how your deck plays, swaps = the cards you swapped. Your fight comes first, seen from your side (seat 0). The other clubs pick their own reward at once. */
+  function playNight(S, mine, style, swaps) {
     const ids = (i) => (i === 0 ? mine : L.CLUBS[i].decks[0]);
     const before = table(S).map((c) => c.i);
     const games = ROUNDS[S.night].map(([a, b]) => (b === 0 ? [b, a] : [a, b])).sort((x, y) => (y[0] === 0) - (x[0] === 0)).map(([a, b]) => {
-      const live = { seed: S.seed + ':' + S.night + ':' + a + ':' + ids(a), names: [L.CLUBS[a].name, L.CLUBS[b].name], ids: [ids(a), ids(b)],
+      const live = { seed: S.seed + ':' + S.night + ':' + a + ':' + ids(a), names: [L.CLUBS[a].name, L.CLUBS[b].name], ids: [ids(a), ids(b)], swaps: (!a && swaps) || [],
         styles: [a, b].map((i) => (!i && style) || L.PLAYS[ids(i)]), boosts: JSON.parse(JSON.stringify([S.clubs[a].boost, S.clubs[b].boost])), faces: [ids(a), ids(b)].map((d) => L.mosjes(d)[0].id) };   // all the live board needs
-      return { a, b, da: ids(a), db: ids(b), live, f: L.fight(live.seed, live.names, live.ids.map(L.deck), live.boosts, live.styles) };
+      return { a, b, da: ids(a), db: ids(b), live, f: L.fight(live.seed, live.names, [L.tuned(live.ids[0], live.swaps), L.deck(live.ids[1])], live.boosts, live.styles) };
     });
     games.forEach((g) => { book(S, g.a, g.f, 0); book(S, g.b, g.f, 1); });
     const mineGame = games.find((g) => g.a === 0);

@@ -24,6 +24,8 @@
   /* How many cards of this deck fit the style; for Chain: how many combos of the guide it can make. */
   const fit = (k, cards) => (k === 'chain' ? B.COMBOS.filter((c) => c.cards.filter((id) => cards[id]).length > 1).length
     : FITS[k].reduce((n, id) => n + (cards[id] || 0), 0));
+  /* Is this card good for the style? For Chain: it makes a combo with another card of the deck. */
+  const suits = (k, id, cards) => (k === 'chain' ? B.COMBOS.some((c) => c.cards.includes(id) && c.cards.some((x) => x !== id && cards[x])) : FITS[k].includes(id));
   let styles = ['', ''];
 
   const SEE = {                                          // the Mosje it wants in front
@@ -111,5 +113,5 @@
     }
     return quick(s, p);
   }
-  Object.assign(L, { STYLES, fit, next, play: (two) => { styles = two || ['', '']; } });
+  Object.assign(L, { STYLES, fit, suits, next, play: (two) => { styles = two || ['', '']; } });
 })(typeof window !== 'undefined' ? window : globalThis);
