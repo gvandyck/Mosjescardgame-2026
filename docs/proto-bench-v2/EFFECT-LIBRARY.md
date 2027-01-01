@@ -23,7 +23,7 @@
 | `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero, Headset (FPS Coert and FPS West)<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade, Boxing Gloves (after its attack) | 15 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
 | `PREVENT` | [who] takes no damage from [source]. | **Card:** The Protector, Zo is Natuur, Toploader, Afblijven!, Nog Niet Klaar (and it heals 60)<br>**Ability:** Over Alle Daken (your Active), Ronald, Dr. Phil-osoof (your Bank) | 7 |  | attack.js, core.js, damage.js, piecies-2.js, piecies-4.js, piecies.js, react.js, sets.js |  |
 | `REDIRECT` | … takes that damage instead. | **Snelle:** The Protector, Bodyguard | 2 |  | attack.js, react.js |  |
-| `THORNS` | Put X damage on the attacking Mosje. | **Snelle:** Aansteker | 1 |  | react.js |  |
+| `THORNS` | Put X damage on the attacking Mosje. | **While attached:** Red Rebel (FPS West)<br>**Snelle:** Aansteker | 1 |  | react.js |  |
 | `PUT_DAMAGE` | Put X damage on [target]. | **Piecie:** Kleine Taks, Dikke Taks, Warm Kannetje Melk, Baffoe<br>**Ability:** Headshot, Binti Brandt<br>**Attack:** Flank (40 with the tool Sniper)<br>**Tool:** Rugbybal<br>**Special Energy:** Perfect Shot (on de Bank) (their Active)<br>**Place:** Tarkovia (your own Active) | 10 |  | attack.js, damage.js, legal.js, piecies-2.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets.js | Not an attack: no Weakness, no reductions. |
 | `SELF_DAMAGE` | Put X damage on [your own Mosje]. (a price) | **Piecie:** Te Hard Gaan, Sloepoe, Blikje Monsteros, Stripje Bennies<br>**Attack:** Charge!, Tot De Ochtend | 6 |  | attack.js, damage.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, substance-ticks.js | Always written after the reward on Bench cards. |
 | `KO` | Target 1 opponent Mosje with X HP or less left. It is Knocked Out. | **Piecie:** Harde Didde | 1 |  | piecies.js |  |
@@ -71,7 +71,7 @@
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
 | `ENERGY_ALL` | This counts as all the Energy for any attack this Mosje makes this turn. (then 1 Energy of any type) | **Special Energy:** 1337 (id elites) | 1 |  | costs.js, sets-abilities.js (e.all) | New on 31 Dec, Gandalf's words. |
-| `COST_DOWN` | … costs X less. / … costs 0. | **Attacks:** Shadowboxen (and 10 less damage)<br>**Retreat:** Hawaiishirt, Grip-schoenen, Red Rebel, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
+| `COST_DOWN` | … costs X less. / … costs 0. | **Attacks:** Shadowboxen (and 10 less damage)<br>**Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 
 ## Moving and locks
 

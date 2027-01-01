@@ -83,11 +83,10 @@
     if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };
 
-  /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 0), Red Rebel (FPS West: 0). */
+  /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 0). */
   E.setRetreat = function (m, cost) {
     if (has(m, 'gekke-vogels') && E.isFriend(m, ['Jisca'])) return 0;
     if (has(m, 'grip-schoenen') && E.isFriend(m, ['West'])) return 0;
-    if (has(m, 'red-rebel') && m.id === 'fps-west') return 0;
     return Math.max(0, cost);
   };
 

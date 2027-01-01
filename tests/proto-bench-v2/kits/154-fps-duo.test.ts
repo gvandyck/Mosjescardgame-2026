@@ -225,17 +225,15 @@ describe('AS Val (1 Jan 2027): the silenced gun', () => {
   });
 });
 
-describe('Red Rebel', () => {
-  it('FPS West retreats for free with it (1 Jan 2027, Gandalf: "west only")', () => {
-    for (const id of ['fps-west']) {
-      const cost = (tools: string[]) => E.retreatCost(mos(id, [], 0, tools));
-      expect(cost([])).toBeGreaterThan(0);
-      expect(cost(['red-rebel'])).toBe(0);
-      const s = board({ active: mos(id, [], 0, ['red-rebel']), bench: [mos('ming-natural')] }, { active: tank() });
-      expect(E.retreatInfo(s, 0)).toMatchObject({ ok: true, cost: 0 });
-    }
+describe('Red Rebel (1 Jan 2027, Gandalf: self-defence, damage back)', () => {
+  const field = (tools: string[], id = 'fps-west', dmg = 0) => board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos(id, [], dmg, tools), bench: [mos('ming-natural')] });
+  const back = (s: any) => attack(s, 0).players[0].active.damage;
+  it('an attack that damages FPS West puts 30 on the attacker; without it nothing', () => {
+    expect([back(field([])), back(field(['red-rebel']))]).toEqual([0, 30]);
   });
-  it('goes on FPS West only, and the bot likes it on a Mosje that pays to retreat', () => {
+  it('also when the attack Knocks him Out', () => { expect(back(field(['red-rebel'], 'fps-west', 100))).toBe(30); });
+  it('his retreat costs what it always costs', () => { expect(E.retreatCost(mos('fps-west', [], 0, ['red-rebel']))).toBe(1); });
+  it('goes on FPS West only, and the bot sees what it brings', () => {
     const s = board({ active: mos('parkour-west', ['D']), bench: [mos('fps-west'), mos('fps-coert')], hand: ['red-rebel'] }, { active: tank() });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[0].bench[0].uid]);
     expect(B.toolGain(s, 0, s.players[0].hand[0], s.players[0].bench[0], null)).toBeGreaterThan(0);

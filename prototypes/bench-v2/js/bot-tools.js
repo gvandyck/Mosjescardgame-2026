@@ -9,7 +9,7 @@
   const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'] };
   const LATER = ['jeffreys-plates', 'malibu-cola'];   // these add nothing the turn they go on
   /* A guess for the rest: a card now and then, a cheaper retreat. */
-  const OTHER = { 'tezloezoe': 45, 'dancepad': 15, 'draaitafels': 25, 'youris-beta': 10, 'grip-schoenen': 10, 'red-rebel': 10, 'gekke-vogels': 10, 'toploader': 5, 'headset': 5 };
+  const OTHER = { 'tezloezoe': 45, 'dancepad': 15, 'draaitafels': 25, 'youris-beta': 10, 'grip-schoenen': 10, 'gekke-vogels': 10, 'toploader': 5, 'headset': 5 };
   /* KO: a Knock Out in damage (as in bot-value.js). RATE: a tool that adds damage must bring twice the Energy it costs; at even
      odds Big Hit and Sniper lost 0.7 and 1.1 points (8,000 fights each). Pets are worth more than they look: see cut below. */
   const KO = 60, RATE = 2;
@@ -39,6 +39,8 @@
     /* Sniper: 10 more on de Bank from every Flank, so it needs somebody there. */
     if (id === 'sniper') { const n = opp.bench.some((b) => !E.bankSafe(s, b, p)) ? 10 : 2; return act ? (doomed ? 0 : n * 2) : n; }
     if (id === 'knijpkat') return act ? (doomed ? 0 : 40) : t.damage >= 30 ? 30 : 15;
+    /* Red Rebel: 30 back for every attack he takes. */
+    if (id === 'red-rebel') return act ? (threat > 0 ? E.REBEL_N * (doomed ? 1 : 2) : E.REBEL_N) : E.REBEL_N / 2;
     if (id === 'firewall') return opp.active && E.def(opp.active).type === E.def(t).weakness ? (act ? 30 : 15) : 5;
     if (id === 'hawaiishirt') return E.retreatCost(t) ? 10 * E.retreatCost(t) + (E.isFriend(t, ['Coert']) ? 20 : 0) : 0;
     /* Autoclicker: worth an Energy a turn, but only for an attack that discards one. */

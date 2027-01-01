@@ -195,13 +195,13 @@ const game = (page, fn) => page.evaluate(fn);
       await skip(page);
       expect(await game(page, () => { const m = window.UI.st.g.players[1].active; return m.damage; })).toBe(80);
     });
-    test('Red Rebel: attached by hand, FPS West retreats for free', async ({ page }) => {
+    test('Red Rebel: attached by hand, it hits back', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['red-rebel'] });
       await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
       await page.locator('#app [data-mos="me"]').click(); await skip(page);
-      expect(await game(page, () => { const g = window.UI.st.g; return [g.players[0].active.tools.map((t) => t.id), window.MosjesEngine.retreatInfo(g, 0).cost]; })).toEqual([['red-rebel'], 0]);
+      expect(await game(page, () => { const g = window.UI.st.g; return [g.players[0].active.tools.map((t) => t.id)]; })).toEqual([['red-rebel']]);
       await page.evaluate(() => window.UI.inspectMos('me'));
-      await expect(page.locator('#layer')).toContainText('Retreat costs 0');
+      await expect(page.locator('#layer')).toContainText('put 30 damage on the attacking Mosje');
       await shot(page, size + '-red-rebel');
     });
     test('Elites: attached by hand, every attack can be used this turn', async ({ page }) => {

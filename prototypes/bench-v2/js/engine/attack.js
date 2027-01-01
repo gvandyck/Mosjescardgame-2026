@@ -28,6 +28,13 @@
     E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
   };
 
+  /* Red Rebel (1 Jan 2027, FPS West's self-defence): an attack that damages him puts 30 on the attacker. */
+  E.REBEL_N = 30;
+  function hitBack(s, p, def, att) {
+    if (!att || def.id !== 'fps-west' || !def.tools.some((t) => t.id === 'red-rebel')) return;
+    if (E.putDamage(s, att, E.REBEL_N, E.other(p))) E.log(s, 'Red Rebel: ' + E.nm(att) + ' takes ' + E.REBEL_N + ' damage.', { p: E.other(p), big: true });
+  }
+
   E.ATTACK_STEPS = {
     trigger(s, f) {
       f.stage = 'roll';
@@ -64,6 +71,7 @@
         att.damage += f.calc.back;
         E.log(s, 'The Protector: ' + E.nm(att) + ' takes ' + f.calc.back + ' damage instead.', { p: E.other(p), big: true });
       }
+      if (f.calc.total > 0) hitBack(s, p, def, att);
       if (f.calc.total > 0) E.offerReact(s, E.other(p), 'damaged', {});
     },
     effects(s, f) {
