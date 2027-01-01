@@ -1,16 +1,16 @@
 /* Tumble: thirty spots, no lines. Eight or more of the same card anywhere pay and vanish, the rest drops down,
    and every drop in a row multiplies more. All amounts are times your bet.
-   Gandalf, 1 Jan 2027, more luck: small wins and the second drop pay more, the rare huge ones less. */
+   Gandalf, 1 Jan 2027: real rules and honest draws, hard to win, but a win pays more. */
 (function (G) {
   'use strict';
   const R = G.MGR;
   const COLS = 6, ROWS = 5, NEED = 8;
   /* [symbol, weight, pay for 8-9, 10-11, 12 or more] */
   const SYMBOLS = [
-    ['physical', 17, 0.25, 0.4, 0.8], ['digital', 17, 0.25, 0.4, 0.8], ['creative', 17, 0.25, 0.4, 0.8],
-    ['melk', 14, 0.25, 0.5, 1], ['weed', 13, 0.3, 0.6, 1.5], ['cats', 12, 0.4, 0.8, 2], ['wizard', 10, 0.6, 1.5, 5]
+    ['physical', 17, 0.1, 0.25, 1], ['digital', 17, 0.1, 0.25, 1], ['creative', 17, 0.1, 0.25, 1],
+    ['melk', 14, 0.2, 0.5, 3], ['weed', 13, 0.25, 0.75, 5], ['cats', 12, 0.4, 1.5, 10], ['wizard', 10, 1, 5, 40]
   ];
-  const STEPS = [1, 3, 4, 5];
+  const STEPS = [1, 2, 3, 5, 10];
   const row = Object.fromEntries(SYMBOLS.map((s) => [s[0], s]));
   const symbol = (rng) => R.pick(SYMBOLS, rng);
   const payFor = (id, n) => (n < NEED ? 0 : row[id][n >= 12 ? 4 : n >= 10 ? 3 : 2]);
