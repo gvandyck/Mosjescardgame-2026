@@ -1,7 +1,7 @@
 /* League try-out: the live matches. The board fills the window under the tabs. */
 .match{display:grid;gap:20px;place-content:center;justify-items:center;min-height:80vh}
-.live{position:fixed;inset:0;z-index:20;background:#0c0b11;opacity:0;pointer-events:none;transition:opacity .3s}.live.on{opacity:1;pointer-events:auto}
-.live nav{display:flex;gap:6px;height:52px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;position:relative}
-.live nav button{flex:none;padding:0 18px;height:40px;border-radius:20px;color:var(--muted);font-weight:600;white-space:nowrap}.live nav button:first-child{margin-inline-start:auto}.live nav button:last-child{margin-inline-end:auto}
-.live nav button:hover{background:var(--in)}.live nav [aria-pressed=true]{background:var(--in2);color:var(--text)}.live nav small{margin:0 4px;font-weight:600}
-.live iframe{position:absolute;inset:52px 0 0;width:100%;height:calc(100% - 52px);border:0;visibility:hidden}.live iframe.on{visibility:visible}
+.liveview{position:fixed;inset:0;z-index:20;background:#0c0b11;opacity:0;pointer-events:none;transition:opacity .3s}.liveview.on{opacity:1;pointer-events:auto}
+.liveview nav{display:flex;gap:6px;height:52px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;position:relative}
+.liveview nav button{flex:none;padding:0 18px;height:40px;border-radius:20px;color:var(--muted);font-weight:600;white-space:nowrap}.liveview nav button:first-child{margin-inline-start:auto}.liveview nav button:last-child{margin-inline-end:auto}
+.liveview nav button:hover{background:var(--in)}.liveview nav [aria-pressed=true]{background:var(--in2);color:var(--text)}.liveview nav small{margin:0 4px;font-weight:600}
+.liveview iframe{position:absolute;inset:52px 0 0;width:100%;height:calc(100% - 52px);border:0;visibility:hidden}.liveview iframe.on{visibility:visible}

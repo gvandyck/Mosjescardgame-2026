@@ -5,6 +5,9 @@ const put = (from, to) => { const t = path.join(OUT, to); fs.mkdirSync(path.dirn
 const js = [...fs.readFileSync(path.join(B, 'index.html'), 'utf8').matchAll(/<script src="(js\/(?:deck|bot[^"\/]*|engine\/[^"]+|app\/bot-decks)\.js)"/g)].map((m) => m[1]);
 js.forEach((f) => put(path.join(B, f), 'game/' + f.slice(3)));
 ['rules', 'ui', 'board'].forEach((d) => fs.readdirSync(path.join(P, d)).forEach((f) => put(path.join(P, d, f), d + '/' + f)));
+/* The Elite foil is not in the live game yet: it comes from the branch it was made on. */
+fs.mkdirSync(path.join(OUT, 'foil'), { recursive: true });
+['foil-elite.js', 'foil-elite-name.js'].forEach((f) => fs.writeFileSync(path.join(OUT, 'foil', f), require('child_process').execFileSync('git', ['show', 'origin/claude/project-thread-l92x2y:prototypes/bench-v2/js/' + f], { cwd: P })));
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));
 ['Sora', 'DMSans'].forEach((f) => put(path.resolve(P, '../../assets/fonts', f + '-Variable.woff2'), 'fonts/' + f + '-Variable.woff2'));
 const tags = js.map((f) => `<script src="game/${f.slice(3)}"></script>`).join('\n') + '\n<script>MosjesEngine.setDeck(MOSJES_DECK)</script>';

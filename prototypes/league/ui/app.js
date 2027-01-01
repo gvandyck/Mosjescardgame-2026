@@ -47,8 +47,8 @@
     next: () => { X.step += 1; if (X.step >= U.reveals(cards()[cards().length - 1])) X.screen = 'end'; keep(); draw(); },
     new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
     zoom: (b) => { zoom.innerHTML = U.zoom(X.S, b.dataset.id, +b.dataset.club); zoom.showModal(); },
-    card: (b) => { const c = +b.dataset.i < 0 ? L.card(X.S, season()) : X.cards[+b.dataset.i]; zoom.innerHTML = `<div class="bigcard">${U.card(c)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
-    prize: (b) => { zoom.innerHTML = `<div class="bigcard">${U.prize(+b.dataset.s, b.dataset.won)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
+    card: (b) => { const c = +b.dataset.i < 0 ? L.card(X.S, season()) : X.cards[+b.dataset.i]; zoom.innerHTML = `<div class="bigcard detail-stage">${U.card(c)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
+    prize: (b) => { zoom.innerHTML = `<div class="bigcard detail-stage">${U.prize(+b.dataset.s, b.dataset.won)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
     /* Only for trying out: play everything up to the last evening with this deck, and take the first reward each time. */
     jump: () => { while (X.S.night < L.NIGHTS - 1) L.take(X.S, 0, L.playNight(X.S, X.pick, style(), swaps()).gifts[0]); keep(); draw(); },
     /* Only for trying out (Gandalf, 2 Jan 2027: "make me a champ final night pls"): the last evening, with you so far ahead that nobody can catch you, and a deck that wins tonight. */

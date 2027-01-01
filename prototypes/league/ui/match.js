@@ -9,7 +9,7 @@
     let now = 0;
     el.innerHTML = '<section class="match"><p class="wait">The players come in…</p><button class="btn" data-do="skip">Skip to the result</button></section>';
     const box = document.createElement('div');
-    box.className = 'live';
+    box.className = 'liveview';
     box.innerHTML = `<nav aria-label="Tonight’s matches">${games.map((g, i) => `<button data-i="${i}">${short(g.a)} <small></small> ${short(g.b)}</button>`).join('')}</nav>`;
     const tabs = [...box.querySelectorAll('button')];
     function show(i) {
