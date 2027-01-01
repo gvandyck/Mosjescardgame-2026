@@ -100,14 +100,14 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="opb0"]').click();
       expect(await game(page, () => window.UI.st.g.players[1].active.id)).toBe('ming-natural');
     });
-    test('Sniper: FPS West picks their Mosje on de Bank for 60 with Flank', async ({ page }) => {
+    test('Sniper: FPS West picks their Mosje on de Bank for 40 with Flank', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital', 'energy-digital'], tools: ['sniper'] } }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
-      expect(await page.evaluate(() => window.MosjesEngine.BENCH_HIT.Flank(window.UI.st.g, 0))).toBe(60);
+      expect(await page.evaluate(() => window.MosjesEngine.BENCH_HIT.Flank(window.UI.st.g, 0))).toBe(40);
       await page.evaluate(() => window.UI.flow.attack(0));
-      await expect(page.locator('body')).toContainText('Flank: pick their Mosje on de Bank (60 damage)');
+      await expect(page.locator('body')).toContainText('Flank: pick their Mosje on de Bank (40 damage)');
       await shot(page, size + '-sniper');
       await page.locator('#app [data-mos="opb1"]').click();
-      await expect.poll(() => game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 60]);
+      await expect.poll(() => game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 40]);
     });
     test('Hart van Goud heals Michelle and asks nothing', async ({ page }) => {
       await board(page, { active: { id: 'michelle-iron-tuk', damage: 50 }, bench: [{ id: 'gandoe-destroyer', damage: 60 }], hand: ['hart-van-goud'] });

@@ -167,10 +167,10 @@ describe('Tarkovia: Woods', () => {
 
 describe('Sniper', () => {
   const field = (tools: string[]) => board({ active: mos('fps-west', ['D', 'D'], 0, tools) }, { active: tank(), bench: [mos('gandoe-destroyer'), mos('ming-natural')] });
-  it('Flank puts 60 on de Bank instead of 30; the hit on the Active stays the same', () => {
+  it('Flank puts 40 on de Bank instead of 30 (1 Jan 2027: was 60); the hit on the Active stays the same', () => {
     const hit = (tools: string[]) => { const s = field(tools), f = attack(s, 0, { target: s.players[1].bench[0].uid }); return [f.players[1].active.damage, f.players[1].bench[0].damage]; };
     expect(hit([])[1]).toBe(30);
-    expect(hit(['sniper'])).toEqual([hit([])[0], 60]);
+    expect(hit(['sniper'])).toEqual([hit([])[0], 40]);
   });
   it('goes on FPS West only', () => {
     const s = board({ active: mos('parkour-west', ['D']), bench: [mos('fps-west')], hand: ['sniper'] }, { active: tank() });

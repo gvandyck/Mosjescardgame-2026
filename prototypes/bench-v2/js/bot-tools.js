@@ -36,8 +36,8 @@
     /* Less damage from every attack: measured, Tank won 1.8 points more with these weights and 0.7 less with a third of them. */
     if (cut) return act ? (doomed ? (threat - cut < hpLeft(t) ? KO : 0) : cut * (threat > 0 ? 3 : 2)) : cut * 1.5;
     if (hp) return act ? (doomed ? (threat < hpLeft(t) + hp ? KO : 0) : hp * 0.7) : hp * 0.5;
-    /* Sniper: 30 more on de Bank from every Flank, so it needs somebody there. */
-    if (id === 'sniper') { const n = opp.bench.some((b) => !E.bankSafe(s, b, p)) ? 30 : 10; return act ? (doomed ? 0 : n * 2) : n; }
+    /* Sniper: 10 more on de Bank from every Flank, so it needs somebody there. */
+    if (id === 'sniper') { const n = opp.bench.some((b) => !E.bankSafe(s, b, p)) ? 10 : 2; return act ? (doomed ? 0 : n * 2) : n; }
     if (id === 'knijpkat') return act ? (doomed ? 0 : 40) : t.damage >= 30 ? 30 : 15;
     if (id === 'firewall') return opp.active && E.def(opp.active).type === E.def(t).weakness ? (act ? 30 : 15) : 5;
     if (id === 'hawaiishirt') return E.retreatCost(t) ? 10 * E.retreatCost(t) + (E.isFriend(t, ['Coert']) ? 20 : 0) : 0;
