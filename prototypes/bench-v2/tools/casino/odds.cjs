@@ -54,7 +54,7 @@ function pusher(drops, rng) {
 }
 /* The tables. Roulette: every chip, exactly. */
 const roulette = () => { const W = R.roulette, n = W.WHEEL.length, back = (id) => W.WHEEL.reduce((s, _, i) => s + W.pay({ [id]: 1 }, i), 0) / n; return [...W.TYPES, ...W.WHEEL].map(back); };
-/* Blackjack: a simple good player. */
+/* Blackjack: a simple good player, who goes for five cards with four. */
 const blackjack = (n, rng) => {
   const B = R.blackjack; let put = 0, got = 0;
   for (let i = 0; i < n; i++) {
@@ -64,6 +64,7 @@ const blackjack = (n, rng) => {
     while (s.state === 'play') {
       const you = s.hands ? s.hands[s.at].you : s.you, t = B.total(you), weak = up >= 2 && up <= 6;
       if (you.length === 2 && !t.soft && ((t.n === 11 && up > 1) || (t.n === 10 && up > 1 && up < 10) || (t.n === 9 && up > 2 && up < 7))) s = B.double(s, rng);
+      else if (you.length === 4 && (t.soft || t.n <= 16)) s = B.hit(s, rng);
       else if (t.soft ? t.n >= 19 || (t.n === 18 && up > 1 && up < 9) : t.n >= 17 || (t.n >= 13 && weak) || (t.n === 12 && up >= 4 && up <= 6)) s = B.stand(s, rng);
       else s = B.hit(s, rng);
     }

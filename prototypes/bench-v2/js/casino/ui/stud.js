@@ -126,6 +126,6 @@
     else { const demo = [0, 12, 11, 10, 9]; demo.forEach((x) => lay(you.h, x)); [26, 1, 2, 3, 4].forEach((x, i) => lay(dealer.h, x, i > 0)); mark(show(you, demo).kind); }
     sit();
   }
-  G.MG.add({ id: 'stud', table: true, name: 'Caribbean Stud', line: 'Poker against Jeffrey. Alone, or with your friends at one table.', scene: 'gambler', at: '50% 20%', back: 'punto', returns: 'Gives back about 97 of every 100 coins if you play well.', prizes, mount,
+  G.MG.add({ id: 'stud', table: true, name: 'Caribbean Stud', line: 'Poker against Jeffrey. Alone, or with your friends at one table.', scene: 'gambler', at: '50% 20%', back: 'punto', returns: 'Gives back about 99 of every 100 coins if you play well.', prizes, mount,
     how: 'You and Jeffrey get 5 cards, and you see one of Jeffrey’s. Fold and lose your bet, or raise with twice your bet. Jeffrey only plays with an ace and a king, or better. If not, your bet wins and your raise comes back. If your hand is higher, your bet pays the same again and your raise pays for your hand. A good rule: raise with a pair or better. Together, everybody plays against the same Jeffrey, and you have 30 seconds to choose. This is what a raise wins:' });
 })(window);

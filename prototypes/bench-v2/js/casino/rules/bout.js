@@ -7,12 +7,12 @@
   const FACES = { hit: { damage: 20 }, bam: { damage: 40 }, heal: { heal: 20 }, block: { block: 10 }, miss: {} };
   /* pay = the fighter's own share: it makes all three equally good for somebody who plays well. */
   const FIGHTERS = {
-    jeffrey: { reel: [['hit', 44], ['bam', 14], ['block', 14], ['heal', 6], ['miss', 22]], pay: 1.05 },
-    gandoe: { reel: [['hit', 8], ['bam', 36], ['block', 4], ['heal', 6], ['miss', 46]], pay: 1.2 },
-    tuk: { reel: [['hit', 36], ['bam', 8], ['block', 14], ['heal', 26], ['miss', 16]], pay: 1 }
+    jeffrey: { reel: [['hit', 44], ['bam', 14], ['block', 14], ['heal', 6], ['miss', 22]], pay: 1.02 },
+    gandoe: { reel: [['hit', 8], ['bam', 36], ['block', 4], ['heal', 6], ['miss', 46]], pay: 1.16 },
+    tuk: { reel: [['hit', 36], ['bam', 8], ['block', 14], ['heal', 26], ['miss', 16]], pay: 0.99 }
   };
   const FOES = [
-    { id: 'binti', hp: 140, hits: [[20, 1], [30, 2], [50, 1]], pot: 1 },
+    { id: 'binti', hp: 140, hits: [[20, 1], [30, 2], [50, 1]], pot: 1.1 },
     { id: 'youri', hp: 150, hits: [[20, 1], [40, 2], [50, 1]], pot: 2 },
     { id: 'alyssa', hp: 160, hits: [[30, 1], [40, 1], [50, 1]], pot: 5 },
     { id: 'cless', hp: 180, hits: [[30, 1], [40, 1], [50, 2]], pot: 15 },

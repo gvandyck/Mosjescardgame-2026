@@ -2,18 +2,18 @@
 (function (G) {
   'use strict';
   const K = G.MGKit, R = G.MGR.blackjack, S = G.MGSound, C = G.MGCard, rng = () => Math.random();
-  const SAY = { win: 'You win', blackjack: 'Zwarte Jaap!', push: 'The same. You get your coins back', lose: 'Jeffrey wins', bust: 'Over 21' };
+  const SAY = { win: 'You win', blackjack: 'Zwarte Jaap!', push: 'The same. You get your coins back', lose: 'Jeffrey wins', bust: 'Over 21', five: 'Five cards, you win' };
   let run = null;                                              // { s, price }: a hand goes on when you come back to it
 
   function prizes(price) {
     const box = K.el('rules');
-    [['Win', 2], ['Zwarte Jaap: an ace and a 10 or picture', 2.5], ['The same as Jeffrey', 1]].forEach(([t, x]) => { const r = K.el('rule'); r.append(K.el('', t, 'span'), K.el('', K.num(x * price), 'b')); box.append(r); });
+    [['Win', 2], ['Zwarte Jaap: an ace and a 10 or picture', 2.5], ['Five cards, not over 21', 2], ['The same as Jeffrey', 1]].forEach(([t, x]) => { const r = K.el('rule'); r.append(K.el('', t, 'span'), K.el('', K.num(x * price), 'b')); box.append(r); });
     return box;
   }
   /* The hands you play: one, or two after a split. */
   const mine = (s) => s.hands || [s];
-  const ENDS = { win: 'wins', push: 'gets the bet back', lose: 'loses', bust: 'is over 21' };
-  const splitSay = (s) => { const [a, b] = s.hands.map((h) => ENDS[h.result]); return a === b ? 'Both hands: ' + { win: 'you win', push: 'the same, you get your bets back', lose: 'Jeffrey wins', bust: 'over 21' }[s.hands[0].result] : 'Hand 1 ' + a + ', hand 2 ' + b; };
+  const ENDS = { win: 'wins', push: 'gets the bet back', lose: 'loses', bust: 'is over 21', five: 'wins with five cards' };
+  const splitSay = (s) => { const [a, b] = s.hands.map((h) => ENDS[h.result]); return a === b ? 'Both hands: ' + { win: 'you win', push: 'the same, you get your bets back', lose: 'Jeffrey wins', bust: 'over 21', five: 'five cards, you win' }[s.hands[0].result] : 'Hand 1 ' + a + ', hand 2 ' + b; };
 
   function mount(stage, c) {
     const P = G.MGChips, wrap = K.el('ctable'), box = K.el('yours'), mid = K.el('mid'), note = K.el('note'), amount = K.el('amount');
@@ -81,6 +81,6 @@
     } else { [13, 1].forEach((r) => you[0].h.append(C.make(r))); [11, 1].forEach((r, i) => dealer.h.append(C.make(r, i === 1))); say(you[0], [13, 1]); say(dealer, [11]); }
     buttons();
   }
-  G.MG.add({ id: 'blackjack', table: true, name: 'Zwarte Jaap', line: 'Get closer to 21 than Jeffrey, but not over it.', scene: 'temminks', back: 'temminks', returns: 'Gives back about 99 of every 100 coins if you play well.', prizes, mount,
-    how: 'Pictures count 10, an ace counts 1 or 11. Jeffrey (The Silent Gambler) takes cards until he has 17 or more. Double puts in the same again for exactly one more card. With two equal cards you can split: the same bet again, and you play two hands. Split aces get one card each.' });
+  G.MG.add({ id: 'blackjack', table: true, name: 'Zwarte Jaap', line: 'Get closer to 21 than Jeffrey, but not over it.', scene: 'temminks', back: 'temminks', returns: 'Gives back about 100 of every 100 coins if you play well.', prizes, mount,
+    how: 'Pictures count 10, an ace counts 1 or 11. Jeffrey (The Silent Gambler) takes cards until he has 17 or more. Five cards without going over 21 win at once. Double puts in the same again for exactly one more card. With two equal cards you can split: the same bet again, and you play two hands. Split aces get one card each.' });
 })(window);
