@@ -8,6 +8,9 @@
      speed: how long Bot vs Bot pop-ups stay (UI.SPEEDS). reward: what this game added to the save (set by js/app/boot.js). */
   UI.st = { mode: 'bot', limit: 0, speed: 'regular', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [], reward: null };
   const BOT = 1, BOT_DELAY = 650;
+  /* The bot thinks ahead (js/bot-think.js) while it waits for its move: bites of BITE ms, so nothing on the screen stands still, and
+     never longer than THINK_MAX after the start of the wait. */
+  const BITE = 12, THINK_MAX = 1400;
   /* Bot vs Bot speeds: how long a card's pop-up stays, times the normal time. Only that (Gandalf, 24 Dec): card pulls,
      placements and the wait before a bot move keep their normal time at every speed. */
   UI.SPEEDS = { vslow: 2.5, slow: 1.6, regular: 1, fast: 0.3 };
@@ -125,7 +128,7 @@
     const actor = E.actor(s);
     if (UI.isBot(actor)) {
       if (st.sheetOpen && st.sheetOpen !== 'sheet') UI.closeSheet();
-      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY * (UI.animMode() === 'fast' ? 0.5 : 1));
+      if (!st.botTimer) botWait(s, actor, BOT_DELAY * (UI.animMode() === 'fast' ? 0.5 : 1));
       return;
     }
     if (st.mode === 'hot' && actor !== st.viewer) {
@@ -145,13 +148,24 @@
     }
   };
 
-  function botStep() {
+  /* Wait `delay`, thinking meanwhile; then the move. Every wait is st.botTimer, so leaving the game stops it. */
+  function botWait(s, actor, delay) {
+    const st = UI.st, t0 = Date.now(), job = B.thinker(s, actor);
+    const bite = () => {
+      const done = job.more(BITE), t = Date.now() - t0;
+      if ((done && t >= delay) || t >= Math.max(delay, THINK_MAX)) { botStep(s, job); return; }
+      st.botTimer = setTimeout(bite, done ? delay - t : 4);
+    };
+    st.botTimer = setTimeout(bite, 4);
+  }
+
+  function botStep(seen, job) {
     const st = UI.st;
     st.botTimer = null;
     const s = st.g;
     if (!s || s.phase === 'over' || !UI.isBot(E.actor(s)) || UI.popupsBusy() || UI.fxBusy() || st.ended) { UI.tick(); return; }
-    if (st.sheetOpen === 'sheet') { st.botTimer = setTimeout(botStep, 400); return; } // let the player finish reading
-    let a = B.next(s, E.actor(s));
+    if (st.sheetOpen === 'sheet') { st.botTimer = setTimeout(() => botStep(seen, job), 400); return; } // let the player finish reading
+    let a = s === seen ? job.move() : B.next(s, E.actor(s));   // another board than the one it thought about: the quick bot
     if (!a) a = { type: 'endTurn' };
     if (!UI.dispatch(a) && a.type !== 'endTurn') UI.dispatch({ type: 'endTurn' });
   }

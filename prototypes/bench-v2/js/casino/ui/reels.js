@@ -5,7 +5,7 @@
   const anyCell = () => R.symbol(rng);
   const cell = (id) => { const d = K.pic(id, 'sym'); if (id === 'wild') d.append(K.el('wildtag', 'Wild', 'b')); return d; };
   /* Why you won, in words: "3 × Physical Energy, Lucky Cóin is wild". */
-  const why = (grid, wins, two) => wins.map((w) => '3 × ' + K.NAMES[w.id]).concat(two ? '2 boosters, your bet back' : []).join(' + ') + (wins.some((w) => w.id !== 'wild' && w.line.some((i) => grid[i] === 'wild')) ? '. Lucky Cóin counts as any card' : '');
+  const why = (grid, wins, two) => wins.map((w) => '3 × ' + K.NAMES[w.id]).concat(two ? '2 boosters' : []).join(' + ') + (wins.some((w) => w.id !== 'wild' && w.line.some((i) => grid[i] === 'wild')) ? '. Lucky Cóin counts as any card' : '');
 
   function prizes(price) {
     const box = K.el('pays');
@@ -90,6 +90,6 @@
     }
     c.bar({ label: 'Spin', get cost() { return c.price; }, run: () => c.round(spin) });
   }
-  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'booster', back: 'booster', returns: 95, prizes, mount,
-    how: 'Three the same on one of five lines pays. Lucky Cóin is wild: it counts as any card you need. Two boosters anywhere give your bet back, and three open a pack: turn three of the five cards.' });
+  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'booster', back: 'booster', returns: 99, prizes, mount,
+    how: 'Three the same on one of five lines pays. Lucky Cóin is wild: it counts as any card you need. Two boosters anywhere pay a bit more than your bet, and three open a pack: turn three of the five cards.' });
 })(window);

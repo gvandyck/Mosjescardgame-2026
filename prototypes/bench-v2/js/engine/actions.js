@@ -5,8 +5,9 @@
   const H = {};
 
   /* onSwitch (optional): called with the board just before an attack ends the turn. */
-  E.apply = function (state, action, onSwitch) {
-    const s = E.clone(state);
+  E.apply = (state, action, onSwitch) => E.applyTo(E.clone(state), action, onSwitch);
+  /* The same on the board itself, no copy. Only for a board nobody else holds: the bot's try-outs (js/bot-think.js). */
+  E.applyTo = function (s, action, onSwitch) {
     if (s.phase === 'over') throw new Error('The game is over');
     const fn = H[action.type];
     if (!fn) throw new Error('Unknown action ' + action.type);

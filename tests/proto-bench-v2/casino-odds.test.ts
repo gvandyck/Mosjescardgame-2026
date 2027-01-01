@@ -1,15 +1,16 @@
-// The ObbyCasino games: every machine gives back a bit less than it takes, and the rules hold.
+// The ObbyCasino games: fair or nearly fair (Gandalf, 1 Jan 2027: "upgrade user luck to be a bit better. house may lose a bit more"), and the rules hold.
 // @ts-nocheck
 import { describe, it, expect } from 'vitest';
 import odds from '../../prototypes/bench-v2/tools/casino/odds.cjs';
 const R = globalThis.MGR;
 
-describe('casino games give back 90 to 100 of every 100 coins', () => {
-  it('Obby Reels', () => { const r = odds.reels(1e6, R.seeded(1)); expect(r.back).toBeGreaterThan(0.9); expect(r.back).toBeLessThan(1); });
-  it('Tumble', () => { const r = odds.tumble(2e5, R.seeded(3)); expect(r.back).toBeGreaterThan(0.9); expect(r.back).toBeLessThan(1); });
-  it.each(['jeffrey', 'gandoe', 'tuk'])('Knock Out with %s, played as well as possible', (f) => { const { back } = odds.bout(f); expect(back).toBeGreaterThan(0.9); expect(back).toBeLessThan(1); });
+describe('casino games give back 97 to 101 of every 100 coins (Gandalf, 1 Jan 2027)', () => {
+  const fair = (back) => { expect(back).toBeGreaterThan(0.97); expect(back).toBeLessThan(1.012); };
+  it('Obby Reels, and more than 1 in 3 spins wins', () => { const r = odds.reels(2e6, R.seeded(1)); fair(r.back); expect(r.over).toBeGreaterThan(0.35); });
+  it('Tumble, and nearly 1 in 5 spins ends with more than the bet', () => { const r = odds.tumble(3e5, R.seeded(3)); fair(r.back); expect(r.over).toBeGreaterThan(0.18); });
+  it.each(['jeffrey', 'gandoe', 'tuk'])('Knock Out with %s, played as well as possible', (f) => { const { back, table } = odds.bout(f); fair(back); expect(table[0].pot).toBeGreaterThanOrEqual(1.1); });
   it('De Schuif: a card pays 7.5 and a big coin 6 (Gandalf, 27 Dec 2026)', () => { expect(R.pusher.VALUE).toEqual({ coin: 1, big: 6, card: 7.5 }); });
-  it('De Schuif', () => { const r = odds.pusher(1200, R.seeded(4)); expect(r.back).toBeGreaterThan(0.85); expect(r.back).toBeLessThan(1); }, 30000);
+  it('De Schuif: less falls off the side', () => { const r = odds.pusher(1500, R.seeded(4)); expect(r.back).toBeGreaterThan(0.93); expect(r.back).toBeLessThan(1.07); expect(r.lostSide).toBeLessThan(0.32); }, 60000);
 });
 describe('rules', () => {
   it('Knock Out: a Mosje hits for what was shown, less what you block', () => {
@@ -26,7 +27,14 @@ describe('card tables', () => {
   it('Roulette: every chip gives back 96 of 100, and every Mosje is on the wheel once', () => {
     odds.roulette().forEach((b) => expect(b).toBeCloseTo(0.96, 5)); expect(new Set(R.roulette.WHEEL).size).toBe(25);
   });
-  it('Blackjack', () => { const r = odds.blackjack(1e6, R.seeded(7)); expect(r.back).toBeGreaterThan(0.97); expect(r.back).toBeLessThan(1); });
+  it('Blackjack', () => { const r = odds.blackjack(1e6, R.seeded(7)); expect(r.back).toBeGreaterThan(0.993); expect(r.back).toBeLessThan(1.012); });
+  it('Blackjack: five cards, not over 21, win at once, also after a split', () => {
+    const B = R.blackjack, give = (...ranks) => () => (ranks.shift() - 0.5) / 13, s = { you: [2, 3, 4, 5], dealer: [10, 10], doubled: false, state: 'play' };
+    expect(B.hit(s, give(2))).toMatchObject({ state: 'done', result: 'five', pay: 2, dealer: [10, 10] }); expect(B.hit(s, give(7))).toMatchObject({ result: 'five', pay: 2 });
+    expect(B.hit(s, give(10))).toMatchObject({ result: 'bust', pay: 0 });
+    let x = B.split({ you: [2, 2], dealer: [10, 6], doubled: false, state: 'play' }, give(3, 10)); x = B.hit(x, give(2)); x = B.hit(x, give(3)); x = B.hit(x, give(4)); expect(x.at).toBe(1);
+    x = B.stand(x, give(4)); expect(x.hands.map((h) => [h.result, h.pay])).toEqual([['five', 2], ['lose', 0]]);
+  });
   it('Blackjack: aces, naturals and a push', () => {
     const B = R.blackjack; expect(B.total([1, 13])).toEqual({ n: 21, soft: true }); expect(B.total([1, 9, 5]).n).toBe(15); expect(B.natural([1, 5, 5])).toBe(false);
     expect(B.stand({ you: [10, 9], dealer: [13, 9], state: 'play' }, () => 0)).toMatchObject({ result: 'push', pay: 1 });
@@ -44,10 +52,10 @@ describe('card tables', () => {
     /* v[card] = the best you can make of a pot of 1 when that card lies there: stop, or guess on. */
     let v = Array(14).fill(1);
     for (let i = 0; i < 500; i++) v = v.map((_, c) => (c ? Math.max(1, ...[1, -1].filter((d) => chance(c, d)).map((d) => { let s = 0; for (let n = 1; n < 14; n++) if (n !== c && (n > c) === (d > 0)) s += v[n]; return s / 12 * step(c, d); })) : 1));
-    for (let c = 2; c < 13; c++) for (const d of [1, -1]) { let s = 0; for (let n = 1; n < 14; n++) if (n !== c && (n > c) === (d > 0)) s += v[n]; expect(s / 12 * step(c, d)).toBeLessThan(1); }
+    for (let c = 2; c < 13; c++) for (const d of [1, -1]) { let s = 0; for (let n = 1; n < 14; n++) if (n !== c && (n > c) === (d > 0)) s += v[n]; expect(s / 12 * step(c, d)).toBeLessThan(1.0001); }
   });
-  it.each([1, 3, 6])('Higher or lower, taking the pot after %i', (n) => { for (const brave of n > 3 ? [false] : [false, true]) { const { back } = odds.hilo(6e5, R.seeded(8), n, brave); expect(back).toBeGreaterThan(0.8); expect(back).toBeLessThan(1.01); } });
-  it('Caribbean Stud gives the known chance: 5.2 of every 100 first bets for the house', () => { const r = odds.stud(1e6, R.seeded(11)); expect(r.perBet).toBeCloseTo(-0.052, 1); expect(r.back).toBeGreaterThan(0.96); expect(r.back).toBeLessThan(0.99); });
+  it.each([1, 3, 6])('Higher or lower, taking the pot after %i', (n) => { for (const brave of n > 3 ? [false] : [false, true]) { const { back } = odds.hilo(6e5, R.seeded(8), n, brave); expect(back).toBeGreaterThan(n > 1 && brave ? 0.93 : 0.955); expect(back).toBeLessThan(1.012); } });
+  it('Caribbean Stud: nearly fair, because two pair and three of a kind pay more than in a real casino', () => { const r = odds.stud(1e6, R.seeded(11)); expect(r.perBet).toBeGreaterThan(-0.02); expect(r.perBet).toBeLessThan(0.01); });
   describe('Caribbean Stud', () => {
     /* 'A0' = the ace of suit 0. */
     const h = (s) => s.split(' ').map((x) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].indexOf(x.slice(0, -1)) + 13 * +x.slice(-1)), S = R.stud;
@@ -58,11 +66,14 @@ describe('card tables', () => {
       const pair = h('90 91 52 63 K0'), none = h('A0 Q1 92 73 30'), ak = h('A0 K1 92 73 30'), two = h('100 101 52 62 K2');
       expect(S.result(pair, none, false)).toEqual({ result: 'fold', pay: 0 }); expect(S.result(h('20 31 42 53 70'), none, true)).toEqual({ result: 'noplay', pay: 4 });
       expect(S.result(pair, ak, true)).toEqual({ result: 'win', pay: 6 }); expect(S.result(pair, two, true)).toEqual({ result: 'lose', pay: 0 });
-      expect(S.result(h('A2 K3 90 71 32'), ak, true)).toEqual({ result: 'push', pay: 3 }); expect(S.result(h('20 40 60 80 90'), ak, true).pay).toBe(14);
+      expect(S.result(h('A2 K3 90 71 32'), ak, true)).toEqual({ result: 'push', pay: 3 }); expect(S.result(h('20 40 60 80 90'), ak, true).pay).toBe(16); expect(S.result(h('20 21 32 33 70'), ak, true).pay).toBe(9);
     });
     it('the same number gives the same cards on every phone, all different', () => {
       const a = S.deal(2, R.seeded(99)), b = S.deal(9, R.seeded(99)); expect(b.hands.slice(0, 2)).toEqual(a.hands); expect(b.dealer).toEqual(a.dealer); expect(new Set([...b.dealer, ...b.hands.flat()]).size).toBe(50);
     });
   });
-  it('Punto Banco gives the known chances', () => { const r = odds.punto(1e6, R.seeded(9)); expect(r.punto).toBeCloseTo(0.988, 2); expect(r.banco).toBeCloseTo(0.989, 2); expect(r.tie).toBeGreaterThan(0.92); expect(r.tie).toBeLessThan(0.98); });
+  it('Punto Banco: nearly fair, and a tie gives your bet back with 10% extra', () => {
+    expect(R.punto.pay('punto', 'tie')).toBe(1.1); expect(R.punto.pay('banco', 'tie')).toBe(1.1);
+    const r = odds.punto(1e6, R.seeded(9)); for (const k of ['punto', 'banco']) { expect(r[k]).toBeGreaterThan(0.992); expect(r[k]).toBeLessThan(1.004); } expect(r.tie).toBeGreaterThan(0.96); expect(r.tie).toBeLessThan(1.02);
+  });
 });

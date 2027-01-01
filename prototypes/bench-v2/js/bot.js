@@ -102,6 +102,8 @@
     return a;
   }
 
+  B.attackAction = attackAction;   // bot-lines.js
+
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
   /* 9 Dec set buttons (sets-abilities.js): when the bot presses them. */
   B.useAbility = function (s, p, ab) {

@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const R = G.MGR, worth = (r) => (r > 9 ? 0 : r), total = (cards) => cards.reduce((n, r) => n + worth(r), 0) % 10;
-  const PAYS = { punto: 2, tie: 10, banco: 1.95 };
+  const PAYS = { punto: 2, tie: 10.4, banco: 1.95 }, BACK = 1.1;      // BACK: a tie, with your chips on Punto or Banco (Gandalf, 1 Jan 2027: more luck)
   /* Does Banco take a third card? third = what Punto's third card is worth, or null when Punto stood. */
   function bancoDraws(b, third) {
     if (third === null) return b <= 5;
@@ -23,7 +23,7 @@
     const p = total(punto), b = total(banco);
     return { punto, banco, winner: p > b ? 'punto' : b > p ? 'banco' : 'tie' };
   }
-  /* A tie gives chips on Punto and Banco back. */
-  const pay = (on, winner) => (on === winner ? PAYS[on] : winner === 'tie' ? 1 : 0);
+  /* A tie gives chips on Punto and Banco back, and 10% extra. */
+  const pay = (on, winner) => (on === winner ? PAYS[on] : winner === 'tie' ? BACK : 0);
   R.punto = { PAYS, total, bancoDraws, round, pay };
 })(typeof window === 'undefined' ? globalThis : window);
