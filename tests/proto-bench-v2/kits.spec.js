@@ -280,7 +280,7 @@ const game = (page, fn) => page.evaluate(fn);
       await expect.poll(() => page.locator('#app').evaluate((el) => [...el.querySelectorAll('img')].some((i) => /instant.dining/i.test(decodeURIComponent(i.src)) && i.naturalWidth > 0))).toBe(true);
       await shot(page, size + '-instant-dining');
     });
-    test('De Belt: only a Physical Mosje gets the tool, so one Gandoe is not asked about', async ({ page }) => {
+    test('De Belt: only The Destroyer gets the tool, so nothing is asked', async ({ page }) => {
       await board(page, { active: { id: 'cless-grinder', energy: ['energy-digital', 'energy-digital'] }, bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }], hand: ['de-belt'] }, { active: { id: 'jeffrey-strongman', tools: ['koksmes'] } });
       await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
       await page.locator('#app [data-mos="op"]').click(); await skip(page);

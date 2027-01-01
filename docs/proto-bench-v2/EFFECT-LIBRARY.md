@@ -89,7 +89,7 @@
 | `CANCEL` | Cancel it. | **Snelle:** Jensen!, Jammertje Gepakt!, Those Eyelashes Tho..., Frenssen!, Blensen! | 5 |  | react.js, sets-snelle.js |  |
 | `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos | 2 |  | sets-snelle.js |  |
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
-| `TOOL_MOVE` | Move 1 tool attached to it to one of your Physical Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
+| `TOOL_MOVE` | Move 1 tool attached to it to your Gandoe, The Destroyer. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |
 | `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
 
@@ -106,7 +106,7 @@ Gandalf, 24 Dec 2026: "make sure the effects have all universal Action words". E
 | Let both players see a card | Show it. | reveal, turn over |
 | Throw away a card or an Energy | Discard 1 Energy from this Mosje. | throw away, drop, lose, remove |
 | Take a tool or a Place out of play | Destroy 1 tool attached to it. | discard, remove, break |
-| Take over a tool | Move 1 tool attached to it to one of your Physical Mosjes. | take, steal, grab |
+| Take over a tool | Move 1 tool attached to it to your Gandoe, The Destroyer. | take, steal, grab |
 | Damage from an effect | Put 30 damage on your opponent’s Active. | deal, do, hit, "it takes 30 damage" |
 | More damage from attacks | His attacks do +30. | deal, hit for, gets +30 damage |
 | Less damage from attacks | He takes 30 less damage from attacks. | reduce, block, "that attack does 30 less" |

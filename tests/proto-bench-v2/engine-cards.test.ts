@@ -365,22 +365,22 @@ describe('New Piecies', () => {
     const v = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('michelle-iron-tuk', [], 0, ['viannapoes']) });
     expect(E.attackInfo(v, 0)[1].calc.total).toBe(90 - 20 - 10);
   });
-  it('Bong Hit Demolition destroys a tool; De Belt moves one to your Mosje', () => {
+  it('Bong Hit Demolition destroys a tool; De Belt moves one to your Destroyer', () => {
     const b = board({ active: mos('jeffrey-strongman', ['P']), hand: ['bong-hit-demolition'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
     const b2 = play(b, 'bong-hit-demolition', { target: b.players[1].active.uid });
     expect(b2.players[1].active.tools).toHaveLength(0);
     expect(b2.players[1].discard.map((c: any) => c.id)).toContain('koksmes');
-    const d = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['de-belt'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
+    const d = board({ active: mos('gandoe-destroyer', ['P', 'P']), hand: ['de-belt'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
     const d2 = play(d, 'de-belt', { target: d.players[1].active.uid });
     expect(d2.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
   });
-  it('De Belt (31 Dec): the tool goes to a Physical Mosje only', () => {
+  it('De Belt (1 Jan 2027): the tool goes to Gandoe, The Destroyer only', () => {
     const field = (mine: string, bench: string[]) => board({ active: mos(mine, ['D', 'D', 'P', 'P']), bench: bench.map((b) => mos(b)), hand: ['de-belt'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
-    const none = field('cless-grinder', ['ming-natural']);
-    expect(E.playInfo(none, 0, none.players[0].hand[0])).toMatchObject({ ok: false, reason: 'None of their tools fits one of your Physical Mosjes' });
-    const s = field('cless-grinder', ['ming-natural', 'gandoe-destroyer']);
+    const none = field('jeffrey-strongman', ['ming-natural', 'gandoe-cloude-wizard']);
+    expect(E.playInfo(none, 0, none.players[0].hand[0])).toMatchObject({ ok: false, reason: 'None of their tools fits your Gandoe, The Destroyer' });
+    const s = field('jeffrey-strongman', ['ming-natural', 'gandoe-destroyer']);
     const pay = s.players[0].active.energy.slice(0, 2).map((e: any) => e.uid);
-    const d = play(s, 'de-belt', { target: s.players[1].active.uid, dest: s.players[0].active.uid, pay });   // asked for the Digital Active: it still goes to Gandoe
+    const d = play(s, 'de-belt', { target: s.players[1].active.uid, dest: s.players[0].active.uid, pay });   // asked for another Physical Mosje: it still goes to The Destroyer
     expect(E.mosjesOf(d.players[0]).map((m: any) => m.tools.length)).toEqual([0, 0, 1]);
   });
 });
@@ -738,7 +738,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
 
   it('Afblijven!: nothing is put on your Mosjes, no tool destroyed or taken, until your next turn', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], E.def('alyssa-bulldozer').hp - 10, ['koksmes']), bench: [mos('ming-natural')], hand: ['afblijven'] },
-      { active: mos('michelle-iron-tuk', ['P', 'P']), hand: ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt', 'dikke-taks'] });
+      { active: mos('michelle-iron-tuk', ['P', 'P']), bench: [mos('gandoe-destroyer')], hand: ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt', 'dikke-taks'] });
     s = play(s, 'afblijven');
     s = E.apply(s, { type: 'endTurn' });
     ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt'].forEach((id) => expect(can(s, 1, id).reason, id).toContain('Afblijven!'));

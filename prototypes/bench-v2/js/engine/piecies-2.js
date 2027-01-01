@@ -46,12 +46,12 @@
       log(s, f, E.nm(gone) + ' on ' + E.nm(t) + ' is destroyed.');
     }
   };
-  /* De Belt: a tool of theirs that fits one of your Physical Mosjes (31 Dec 2026: Physical only). beltFits: which of them; the UI asks it too. */
-  const fits = E.beltFits = (s, p, t) => E.mosjesOf(s.players[p]).filter((m) => E.def(m).type === 'Physical' && E.toolFits(m, t));
+  /* De Belt: a tool of theirs goes to your Gandoe, The Destroyer (1 Jan 2027, Gandalf; any Physical Mosje before). beltFits: which Mosjes; the UI asks it too. */
+  const fits = E.beltFits = (s, p, t) => E.mosjesOf(s.players[p]).filter((m) => m.id === 'gandoe-destroyer' && E.toolFits(m, t));
   P['de-belt'] = {
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => m.tools.some((t) => fits(s, p, t).length));
-      if (!ok.length) return 'None of their tools fits one of your Physical Mosjes';
+      if (!ok.length) return 'None of their tools fits your Gandoe, The Destroyer';
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); res.pickTool = true; res.pickDest = true; return '';
     },
