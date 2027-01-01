@@ -1,7 +1,7 @@
 /* Bench v2: the Home banner's pictures take turns (js/app/home-art.js). Only opacity moves; the engine waits for nothing. */
-.hm-arts { position: absolute; inset: 0; }
-.hm-arts .hm-art { object-position: var(--pos, 78% 0); opacity: 0; transition: opacity 1400ms var(--ease-out); }
+.hm-arts { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }   /* a picture drawn bigger on the phone stays inside the banner */
+.hm-arts .hm-art { object-position: var(--pos, 78% 0); opacity: 0; transition: opacity 3200ms ease-in-out; }
 .hm-arts .hm-art.on { opacity: 1; }
-@media (max-width: 1099px) { .hm-arts .hm-art { object-position: var(--pos-phone, var(--pos, 78% 0)); } }
+@media (max-width: 1099px) { .hm-arts .hm-art { object-position: var(--pos-phone, var(--pos, 78% 0)); transform: scale(var(--zoom-phone, 1)); transform-origin: var(--pos-phone, 50% 50%); } }
 @media (prefers-reduced-motion: reduce) { .hm-arts .hm-art { transition: none; } }
 html[data-anim=off] .hm-arts .hm-art { transition: none; }

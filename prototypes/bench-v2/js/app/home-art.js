@@ -4,20 +4,21 @@
    MosjesHomeArt.html() → the <img> stack; .start(root) wires the turns after the page is drawn; .next(hero) shows the next. */
 (function (global) {
   'use strict';
-  /* pos = which part of the picture stays in view on a wide banner, phone = on the tall phone banner. */
+  /* pos = which part of the picture stays in view on a wide banner, phone = on the tall phone banner.
+     zoom = how much bigger the picture is drawn on the phone (it grows from the phone spot), to push a card's name out of view there. */
   const PICTURES = [
     { src: 'img/lobby/lobby-hero-destroyer.jpg', pos: '78% 0', phone: '78% 0' },
-    { src: 'img/lobby/teaser-west.jpg', pos: '72% 50%', phone: '62% 50%' },
-    { src: 'img/lobby/teaser-coert.jpg', pos: '72% 50%', phone: '66% 50%' },
+    { src: 'img/lobby/teaser-west.jpg', pos: '72% 50%', phone: '62% 100%', zoom: 2 },
+    { src: 'img/lobby/teaser-coert.jpg', pos: '72% 50%', phone: '60% 90%', zoom: 1.8 },
     { src: 'img/lobby/teaser-red-rebel.jpg', pos: '60% 50%', phone: '52% 50%' },
     { src: 'img/lobby/teaser-1337.jpg', pos: '70% 50%', phone: '30% 50%' }
   ];
-  const HOLD_MS = 7000;
+  const HOLD_MS = 15000;   // Gandalf, 1 Jan 2027: "change each 15s, slooow... let it breathe"
 
   /* The first picture is in the page at once; the others get their file only after the page is drawn (start). */
   function html() {
     return '<div class="hm-arts" aria-hidden="true">' + PICTURES.map((p, i) =>
-      '<img class="hm-art' + (i ? '' : ' on') + '" ' + (i ? 'data-src' : 'src') + '="' + p.src + '" alt="" style="--pos:' + p.pos + ';--pos-phone:' + p.phone + '">').join('') + '</div>';
+      '<img class="hm-art' + (i ? '' : ' on') + '" ' + (i ? 'data-src' : 'src') + '="' + p.src + '" alt="" style="--pos:' + p.pos + ';--pos-phone:' + p.phone + (p.zoom ? ';--zoom-phone:' + p.zoom : '') + '">').join('') + '</div>';
   }
 
   function next(hero) {
