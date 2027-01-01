@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosjes league try-out</title>
+<meta name="claude:search" content="A clickable try-out of a card game league, like a football manager. Every evening your deck plays one match by itself against another club. You pick a deck for the next opponent, watch the match, read the morning paper, choose a reward and follow the table over 14 evenings. Dark glass look with card art, blue for you and red for them.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="match.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<main id="app"><p class="wait">Loading the cards…</p></main>
+<dialog id="zoom"></dialog>
+<!-- ENGINE -->
+<script src="rules/fight.js"></script>
+<script src="rules/clubs.js"></script>
+<script src="rules/season.js"></script>
+<script src="rules/news.js"></script>
+<script src="ui/kit.js"></script>
+<script src="ui/table.js"></script>
+<script src="ui/day.js"></script>
+<script src="ui/match.js"></script>
+<script src="ui/morning.js"></script>
+<script src="ui/end.js"></script>
+<script src="ui/app.js"></script>
+</body>
+</html>
