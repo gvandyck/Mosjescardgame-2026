@@ -8,7 +8,7 @@
   const esc = Shell.esc;
   const Pop = () => global.MosjesPop;
   // Gandalf, 20 Dec (later): "too confusing, let's just keep amount of 10's per foil". Only the 10s, per finish.
-  const FIN = [['normal', 'Common'], ['holo', 'Holo'], ['woozy', 'Trippy'], ['grinna', 'Grinna'], ['confetti', 'Confetti'], ['wavey', 'Wavey'], ['coderegen', 'Elite'], ['dubbel', 'Fuzzy'], ['wavey_ruil', 'Traded Slab']];
+  const FIN = [['normal', 'Common'], ['holo', 'Holo'], ['woozy', 'Trippy'], ['grinna', 'Grinna'], ['confetti', 'Confetti'], ['wavey', 'Wavey'], ['dubbel', 'Fuzzy'], ['coderegen', 'Elite'], ['wavey_ruil', 'Traded Slab']];
   const num = (n) => Number(n || 0).toLocaleString('nl-NL');
   /* [{ v, name, n }] the 10s of this card per finish; a Traded Slab only when there is one. */
   const tensOf = (cards, id) => FIN.map(([v, name]) => ({ v, name, n: Pop().of(cards, id, v).tens })).filter((x) => ['wavey_ruil', 'woozy', 'grinna', 'coderegen'].indexOf(x.v) < 0 || x.n);

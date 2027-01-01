@@ -245,6 +245,26 @@ const game = (page, fn) => page.evaluate(fn);
         await shot(page, size + '-' + id + '-' + fin);
       }
     });
+    test('Elites: both Top Tier cards come in every foil but Common (Gandalf, 1 Jan 2027)', async ({ page }) => {
+      const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto('/prototypes/bench-v2/index.html?local');
+      const all = ['holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel', 'coderegen'];
+      const r = await page.evaluate((list) => ['protector', 'elites'].map((id) => {
+        const d = window.MOSJES_DECK.cards.find((c) => c.id === id);
+        return [d.foils.join(), list.every((f) => window.MosjesCards.renderCard(d, { art: window.UI.art(d), width: '200px', finish: f }).includes('fin-' + f))];
+      }), all);
+      expect(r).toEqual([[all.join(), true], [all.join(), true]]);
+      await page.evaluate((list) => {
+        const S = window.MosjesSave; S.reset(); S.create('Tester');
+        S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 't', at: 0 }; list.forEach((f) => window.MosjesCopies.add(p, 'elites', f)); });
+      }, all);
+      await page.goto('/prototypes/bench-v2/index.html?local=2#collection');
+      const cell = page.locator('#screen .cell').last(); await cell.scrollIntoViewIfNeeded(); await cell.locator('button').first().click();
+      await expect(page.locator('.coll-view-card .mc.fin-coderegen').first()).toBeVisible();   // the best foil is on top
+      await expect(page.locator('body')).toContainText('You own 7 copies');
+      await shot(page, size + '-elites-all-foils');
+      expect(errors).toEqual([]);
+    });
     test('Instant Dining: played by hand, Ming hits 30 harder', async ({ page }) => {
       await board(page, { active: { id: 'ming-natural', energy: ['energy-creative'] }, hand: ['instant-dining'] });
       const hit = () => game(page, () => { const g = window.UI.st.g; return window.MosjesEngine.calcAttack(g, g.players[0].active, g.players[1].active, 0).total; });

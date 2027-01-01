@@ -417,8 +417,8 @@ describe('Autographs at the Weekend Trader', () => {
 
 /* Slabs that satisfy a request: its dearest card, grade 10. */
 const handIn = (r: any) => {
-  if (r.upTo) {   // slabs worth the sum together: the dearest Fuzzy 10s, as few as it takes (an Alt Art is never Fuzzy)
-    const cardId = r.cards.filter((id: string) => !/-alt$/.test(id)).sort((a: string, b: string) => Pr.value(b, 10, 'dubbel') - Pr.value(a, 10, 'dubbel'))[0];
+  if (r.upTo) {   // slabs worth the sum together: the dearest Fuzzy 10s, as few as it takes (an Alt Art is never Fuzzy; a Top Tier one is worth millions)
+    const cardId = r.cards.filter((id: string) => !/-alt$/.test(id) && !Pr.isTopTier(id)).sort((a: string, b: string) => Pr.value(b, 10, 'dubbel') - Pr.value(a, 10, 'dubbel'))[0];
     const n = Math.min(r.count, Math.ceil(r.minValue / Pr.value(cardId, 10, 'dubbel')));
     return Array.from({ length: n }, () => give({ cardId, finish: 'dubbel' }));
   }

@@ -11,7 +11,7 @@
 (function (global) {
   'use strict';
   const KEY = 'mosjes.bench.vault-filter';
-  const FINS = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'coderegen', 'dubbel'];   // dubbel = Fuzzy
+  const FINS = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel', 'coderegen'];   // dubbel = Fuzzy
   const KINDS = [['mosje', 'Mosjes'], ['piecie', 'Piecies'], ['place', 'Places'], ['snelle', 'Snelle'], ['energy', 'Energy']];   // the Collection's order
   const kindOf = (s) => (global.MosjesEngine.defs[s.cardId] || {}).kind;
   const finOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');

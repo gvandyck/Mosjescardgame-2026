@@ -189,7 +189,7 @@
       return c.kind === 'mosje' && !c.foilOnly && ['holo', 'confetti', 'wavey'].indexOf(finish) >= 0 ? pk.shinyMosjeTenPct || 0 : 0;
     },
 
-    /* The chance a shiny slot holds one given foil-only card, in whatever version. A card may have odds of its own (foilOnly.own: Elites). */
+    /* The chance a shiny slot holds one given foil-only card, in whatever version. A card may have odds of its own (foilOnly.own; none has now). */
     foilOdds: (id) => (P.foilOnly.own && P.foilOnly.own[id]) || P.foilOnly.oneIn,
     foilShare: (id) => Object.values(Store.foilOdds(id)).reduce((s, n) => s + 1 / n, 0),
 
@@ -219,7 +219,7 @@
         if (c.foilOnly) {
           const N = Store.foilOdds(c.id), f = Store.rng() * Store.foilShare(c.id);   // which version: each by its own 1 in N
           finish = 'holo';
-          for (let x = f, i = 0, v = ['coderegen', 'wavey', 'confetti', 'holo'].filter((k) => N[k]); i < v.length; i++) { finish = v[i]; if ((x -= 1 / N[v[i]]) < 0) break; }
+          for (let x = f, i = 0, v = ['coderegen', 'dubbel', 'wavey', 'confetti', 'grinna', 'woozy', 'holo'].filter((k) => N[k]); i < v.length; i++) { finish = v[i]; if ((x -= 1 / N[v[i]]) < 0) break; }
         } else if (shiny) {
           const all = (P.waveyPct || 0) + (slot.confetti || 0) + (slot.grinna || 0) + (slot.woozy || 0) + (slot.holo || 0);
           const f = Store.rng() * (at === extra ? all : 100);   // the extra Alt Art: only the foil part of the roll
