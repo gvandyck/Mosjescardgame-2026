@@ -81,7 +81,17 @@
       return '<div class="sc-tier' + (at === tier ? ' on' : '') + '">' + A().svg(id, got >= tier ? tier : 0) + '<b>' + t + '</b><span>' + A().step(id, tier) + '</span>' + (last ? '<em>' + last + '</em>' : '') + '</div>';
     }).join('') + '</div>' + (A().shiny(id) ? '<p class="sc-hint">' + A().shiny(id) + '</p>' : '');
   }
-  const about = (id) => '<p class="sc-about">' + Shell.esc(A().about(id)) + '</p>';
+  const about = (id, listed) => '<p class="sc-about">' + Shell.esc(A().about(id, listed)) + '</p>';
+
+  /* What the next tier still asks: how far you are, and by name which cards, the ones you miss first. Collection lists only those. */
+  function nextBox(me, id, tier) {
+    const R = g.MosjesTrophyRules, p = R.progress(me, id, tier), one = id === 'toptier';
+    const cards = one ? [] : (R.needs(me, id, tier) || []).filter((x) => id !== 'collection' || !x.have).sort((a, b) => a.have - b.have);
+    return '<div class="sc-next"><div class="sc-to"><b>Next: ' + A().TIERS[tier - 1] + '</b>' + (one ? '' : '<span>' + A().count(id, p.have, p.need) + '</span>') + '</div>' +
+      (one ? '' : bar(p.have, p.need)) + '<p>' + Shell.esc(A().ask(id, tier, p.need - p.have)) + '</p>' +
+      (cards.length ? '<ul class="sc-needs" tabindex="0" aria-label="Cards">' + cards.map((x) => '<li class="sc-need' + (x.have ? ' got' : '') + '"><span>' + Shell.esc(A().cardName(x.cardId)) + '</span>' +
+        (id === 'collection' ? '' : '<em>' + (x.have ? 'Got it' : 'Needed') + '</em>') + '</li>').join('') + '</ul>' : '') + '</div>';
+  }
 
   async function trophy(id, redraw) {
     const me = Save.me(), v = g.MosjesTrophies.view(me).find((x) => x.id === id);
@@ -90,12 +100,10 @@
     const got = Math.max(v.reached, v.placed);   // a tier under the placed one stays reached, also after you sell what earned it
     const tiers = tierBoxes(id, v.placed, got, (tier, i) => (v.placed === tier ? 'Yours' : got >= tier ? 'Reached' : price(prices[i])));
     const next = got + 1;
-    const p = next <= top && id !== 'toptier' ? g.MosjesTrophyRules.progress(me, id, next) : null;
     const cost = ready ? prices[ready - 1] : 0, short = cost - me.coins;
-    const html = about(id) + tiers + (got < top ? '<p class="sc-hint">The coins put a reached tier in your cabinet.</p>' : '') +
+    const html = about(id, next <= top) + tiers + (next <= top ? nextBox(me, id, next) : '') + (got < top ? '<p class="sc-hint">The coins put a reached tier in your cabinet.</p>' : '') +
       (ready ? '<p class="sc-ready">' + A().TIERS[ready - 1] + ' is ready.</p>' : '') +
       (ready && short > 0 ? '<p class="sc-short">You need ' + num(short) + ' more coins.</p>' : '') +
-      (p ? '<div class="sc-next"><span>Next: ' + A().TIERS[next - 1] + ' · ' + A().count(id, p.have, p.need) + '</span>' + bar(p.have, p.need) + '</div>' : '') +
       (v.placed ? '<div class="sc-show"><b>Show on my card</b>' + knob(id, A().name(id)) + '</div>' + countLine() : '');
     const yes = await pop({ title: A().name(id), html, ok: ready && short <= 0 ? 'Put it in my cabinet · ' + num(cost) : '', onOpen: (el) => {
       el.addEventListener('click', (ev) => { if (ev.target.closest('[data-tr-on]')) flip(el, id); });
