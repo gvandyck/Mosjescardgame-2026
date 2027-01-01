@@ -82,8 +82,8 @@
     },
     run(s, f) {
       E.FX.switchOpp(s, f.p, f.a.target, 'Minimap');
-      const a = s.players[f.p].active;   // 30 Dec 2026: FPS Coert calls the target, FPS West hits it
-      if (a && a.id === 'fps-west') { a.boosts.push(['Minimap', 30]); log(s, f, E.nm(a) + '’s attacks do +30 this turn.'); }
+      const a = s.players[f.p].active;   // 1 Jan 2027: for both FPS Mosjes
+      if (a && (a.id === 'fps-west' || a.id === 'fps-coert')) { a.boosts.push(['Minimap', 30]); log(s, f, E.nm(a) + '’s attacks do +30 this turn.'); }
     }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

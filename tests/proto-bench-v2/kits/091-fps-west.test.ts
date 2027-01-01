@@ -26,22 +26,26 @@ describe('FPS West: Flank and Minimap', () => {
     const s = field(['minimap']);
     expect(play(s, 'minimap', { target: s.players[1].bench[0].uid }).players[1].hand).toHaveLength(1);
   });
-  it('off with nobody on their Bank, with Afblijven! and without FPS Coert', () => {
+  it('off with nobody on their Bank, with Afblijven! and without an FPS Mosje', () => {
     const empty = field(['minimap']); empty.players[1].bench = [];
     expect(info(empty).reason).toBe('Your opponent has no Mosjes on de Bank');
     const safe = field(['minimap']); safe.players[1].handsOffUntil = safe.turn;
     expect(info(safe).reason).toMatch(/Afblijven!/);
     const alone = field(['minimap']); alone.players[0].bench = [];
-    expect(info(alone).reason).toBe('Play only with FPS Coert in play');
+    expect(info(alone).ok).toBe(true);   // 1 Jan 2027: FPS West alone is enough
+    alone.players[0].active = mos('ming-natural');
+    expect(info(alone).reason).toBe('Play only with FPS Coert or FPS West in play');
   });
-  it('Minimap (30 Dec: FPS Coert\'s own): FPS West as your Active does +30 this turn, another Active nothing', () => {
+  it('Minimap is for both FPS Mosjes (1 Jan 2027): either one as your Active does +30 this turn, another Active nothing', () => {
     const s = field(['minimap']), was = E.attackInfo(s, 0)[1].calc.total;   // Rush A on Jeffrey
     const t = play(s, 'minimap', { target: s.players[1].bench[0].uid });
     expect(t.players[0].active.boosts).toEqual([['Minimap', 30]]);
     expect(was).toBe(90);
     const c = board({ active: mos('fps-coert', ['D', 'D', 'D']), hand: ['minimap'] }, { active: mos('jeffrey-strongman'), bench: [mos('ming-natural')] });
     expect(info(c).ok).toBe(true);   // without FPS West too
-    expect(play(c, 'minimap', { target: c.players[1].bench[0].uid }).players[0].active.boosts).toEqual([]);
+    expect(play(c, 'minimap', { target: c.players[1].bench[0].uid }).players[0].active.boosts).toEqual([['Minimap', 30]]);
+    const o = board({ active: mos('ming-natural'), bench: [mos('fps-west')], hand: ['minimap'] }, { active: mos('jeffrey-strongman'), bench: [mos('ming-natural')] });
+    expect(play(o, 'minimap', { target: o.players[1].bench[0].uid }).players[0].active.boosts).toEqual([]);
   });
   it('the bot pulls up a Mosje it can Knock Out, and leaves an Active it Knocks Out anyway', () => {
     const s = field(['minimap']); s.players[1].bench[0] = mos('gandoe-destroyer'); s.players[1].bench[1].damage = 20;   // Ming is weak to Digital: Knocked Out, Gandoe is not

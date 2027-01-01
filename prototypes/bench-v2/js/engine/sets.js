@@ -6,7 +6,7 @@
   const has = (m, id) => m.tools.filter((t) => t.id === id).length;
   const draws = E.FX.draw;
 
-  /* "Attach to a Gandoe" (tools, Special Energy: onlyFriend) and "Play only with a Gandoe in play" (playWith: every friend listed; playWithId: that one Mosje). */
+  /* "Attach to a Gandoe" (tools, Special Energy: onlyFriend) and "Play only with a Gandoe in play" (playWith: every friend listed; playWithId: that one Mosje, or one of these). */
   E.friendFits = (m, inst) => { const d = E.def(inst); return d.onlyId ? d.onlyId.indexOf(m.id) >= 0 : !d.onlyFriend || E.isFriend(m, d.onlyFriend); };
   /* onlyId: one or two Mosjes' own card (Headset, Perfect Shot, 30 Dec 2026). onlyName: who it goes on, in words. */
   E.onlyName = (d) => (d.onlyId ? d.onlyId.map((id) => E.def(id).name).join(' or ') : E.aFriend(d.onlyFriend[0]));
@@ -14,8 +14,8 @@
   E.playWithMissing = function (pl, inst) {
     const need = E.def(inst).playWith || [];
     const miss = need.filter((f) => !E.mosjesOf(pl).some((m) => E.isFriend(m, [f])));
-    const own = [].concat(E.def(inst).playWithId || []);   // their own card: Night Vision (FPS West), Minimap (FPS Coert)
-    if (own.length) return own.every((id) => E.hasMosje(pl, id)) ? '' : 'Play only with ' + own.map((id) => E.def(id).name).join(' and ') + ' in play';
+    const own = [].concat(E.def(inst).playWithId || []);   // their own card: Night Vision (FPS West), Minimap (either FPS Mosje)
+    if (own.length) return own.some((id) => E.hasMosje(pl, id)) ? '' : 'Play only with ' + own.map((id) => E.def(id).name).join(' or ') + ' in play';
     return miss.length ? 'Play only with ' + need.map(E.aFriend).join(' and ') + ' in play' : '';
   };
   E.aFriend = (f) => (/^[AEIOU]/.test(f) ? 'an ' : 'a ') + f;
