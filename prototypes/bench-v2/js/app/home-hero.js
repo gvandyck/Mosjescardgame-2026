@@ -9,7 +9,9 @@
 
   /* o: { name, xp, record, deckName, deckSize, deckOk, cards }. The background pictures: js/app/home-art.js. */
   function html(o) {
-    const deckLine = o.deckSize + ' cards · <a href="#deck">Change deck</a>';
+    /* One line: deck name · 30 cards [edit] (Gandalf, 1 Jan 2027: "2 edit buttons, make this a one liner", no "Change deck" link).
+       The name renames the deck; the one button opens the deck. */
+    const count = '<span class="hm-count">' + (o.deckOk ? '' : '<span class="deck-bad">can’t play yet</span> ') + o.deckSize + ' cards</span>';
     return '<section class="hm-hero" data-home-hero>' +
       global.MosjesHomeArt.html() +
       '<div class="hm-shade" aria-hidden="true"></div>' +
@@ -23,11 +25,10 @@
         '<div class="hm-deck">' +
           '<p class="hm-soon" aria-hidden="true">Coming soon...</p>' +   // only while a teaser picture is up (home-art.js, Gandalf 1 Jan 2027)
           '<div class="hm-name-view"><button type="button" class="hm-name" data-rename-open aria-label="Rename deck">' + esc(o.deckName) + '</button>' +
-          '<button type="button" class="hm-pencil" data-rename-open aria-label="Rename deck">' + PENCIL + '</button></div>' +
+          count + '<a class="hm-pencil" href="#deck" aria-label="Change deck">' + PENCIL + '</a></div>' +
           '<form class="hm-rename" data-rename-form hidden>' +
             '<input type="text" maxlength="' + global.MosjesDeckName.MAX + '" value="' + esc(o.deckName) + '" aria-label="Deck name" data-rename-input>' +
             '<button type="submit" class="btn primary" data-rename-save>Save</button></form>' +
-          '<p class="hm-count">' + (o.deckOk ? '' : '<span class="deck-bad">can’t play yet</span> · ') + deckLine + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="deck-note" role="status"></div></section>';

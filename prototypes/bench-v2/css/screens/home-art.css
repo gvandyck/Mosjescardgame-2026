@@ -40,3 +40,8 @@ html[data-anim=off] .hm-arts.glitch .hm-art, html[data-anim=off] .hm-arts.glitch
 @media (max-width: 1099px) { .hm-soon { right: auto; left: 0; bottom: calc(100% + 3px); font-size: 10px; } }
 @media (prefers-reduced-motion: reduce) { .hm-soon { transition: none; } }
 html[data-anim=off] .hm-soon { transition: none; }
+/* The deck on one line: name · 30 cards [edit] (js/app/home-hero.js). */
+.hm-name-view { flex-wrap: wrap; }
+.hm-name-view .hm-count { white-space: nowrap; }
+.hm-name-view .hm-count::before { content: "·"; margin-right: 10px; }
+.hm-name-view .hm-pencil { text-decoration: none; }
