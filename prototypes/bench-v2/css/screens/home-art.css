@@ -37,7 +37,7 @@ html[data-anim=off] .hm-arts.glitch .hm-art, html[data-anim=off] .hm-arts.glitch
 .hm-deck { position: relative; }
 .hm-soon { position: absolute; right: 0; bottom: calc(100% + 6px); margin: 0; font: 700 11px/1 var(--font-head); letter-spacing: .18em; text-transform: uppercase; color: var(--ui-text); white-space: nowrap; opacity: 0; transition: opacity 600ms ease-out 500ms; pointer-events: none; }
 .hm-hero.hm-teasing .hm-soon { opacity: .9; }
-@media (max-width: 1099px) { .hm-soon { right: auto; left: 0; bottom: calc(100% + 3px); font-size: 10px; } }
+@media (max-width: 1099px) { .hm-soon { display: none; } }   /* Gandalf, 1 Jan 2027: "remove coming soon on mobile" */
 @media (prefers-reduced-motion: reduce) { .hm-soon { transition: none; } }
 html[data-anim=off] .hm-soon { transition: none; }
 /* The deck on one line: name · 30 cards [edit] (js/app/home-hero.js). */

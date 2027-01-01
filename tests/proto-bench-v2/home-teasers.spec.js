@@ -32,12 +32,13 @@ for (const [name, opt] of [['desktop', { viewport: { width: 1920, height: 1080 }
       // Each turn shows the next one, and after the last it starts again.
       // "Coming soon..." above the deck name, only while a teaser is up (Gandalf, 1 Jan 2027)
       const soon = () => page.evaluate(() => { const s = document.querySelector('#screen .hm-hero .hm-soon'), n = document.querySelector('#screen .hm-hero .hm-name').getBoundingClientRect(), r = s.getBoundingClientRect();
-        return { text: s.textContent, on: +getComputedStyle(s).opacity > 0.5, above: r.bottom <= n.top + 1, inBtns: [...document.querySelectorAll('#screen .hm-btns .btn')].some((b) => { const q = b.getBoundingClientRect(); return r.bottom > q.top && r.top < q.bottom && r.right > q.left && r.left < q.right; }) }; });
+        return { text: s.textContent, on: getComputedStyle(s).display !== 'none' && +getComputedStyle(s).opacity > 0.5, above: r.bottom <= n.top + 1, inBtns: [...document.querySelectorAll('#screen .hm-btns .btn')].some((b) => { const q = b.getBoundingClientRect(); return r.bottom > q.top && r.top < q.bottom && r.right > q.left && r.left < q.right; }) }; });
       expect(await soon()).toMatchObject({ text: 'Coming soon...', on: false });
       for (let n = 1; n <= 5; n++) {
         await page.evaluate(() => window.MosjesHomeArt.next(document.querySelector('#screen .hm-hero')));
         expect(await shown(page)).toEqual([0, 1, 2, 3, 4].map((i) => i === n % 5));
-        expect(await soon()).toMatchObject({ on: n % 5 !== 0, above: true, inBtns: false });   // not on today's Gandoe picture
+        if (name === 'phone') expect((await soon()).on).toBe(false);                            // "remove coming soon on mobile"
+        else expect(await soon()).toMatchObject({ on: n % 5 !== 0, above: true, inBtns: false });   // not on today's Gandoe picture
         if (SHOTS) { await page.waitForTimeout(1600); await page.locator('#screen .hm-hero').screenshot({ path: SHOTS + '/home-teaser-' + name + '-' + (n % 5) + '.png' }); }
       }
       // The words and buttons stay above the pictures.
