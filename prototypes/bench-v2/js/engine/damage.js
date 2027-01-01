@@ -95,6 +95,7 @@
     if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
     if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 40);
+    if (def.energy.some((e) => e.id === 'hart-van-goud') && E.isFriend(def, ['Michelle'])) sub('Hart van Goud', E.HART_CUT);
     if (def.chillOn === s.turn) sub('Laat me chillen!' + (def.chillN > 1 ? ' ×' + def.chillN : ''), E.chillCut(def));
     E.setGuards(s, def, sub);
     if (opts.minus) sub('Blaze Grenade', opts.minus);

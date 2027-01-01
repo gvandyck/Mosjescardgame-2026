@@ -96,7 +96,7 @@
     atks.forEach((x) => {
       const ko = x.calc && (x.calc.ko ? '<em>KO</em>' : x.calc.canKo ? '<em>KO?</em>' : '');
       h += '<button class="btn act' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
-        '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + off(x.reason, x.atk.cost) + '</span><b>' + dmg(x.calc) + '</b>' + (ko || '') + '</button>';
+        '<span class="pips">' + UI.pips(E.attackCost(pl.active.energy, x.atk.cost)) + '</span><span>' + esc(x.atk.name) + off(x.reason, x.atk.cost) + '</span><b>' + dmg(x.calc) + '</b>' + (ko || '') + '</button>';
     });
     const ri = E.retreatInfo(s, v);
     h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '><span>' + UI.retreatLabel(ri, pl.active) + off(ri.reason) + '</span></button>';

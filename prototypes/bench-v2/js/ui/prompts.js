@@ -78,7 +78,6 @@
     magicprompt: ['MagicPrompt', 'Pick a card from your deck. It goes into your hand. They don’t see which one.'],
     'airdrop': ['Airdrop', 'Pick a tool from your deck. It goes into your hand.'],
     'perfect-shot': ['Perfect Shot', 'Pick their Mosje on de Bank. It takes 30 damage.'],
-    'hart-van-goud': ['Hart van Goud', 'Pick a Gandoe. It removes 40 damage from him.'],
     'dikke-jonko': ['Dikke Jonko', 'Pick an Affoe from your deck. It goes into your hand.'],
     affoe: ['Affoe', 'Pick a Baffoe from your deck. It goes into your hand.'],
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],

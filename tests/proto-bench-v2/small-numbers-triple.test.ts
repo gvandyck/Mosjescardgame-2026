@@ -55,10 +55,10 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(s, 'Fles Fireman', 0)).toBe(60);
     expect(text('fles-fireman')).toContain("that Mosje's attacks do +60 this turn");
   });
-  it('Shadowboxen: a Gandoe +30', () => {
+  it('Shadowboxen: a Gandoe hits 10 softer', () => {
     const s = board({ active: mos('gandoe-destroyer', ['shadowboxen']) }, { active: FOE() });
-    expect(part(s, 'Shadowboxen')).toBe(30);
-    expect(text('shadowboxen')).toContain('his attacks do +30');
+    expect(part(s, 'Shadowboxen')).toBe(-10);
+    expect(text('shadowboxen')).toContain('his attacks cost 1 Energy less and do 10 less damage');
   });
   it('Koksmes: +20, a Ronald +40 (2×)', () => {
     expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes')).toBe(20);

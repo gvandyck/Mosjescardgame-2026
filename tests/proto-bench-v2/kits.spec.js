@@ -109,14 +109,21 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="opb1"]').click();
       await expect.poll(() => game(page, () => window.UI.st.g.players[1].bench.map((m) => m.damage))).toEqual([0, 60]);
     });
-    test('Hart van Goud asks which Gandoe', async ({ page }) => {
-      await board(page, { active: { id: 'michelle-iron-tuk', damage: 50 }, bench: [{ id: 'gandoe-destroyer', damage: 60 }, { id: 'gandoe-cloude-wizard', damage: 20 }], hand: ['hart-van-goud'] });
+    test('Hart van Goud heals Michelle and asks nothing', async ({ page }) => {
+      await board(page, { active: { id: 'michelle-iron-tuk', damage: 50 }, bench: [{ id: 'gandoe-destroyer', damage: 60 }], hand: ['hart-van-goud'] });
       await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'meh0', target: 'me' }));
       await skip(page);
-      await expect(page.locator('#layer .panel')).toContainText('Pick a Gandoe');
+      expect(await game(page, () => { const p = window.UI.st.g.players[0]; return [p.active.damage, ...p.bench.map((m) => m.damage)]; })).toEqual([10, 60]);
+      await page.locator('#app [data-mos="me"]').click();
+      await expect(page.locator('#layer')).toContainText('Takes 20 less damage from attacks');
       await shot(page, size + '-hart');
-      await page.locator('#layer [data-do=pick][data-uid=meb0]').click();
-      expect(await game(page, () => { const p = window.UI.st.g.players[0]; return [p.active.damage, ...p.bench.map((m) => m.damage)]; })).toEqual([10, 20, 20]);
+    });
+    test('Shadowboxen: his attacks show one Energy less', async ({ page }) => {
+      await board(page, { active: { id: 'gandoe-destroyer', energy: ['energy-physical', 'shadowboxen'] } });
+      const atk = (i) => page.locator('#app [data-do=attack][data-i="' + i + '"]');
+      await expect(atk(0)).toBeEnabled(); await expect(atk(1)).toBeEnabled();
+      expect([await atk(0).locator('.pips > *').count(), await atk(1).locator('.pips > *').count()]).toEqual([0, 2]);
+      await shot(page, size + '-shadowboxen');
     });
     test('the FPS duo: Airdrop asks for a tool, Perfect Shot for their Mosje on de Bank', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['airdrop', 'perfect-shot'], deck: ['glock-18c', 'red-rebel', 'energy-digital'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });

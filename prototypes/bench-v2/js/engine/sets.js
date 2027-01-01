@@ -67,7 +67,7 @@
       if (t.id === 'glock-18c' && att.id === 'fps-coert') add('Glock 18C', 30);   // FPS Coert's, 90 instead of 60 (1 Jan 2027)
       if (t.id === 'jeffreys-plates' && E.isFriend(att, ['Jeffrey'])) add("Jeffrey's Plates", 60);
     });
-    if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 30);
+    if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', -10);   // his attacks also cost 1 less: E.attackCost
     if (s.place && att.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(att, ['Ming'])) add('Hospitality Awards', 30);   // 31 Dec 2026
     if (E.def(att).id === 'fps-west' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Coert']))) add('Coert in play', 30);   // 19 Dec 2026: was +10
     if (att.raids) add('Tarkovia: Factory', E.RAID.up * att.raids);

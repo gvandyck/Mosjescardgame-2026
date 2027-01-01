@@ -34,7 +34,7 @@
     const line = x.ok ? math : why(x, m);   // off: only the reason, in a few words
     const ko = c && (c.ko ? '<em>KO</em>' : c.canKo ? '<em>KO?</em>' : '');
     return '<button class="btn dat' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
-      '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span class="dat-t"><b>' + esc(x.atk.name) + '</b>' + (line ? '<small>' + esc(line) + '</small>' : '') + '</span>' +
+      '<span class="pips">' + UI.pips(E.attackCost(m.energy, x.atk.cost)) + '</span><span class="dat-t"><b>' + esc(x.atk.name) + '</b>' + (line ? '<small>' + esc(line) + '</small>' : '') + '</span>' +
       '<span class="dat-d">' + dmgOf(c) + (ko || '') + '</span></button>';
   }
 

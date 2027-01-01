@@ -17,7 +17,16 @@
   /* Can these attached Energy cards pay this attack cost? Typed pips need Basic of that type;
      '*' pips take anything left over (Special Energy only ever pays '*'). Elites ("paysAll") is 1 Energy of any type. */
   E.wildEnergy = (energy) => energy.filter((e) => E.def(e).paysAll).length;
+  /* What an attack costs with this Energy attached. Shadowboxen (1 Jan 2027, Gandoe's stamina): 1 less, the pip he can't pay himself first. */
+  E.attackCost = function (energy, cost) {
+    if (!energy.some((e) => e.id === 'shadowboxen')) return cost;
+    const have = E.energySyms(energy);
+    let off = cost.findIndex((sym) => { if (sym === '*') return false; const i = have.indexOf(sym); if (i < 0) return true; have.splice(i, 1); return false; });
+    if (off < 0) off = cost.length - 1;
+    return cost.filter((_, i) => i !== off);
+  };
   E.canPayAttack = function (energy, cost) {
+    cost = E.attackCost(energy, cost);
     if (energy.some((e) => e.all)) return true;   // Elites (31 Dec 2026): all Energy for any attack on the turn it is attached
     const basic = { P: 0, D: 0, C: 0 };
     let special = 0, wild = E.wildEnergy(energy);   // wild: also among the specials, for what is left

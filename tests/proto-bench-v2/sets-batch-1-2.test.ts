@@ -8,9 +8,16 @@ const JEFF = () => mos('jeffrey-strongman');   // Physical, 120 HP: no weakness 
 const atkIndex = (id: string, name: string) => E.def(id).attacks.findIndex((a: any) => a.name === name);
 
 describe('Batch 1', () => {
-  it('Shadowboxen: a Gandoe’s attacks +30 while attached (18 Dec: was +10)', () => {
-    const s = board({ active: mos('gandoe-destroyer', ['P', 'shadowboxen']) }, { active: JEFF() });
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(50);
+  it('Shadowboxen (1 Jan 2027, stamina): his attacks cost 1 Energy less and do 10 less damage', () => {
+    const field = (energy: string[], id = 'gandoe-destroyer') => board({ active: mos(id, energy) }, { active: JEFF() });
+    const ok = (energy: string[], id?: string) => E.attackInfo(field(energy, id), 0).map((x: any) => x.ok);
+    expect(ok(['shadowboxen'])).toEqual([true, false]);            // Prikje for nothing extra
+    expect(ok(['P', 'shadowboxen'])).toEqual([true, true]);        // Lichten Uit (P P and 1 any) one Energy sooner
+    expect(ok(['P', 'D'])).toEqual([true, false]);
+    expect(ok(['shadowboxen', 'shadowboxen'])).toEqual([true, false]);   // two of them still take off 1
+    expect(ok(['D', 'shadowboxen'], 'gandoe-cloude-wizard')).toEqual([true, true]);
+    const total = (energy: string[], i: number) => { const s = field(energy); return E.calcAttack(s, s.players[0].active, s.players[1].active, i).total; };
+    expect([total(['P', 'shadowboxen'], 0), total(['P', 'shadowboxen'], 1)]).toEqual([total(['P'], 0) - 10, total(['P'], 1) - 10]);
   });
   it('Knijpkat: a Michelle heals 30 at the end of your turn (18 Dec)', () => {
     let s = board({ active: mos('tuk-healing-spirit', [], 60, ['knijpkat']) }, { active: JEFF() });

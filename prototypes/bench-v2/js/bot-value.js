@@ -101,6 +101,7 @@
   function missing(energy, cost) {
     let short = 0, wild = E.wildEnergy(energy);
     if (energy.some((e) => e.all)) return 0;
+    cost = E.attackCost(energy, cost);
     const left = E.energySyms(energy);
     cost.filter((c) => c !== '*').forEach((c) => { const i = left.indexOf(c); if (i >= 0) left.splice(i, 1); else if (wild-- > 0) left.splice(left.indexOf('S'), 1); else short++; });
     return short + Math.max(0, cost.filter((c) => c === '*').length - left.length);

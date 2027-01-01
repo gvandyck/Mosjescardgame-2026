@@ -89,23 +89,16 @@
   }
   E.ABILITY_AFTER['airdrop'] = (s, f) => E.FX.searchTake(s, f.p, f.choice, DROP);
 
-  /* Hart van Goud (30 Dec 2026): 40 off her and 40 off a Gandoe; you pick when more than one is hurt. */
-  E.HART_N = 40;
+  /* Hart van Goud (1 Jan 2027, Gandalf: only Michelle): 40 off her, and she takes 20 less damage while it is attached (damage.js). */
+  E.HART_N = 40; E.HART_CUT = 20;
   const hart = (s, p, m) => { const n = E.heal(m, E.HART_N + (E.placeIs(s, 'ronnies-kitchen') ? 30 : 0)); if (n) E.log(s, 'Hart van Goud: ' + E.nm(m) + ' heals ' + n + '.', { p }); };
-  function golden(s, p, en, mos) {
-    hart(s, p, mos);
-    const hurt = friends(s.players[p], ['Gandoe']).filter((m) => m.damage > 0);
-    if (hurt.length > 1) ask(s, p, 'hart-van-goud', en, 'hart-van-goud', { options: hurt.map((m) => m.uid), from: 'field' });
-    else if (hurt.length) hart(s, p, hurt[0]);
-  }
-  E.ABILITY_AFTER['hart-van-goud'] = (s, f) => { const o = E.findMos(s, f.choice); if (o) hart(s, f.p, o.mos); };
 
   /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {
     if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { E.FX.energyBack(s, p, mos, 'Late Night clicks'); return true; }
     if (en.id === 'perfect-shot') { shoot(s, p, en); return true; }
     if (en.id === 'airdrop') { supply(s, p, en); return true; }
-    if (en.id === 'hart-van-goud') { golden(s, p, en, mos); return true; }
+    if (en.id === 'hart-van-goud') { hart(s, p, mos); return true; }
     if (en.id === 'elites') { en.all = true; E.log(s, '1337: all the Energy for any attack ' + E.nm(mos) + ' makes this turn.', { p, big: true }); return true; }
     return false;
   };

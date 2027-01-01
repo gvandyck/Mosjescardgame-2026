@@ -12,7 +12,7 @@ const T = 'Tool · Gear';
 const CARDS: Record<string, any[]> = {
   'draaitafels': ['piecie', T, 1, 'Gandoe', 'Attach to a Gandoe. When his attack rolls dice: 1 of those dice counts as a 6.'],
   'magicprompt': ['piecie', 'Gear', 1, 'Gandoe', 'Play only with a Gandoe in play. Search your deck for a card and put it into your hand. Shuffle your deck.'],
-  'shadowboxen': ['energy', 'special', undefined, 'Gandoe', 'Attach only to a Gandoe. While this is attached to him: his attacks do +30.'],
+  'shadowboxen': ['energy', 'special', undefined, 'Gandoe', 'Attach only to a Gandoe. While this is attached to him: his attacks cost 1 Energy less and do 10 less damage.'],
   'knijpkat': ['piecie', T, 1, 'Michelle', 'Attach to a Michelle. At the end of your turn, remove 30 damage from her.'],
   'thuiszorg': ['snelle', undefined, 1, null, "Your opponent's turn, after one of your Michelles takes damage from an attack: remove 60 damage from her."],
   'turblow': ['energy', 'special', undefined, 'Aad', 'Attach only to an Aad. This counts as 2 Energy.'],

@@ -58,7 +58,8 @@
     if (m.woods) out.push(fact('Takes ' + E.RAID.less * m.woods + ' less damage from attacks', 'Tarkovia: Woods'));
     if (m.ice) out.push(fact('+' + E.RAID.hp * m.ice + ' HP (' + E.maxHp(m) + ' HP)', 'Tarkovia: Icebreaker'));
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
-    if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
+    if (m.energy.some((e) => e.id === 'hart-van-goud') && E.isFriend(m, ['Michelle'])) out.push(fact('Takes ' + E.HART_CUT + ' less damage from attacks', 'Hart van Goud'));
+    if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks cost 1 Energy less and do 10 less damage', 'Shadowboxen'));
     if (m.energy.some((e) => e.all)) out.push(fact('Can use any of its attacks this turn', '1337'));
     if (m.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(m, ['Ming'])) out.push(fact(s.place ? 'Attacks do +30' : 'With a Place in play: attacks do +30', 'Hospitality Awards'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
@@ -115,7 +116,7 @@
         info.forEach((x) => {
           const c = x.calc, dmg = c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '';
           btns += '<button class="btn act' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
-            '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + UI.whyOff(x.reason, m.energy, x.atk.cost) + '</span><b>' + dmg + '</b></button>';
+            '<span class="pips">' + UI.pips(E.attackCost(m.energy, x.atk.cost)) + '</span><span>' + esc(x.atk.name) + UI.whyOff(x.reason, m.energy, x.atk.cost) + '</span><b>' + dmg + '</b></button>';
         });
         const ri = E.retreatInfo(s, v);
         btns += '<button class="btn" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '><span>' + UI.retreatLabel(ri, m) + UI.whyOff(ri.reason) + '</span></button>';

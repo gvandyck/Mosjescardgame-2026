@@ -28,7 +28,7 @@
       if (c.id === 'late-night-clicks') v += pl.discard.some((x) => E.def(x).energy === 'basic') ? 15 : -30;   // it brings a Basic Energy back: better later than for nothing
       if (c.id === 'perfect-shot') v += E.shotTargets(s, p).length ? 15 + (E.shotTargets(s, p).some((t) => hpLeft(t) <= E.SHOT_N) ? 60 : 0) : -30;   // it waits for a target
       if (c.id === 'airdrop') v += pl.deck.some(E.isTool) ? 15 : 0;   // it brings a tool
-      if (c.id === 'hart-van-goud') { const off = Math.min(E.HART_N, m.damage) + Math.max(0, ...E.mosjesOf(pl).map((g) => (E.isFriend(g, ['Gandoe']) ? Math.min(E.HART_N, g.damage) : 0))); if (off < 20 && more <= 0) return; v += off / 2; }
+      if (c.id === 'hart-van-goud') { const off = Math.min(E.HART_N, m.damage); v += off / 2 + (m.energy.some((e) => e.id === c.id) ? 0 : act ? E.HART_CUT : E.HART_CUT / 2); if (off < 20 && more <= 0) return; }   // better on a hurt Michelle
       if (c.id === 'elites') { if (!act || !s.players[E.other(p)].active || elitesGain(s, p, c) < 60) return; v += 200; }   // it works for one turn only: it waits until that matters
       if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
       const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
