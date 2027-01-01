@@ -14,7 +14,7 @@
   E.playWithMissing = function (pl, inst) {
     const need = E.def(inst).playWith || [];
     const miss = need.filter((f) => !E.mosjesOf(pl).some((m) => E.isFriend(m, [f])));
-    const own = [].concat(E.def(inst).playWithId || []);   // their own card: Night Vision (FPS West), Minimap (either FPS Mosje)
+    const own = [].concat(E.def(inst).playWithId || []);   // their own card: Night Vision (FPS West)
     if (own.length) return own.some((id) => E.hasMosje(pl, id)) ? '' : 'Play only with ' + own.map((id) => E.def(id).name).join(' or ') + ' in play';
     return miss.length ? 'Play only with ' + need.map(E.aFriend).join(' and ') + ' in play' : '';
   };

@@ -59,7 +59,7 @@ const CARDS: Record<string, any[]> = {
   'gevalletje-klakkeloos': ['snelle', undefined, 1, null, 'When your opponent plays a Piecie that makes them draw cards: you draw the same number.'],
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
-  'minimap': ['piecie', 'Gear', 0, ['Coert', 'West'], "Play only with FPS Coert or FPS West in play. Switch your opponent's Active with one of their Mosjes on de Bank. If FPS Coert or FPS West is your Active: his attacks do +30 this turn."],
+  'minimap': ['piecie', 'Tool · Gear', 0, ['Coert', 'West'], "Attach to FPS Coert or FPS West. Once every 2 turns: switch your Active with one of your Mosjes on de Bank for free."],
   'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks one of your Digital Mosjes: it takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
@@ -90,7 +90,7 @@ describe('Sets plan (9 Dec): the cards', () => {
     if (kind === 'energy') { expect(c.energy).toBe('special'); expect(c.fans).toBe(friend); expect(c.limit).toBe(2); }
     if (kind === 'snelle') expect(c.cost).toBe(cost);
     const isTool = /^Tool/.test(c.subtype || '');
-    if (isTool || kind === 'energy') expect(c.onlyFriend).toEqual([friend]);
+    if (isTool || kind === 'energy') expect(c.onlyFriend).toEqual([].concat(friend as any));
     else if (friend) expect(c.playWith).toEqual(Array.isArray(friend) ? friend : [friend]);
     else { expect(c.onlyFriend).toBeUndefined(); expect(c.playWith).toBeUndefined(); }
     expect(typeof c.number).toBe('number');
@@ -134,7 +134,7 @@ describe('Sets plan (9 Dec): the cards', () => {
 });
 
 describe('Sets plan (9 Dec): set cards work only for their friend', () => {
-  const tools = Object.keys(CARDS).filter((id) => card(id).onlyFriend);
+  const tools = Object.keys(CARDS).filter((id) => card(id).onlyFriend && !card(id).onlyId);   // onlyId (Minimap): one Mosje's own card, tested in kits/
   it.each(tools)('%s goes only onto that friend: every one of their Mosjes, nobody else', (id) => {
     const who = card(id).onlyFriend;
     expect(mosjesOf(who).length).toBeGreaterThan(0);

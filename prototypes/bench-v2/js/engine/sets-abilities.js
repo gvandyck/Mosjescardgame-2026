@@ -20,6 +20,11 @@
       const own = E.MOSJE_ABILITY[m.id];   // mosje-abilities.js
       if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m), own.pay && { n: own.pay, scope: m.uid }, own);
     });
+    /* Minimap (1 Jan 2027, Gandalf: "every 2 turns you can switch one Bank mosje with active mosje for free"): once per player, not for each
+       Minimap, and not your retreat. It works from de Bank too. */
+    const map = E.mosjesOf(pl).find((m) => hasTool(m, 'minimap'));
+    if (map && a) add(map, 'minimap', 'Minimap: free switch', 'Minimap, free switch', pl.mapOn === s.turn ? 'Already used this turn' : pl.mapOn === s.turn - 2 ? 'Used last turn: not this turn' : !pl.bench.length ? 'Nobody on de Bank' : '',
+      undefined, { targets: () => pl.bench.map((m) => m.uid), prompt: 'Minimap: who moves up?' });
     const jef = friends(pl, ['Jeffrey'])[0], cless = friends(pl, ['Cless'])[0];
     if (E.placeIs(s, 'punto-banco') && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
     if (E.placeIs(s, 'homeschool') && cless) add(cless, 'homeschool', 'Homeschool: look at the top card of your deck', 'Homeschool', pl.homeOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
@@ -34,6 +39,13 @@
   const mosOf = (s, info) => E.findMos(s, info.uid).mos;
   E.ABILITY_RUN = {
     dancepad(s, p, info) { mosOf(s, info).padOn = s.turn; draws(s, p, 1, 'Dancepad'); },
+    minimap(s, p, info, act) {
+      const pl = s.players[p], t = info.targets.indexOf(act.target) >= 0 ? act.target : info.targets[0];
+      pl.mapOn = s.turn;
+      const old = E.swapActive(pl, t);
+      E.log(s, 'Minimap: ' + pl.name + ' switches ' + E.nm(old) + ' with ' + E.nm(pl.active) + ' for free.', { p });
+      E.movedUp(s, p, pl.active);
+    },
     'cless-teacher'(s, p, info) { mosOf(s, info).abilityOn = s.turn; ask(s, p, 'cless-teacher', mosOf(s, info), 'teacher', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', s.place, 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     homeschool(s, p) {

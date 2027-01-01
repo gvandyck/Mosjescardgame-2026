@@ -72,18 +72,4 @@
       else if (a && E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
-
-  /* Minimap: their Active switches with one of theirs on de Bank (SWITCH; it was "the top 3 cards back in any order" until 24 Dec 2026). */
-  P['minimap'] = {
-    check(s, p, res) {
-      if (!opp(s, p).active || !opp(s, p).bench.length) return 'Your opponent has no Mosjes on de Bank';
-      if (E.handsOff(s, opp(s, p))) return 'Afblijven!: their Mosjes can’t be touched';
-      res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
-    },
-    run(s, f) {
-      E.FX.switchOpp(s, f.p, f.a.target, 'Minimap');
-      const a = s.players[f.p].active;   // 1 Jan 2027: for both FPS Mosjes
-      if (a && (a.id === 'fps-west' || a.id === 'fps-coert')) { a.boosts.push(['Minimap', 30]); log(s, f, E.nm(a) + '’s attacks do +30 this turn.'); }
-    }
-  };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

@@ -6,7 +6,7 @@
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
   const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'glute-day', 'headset', 'sniper', 'glock-18c', 'as-val', 'red-rebel', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
+    'chestpress', 'glute-day', 'headset', 'sniper', 'glock-18c', 'as-val', 'red-rebel', 'minimap', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
 
   /* Worth healing n: it takes off most of that, or it saves a Mosje that would be Knocked Out next turn. */
   const heals = (s, p, m, n) => m.damage >= n * 0.65 || (m === s.players[p].active && m.damage >= 20 && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(n, m.damage));
@@ -83,12 +83,6 @@
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 || (c.id === 'night-vision' && opp.hand.length && E.hasMosje(pl, 'fps-coert') && pl.deck.length > 6) ? {} : null;
       case 'track-highscore': return pl.deck.length >= 3 ? {} : null;
-      /* Pull up the Mosje this turn's attacks do most to: a Knock Out, or clearly more damage than on their Active. */
-      case 'minimap': {
-        const best = (t) => E.attackInfo(s, p).reduce((n, x) => { const o = x.ok ? B.outlook(s, p, act, t, x.index) : { dmg: 0, ko: 0 }; return Math.max(n, o.dmg + 60 * o.ko); }, 0);
-        const t = most(ts, best);
-        return best(t) + (act && (act.id === 'fps-west' || act.id === 'fps-coert') ? 30 : 0) > best(opp.active) + 20 ? { target: t.uid } : null;
-      }
       case 'boosterpackkie': return att && !att.calc.ko && B.pullGain(s, p, att) >= 20 ? {} : null;   // the attack still pays (piecieMove)
       /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
       case 'dikke-jonko': return healed(s, p, ts, () => 80);

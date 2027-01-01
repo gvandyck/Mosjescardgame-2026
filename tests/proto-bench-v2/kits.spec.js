@@ -93,12 +93,22 @@ const game = (page, fn) => page.evaluate(fn);
       await picks.last().click();
       expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['energy-physical']);
     });
-    test('Minimap: tap their Mosje on de Bank and it becomes their Active', async ({ page }) => {
-      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['minimap'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
-      await page.evaluate(() => window.UI.flow.playHand('meh0'));
+    test('Minimap: the button, tap who moves up, and it is off after that', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'], tools: ['minimap'] }, bench: [{ id: 'fps-coert' }, { id: 'ming-natural' }] }, {});
+      const btn = page.locator((size === 'phone' ? '#layer' : '#app') + ' [data-do=ability][data-key=minimap]');
+      if (size === 'phone') await page.locator('#app [data-mos="me"]').click();
+      await expect(btn).toContainText('free switch');
+      await shot(page, size + '-minimap-button');
+      await btn.click();
+      await expect(page.locator('body')).toContainText('Minimap: who moves up?');
       await shot(page, size + '-minimap');
-      await page.locator('#app [data-mos="opb0"]').click();
-      expect(await game(page, () => window.UI.st.g.players[1].active.id)).toBe('ming-natural');
+      const uid = await page.evaluate(() => window.UI.st.g.players[0].bench[1].uid);
+      await page.locator('#app [data-mos="' + uid + '"]').click();
+      await expect.poll(() => game(page, () => window.UI.st.g.players[0].active.id)).toBe('ming-natural');
+      await skip(page);
+      if (size === 'phone') await page.locator('#app [data-mos="me"]').click();
+      await expect(btn).toBeDisabled();
+      await shot(page, size + '-minimap-done');
     });
     test('Sniper: FPS West picks their Mosje on de Bank for 40 with Flank', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital', 'energy-digital'], tools: ['sniper'] } }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
