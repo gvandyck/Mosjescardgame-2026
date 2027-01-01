@@ -14,7 +14,7 @@
   E.playWithMissing = function (pl, inst) {
     const need = E.def(inst).playWith || [];
     const miss = need.filter((f) => !E.mosjesOf(pl).some((m) => E.isFriend(m, [f])));
-    const own = [].concat(E.def(inst).playWithId || []);   // their own card: Night Vision (FPS West), Minimap (FPS Coert), Airdrop (both)
+    const own = [].concat(E.def(inst).playWithId || []);   // their own card: Night Vision (FPS West), Minimap (FPS Coert)
     if (own.length) return own.every((id) => E.hasMosje(pl, id)) ? '' : 'Play only with ' + own.map((id) => E.def(id).name).join(' and ') + ' in play';
     return miss.length ? 'Play only with ' + need.map(E.aFriend).join(' and ') + ' in play' : '';
   };
@@ -64,6 +64,7 @@
   E.setBoosts = function (s, att, pl, add) {
     att.tools.forEach((t) => {
       if (t.id === 'racestuur' && E.isFriend(att, ['West'])) add('Racestuur', 30);
+      if (t.id === 'glock-18c' && att.id === 'fps-coert') add('Glock 18C', 30);   // FPS Coert's, 90 instead of 60 (1 Jan 2027)
       if (t.id === 'jeffreys-plates' && E.isFriend(att, ['Jeffrey'])) add("Jeffrey's Plates", 60);
     });
     if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 30);

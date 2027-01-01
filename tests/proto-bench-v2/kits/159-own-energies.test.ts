@@ -1,4 +1,4 @@
-// Bench v2, every Mosje its own Energy (Gandalf, 30 Dec 2026): Perfect Shot for FPS West only, Glock 18C for FPS Coert,
+// Bench v2, every Mosje its own Energy (Gandalf, 30 Dec 2026): Perfect Shot for FPS West only, Airdrop for FPS Coert (in 154-fps-duo.test.ts),
 // Hart van Goud for a Michelle. Through the real engine and the bot.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
@@ -12,29 +12,6 @@ describe('Perfect Shot', () => {
   it('goes on FPS West only', () => {
     const s = board({ active: mos('fps-coert'), bench: [mos('fps-west')], hand: ['perfect-shot'] }, { active: tank() });
     expect(targets(s)).toEqual([s.players[0].bench[0].uid]);
-  });
-});
-
-describe('Glock 18C (was One Deag)', () => {
-  const field = (dmg = 0) => board({ active: mos('fps-west', ['D']), bench: [mos('fps-coert'), mos('flightsim-coert')], hand: ['one-deag'] }, { active: tank(dmg), bench: [mos('ming-natural')] });
-  it('goes on FPS Coert only and puts 30 on their Active, also from de Bank', () => {
-    let s = field(); const coert = s.players[0].bench[0];
-    expect(targets(s)).toEqual([coert.uid]);
-    s = attach(s, 'one-deag', coert.uid);
-    expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([30, 0]);
-    expect(s.players[0].bench[0].energy.map((e: any) => e.id)).toEqual(['one-deag']);
-    expect(log(s)).toMatch(/Glock 18C: Jeffrey.* takes 30 damage/);
-  });
-  it('can Knock Out, and pays for his Headshot', () => {
-    let s = field(E.def('jeffrey-strongman').hp - 30); s = attach(s, 'one-deag', s.players[0].bench[0].uid);
-    expect(s.players[0].ko).toHaveLength(1);
-    let t = field(); t = attach(t, 'one-deag', t.players[0].bench[0].uid);
-    t = E.apply(t, { type: 'ability', uid: t.players[0].bench[0].uid, pay: [t.players[0].bench[0].energy[0].uid] });
-    expect(t.players[1].active.damage).toBe(100);   // 30 + Headshot 70 with a West
-  });
-  it('the bot attaches it to FPS Coert to finish their Active', () => {
-    const s = field(E.def('jeffrey-strongman').hp - 30);
-    expect(B.next(s, 0)).toMatchObject({ type: 'attach', target: s.players[0].bench[0].uid });
   });
 });
 

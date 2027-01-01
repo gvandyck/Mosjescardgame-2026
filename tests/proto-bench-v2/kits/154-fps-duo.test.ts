@@ -29,30 +29,21 @@ describe('Headset', () => {
   });
 });
 
-describe('Airdrop', () => {
-  const field = (deck: string[], bench = ['fps-west']) => board({ active: mos('fps-coert'), bench: bench.map((b) => mos(b)), hand: ['airdrop'], deck }, { active: tank() });
+describe("Airdrop (FPS Coert's own Energy since 1 Jan 2027)", () => {
+  const field = (deck: string[], active = 'fps-west') => board({ active: mos(active), bench: [mos('fps-coert'), mos('flightsim-coert')], hand: ['airdrop'], deck }, { active: tank() });
   const ids = (s: any) => s.players[0].hand.map((c: any) => c.id).sort();
-  it('fetches a tool, then a Special Energy', () => {
-    let s = play(field(['energy-digital', 'headset', 'dumbbells', 'perfect-shot', 'coerts-bong']), 'airdrop');
-    expect(s.queue[0]).toMatchObject({ kind: 'airdrop-tool' }); expect(s.queue[0].options).toHaveLength(2);
-    s = choose(s, s.players[0].deck.find((c: any) => c.id === 'headset').uid);
-    expect(s.queue[0]).toMatchObject({ kind: 'airdrop-energy' }); expect(s.queue[0].options).toHaveLength(2);
-    s = choose(s, s.players[0].deck.find((c: any) => c.id === 'perfect-shot').uid);
-    expect(ids(s)).toEqual(['headset', 'perfect-shot']);
-    expect([s.flow, s.queue.length, s.players[0].deck.length]).toEqual([null, 0, 3]);
-    expect(s.players[0].discard.map((c: any) => c.id)).toEqual(['airdrop']);
+  it('goes on FPS Coert only and brings a tool of your choice from your deck', () => {
+    let s = field(['energy-digital', 'glock-18c', 'dumbbells', 'perfect-shot']); const coert = s.players[0].bench[0];
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([coert.uid]);
+    s = attach(s, 'airdrop', coert.uid);
+    expect(s.queue[0]).toMatchObject({ kind: 'airdrop' }); expect(s.queue[0].options).toHaveLength(2);
+    s = choose(s, s.players[0].deck.find((c: any) => c.id === 'glock-18c').uid);
+    expect(ids(s)).toEqual(['glock-18c']);
+    expect([s.flow, s.queue.length, s.players[0].deck.length, s.players[0].bench[0].energy.map((e: any) => e.id)]).toEqual([null, 0, 3, ['airdrop']]);
   });
-  it('still gives the one that is there', () => {
-    let s = play(field(['energy-digital', 'perfect-shot']), 'airdrop');
-    s = choose(s, s.queue[0].options[0]);
-    expect(ids(s)).toEqual(['perfect-shot']);
-    s = play(field(['energy-digital', 'dumbbells']), 'airdrop');
-    s = choose(s, s.queue[0].options[0]);
-    expect(ids(s)).toEqual(['dumbbells']); expect(s.flow).toBe(null);
-  });
-  it('needs both of them in play', () => {
-    const s = field(['headset'], ['parkour-west']);
-    expect(E.playInfo(s, 0, s.players[0].hand[0])).toMatchObject({ ok: false, reason: 'Play only with FPS Coert and FPS West in play' });
+  it('without a tool in the deck it is just an Energy, and the turn goes on', () => {
+    let s = field(['energy-digital', 'perfect-shot']); s = attach(s, 'airdrop', s.players[0].bench[0].uid);
+    expect([ids(s), s.flow, s.queue.length, s.players[0].bench[0].energy.length]).toEqual([[], null, 0, 1]);
   });
 });
 
@@ -195,6 +186,22 @@ describe('Sniper', () => {
   });
 });
 
+describe('Glock 18C (1 Jan 2027, Gandalf: "gun needs to be tool")', () => {
+  const field = (id: string, tools: string[]) => board({ active: mos(id, ['D', 'D', 'D'], 0, tools) }, { active: tank() });
+  it('FPS Coert does 90 with Rush B instead of 60', () => {
+    const hit = (tools: string[]) => { const s = field('fps-coert', tools); return total(s, s.players[0].active, s.players[1].active); };
+    expect(hit(['glock-18c'])).toBe(hit([]) + 30);
+  });
+  it('goes on FPS Coert only', () => {
+    const s = board({ active: mos('fps-west', ['D']), bench: [mos('fps-coert'), mos('flightsim-coert')], hand: ['glock-18c'] }, { active: tank() });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[0].bench[0].uid]);
+  });
+  it('the bot plays it on him', () => {
+    const s = board({ active: mos('fps-coert', ['D', 'D', 'D', 'D']), hand: ['glock-18c'] }, { active: tank() });
+    expect(B.piecieMove(s, 0)).toMatchObject({ type: 'play', target: s.players[0].active.uid });
+  });
+});
+
 describe('Red Rebel', () => {
   it('FPS Coert and FPS West retreat for free with it', () => {
     for (const id of ['fps-coert', 'fps-west']) {
@@ -213,13 +220,14 @@ describe('Red Rebel', () => {
 });
 
 describe('The bot and the FPS duo', () => {
-  it('plays the Headset on FPS Coert, and the Airdrop', () => {
+  it('plays the Headset on FPS Coert', () => {
     const s = board({ active: mos('fps-coert', ['D', 'D', 'D', 'D']), bench: [mos('fps-west')], hand: ['headset'] }, { active: tank() });
     expect(B.piecieMove(s, 0)).toMatchObject({ type: 'play', target: s.players[0].active.uid });
-    let a = board({ active: mos('fps-coert'), bench: [mos('fps-west')], hand: ['airdrop'], deck: ['headset', 'perfect-shot', 'energy-digital'] }, { active: tank() });
-    a = E.apply(a, B.piecieMove(a, 0));
-    a = E.apply(a, B.answer(a, 0)); a = E.apply(a, B.answer(a, 0));
-    expect(a.players[0].hand.map((c: any) => c.id).sort()).toEqual(['headset', 'perfect-shot']);
+  });
+  it('Airdrop: picks the tool that does most for its Mosjes', () => {
+    let s = board({ active: mos('fps-coert', ['D', 'D']), hand: ['airdrop'], deck: ['red-rebel', 'glock-18c', 'energy-digital'] }, { active: tank() });
+    s = attach(s, 'airdrop', s.players[0].active.uid); s = E.apply(s, B.answer(s, 0));
+    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['glock-18c']);
   });
   it('Perfect Shot: finishes the Mosje it can Knock Out', () => {
     let s = board({ active: mos('fps-west', ['D']), hand: ['perfect-shot'] }, { active: tank(), bench: [mos('ming-natural'), mos('youri-speedrunner', [], E.def('youri-speedrunner').hp - 20)] });

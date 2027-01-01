@@ -12,16 +12,6 @@
   P['magicprompt'] = E.FX.searchPiecie({ from: 'MagicPrompt', what: 'card', kind: 'magicprompt', secret: true, test: () => true });
   P['zwoele-ming-power'] = E.FX.searchPiecie({ from: 'Zwoele Ming Power', what: 'Place', kind: 'zwoele-ming-power', test: (c) => E.def(c).kind === 'place' });
 
-  /* Airdrop (30 Dec 2026): TUTOR twice, a tool and then a Special Energy. One of them missing: you still get the other. */
-  const DROP = [{ from: 'Airdrop', what: 'tool', kind: 'airdrop-tool', test: (c) => E.isTool(c) },
-    { from: 'Airdrop', what: 'Special Energy', kind: 'airdrop-energy', test: (c) => E.def(c).kind === 'energy' && !E.FX.isBasic(c) }];
-  const drop = (s, f, from) => { for (f.step = from; f.step < DROP.length; f.step++) if (E.FX.search(s, f.p, DROP[f.step])) { f.stage = 'chosen'; return; } };
-  P['airdrop'] = {
-    check: deckOk,
-    run(s, f) { drop(s, f, 0); },
-    after(s, f) { E.FX.searchTake(s, f.p, f.choice, DROP[f.step]); drop(s, f, f.step + 1); }
-  };
-
   P['roast-boekje'] = {
     check: (s, p) => (opp(s, p).hand.length ? '' : 'Your opponent has no cards in hand'),
     run(s, f) { E.FX.discardRandom(s, f.p, 2, 'Roast-boekje'); }

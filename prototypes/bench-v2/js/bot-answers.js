@@ -47,7 +47,7 @@
   /* Jensen! answers these (the ones that hurt); not heals, searches or Kan het?!. */
   B.JENSEN = ['harde-didde', 'super-saiyan-mos', 'te-hard-gaan', 'kleine-taks', 'de-belt', 'bong-hit-demolition', 'jantje-jantje', 'stookerino',
     'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'firewall', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk',
-    'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'glute-day', 'headset', 'sniper', 'red-rebel', 'airdrop', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap'];
+    'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'glute-day', 'headset', 'sniper', 'glock-18c', 'red-rebel', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap'];
   /* Dubbele Temmings: worth doubling these. */
   B.TWICE = ['pot-of-weed', 'super-saiyan-mos', 'kleine-taks', 'dikke-taks', 'track-highscore', 'roast-boekje'];
 
@@ -71,8 +71,7 @@
     }
     /* The bigger heal, when a Mosje has that much damage or it is all there is. */
     if (q.kind === 'even-prepjes') return { type: 'choose', uid: ((mine.some((m) => m.damage >= 40) ? cards.find((c) => c.id === 'ronald-kip') : cards.find((c) => c.id === 'kannetje-melk')) || cards[0]).uid };
-    if (q.kind === 'airdrop-tool') { const fit = cards.filter((c) => mine.some((m) => E.toolFits(m, c))); return { type: 'choose', uid: (fit.length ? B.bestTool(s, p, fit, mine) : cards[0]).uid }; }
-    if (q.kind === 'airdrop-energy') return { type: 'choose', uid: (cards.find((c) => E.def(c).onlyId && mine.some((m) => E.friendFits(m, c))) || cards.find((c) => mine.some((m) => E.friendFits(m, c))) || cards[0]).uid };
+    if (q.kind === 'airdrop') { const fit = cards.filter((c) => mine.some((m) => E.toolFits(m, c))); return { type: 'choose', uid: (fit.length ? B.bestTool(s, p, fit, mine) : cards[0]).uid }; }
     if (q.kind === 'perfect-shot') return { type: 'choose', uid: cards.slice().sort((a, b) => hpLeft(a) - hpLeft(b))[0].uid };
     if (q.kind === 'hart-van-goud') return { type: 'choose', uid: B.top(cards, (m) => m.damage).uid };
     if (q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };

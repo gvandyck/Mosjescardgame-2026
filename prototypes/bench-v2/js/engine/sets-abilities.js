@@ -81,14 +81,13 @@
   }
   E.ABILITY_AFTER['perfect-shot'] = (s, f) => E.FX.benchDamage(s, f.p, f.choice, E.SHOT_N, 'Perfect Shot');
 
-  /* Glock 18C (first One Deag; the id stays one-deag): FPS Coert's own, PUT_DAMAGE on their Active. */
-  E.deagTarget = (s, p) => { const t = s.players[E.other(p)].active; return t && !E.handsOff(s, s.players[E.other(p)]) ? t : null; };
-  function deag(s, p) {
-    const t = E.deagTarget(s, p);
-    if (!t || !E.putDamage(s, t, E.SHOT_N, p)) return;
-    E.log(s, 'Glock 18C: ' + E.nm(t) + ' takes ' + E.SHOT_N + ' damage.', { p, big: true });
-    E.checkKOs(s);
+  /* Airdrop (1 Jan 2027, Gandalf; a Piecie before): FPS Coert's own, TUTOR for a tool. No tool in the deck: just an Energy. */
+  const DROP = { from: 'Airdrop', what: 'tool', kind: 'airdrop', test: (c) => E.isTool(c) };
+  function supply(s, p, en) {
+    s.flow = { kind: 'ability', stage: 'chosen', p, key: 'airdrop', card: { uid: en.uid, id: en.id } };
+    if (!E.FX.search(s, p, DROP)) s.flow = null;
   }
+  E.ABILITY_AFTER['airdrop'] = (s, f) => E.FX.searchTake(s, f.p, f.choice, DROP);
 
   /* Hart van Goud (30 Dec 2026): 40 off her and 40 off a Gandoe; you pick when more than one is hurt. */
   E.HART_N = 40;
@@ -105,7 +104,7 @@
   E.setEnergyOnAttach = function (s, p, en, mos) {
     if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { E.FX.energyBack(s, p, mos, 'Late Night clicks'); return true; }
     if (en.id === 'perfect-shot') { shoot(s, p, en); return true; }
-    if (en.id === 'one-deag') { deag(s, p); return true; }
+    if (en.id === 'airdrop') { supply(s, p, en); return true; }
     if (en.id === 'hart-van-goud') { golden(s, p, en, mos); return true; }
     if (en.id === 'elites') { en.all = true; E.log(s, '1337: all the Energy for any attack ' + E.nm(mos) + ' makes this turn.', { p, big: true }); return true; }
     return false;

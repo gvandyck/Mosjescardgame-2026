@@ -3,6 +3,10 @@
   "art": "assets/energy-art/1337.webp",
   "sha": "71217fffdd23057bfec8d33480f8757773e2fc71"
  },
+ "energy-art-airdrop-webp.webp": {
+  "art": "assets/energy-art/Airdrop.webp",
+  "sha": "4fdd50a19b89c87129e3e6d64ae7e13294ba5c9b"
+ },
  "energy-art-creative-nebula-webp.webp": {
   "art": "assets/energy-art/Creative Nebula.webp",
   "sha": "233dc6fb4ce5c526590e6db778a835aa4c0f9f9d"
@@ -10,10 +14,6 @@
  "energy-art-digital-nebula-webp.webp": {
   "art": "assets/energy-art/Digital Nebula.webp",
   "sha": "4b987a541d37ab175fa10d270a97e1a410af45ad"
- },
- "energy-art-glock-18c-webp.webp": {
-  "art": "assets/energy-art/Glock 18C.webp",
-  "sha": "d6fbba02dd4069e347f2ebf870ecdb1fab0c98ad"
  },
  "energy-art-hart-van-goud-webp.webp": {
   "art": "assets/energy-art/Hart van Goud.webp",
@@ -195,10 +195,6 @@
   "art": "assets/piecie-art/Affoe Blunt.webp",
   "sha": "28ef782059e55f198c7726bfa0895e35dade15a9"
  },
- "piecie-art-airdrop-webp.webp": {
-  "art": "assets/piecie-art/Airdrop.webp",
-  "sha": "445185d682a5bdeeaf001bd2959e8b302204c67d"
- },
  "piecie-art-autoclicker-jpeg.webp": {
   "art": "assets/piecie-art/Autoclicker.jpeg",
   "sha": "3aa8a2a99769eeca5f6b775b60296626116b4023"
@@ -298,6 +294,10 @@
  "piecie-art-gekke-vogels-jpeg.webp": {
   "art": "assets/piecie-art/Gekke Vogels.jpeg",
   "sha": "79cb94a7835c57a64306181f5b71a8153db0d428"
+ },
+ "piecie-art-glock-18c-webp.webp": {
+  "art": "assets/piecie-art/Glock 18C.webp",
+  "sha": "d6fbba02dd4069e347f2ebf870ecdb1fab0c98ad"
  },
  "piecie-art-glute-day-webp.webp": {
   "art": "assets/piecie-art/Glute Day.webp",
@@ -586,6 +586,10 @@
  "place-art-dooie-boel-jpeg.webp": {
   "art": "assets/place-art/Dooie Boel.jpeg",
   "sha": "7a149adbe6c6fa4a7d3ae6d8248fd9f92666cb77"
+ },
+ "place-art-eendjes-voeren-nacht-webp.webp": {
+  "art": "assets/place-art/Eendjes Voeren Nacht.webp",
+  "sha": "7840e7d03b9a1f411cff5b3fd01ac939becc32ee"
  },
  "place-art-het-podium-park-webp.webp": {
   "art": "assets/place-art/Het Podium Park.webp",
