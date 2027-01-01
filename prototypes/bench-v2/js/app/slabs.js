@@ -805,10 +805,10 @@
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
       (global.MosjesPopUI ? global.MosjesPopUI.box(s) : '') +   // how many exist, like PSA (js/app/pop-ui.js)
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
-      (s.ruil ? '<p class="slab-listed">A Traded Slab from Daggoe Van Obby. It can never be sold. You can only swap it.</p>' : '') +
+      (s.ruil ? '<p class="slab-listed">From Daggoe Van Obby. Only players buy it, the Market doesn’t.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
-      (global.MosjesMarketSell && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
-      (global.MosjesMarketSell && !s.listing && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
+      (global.MosjesMarketSell && (!s.ruil || s.listing) ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
+      (global.MosjesMarketSell && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
       (s.listing && global.MarketService ? '<button class="btn big" data-do="unlist">Cancel listing</button>' : '') +   // Gandalf, 18 Dec: cancel right here
       (global.MosjesSwapUI && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="swap"', 'Put up for trade') : '') +
       global.MosjesBuyUI.undo(s, 'big') +

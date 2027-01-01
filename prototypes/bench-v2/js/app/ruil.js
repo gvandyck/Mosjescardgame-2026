@@ -1,6 +1,6 @@
 /* Bench v2: the Weekend Trader (docs/coin-sinks/PLAN.md phase 4). A trader who visits every weekend, Friday 18:30 to Sunday
    23:59 (Amsterdam; until 20 Dec it was one random evening), takes slabs and gives a Traded Slab: one random card, the same for everyone, as a Wavey graded 10 with the
-   ObbyHouse autograph, its own version, never for sale. Nothing is destroyed: he puts the slabs he took on the Market a
+   ObbyHouse autograph, its own version; the Market never buys it, players may (Gandalf, 1 Jan 2027). Nothing is destroyed: he puts the slabs he took on the Market a
    week later (the market service holds them). Gandalf, 8 Dec: one request a visit (so one a weekend).
    Numbers: js/app/sinks-config.js `ruil`. Pure: clock, cards, prices and dice come in.
    MosjesRuil.hours(now) → { week, open, late (told time has passed, he is not there yet), opensAt, arrivesAt, closesAt } (opensAt = the time players are told, arrivesAt = when he really

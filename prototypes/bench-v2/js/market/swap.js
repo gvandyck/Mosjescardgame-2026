@@ -4,7 +4,7 @@
    A slab you put up, or offer, LEAVES your save and is held by the swap board until a deal or until you take it back
    (there is no time limit). So it can't be sold, listed, graded, signed or handed to Daggoe meanwhile: you don't have it
    (the Slab Vault still shows it, tagged "For trade"). Everything on it (cert, No., case colour, autograph) stays on it,
-   also `ruil`: a Traded Slab may be swapped and stays unsellable for its new owner.
+   also `ruil`: a Traded Slab may be swapped; the Market never buys it from its new owner either.
    A slab you get in a swap is marked `swapped`: it never gives XP (level.js) and does not count as graded by you.
    Raw cards too (Gandalf, 20 Dec: "i wanna be able to offer a raw card up for trade"): a loose copy goes up or into an offer
    the same way, as { cardId, copy } (post.card, offer.cards next to offer.slabs). Others see the card and its finish, never

@@ -36,25 +36,30 @@
     return out;
   }
 
-  /* { have, need } toward one tier (1 to top(id)), for the screens' progress bars. */
-  function progress(p, id, tier) {
+  /* The cards one tier asks for: [{ cardId, have }]. null = a trophy that counts a number. Top Tier: any one of them is enough. */
+  function needs(p, id, tier) {
     const t = tier - 1;
-    if (NUMBERS[id]) return { have: Math.min(NUMBERS[id](p), C().at[id][t]), need: C().at[id][t] };
+    if (NUMBERS[id]) return null;
     if (id === 'collection') {
       const want = [null, 'holo', 'confetti'][t];
       const got = new Set(holdings(p).filter((x) => !want || x.finish === want).map((x) => x.cardId));
-      const all = cards();
-      return { have: all.filter((c) => got.has(c.id) || (!want && (p.collection || {})[c.id] > 0)).length, need: all.length };
+      return cards().map((c) => ({ cardId: c.id, have: got.has(c.id) || (!want && (p.collection || {})[c.id] > 0) }));
     }
     if (id === 'toptier') {
-      const top = g.MosjesMarketConfig.topTier.cards;
-      const best = holdings(p).filter((x) => top.includes(x.cardId)).reduce((n, x) => Math.max(n, TOP[x.finish] || 0), 0);
-      return { have: best >= tier ? 1 : 0, need: 1 };
+      const mine = holdings(p);
+      return g.MosjesMarketConfig.topTier.cards.map((c) => ({ cardId: c, have: mine.some((x) => x.cardId === c && (TOP[x.finish] || 0) >= tier) }));
     }
-    const mosjes = C().friends[id.replace(/^set-/, '')];
-    if (!mosjes) return { have: 0, need: 1 };
+    const mosjes = C().friends[id.replace(/^set-/, '')] || [];
     const tens = (p.slabs || []).filter((s) => +s.grade === 10 && SHINE[t](finishOf(s)));   // at the grader: the grade is still secret
-    return { have: mosjes.filter((m) => tens.some((s) => s.cardId === m)).length, need: mosjes.length };
+    return mosjes.map((m) => ({ cardId: m, have: tens.some((s) => s.cardId === m) }));
+  }
+
+  /* { have, need } toward one tier (1 to top(id)), for the screens' progress bars. */
+  function progress(p, id, tier) {
+    const list = needs(p, id, tier);
+    if (!list) { const need = C().at[id][tier - 1]; return { have: Math.min(NUMBERS[id](p), need), need }; }
+    const have = list.filter((x) => x.have).length;
+    return id === 'toptier' ? { have: have ? 1 : 0, need: 1 } : { have, need: list.length || 1 };
   }
 
   /* The highest tier reached right now. */
@@ -66,5 +71,5 @@
     return 0;
   }
 
-  g.MosjesTrophyRules = { ids, top, progress, reached };
+  g.MosjesTrophyRules = { ids, top, needs, progress, reached };
 })(typeof window !== 'undefined' ? window : globalThis);

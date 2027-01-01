@@ -10,7 +10,7 @@
   const R = () => global.MosjesRuil;
   const P = () => global.MosjesMarketPrices;
   const ok = (v) => Promise.resolve(v);
-  const sellOf = (s) => P().sellFor(W.price(s.cardId, s.grade, s.finish || 'normal'), s.grade, s.finish || 'normal');
+  const sellOf = (s) => P().sellFor(W.slabPrice(s), s.grade, s.finish || 'normal');   // this very slab, its No. counted: what the screen adds up
   const cert = () => { if (W.cert) return W.cert(); W.load().cert += 1; return W.load().cert; };
 
   /* The slabs he has held long enough go on the shelf. */

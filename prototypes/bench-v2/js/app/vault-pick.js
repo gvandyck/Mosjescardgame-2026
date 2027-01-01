@@ -2,7 +2,7 @@
    Select turns the "Your slabs" tiles into ticks; a bar at the bottom shows how many and what they are worth, with
    "Sell to the shop" and "List on the Market" (js/app/vault-sell-ui.js), "Select all" and "Clear". The sorts keep working.
    No guarding (Gandalf): the showcase slab, 10s and special finishes can all be ticked. Only a slab the Market itself can't
-   take is not tickable: one already listed, a Traded Slab (never for sale), or one bought minutes ago (its resale wait).
+   take is not tickable: one already listed, a Traded Slab (the Market doesn't buy it; its own page lists it for players), or one bought minutes ago (its resale wait).
    MosjesVaultPick: on() / toggle() / off(), ticked(p) the picked slabs, tile(s) the attributes of a tile, head(p), bar(p). */
 (function (global) {
   'use strict';
@@ -14,7 +14,7 @@
   /* Why this slab can't be ticked ('' = it can). */
   function why(s) {
     if (s.listing) return 'Already for sale';
-    if (s.ruil) return 'Traded Slab: swap only';
+    if (s.ruil) return 'From Daggoe: sell it on its own page';
     const B = global.MosjesBuyHold, now = global.MarketService && global.MarketService.now ? global.MarketService.now() : Date.now();
     return B && B.waitLeft(s, now) ? 'Bought just now' : '';
   }

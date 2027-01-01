@@ -69,7 +69,7 @@
         return c.mint ? c.mint(got) : got;
       };
       const r = R().trade(c.p, { visit: { week: v.week, requests: v.requests }, slot, ids: slabIds, now: c.now, make,
-        sellOf: (s) => F.sellOf(c.w, s.cardId, s.grade, s.finish, c.now) });
+        sellOf: (s) => F.sellSlab(c.w, s, c.now) });   // this very slab, its No. counted: what the screen adds up
       if (r.error) F.stop(r.error);
       c.tx.set(doc(), { uid: c.uid, week: v.week, slot, give: c.raw, got: r.slab, at: c.now });
       c.tx.set(F.ref('weekendHold/' + c.uid + '_' + v.week + '_' + slot),

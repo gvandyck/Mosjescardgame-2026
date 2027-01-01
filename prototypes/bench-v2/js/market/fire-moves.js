@@ -26,7 +26,7 @@
       return F.act({ world: true }, getDoc('marketPlayers/' + F.uid, 'mp'), (c) => {
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
-        if (s.ruil) F.stop('A Traded Slab is not for sale.');
+        if (s.ruil) F.stop('The Market does not buy Daggoe’s slabs. Players do.');
         if (s.listing) F.stop('This slab is listed for players. Cancel the listing first.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
@@ -63,13 +63,13 @@
         return { slab: got, price };
       });
     },
-    /* Put a slab on the board for friends. It stays in your vault, locked, with a "For sale" tag (Gandalf, 3 Dec). */
+    /* Put a slab on the board for friends. It stays in your vault, locked, with a "For sale" tag (Gandalf, 3 Dec). A Traded
+       Slab too (Gandalf, 1 Jan 2027: "the market doesnt want it so its players-focussed"). */
     listForPlayers(slabId, price) {
       price = Math.floor(+price);
       return F.act({ world: false }, null, (c) => {
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
-        if (s.ruil) F.stop('A Traded Slab is not for sale.');
         if (s.listing) F.stop('This slab is already listed.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + (C().minListPrice === 1 ? ' coin.' : ' coins.'));
@@ -166,7 +166,7 @@
         if (!o) F.stop('That offer is gone.');
         const s = F.slabOf(c.p, o.ask);
         if (!s) F.stop('The slab it asks for is no longer in your vault.');
-        if (s.ruil) F.stop('A Traded Slab is not for sale.');
+        if (s.ruil) F.stop('The Market does not buy Daggoe’s slabs. Players do.');
         if (s.listing) F.stop('That slab is listed for players. Cancel the listing first.');
         const deal = F.settle(c.w, c.now, o, s);
         if (!deal.ok) F.stop('Prices moved: this offer is off.');

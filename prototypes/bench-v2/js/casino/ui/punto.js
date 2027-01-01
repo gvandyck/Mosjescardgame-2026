@@ -32,12 +32,12 @@
       for (const k of ['punto', 'banco']) if (r[k][2]) { await c.wait(400); const x = C.deal(P[k].h, r[k][2], true); await c.wait(500); x.up(); await c.wait(350); say(k, r[k]); }
       await c.wait(350);
       if (r.winner !== 'tie') P[r.winner === 'punto' ? 'banco' : 'punto'].d.classList.add('beaten');
-      note.textContent = r.winner === 'tie' ? (bet === 'tie' ? 'A tie' : 'A tie. Your bet back, and 10% extra') : NAME[r.winner] + ' wins'; seen.push(r.winner); drawRoad();
+      note.textContent = r.winner === 'tie' ? (bet === 'tie' ? 'A tie' : 'A tie. You get your coins back') : NAME[r.winner] + ' wins'; seen.push(r.winner); drawRoad();
       if (pay) await c.celebrate(pay * price, amount); else { S.play('lose'); await c.wait(450); }
     }
     [[9, 12], [7, 1]].forEach((cards, i) => { const k = ['punto', 'banco'][i]; cards.forEach((r) => P[k].h.append(C.make(r))); say(k, cards); });
     c.bar({ label: 'Deal', get cost() { return c.price; }, run: () => c.round(deal) });
   }
   G.MG.add({ id: 'punto', table: true, name: 'Punto Banco', line: 'Pick a side. Closest to nine wins.', scene: 'punto', back: 'punto', returns: 'Gives back about 99 of every 100 coins.', prizes, mount,
-    how: 'Only the last digit counts: 7 and 8 make 5. Tens and pictures are 0, an ace is 1. A third card comes by itself, following fixed rules. A tie gives your bet on Punto or Banco back, with 10% extra.' });
+    how: 'Only the last digit counts: 7 and 8 make 5. Tens and pictures are 0, an ace is 1. A third card comes by itself, following fixed rules.' });
 })(window);
