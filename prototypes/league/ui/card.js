@@ -20,13 +20,16 @@
   U.sofar = (c) => (c ? `<section class="panel sofar">${open(c, -1)}<div><h2>Your season card so far</h2><p class="muted">Your best Mosje goes on it, and every match fills it. After the last evening it is yours, and nobody else has it.</p></div></section>` : '');
   /* The champion's prize: this season's Mosje (rules/prize.js) in the 1337 foil, the version where all the code is 1337. Until now only
      the card 1337 had it; the foil script knows that version by the id elites. */
-  U.prize = (season, won) => { const d = L.def(L.prize(season));
-    return `<div class="scard mc holo-3d t-${d.type} prize" data-tilt><div class="face2"><img src="cards/${d.id}.webp" alt="" style="object-position:${U.esc(d.artPos || '50% 20%')}">${foil(d.id, d.artPos, 1)}
+  U.colour = '1';                                       // 1 = rainbow, 2 = the three type colours; app.js keeps the choice
+  U.prize = (season, won, colour) => { const d = L.def(L.prize(season));
+    return `<div class="scard mc holo-3d t-${d.type} prize" data-tilt><div class="face2"><img src="cards/${d.id}.webp" alt="" style="object-position:${U.esc(d.artPos || '50% 20%')}">${foil(d.id, d.artPos, 1).replace(' data-codename', ` data-codename="${colour || U.colour}"`)}
       <header><span class="names"><b class="n1">${U.esc(d.name)}</b><small>${U.esc(d.epithet || '')}</small></span><span class="no"><small>Season</small><b>${season}</b></span></header>
       <div class="story body"><p class="l33t"><b>1337</b> foil</p><footer><span>${won ? 'Champion' : 'For the champion'}</span><span>1 of 1</span></footer></div></div></div>`; };
   U.prizeName = (season) => U.esc(L.def(L.prize(season)).name);
   const openPrize = (season, won) => `<button class="cardbtn" data-do="prize" data-s="${season}" data-won="${won ? 1 : ''}" aria-label="The prize of season ${season}: ${U.prizeName(season)} in the 1337 foil">${U.prize(season, won)}</button>`;
   /* On the day screen, all season long. */
+  /* The prize big, in both colours to choose from (Gandalf, 2 Jan 2027: "can you make it rainbow? ... or maybe do the 3 mosje type colors"). */
+  U.pair = (season, won) => `<div class="bigcard pair detail-stage">${[['1', 'Rainbow'], ['2', 'Type colours']].map(([k, name]) => `<div>${U.prize(season, won, k)}<button class="btn ${k === U.colour ? 'primary' : ''}" data-do="colour" data-k="${k}" aria-pressed="${k === U.colour}">${name}</button></div>`).join('')}</div>`;
   U.playfor = (season) => `<section class="panel sofar">${openPrize(season)}<div><h2>You play for ${U.prizeName(season)}</h2><p class="muted">In the 1337 foil, only for the champion. Nobody can pull it from a pack.</p></div></section>`;
   U.cards = (list) => (list.length ? `<section class="panel"><h2>Your season cards</h2><div class="row">${list.map((c, i) => open(c, i) + (c.place === 1 ? openPrize(c.season, 1) : '')).join('')}</div></section>` : '');
   /* The card leans to the mouse, and its foil moves with it. */
