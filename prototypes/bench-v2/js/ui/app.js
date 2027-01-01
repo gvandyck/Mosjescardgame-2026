@@ -107,6 +107,12 @@
     return true;
   };
 
+  /* The Skip to the result button (phone and desktop): busy while the rest of the fight is played (js/app/autobattle-play.js). */
+  UI.skipBtn = function (cls) {
+    const busy = UI.st.skipping && UI.st.skipping === UI.st.g;
+    return '<button class="' + cls + '" data-do="skip"' + (busy ? ' disabled>Playing the fight…' : '>Skip to the result') + '</button>';
+  };
+
   UI.render = function () {
     if (UI.st.g) UI.withHeld(UI.renderBoard);
   };

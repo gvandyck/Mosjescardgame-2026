@@ -3,12 +3,14 @@
    its head, both sides with the quick bot (bot.js), on boards with a guessed hand for the other side (bot-guess.js), and looks who is
    winning then (bot-score.js). The quick bot's own move stays, unless another one is clearly better.
    MosjesBot.think(state, p) → an action. MosjesBot.thinker(state, p) → the same in small bites, so the screen never stands still:
-   { more(ms) → true when it is done, move() → the best move so far }. Measure it with tools/bot-lab/think.cjs. */
+   { more(ms) → true when it is done, move() → the best move so far }. thinker(state, p, MosjesBot.THINK_FAST) is the light version for
+   Auto battle's Skip to the result: about a third of the time, 57% against the quick bot where the full one gets 58%. Measure it with tools/bot-lab/think.cjs. */
 (function (B, E) {
   'use strict';
   /* turns: how far it looks. first: boards for every move; rounds: [how many moves stay (a share or a number), more boards for those].
      z: how sure it must be to leave the quick bot's move. Less than min boards: it keeps the quick bot's move. */
-  const P = B.THINK = { turns: 4, first: 4, rounds: [[0.5, 6], [3, 12]], z: 1.5, min: 6, combos: true };
+  B.THINK = { turns: 4, first: 4, rounds: [[0.5, 6], [3, 12]], z: 1.5, min: 6, combos: true };
+  B.THINK_FAST = { turns: 4, first: 2, rounds: [[4, 6]], z: 1.5, min: 6, combos: true };
   const key = (a) => JSON.stringify(a, Object.keys(a).sort());
   const kind = (x) => x.kind || x.type;
   const ends = (x) => kind(x) === 'attack' || kind(x) === 'endTurn', basics = (a) => a.type === 'bench' || a.type === 'attach';
@@ -37,14 +39,15 @@
 
   const mean = (c) => c.v.reduce((a, b) => a + b, 0) / c.v.length;
   /* Is c clearly better than the quick bot's move? Both were played on the same boards, so the differences count. */
-  function better(c, base) {
+  function better(c, base, P) {
     const n = Math.min(c.v.length, base.v.length), d = c.v.slice(0, n).map((v, i) => v - base.v[i]), avg = d.reduce((a, b) => a + b, 0) / n;
     if (n < P.min || avg <= 0) return false;
     if (Math.min.apply(null, c.v) > 0.99) return true;   // it always wins
     return avg > P.z * Math.sqrt(d.reduce((a, b) => a + (b - avg) * (b - avg), 0) / n / (n - 1));
   }
 
-  B.thinker = function (s, p) {
+  B.thinker = function (s, p, how) {
+    const P = how || B.THINK;
     const base = B.next(s, p) || { type: 'endTurn' }, list = B.moves(s, p), k0 = key(base), id = view(s, p);
     /* While the quick bot still has a Mosje or Energy to put down, ending the turn is never the better move. */
     const all = !list ? [] : [{ a: base, v: [] }].concat(list.filter((a) => key(a) !== k0 && !(basics(base) && ends(a))).map((a) => ({ a, v: [] })),
@@ -66,7 +69,7 @@
       live = [live[0]].concat(live.slice(1).sort((a, b) => mean(b) - mean(a)).slice(0, k));
       left = plan[round][1];
     }
-    const best = () => { const c = all.length && live[0].v.length ? B.top(live, mean) : null; return c && c !== live[0] && better(c, live[0]) ? c : null; };
+    const best = () => { const c = all.length && live[0].v.length ? B.top(live, mean) : null; return c && c !== live[0] && better(c, live[0], P) ? c : null; };
     return {
       more(ms) { const t = Date.now(); while (!done && Date.now() - t < ms) one(); return done; },
       move() { const c = best(); if (c && B.onPick) B.onPick(s, base, c, mean(c) - mean(live[0])); return c ? c.a : base; }

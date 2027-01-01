@@ -14,7 +14,7 @@ async function autoFight(page, seed) {
     window.MosjesAutoPlay.fight(opp);
     UI.st.g = window.__bench.E.newGame({ seed, names: UI.st.auto.names, decks: UI.st.auto.decks, turnLimit: window.MosjesAutoRules.TURN_LIMIT, tieBreak: 'ko' });
     UI.animSetting('normal'); window.__bench.fxHold(true);
-    window.MosjesAutoPlay.skip();
+    await window.MosjesAutoPlay.skip();
     const word = document.querySelector('#fx .fx-word'), sub = document.querySelector('#fx .fx-sub');
     return { winner: UI.st.g.winner, kind: UI.fxNow && UI.fxNow.kind, word: word && word.textContent, sub: sub && sub.textContent };
   }, seed);

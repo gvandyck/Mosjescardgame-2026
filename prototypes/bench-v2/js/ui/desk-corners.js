@@ -32,7 +32,7 @@
     const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const left = '<footer class="bar bottom dbl">' + turnLine(s) + '<div class="dme">' + window.MosjesPics.seat(v, me.name, 'av-bar you') +
       UI.deskKo(me.ko.length, 'Your') + '<small>Hand ' + me.hand.length + '</small></div></footer>';
-    const right = UI.endBackBtn('btn primary dend') || (UI.st.auto ? '<button class="btn primary dend" data-do="skip">Skip to the result</button>'
+    const right = UI.endBackBtn('btn primary dend') || (UI.st.auto ? UI.skipBtn('btn primary dend')
       : '<button class="btn ' + (myTurn && canAttack(s, v) ? '' : 'primary ') + 'dend" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button>');
     return left + right;
   };
