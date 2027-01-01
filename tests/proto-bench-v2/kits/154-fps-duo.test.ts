@@ -104,7 +104,7 @@ describe('Tarkovia: Woods', () => {
   const round = (s: any) => { s = E.apply(s, { type: 'endTurn' }); return E.apply(s, { type: 'endTurn' }); };
   const taken = (s: any) => total(s, mos('gandoe-destroyer', ['P', 'P', 'P']), s.players[0].active);
   it('10 damage and 10 less from attacks for your Active FPS Mosje at the end of your turn', () => {
-    for (const id of ['fps-west']) {
+    for (const id of ['fps-coert', 'fps-west']) {
       const s0 = field(mos(id)), before = taken(s0), s = round(s0);
       expect(s.players[0].active.damage).toBe(10);
       expect(s.players[0].bench[0].damage).toBe(0);
@@ -227,7 +227,7 @@ describe('AS Val (1 Jan 2027): the silenced gun', () => {
 
 describe('Red Rebel', () => {
   it('FPS West retreats for free with it (1 Jan 2027, Gandalf: "west only")', () => {
-    for (const id of ['fps-coert', 'fps-west']) {
+    for (const id of ['fps-west']) {
       const cost = (tools: string[]) => E.retreatCost(mos(id, [], 0, tools));
       expect(cost([])).toBeGreaterThan(0);
       expect(cost(['red-rebel'])).toBe(0);
