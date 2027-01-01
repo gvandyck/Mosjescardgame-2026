@@ -6,7 +6,7 @@
   U.table = (S, was) => `<section class="panel table"><h2>Table</h2><table><thead><tr><th></th><th class="l">Club</th><th>Played</th><th>Won</th><th>Points</th></tr></thead><tbody>` +
     L.table(S).map((c, n) => {
       const d = was ? was.indexOf(c.i) - n : 0;
-      return `<tr class="${c.you ? 'you' : ''}"><td>${n + 1}</td><td class="l"><b>${U.esc(c.name)}</b>${d ? `<i class="mv ${d > 0 ? 'up' : 'down'}" aria-label="${d > 0 ? 'up' : 'down'} ${Math.abs(d)}"></i>` : ''}${U.form(c)}</td><td>${c.w + c.d + c.l}</td><td>${c.w}</td><td><b>${c.pts}</b></td></tr>`;
+      return `<tr class="${c.you ? 'you' : ''}"><td>${n + 1}</td><td class="l"><b>${U.esc(c.name)}</b>${L.belt(S).i === c.i ? `<span class="mini" title="Has the belt">${U.belt(L.belt(S).rubies)}</span>` : ''}${d ? `<i class="mv ${d > 0 ? 'up' : 'down'}" aria-label="${d > 0 ? 'up' : 'down'} ${Math.abs(d)}"></i>` : ''}${U.form(c)}</td><td>${c.w + c.d + c.l}</td><td>${c.w}</td><td><b>${c.pts}</b></td></tr>`;
     }).join('') + '</tbody></table></section>';
 
   /* Who has the belt now. */

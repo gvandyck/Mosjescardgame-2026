@@ -1,14 +1,15 @@
-/* League try-out: a season of 14 evenings for 8 clubs. Pure state (plain JSON), no DOM.
+/* League try-out: a season of 28 evenings (four weeks: everybody meets four times) for 8 clubs. Pure state (plain JSON), no DOM.
    start(seed, played) → state · pair(S) → tonight · playNight(S, deckId) → all four fights · table(S) · offers(S, fight) · take(S, offer) */
 (function (G) {
   'use strict';
-  const L = G.League, NIGHTS = 14;
+  const L = G.League, NIGHTS = 28;
   /* A small random number that is the same every time for the same words. */
   const roll = (words, n) => { let h = 2166136261; for (const c of String(words)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) % n; };
   const ROUNDS = (() => {
     const a = L.CLUBS.map((c, i) => i), out = [];
     for (let r = 0; r < 7; r++) { out.push([0, 1, 2, 3].map((i) => [a[i], a[7 - i]])); a.splice(1, 0, a.pop()); }
-    return out.concat(out.map((r) => r.map(([x, y]) => [y, x])));
+    const two = out.concat(out.map((r) => r.map(([x, y]) => [y, x])));
+    return two.concat(two);
   })();
   const empty = () => ({ w: 0, d: 0, l: 0, kf: 0, ka: 0, form: [], boost: { hp: {}, dmg: {}, draw: 0 }, career: {} });
   const points = (c) => c.w * 3 + c.d;
@@ -17,12 +18,13 @@
   const place = (S, i) => table(S).findIndex((c) => c.i === i) + 1;
   const pair = (S) => { const p = ROUNDS[S.night].find((x) => x.includes(0)); return p[0] === 0 ? p[1] : p[0]; };
 
-  function book(S, i, f, seat, id) {
+  function book(S, i, f, seat, id, vs) {
     const c = S.clubs[i], r = f.winner === null ? 'd' : f.winner === seat ? 'w' : 'l';
     c[r] += 1; c.form.push(r); c.kf += f.ko[seat]; c.ka += f.ko[1 - seat];
     Object.entries(f.stats[seat]).forEach(([m, x]) => {
       const k = c.career[m] || (c.career[m] = { m: 0, ko: 0, dmg: 0, hero: 0 });
       k.m += 1; k.ko += x.ko; k.dmg += x.dmg;
+      if (x.ko && (!k.big || x.ko >= k.big.ko)) k.big = { night: S.night + 1, vs, ko: x.ko };
     });
     const h = hero(f, seat);
     if (h) c.career[h].hero += 1;
@@ -58,7 +60,7 @@
         styles: [a, b].map((i) => (!i && style) || L.PLAYS[ids(i)]), boosts: JSON.parse(JSON.stringify([S.clubs[a].boost, S.clubs[b].boost])), faces: [ids(a), ids(b)].map((d) => L.mosjes(d)[0].id) };   // all the live board needs
       return { a, b, da: ids(a), db: ids(b), live, f: L.fight(live.seed, live.names, [L.tuned(live.ids[0], live.swaps), L.deck(live.ids[1])], live.boosts, live.styles) };
     });
-    games.forEach((g) => { book(S, g.a, g.f, 0); book(S, g.b, g.f, 1); });
+    games.forEach((g) => { book(S, g.a, g.f, 0, g.da, g.b); book(S, g.b, g.f, 1, g.db, g.a); });
     const mineGame = games.find((g) => g.a === 0);
     const gifts = offers(S, 0, mineGame.f, 0, mine);
     games.forEach((g) => [[g.a, 0, g.da], [g.b, 1, g.db]].forEach(([i, seat, id]) => {

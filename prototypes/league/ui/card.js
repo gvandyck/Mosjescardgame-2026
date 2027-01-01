@@ -1,0 +1,33 @@
+/* League try-out: the season card, drawn like a card of the game: the picture, the name on top, his season where the attacks are. */
+(function (G) {
+  'use strict';
+  const L = G.League, U = L.ui;
+  const look = (c) => (c.place === 1 ? 'champion' : c.place <= L.GOAL ? 'silver' : '');
+  const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  U.card = (c) => {
+    const d = L.def(c.id), bonus = U.bonus({ hp: { [c.id]: c.hp }, dmg: { [c.id]: c.plus } }, c.id);
+    return `<div class="scard ${look(c)}" data-tilt><div class="face2"><img src="cards/${c.id}.webp" alt="" style="object-position:${U.esc(d.artPos || '50% 20%')}"><i class="foil"></i>
+      <header><span><b>${U.esc(d.name)}</b><small>${U.esc(d.epithet || '')}</small></span><span class="no"><small>Season</small><b>${c.season}</b></span></header>
+      <div class="story">${c.big && c.big.ko ? `<p>Best evening: ${many(c.big.ko, 'Knock Out')} against ${U.esc(L.CLUBS[c.big.vs].name)}</p>` : ''}
+        <dl><div><dt>Knock Outs</dt><dd>${c.ko}</dd></div><div><dt>Damage</dt><dd>${c.dmg}</dd></div><div><dt>Matches</dt><dd>${c.m}</dd></div></dl>
+        <footer><span>${c.place === 1 ? (c.over ? 'Champion' : 'In the lead') : U.th(c.place) + (c.over ? ' place' : ' now')}${bonus ? ` · ${bonus}` : ''}</span><span>1 of 1</span></footer></div></div></div>`;
+  };
+  const open = (c, i) => `<button class="cardbtn" data-do="card" data-i="${i}" aria-label="Season ${c.season}: ${U.esc(U.full(L.def(c.id)))}">${U.card(c)}</button>`;
+  /* On the day screen: the card so far. */
+  U.sofar = (c) => (c ? `<section class="panel sofar">${open(c, -1)}<div><h2>Your season card so far</h2><p class="muted">Your best Mosje goes on it, and every match fills it. After the last evening it is yours, and nobody else has it.</p></div></section>` : '');
+  /* The champion's prize: the card 1337 with the season on it (Gandalf, 2 Jan 2027: "maybe we do the 1337 card here"). Not the one from packs. */
+  U.prize = (season, won) => `<div class="scard champion prize" data-tilt><div class="face2"><img src="cards/1337.webp" alt="" style="object-position:50% 0%"><i class="foil"></i>
+      <header><span><b>1337</b><small>Special Energy</small></span><span class="no"><small>Season</small><b>${season}</b></span></header>
+      <div class="story"><p>This counts as all the Energy for any attack this Mosje makes this turn.</p><footer><span>${won ? 'Won by you' : 'For the champion'}</span><span>1 of 1</span></footer></div></div></div>`;
+  const openPrize = (season, won) => `<button class="cardbtn" data-do="prize" data-s="${season}" data-won="${won ? 1 : ''}" aria-label="1337, season ${season}">${U.prize(season, won)}</button>`;
+  U.playfor = (season) => `<section class="panel sofar">${openPrize(season)}<div><h2>The champion wins 1337</h2><p class="muted">With the season on it. There is only one each season, and it is never in a pack.</p></div></section>`;
+  U.cards = (list) => (list.length ? `<section class="panel"><h2>Your season cards</h2><div class="row">${list.map((c, i) => open(c, i) + (c.place === 1 ? openPrize(c.season, 1) : '')).join('')}</div></section>` : '');
+  /* The card leans to the mouse, and its foil moves with it. */
+  document.addEventListener('pointermove', (ev) => {
+    const el = ev.target.closest && ev.target.closest('[data-tilt]');
+    document.querySelectorAll('[data-tilt].tilt').forEach((x) => { if (x !== el) { x.classList.remove('tilt'); x.style.cssText = ''; } });
+    if (!el) return;
+    const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    el.classList.add('tilt'); el.style.cssText = `--x:${x.toFixed(3)};--y:${y.toFixed(3)}`;
+  });
+})(window);
