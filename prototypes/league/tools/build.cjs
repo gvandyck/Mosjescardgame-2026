@@ -7,7 +7,17 @@ js.forEach((f) => put(path.join(B, f), 'game/' + f.slice(3)));
 ['rules', 'ui', 'board'].forEach((d) => fs.readdirSync(path.join(P, d)).forEach((f) => put(path.join(P, d, f), d + '/' + f)));
 /* The Elite foil is not in the live game yet: it comes from the branch it was made on. */
 fs.mkdirSync(path.join(OUT, 'foil'), { recursive: true });
-['foil-elite.js', 'foil-elite-name.js'].forEach((f) => fs.writeFileSync(path.join(OUT, 'foil', f), require('child_process').execFileSync('git', ['show', 'origin/claude/project-thread-l92x2y:prototypes/bench-v2/js/' + f], { cwd: P })));
+const WORDS = ['KAMPIOEN', 'WINNER', 'TOURNAMENT OWNER', 'PWNED', 'SKILLED', 'SKILLER', 'PRO'];   // Gandalf, 2 Jan 2027: only these in the league's code rain, "to make it special" (at most 16 signs; the first one is on every card)
+const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-elite.js changed: ' + a); return s.split(a).join(b); };
+['foil-elite.js', 'foil-elite-name.js'].forEach((f) => {
+  let s = require('child_process').execFileSync('git', ['show', 'origin/claude/project-thread-l92x2y:prototypes/bench-v2/js/' + f], { cwd: P, encoding: 'utf8' });
+  if (f === 'foil-elite.js') {
+    s = swap(s, s.match(/const WORDS = \[[^\n]*\];/)[0], 'const WORDS = ' + JSON.stringify(WORDS) + ';');
+    /* on a big 1337 card the words also light up by themselves, one after the other, so a phone without a mouse shows them too */
+    s = swap(s, 'on = w[2] >= 0 && o.h > .4 && d < (b[i] > .02 ? .2 : .15);', 'on = w[2] >= 0 && (o.h > .4 && d < (b[i] > .02 ? .2 : .15) || o.big && Math.floor(o.clk / 3) % 6 === i * 2);');
+  }
+  fs.writeFileSync(path.join(OUT, 'foil', f), s);
+});
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));
 ['Sora', 'DMSans'].forEach((f) => put(path.resolve(P, '../../assets/fonts', f + '-Variable.woff2'), 'fonts/' + f + '-Variable.woff2'));
 const tags = js.map((f) => `<script src="game/${f.slice(3)}"></script>`).join('\n') + '\n<script>MosjesEngine.setDeck(MOSJES_DECK)</script>';
