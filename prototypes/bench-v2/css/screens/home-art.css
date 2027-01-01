@@ -1,7 +1,35 @@
-/* Bench v2: the Home banner's pictures take turns (js/app/home-art.js). Only opacity moves; the engine waits for nothing. */
+/* Bench v2: the Home banner's pictures take turns (js/app/home-art.js). Only opacity and transform move; the engine waits for nothing.
+   The change is a short glitch like the title's (Gandalf, 1 Jan 2027): the old and the new picture flicker and jump sideways,
+   with a red and a cyan ghost of the new picture beside it. Then it stands still for 15 seconds. */
 .hm-arts { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }   /* a picture drawn bigger on the phone stays inside the banner */
-.hm-arts .hm-art { object-position: var(--pos, 78% 0); opacity: 0; transition: opacity 3200ms ease-in-out; }
+.hm-arts .hm-art { object-position: var(--pos, 78% 0); opacity: 0; }
 .hm-arts .hm-art.on { opacity: 1; }
-@media (max-width: 1099px) { .hm-arts .hm-art { object-position: var(--pos-phone, var(--pos, 78% 0)); transform: scale(var(--zoom-phone, 1)); transform-origin: var(--pos-phone, 50% 50%); } }
-@media (prefers-reduced-motion: reduce) { .hm-arts .hm-art { transition: none; } }
-html[data-anim=off] .hm-arts .hm-art { transition: none; }
+.hm-gl { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: #000 var(--pos, 78% 0) / cover no-repeat; background-blend-mode: multiply; mix-blend-mode: screen; }
+.hm-gl-r { background-color: #ff2d55; }
+.hm-gl-c { background-color: #19e3ff; }
+@media (max-width: 1099px) {
+  .hm-arts .hm-art, .hm-gl { object-position: var(--pos-phone, var(--pos, 78% 0)); background-position: var(--pos-phone, var(--pos, 78% 0)); scale: var(--zoom-phone, 1); transform-origin: var(--pos-phone, 50% 50%); }
+}
+.hm-arts.glitch .hm-art.on { animation: home-art-in 760ms steps(1, end) both; }
+.hm-arts.glitch .hm-art.was { animation: home-art-out 760ms steps(1, end) both; }
+.hm-arts.glitch .hm-gl-r { animation: home-art-red 760ms steps(1, end) both; }
+.hm-arts.glitch .hm-gl-c { animation: home-art-cyan 760ms steps(1, end) both; }
+@keyframes home-art-in {
+  0% { opacity: 0; } 10% { opacity: 1; transform: translateX(-10px); } 20% { opacity: 0; }
+  34% { opacity: 1; transform: translateX(8px) skewX(-2deg); } 46% { opacity: 0; } 54% { opacity: 1; transform: translateX(-5px); }
+  70% { opacity: 1; transform: translateX(3px); } 84% { opacity: 1; transform: translateX(-2px); } 100% { opacity: 1; transform: none; }
+}
+@keyframes home-art-out {
+  0% { opacity: 1; transform: translateX(6px); } 10% { opacity: 0; } 20% { opacity: 1; transform: translateX(-8px) skewX(2deg); }
+  34% { opacity: 0; } 46% { opacity: 1; transform: translateX(4px); } 54%, 100% { opacity: 0; transform: none; }
+}
+@keyframes home-art-red {
+  0%, 20%, 46%, 100% { opacity: 0; } 10% { opacity: .8; transform: translateX(-26px); } 34% { opacity: .8; transform: translate(22px, 2px); }
+  54% { opacity: .6; transform: translateX(-16px); } 70% { opacity: .45; transform: translateX(10px); } 84% { opacity: .3; transform: translateX(-5px); }
+}
+@keyframes home-art-cyan {
+  0%, 20%, 46%, 100% { opacity: 0; } 10% { opacity: .8; transform: translateX(24px); } 34% { opacity: .8; transform: translate(-20px, -2px); }
+  54% { opacity: .6; transform: translateX(14px); } 70% { opacity: .45; transform: translateX(-9px); } 84% { opacity: .3; transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) { .hm-arts.glitch .hm-art, .hm-arts.glitch .hm-gl { animation: none !important; } }
+html[data-anim=off] .hm-arts.glitch .hm-art, html[data-anim=off] .hm-arts.glitch .hm-gl { animation: none !important; }

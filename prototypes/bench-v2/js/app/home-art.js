@@ -18,7 +18,8 @@
   /* The first picture is in the page at once; the others get their file only after the page is drawn (start). */
   function html() {
     return '<div class="hm-arts" aria-hidden="true">' + PICTURES.map((p, i) =>
-      '<img class="hm-art' + (i ? '' : ' on') + '" ' + (i ? 'data-src' : 'src') + '="' + p.src + '" alt="" style="--pos:' + p.pos + ';--pos-phone:' + p.phone + (p.zoom ? ';--zoom-phone:' + p.zoom : '') + '">').join('') + '</div>';
+      '<img class="hm-art' + (i ? '' : ' on') + '" ' + (i ? 'data-src' : 'src') + '="' + p.src + '" alt="" style="--pos:' + p.pos + ';--pos-phone:' + p.phone + (p.zoom ? ';--zoom-phone:' + p.zoom : '') + '">').join('') +
+      '<i class="hm-gl hm-gl-r"></i><i class="hm-gl hm-gl-c"></i></div>';   // a red and a cyan ghost of the picture that comes in, only during the glitch
   }
 
   function next(hero) {
@@ -26,7 +27,11 @@
     if (arts.length < 2) return;
     const to = arts[(arts.findIndex((a) => a.classList.contains('on')) + 1) % arts.length];
     if (!to.complete || !to.naturalWidth) return;          // not loaded yet: the picture in view stays one more turn
-    arts.forEach((a) => a.classList.toggle('on', a === to));
+    const from = arts.find((a) => a.classList.contains('on')), box = to.parentNode;
+    box.querySelectorAll('.hm-gl').forEach((g) => { g.style.cssText = to.style.cssText + ';background-image:url("' + to.getAttribute('src') + '")'; });
+    arts.forEach((a) => { a.classList.toggle('on', a === to); a.classList.toggle('was', a === from); });
+    /* Gandalf, 1 Jan 2027: "a glitch transition fx like the Obby House title". CSS does it all; this only restarts it. */
+    box.classList.remove('glitch'); void box.offsetWidth; box.classList.add('glitch');
   }
 
   /* One timer per drawn Home. It stops by itself once that Home is gone, and waits while the tab is hidden. */

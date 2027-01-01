@@ -51,10 +51,34 @@ test.describe('turns by itself', () => {
     await home(page);
     await expect.poll(() => shown(page), { timeout: 8000 }).toEqual([false, true, false, false, false]);
   });
-  test('with Animations off the pictures swap without a fade', async ({ page }) => {
+  // Gandalf, 1 Jan 2027: "it should have a glitch transition fx like the Obby House title"
+  test('the change is a short glitch: the new picture flickers in with a red and a cyan ghost of itself', async ({ page }) => {
+    await page.addInitScript(() => { window.__HOME_ART_HOLD = 1e9; });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await home(page);
+    const r = await page.evaluate(() => {
+      delete document.documentElement.dataset.anim;   // the test browser starts with Animations off
+      const hero = document.querySelector('#screen .hm-hero'); window.MosjesHomeArt.next(hero);
+      const cs = (q) => getComputedStyle(hero.querySelector(q));
+      return { glitch: hero.querySelector('.hm-arts').classList.contains('glitch'), into: cs('.hm-art.on').animationName, out: cs('.hm-art.was').animationName,
+        red: cs('.hm-gl-r').animationName, cyan: cs('.hm-gl-c').animationName, ghost: cs('.hm-gl-r').backgroundImage, dur: parseFloat(cs('.hm-art.on').animationDuration),
+        buttons: hero.querySelectorAll('.hm-arts button, .hm-arts a').length };
+    });
+    expect(r.glitch).toBe(true);
+    expect([r.into, r.out, r.red, r.cyan]).toEqual(['home-art-in', 'home-art-out', 'home-art-red', 'home-art-cyan']);
+    expect(r.ghost).toContain('teaser-west');            // the ghosts show the picture that comes in
+    expect(r.dur).toBeGreaterThan(0.4); expect(r.dur).toBeLessThan(1.2);
+    expect(r.buttons).toBe(0);                            // "no prev/next buttons"
+    await page.waitForTimeout(1300);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#screen .hm-gl-r')).opacity)).toBe('0');   // the ghosts are gone after it
+  });
+  test('with Animations off the pictures swap without a fade or a glitch', async ({ page }) => {
+    await page.addInitScript(() => { window.__HOME_ART_HOLD = 1e9; });
     await home(page);
     await page.evaluate(() => { document.documentElement.dataset.anim = 'off'; });
     const d = await page.evaluate(() => getComputedStyle(document.querySelector('#screen .hm-hero .hm-art')).transitionDuration);
     expect(parseFloat(d)).toBeLessThan(0.05);
+    const n = await page.evaluate(() => { const hero = document.querySelector('#screen .hm-hero'); window.MosjesHomeArt.next(hero); return getComputedStyle(hero.querySelector('.hm-art.on')).animationName; });
+    expect(n).toBe('none');
   });
 });
