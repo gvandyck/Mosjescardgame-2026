@@ -209,8 +209,12 @@ test('no, take back, take down and a second offer that loses: every slab goes ho
   const ruil = (await player(request, 'Coert')).slabs.find((s) => s.cert === 4713);
   expect(ruil).toMatchObject({ topper: { no: 3 }, signedBy: 'obby', ruil: { week: 2971 } });
   await expect.poll(() => b.evaluate(() => MosjesSave.me().slabs.some((s) => s.cert === 4713))).toBe(true);
-  expect((await call(b, 'listForPlayers', ruil.id, 500, 3)).error).toBeTruthy();
   expect((await call(b, 'quickSell', ruil.id)).error).toBeTruthy();
+  const forSale = await call(b, 'listForPlayers', ruil.id, 500, 3);   // players may buy it (Gandalf, 1 Jan 2027)
+  expect(forSale.error).toBeUndefined();
+  await saved(b);
+  expect((await call(b, 'cancelListing', forSale.listing.id)).error).toBeUndefined();
+  await saved(b);
 
   // yes and "take back" at the same moment: exactly one wins, nothing doubles
   post = await up('b');

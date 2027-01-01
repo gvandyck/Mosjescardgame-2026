@@ -40,7 +40,7 @@
   function makeTrade(slab, rng, sellOf, now, nextNo) {
     const T = C().trades, fin = slab.finish || 'normal', value = Math.round(sellOf(slab.cardId, slab.grade, fin) * lowNo(slab));
     const worth = (cardId, g) => { const s = { cardId, grade: g, finish: fin }; return Math.round(sellOf(cardId, g, fin) * (g >= 10 && nextNo ? lowNo(Object.assign(s, { topper: { no: nextNo(s) } })) : 1)); };
-    if (slab.ruil) return null;                                        // a Traded Slab (js/app/ruil.js) is not for trade
+    if (slab.ruil) return null;                                        // the Market doesn't want a Traded Slab (js/app/ruil.js)
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
     if (fin === 'dubbel') return null;                                 // nor for a Dubbel zien: only packs make one

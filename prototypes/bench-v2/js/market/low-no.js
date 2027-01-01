@@ -12,7 +12,7 @@
   const gone = (key) => { const all = L.source && L.source(); return (all && all[key]) || []; };
   const L = {
     source: null,   // () → { key: [no, …] } or null when nothing is known yet
-    /* 1 = the lowest number left. 0 for a slab without a number, and for a Traded Slab (never for sale). */
+    /* 1 = the lowest number left. 0 for a slab without a number, and for a Traded Slab (no Market price). */
     place(s) {
       const no = s && !s.ruil && Tp() && Tp().numbered(s) && s.topper ? +s.topper.no || 0 : 0;
       return no > 0 ? no - gone(Tp().key(s)).filter((n) => n < no).length : 0;

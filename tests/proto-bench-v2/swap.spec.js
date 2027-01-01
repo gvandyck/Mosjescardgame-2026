@@ -116,7 +116,7 @@ test('put up, offer, swap: both get told, the slabs keep everything, no coins an
   expect(errors).toEqual([]);
 });
 
-test('take back and "no thanks" give every slab back; a Traded Slab swaps but never sells', async ({ page }) => {
+test('take back and "no thanks" give every slab back; a Traded Slab swaps, and only players buy it', async ({ page }) => {
   const errors = await twoPlayers(page);
   await putUp(page, 'r');
 
@@ -149,7 +149,7 @@ test('take back and "no thanks" give every slab back; a Traded Slab swaps but ne
   await as(page, 'Coert');
   expect(await ids(page)).toEqual(['c', 'd', 'e']);
 
-  // the Traded Slab changes hands, with its No. and autograph, and still never sells
+  // the Traded Slab changes hands, with its No. and autograph, and the Market still doesn't buy it
   await as(page, 'Gandalf');
   await putUp(page, 'r');
   await as(page, 'Coert');
@@ -161,12 +161,31 @@ test('take back and "no thanks" give every slab back; a Traded Slab swaps but ne
   await as(page, 'Coert');
   const r = (await me(page)).slabs.find((s) => s.id === 'r');
   expect(r).toMatchObject({ cert: 4712, topper: { no: 3 }, signedBy: 'obby', ruil: { week: 2971 } });
-  const tried = await page.evaluate(async () => [(await MarketService.quickSell('r')).error, (await MarketService.listForPlayers('r', 500, 1)).error]);
-  expect(tried).toEqual(['A Traded Slab is not for sale.', 'A Traded Slab is not for sale.']);
+  expect(await page.evaluate(async () => (await MarketService.quickSell('r')).error)).toBe('The Market does not buy Daggoe’s slabs. Players do.');
   await page.evaluate(() => window.MosjesSlabs.open('r'));
   await expect(page.locator('#screen [data-do=sell]')).toHaveCount(0);
-  await expect(page.locator('#screen [data-do=put-up]')).toHaveCount(0);
   await expect(page.locator('#screen [data-do=swap]')).toBeVisible();
+  // players do (Gandalf, 1 Jan 2027: "the market doesnt want it so its players-focussed"): your own price, and a friend buys it
+  await page.locator('#screen [data-do=put-up]').click();
+  await expect(page.locator('#screen .mk-list')).toBeVisible();
+  await expect(page.locator('#screen [data-do=quick], #screen .mk-pricebox')).toHaveCount(0);
+  await expect(page.locator('#screen [data-price]')).toHaveValue('');
+  await page.locator('#screen [data-price]').fill('400');
+  if (process.env.SHOT_DIR) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/daggoe-sell.png' }); }
+  await page.locator('#screen [data-do=list]').click();
+  await yes(page);
+  await expect(page.locator('#screen .mk-listed')).toContainText('400');
+  const had = (await me(page)).coins;
+  await as(page, 'Gandalf');
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 1000; }));
+  const bought = await page.evaluate(async () => { const l = (await MarketService.getBoard({})).players.find((x) => x.slab && x.slab.id === 'r'); return l ? MarketService.buyListing(l.id) : { error: 'not on the board' }; });
+  expect(bought.error).toBeUndefined();
+  const back = await me(page);
+  expect(back.coins).toBe(600);
+  expect(back.slabs.find((s) => s.cert === 4712)).toMatchObject({ topper: { no: 3 }, signedBy: 'obby', ruil: { week: 2971 } });
+  await as(page, 'Coert');
+  expect((await me(page)).coins).toBe(had + 400);
+  expect((await me(page)).slabs.some((s) => s.cert === 4712)).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -406,3 +425,21 @@ test('a slab that is up goes into an offer; on the yes its own post comes down a
   expect(left).toEqual({ posts: 0, offers: 0 });
   expect(errors).toEqual([]);
 });
+
+// Gandalf, 1 Jan 2027: "players should be able to swap/trade/sell daggoe cards". From Sell or trade: his slab goes to the sheet for players.
+for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 412, height: 915 }]]) {
+  test(name + ': Sell or trade with a slab from Daggoe offers "Sell to players", and the sheet asks only for your price', async ({ page }) => {
+    await page.setViewportSize(size);
+    const errors = await twoPlayers(page);
+    await as(page, 'Gandalf');
+    await page.evaluate(() => { window.Shell.go('market'); });
+    await page.evaluate(() => window.MosjesSwapPick.up());
+    await page.locator('[data-slab="r"]').click();
+    await page.getByRole('button', { name: 'Sell to players' }).click();
+    await expect(page.locator('#screen .mk-list')).toBeVisible();
+    await expect(page.locator('#screen [data-do=quick]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (process.env.SHOT_DIR) { await page.locator('#screen [data-price]').fill('750000'); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT_DIR + '/daggoe-sell-' + name + '.png' }); }
+    expect(errors).toEqual([]);
+  });
+}

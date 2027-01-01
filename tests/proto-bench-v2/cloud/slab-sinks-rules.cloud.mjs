@@ -1,4 +1,4 @@
-// Coin sinks, phases 2, 4 and 5: firestore.rules for signWeeks, ruilVisits, ruilTrades, the Traded Slab ban on the Market
+// Coin sinks, phases 2, 4 and 5: firestore.rules for signWeeks, ruilVisits, ruilTrades, the Traded Slab on the Market
 // and the slab extras on a shared profile, on the emulator. Run: npm run test:bench-cloud
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
@@ -139,9 +139,10 @@ describe('weekendHold: what he took comes to the Market a week later, once', () 
 });
 
 describe('the Market and shared profiles', () => {
-  it('no Traded Slab can be listed', async () => {
-    const list = (s) => setDoc(doc(as('gan'), 'listings/l1'), { slab: s, seller: 'gan', sellerName: 'Gan', price: 100, at: 1, ends: SAT + DAY, status: 'open' });
-    await assertFails(list(GOT));
+  it('a Traded Slab can be listed for players, but never goes on the Market’s own shelf', async () => {
+    const list = (s) => setDoc(doc(as('gan'), 'listings/l-' + s.id), { slab: s, seller: 'gan', sellerName: 'Gan', price: 100, at: 1, ends: SAT + DAY, status: 'open' });
+    await assertSucceeds(list(GOT));
+    await assertFails(setDoc(doc(as('gan'), 'stock/x'), { ...GOT, inAt: SAT }));
     await assertSucceeds(list(slab('a', { studio: { case: 'red' }, signedBy: 'obby', sign: { x: 0.1, y: 0.2, r: -0.3, at: 1 } })));
   });
   it('a showcase slab may carry its extras, within bounds', async () => {

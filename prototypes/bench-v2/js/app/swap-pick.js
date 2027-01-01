@@ -104,9 +104,11 @@
     const pay = () => slabs().reduce((t, s) => t + global.MosjesWorth.slabNow(s), 0);
     P().open({ title: 'Sell or trade', sub: 'The Market pays at once and puts it on New.', sides: { give: S }, then: () => next(),
       acts() {
-        const n = S.picks.length, raws = S.picks.some(isRaw), kept = slabs().some((s) => s.ruil);
+        const n = S.picks.length, raws = S.picks.some(isRaw), kept = slabs().some((s) => s.ruil);   // from Daggoe: the Market doesn't buy it, players do
+        if (kept && n === 1) return [{ label: 'Put up for trade', main: false, run: () => UI().putUp(S.picks.slice(), true) },
+          { label: 'Sell to players', run() { const id = S.picks[0]; next = () => global.MosjesMarketSell.open(id, true); } }];
         return [{ label: 'Put up for trade', off: !n, main: false, run: () => UI().putUp(S.picks.slice(), true) },
-          { label: raws ? 'Raw cards: trade only' : kept ? 'A Traded Slab is not for sale' : n ? 'Sell for ' + U().num(pay()) : 'Sell', off: !n || raws || kept, run: () => sell(slabs(), () => { next = () => { global.MosjesMarketNew.first(); Shell.go('market'); }; }) }];
+          { label: raws ? 'Raw cards: trade only' : kept ? 'Sell Daggoe’s slabs one by one' : n ? 'Sell for ' + U().num(pay()) : 'Sell', off: !n || raws || kept, run: () => sell(slabs(), () => { next = () => { global.MosjesMarketNew.first(); Shell.go('market'); }; }) }];
       } });
   }
   async function sell(list, went) {
