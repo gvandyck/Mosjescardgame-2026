@@ -85,7 +85,8 @@
     'night-vision': ['Night Vision', 'Their hand.'],
     teacher: ['Cless, The Teacher', 'You may discard 1 card from your hand. If you do, draw 1.'],
     punto: ['Punto Banco', 'You may discard 1 card from your hand. If you do, draw 1.'],
-    homeschool: ['Homeschool', 'The top card of your deck. Pick it to put it on the bottom, or leave it.']
+    homeschool: ['Homeschool', 'The top card of your deck. Tap it to put it on the bottom.'],
+    minimap: ['Minimap', 'The top card of your deck. Tap it to put it on the bottom.']
   };
   UI.chooseSheet = function () {
     const s = UI.st.g, q = s.queue[0], [title, text] = CHOOSE[q.kind];
@@ -94,7 +95,7 @@
       const ok = q.options.indexOf(c.uid) >= 0;
       return '<button class="pickbtn' + (ok ? '' : ' dim') + '" data-do="pick" data-uid="' + c.uid + '"' + (ok ? '' : ' disabled') + '>' + UI.card(c, '110px') + '</button>';
     }).join('');
-    const none = q.optional ? '<div class="row"><button class="btn ' + (q.options.length ? 'ghost' : 'primary') + '" data-do="none">' + (q.options.length ? 'Pick nothing' : 'OK') + '</button></div>' : '';
+    const none = q.optional ? '<div class="row"><button class="btn ' + (q.options.length ? 'ghost' : 'primary') + '" data-do="none">' + (!q.options.length ? 'OK' : q.kind === 'minimap' || q.kind === 'homeschool' ? 'Leave it on top' : 'Pick nothing') + '</button></div>' : '';
     UI.openSheet('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="picks' + (cards.length > 6 ? ' many' : '') + '">' + picks + '</div>' + none, {
       pick: (el) => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: el.dataset.uid }); },
       none: () => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: null }); }

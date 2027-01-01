@@ -52,13 +52,6 @@
     const worth = (m) => B.asActive(s, p, m) - 12 * price(m), t = top(ts, worth);
     return worth(t) - B.asActive(s, p, pl.active) > 15 ? { type: 'retreat', target: t.uid, pay: B.pickPayment(s, p, price(t), 'active') } : null;
   }
-  /* Minimap: the same choice, free, so it comes before a retreat you pay for. */
-  function mapPlan(s, p) {
-    const pl = s.players[p], ab = E.abilities(s, p).find((x) => x.key === 'minimap' && x.ok);
-    if (!ab || !s.players[E.other(p)].active) return null;
-    const t = top(pl.bench, (m) => B.asActive(s, p, m));
-    return B.asActive(s, p, t) - B.asActive(s, p, pl.active) > 15 ? { type: 'ability', uid: ab.uid, key: 'minimap', target: t.uid } : null;
-  }
   /* The Mosje in hand to put down first: one whose type the Energy at hand can pay, then the most HP. */
   B.benchValue = function (s, p, c) {
     const pl = s.players[p], sym = { Physical: 'P', Digital: 'D', Creative: 'C' }[E.def(c).type];
@@ -79,7 +72,7 @@
     const ap = attachPlan(s, p);
     if (ap) return ap;
     // 3. A better Active
-    const rp = mapPlan(s, p) || retreatPlan(s, p);
+    const rp = retreatPlan(s, p);
     if (rp) return rp;
     // 4. A Place that helps
     const place = top(pl.hand.filter((c) => E.def(c).kind === 'place' && E.playInfo(s, p, c).ok), (c) => B.placeGain(s, p, c));
@@ -90,7 +83,6 @@
     for (const ab of E.abilities(s, p)) {
       if (!ab.ok) continue;
       if (ab.id === 'youri-speedrunner' && pl.deck.length > 6) return { type: 'ability', uid: ab.uid };
-      if (ab.key === 'minimap') continue;   // mapPlan above
       if (ab.key === 'place-from-deck') { const pay = B.placeFetch(s, p, ab); if (pay) return { type: 'ability', uid: ab.uid, key: ab.key, pay }; continue; }
       if (B.BANK[ab.key]) { const a = B.bankMove(s, p, ab, att); if (a) return a; continue; }
       if (ab.key && B.useAbility(s, p, ab)) return { type: 'ability', uid: ab.uid, key: ab.key };
@@ -126,7 +118,7 @@
     const pl = s.players[p];
     if (['dancepad', 'dikke-beat-maken'].indexOf(ab.key) >= 0) return pl.deck.length > 6;
     if (ab.key === 'cless-teacher' || ab.key === 'punto-banco') return pl.hand.length >= 4 && pl.deck.length > 6;
-    return true;   // Homeschool: free
+    return true;   // Homeschool, Minimap: free
   };
   /* What a Place does for one player, in damage. */
   function placeFor(s, pl, id) {

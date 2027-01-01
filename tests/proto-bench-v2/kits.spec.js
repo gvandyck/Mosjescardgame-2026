@@ -93,22 +93,22 @@ const game = (page, fn) => page.evaluate(fn);
       await picks.last().click();
       expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['energy-physical']);
     });
-    test('Minimap: the button, tap who moves up, and it is off after that', async ({ page }) => {
-      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'], tools: ['minimap'] }, bench: [{ id: 'fps-coert' }, { id: 'ming-natural' }] }, {});
+    test('Minimap: look at the top card and put it on the bottom, once each turn', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'], tools: ['minimap'] }, bench: [{ id: 'fps-coert' }], hand: [], deck: ['gym', 'mouse', 'woonkamer'] });
       const btn = page.locator((size === 'phone' ? '#layer' : '#app') + ' [data-do=ability][data-key=minimap]');
       if (size === 'phone') await page.locator('#app [data-mos="me"]').click();
-      await expect(btn).toContainText('free switch');
+      await expect(btn).toContainText('Minimap');
       await shot(page, size + '-minimap-button');
       await btn.click();
-      await expect(page.locator('body')).toContainText('Minimap: who moves up?');
+      await expect(page.locator('#layer .pickbtn')).toHaveCount(1);
+      await expect(page.locator('#layer')).toContainText('The top card of your deck');
+      await expect(page.locator('#layer [data-do=none]')).toHaveText('Leave it on top');
       await shot(page, size + '-minimap');
-      const uid = await page.evaluate(() => window.UI.st.g.players[0].bench[1].uid);
-      await page.locator('#app [data-mos="' + uid + '"]').click();
-      await expect.poll(() => game(page, () => window.UI.st.g.players[0].active.id)).toBe('ming-natural');
+      await page.locator('#layer .pickbtn').click();
+      await expect.poll(() => game(page, () => window.UI.st.g.players[0].deck.map((c) => c.id))).toEqual(['mouse', 'woonkamer', 'gym']);
       await skip(page);
       if (size === 'phone') await page.locator('#app [data-mos="me"]').click();
       await expect(btn).toBeDisabled();
-      await shot(page, size + '-minimap-done');
     });
     test('Sniper: FPS West picks their Mosje on de Bank for 40 with Flank', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital', 'energy-digital'], tools: ['sniper'] } }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });

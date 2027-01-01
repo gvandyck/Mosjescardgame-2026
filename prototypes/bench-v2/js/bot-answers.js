@@ -60,7 +60,7 @@
     if (q.kind === 'look' || q.kind === 'chefs' || q.kind === 'night-vision') return { type: 'choose', uid: null };
     /* 9 Dec: discard the cheapest card (Cless, Punto Banco); a cheap top card goes to the bottom (Homeschool). */
     if (q.kind === 'teacher' || q.kind === 'punto') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
-    if (q.kind === 'homeschool') return { type: 'choose', uid: B.cardValue(cards[0]) < 25 ? cards[0].uid : null };
+    if (q.kind === 'homeschool' || q.kind === 'minimap') return { type: 'choose', uid: B.cardValue(cards[0]) < 25 ? cards[0].uid : null };
     /* A tool from the deck (24 Dec 2026): the one that does most on a Mosje it fits, and onto that Mosje (bot-tools.js). */
     const mine = E.mosjesOf(s.players[p]);
     /* MagicPrompt (any card): a Mosje when de Bank is empty, else the best tool that fits, else the card worth most. */

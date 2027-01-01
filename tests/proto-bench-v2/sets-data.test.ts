@@ -59,7 +59,7 @@ const CARDS: Record<string, any[]> = {
   'gevalletje-klakkeloos': ['snelle', undefined, 1, null, 'When your opponent plays a Piecie that makes them draw cards: you draw the same number.'],
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
-  'minimap': ['piecie', 'Tool · Gear', 0, ['Coert', 'West'], "Attach to FPS Coert or FPS West. Once every 2 turns: switch your Active with one of your Mosjes on de Bank for free."],
+  'minimap': ['piecie', 'Tool · Gear', 0, ['Coert', 'West'], "Attach to FPS Coert or FPS West. Once during your turn: look at the top card of your deck. You may put it on the bottom."],
   'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks one of your Digital Mosjes: it takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
