@@ -104,7 +104,7 @@ describe('Tarkovia: Woods', () => {
   const round = (s: any) => { s = E.apply(s, { type: 'endTurn' }); return E.apply(s, { type: 'endTurn' }); };
   const taken = (s: any) => total(s, mos('gandoe-destroyer', ['P', 'P', 'P']), s.players[0].active);
   it('10 damage and 10 less from attacks for your Active FPS Mosje at the end of your turn', () => {
-    for (const id of ['fps-coert', 'fps-west']) {
+    for (const id of ['fps-west']) {
       const s0 = field(mos(id)), before = taken(s0), s = round(s0);
       expect(s.players[0].active.damage).toBe(10);
       expect(s.players[0].bench[0].damage).toBe(0);
@@ -226,7 +226,7 @@ describe('AS Val (1 Jan 2027): the silenced gun', () => {
 });
 
 describe('Red Rebel', () => {
-  it('FPS Coert and FPS West retreat for free with it', () => {
+  it('FPS West retreats for free with it (1 Jan 2027, Gandalf: "west only")', () => {
     for (const id of ['fps-coert', 'fps-west']) {
       const cost = (tools: string[]) => E.retreatCost(mos(id, [], 0, tools));
       expect(cost([])).toBeGreaterThan(0);
@@ -235,9 +235,9 @@ describe('Red Rebel', () => {
       expect(E.retreatInfo(s, 0)).toMatchObject({ ok: true, cost: 0 });
     }
   });
-  it('goes on those two only, and the bot likes it on a Mosje that pays to retreat', () => {
+  it('goes on FPS West only, and the bot likes it on a Mosje that pays to retreat', () => {
     const s = board({ active: mos('parkour-west', ['D']), bench: [mos('fps-west'), mos('fps-coert')], hand: ['red-rebel'] }, { active: tank() });
-    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual(s.players[0].bench.map((m: any) => m.uid));
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[0].bench[0].uid]);
     expect(B.toolGain(s, 0, s.players[0].hand[0], s.players[0].bench[0], null)).toBeGreaterThan(0);
   });
 });
