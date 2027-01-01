@@ -1,10 +1,12 @@
 /* League try-out: one fight between two decks, played by the game's own engine and bot (like Auto battle: 30 turns each).
    boosts = [of seat 0, of seat 1], each { hp: { cardId: n }, dmg: { cardId: n }, draw: n }: only in the league.
+   styles = how each side plays (style.js).
    fight(...) → { winner: 0|1|null, ko: [a, b], turns, stats: [{ cardId: { ko, dmg } } x2], top: biggest hit, low: [worst gap x2] } */
 (function (G) {
   'use strict';
-  const E = G.MosjesEngine, B = G.MosjesBot;
-  function fight(seed, names, decks, boosts) {
+  const E = G.MosjesEngine;
+  function fight(seed, names, decks, boosts, styles) {
+    G.League.play(styles);
     let s = G.League.deal(E.newGame({ seed, names, decks, turnLimit: 30, tieBreak: 'ko' }), boosts);
     s.log = [];
     const stats = [{}, {}], low = [0, 0];
@@ -14,7 +16,7 @@
       const p = E.actor(s), before = s.players.map((pl) => pl.ko.length);
       const att = s.players.map((pl) => pl.active && pl.active.id);
       G.League.power(s);
-      const a = B.next(s, p) || { type: 'endTurn' };
+      const a = G.League.next(s, p) || { type: 'endTurn' };
       s.log = [];
       try { s = E.apply(s, a); } catch (e) { s = E.apply(s, { type: 'endTurn' }); }
       s.players.forEach((pl, q) => {
