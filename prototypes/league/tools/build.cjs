@@ -18,8 +18,10 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-e
     /* the prize's code slowly changes colour (Gandalf, 2 Jan 2027): data-codename="1" a rainbow, "2" the three type colours. One round takes
        24 seconds, and the colour runs on over the card */
     const i = s.indexOf('coderegen: `') + 12, j = s.indexOf('`', i), main = 'void main(){vec2 u=v;bool own=uX>.5;';
-    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + 'kC=uC;if(own){float w=uT/24.+u.x*.22+u.y*.38;if(uX<1.5){vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);}else{w=fract(w)*3.;vec3 P=vec3(1.,.375,.118),D=vec3(.15,.817,1.),C=vec3(.93,.21,1.);float k=smoothstep(.78,1.,fract(w));kC=w<1.?mix(P,D,k):w<2.?mix(D,C,k):mix(C,P,k);}}');
-    s = swap(s.slice(0, i) + 'vec3 kC;' + body + s.slice(j), 'gl.uniform1f(u.uX, o.own ? 1 : 0)', 'gl.uniform1f(u.uX, o.own ? +o.c.dataset.codename || 1 : 0)');
+    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + 'kC=uC;if(own){float w=uT/24.+u.x*.3+u.y*.8;if(uX<1.5){vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);}else{w=fract(w)*3.;vec3 P=vec3(1.,.375,.118),D=vec3(.15,.817,1.),C=vec3(.93,.21,1.);float k=smoothstep(.78,1.,fract(w));kC=w<1.?mix(P,D,k):w<2.?mix(D,C,k):mix(C,P,k);}}');
+    /* lit signs keep their colour instead of turning white, and the rain is a little stronger, or you would not see the colours change */
+    const vivid = [['mix(kC,vec3(1.),.62)*gl*hot', 'mix(kC,vec3(1.),.14)*gl*hot'], ['mix(kC,vec3(1.),.3)', 'mix(kC,vec3(1.),.1)'], ['(own?.48:.58)', '(own?.72:.58)']].reduce((b, [x, y]) => swap(b, x, y), body);
+    s = swap(s.slice(0, i) + 'vec3 kC;' + vivid + s.slice(j), 'gl.uniform1f(u.uX, o.own ? 1 : 0)', 'gl.uniform1f(u.uX, o.own ? +o.c.dataset.codename || 1 : 0)');
   } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "'hsl(' + (mc.querySelector('[data-codename]').dataset.codename === '2' ? [17, 192, 295][Math.floor((t / 24 + x * size / 400) % 1 * 3)] : (((t / 24 + x * size / 400) % 1) * 360).toFixed(0)) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
   fs.writeFileSync(path.join(OUT, 'foil', f), s);
 });
