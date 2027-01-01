@@ -1,7 +1,7 @@
 # Combo guide
 
 Made from `prototypes/bench-v2/js/bot-combos.js` by `tools/bot-lab/guide.cjs`; change that list, not this page.
-The bot knows these 20 combos. Each turn it plays the ones it can start out in its head and picks one when it wins most.
+The bot knows these 21 combos. Each turn it plays the ones it can start out in its head and picks one when it wins most.
 
 | Combo | Cards | How to play it |
 | --- | --- | --- |
@@ -25,3 +25,4 @@ The bot knows these 20 combos. Each turn it plays the ones it can start out in i
 | Lock their Active | Martin (Señor West), Warm Kannetje Melk, Ronald (Dr. Phil-osoof), Bong Hit Demolition, Parkour West (The Flow Fighter) | Stop their Active for a turn while you build up. Not when you can Knock it Out anyway. |
 | Fortress | Coert's Bong, Tony, De Cockpit, Bowie & Stormey, Laat me chillen!, Tuk (The Healing Spirit) | Stack what cuts damage on one Mosje, and let Tuk heal the rest. |
 | Twice the Piecie | Dubbele Temmings, Dikke Taks, Kleine Taks, Pot of Weed, Super Saiyan Mos | With Dubbele Temmings in hand the next big Piecie works twice: 100 on each of their Mosjes, or draw 6. |
+| One more Taks | TemPiecie, Dikke Taks, Kleine Taks, Pot of Weed, Super Saiyan Mos | Play the strong Piecie, take it back from the discard pile with TemPiecie, and play it again in the same turn. |

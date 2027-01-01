@@ -65,6 +65,9 @@
     { id: 'fortress', name: 'Fortress', cards: ['coerts-bong', 'tony', 'de-cockpit', 'bowie-stormey', 'laat-me-chillen', 'tuk-healing-spirit'],
       how: 'Stack what cuts damage on one Mosje, and let Tuk heal the rest.', lines: [['card:tony|bowie-stormey|viannapoes|katten-vogels|mings-daggoe', 'card:laat-me-chillen?', 'attack?'], ['card:coerts-bong', 'card:de-cockpit?', 'attack?']] },
     { id: 'twice-the-piecie', name: 'Twice the Piecie', cards: ['dubbele-temminks', 'dikke-taks', 'kleine-taks', 'pot-of-weed', 'super-saiyan-mos'],
-      how: 'With Dubbele Temmings in hand the next big Piecie works twice: 100 on each of their Mosjes, or draw 6.', lines: [['card:dikke-taks|kleine-taks|pot-of-weed|super-saiyan-mos', 'attack?']], holds: 'dubbele-temminks' }
+      how: 'With Dubbele Temmings in hand the next big Piecie works twice: 100 on each of their Mosjes, or draw 6.', lines: [['card:dikke-taks|kleine-taks|pot-of-weed|super-saiyan-mos', 'attack?']], holds: 'dubbele-temminks' },
+    { id: 'taks-again', name: 'One more Taks', cards: ['tempiecie', 'dikke-taks', 'kleine-taks', 'pot-of-weed', 'super-saiyan-mos'],
+      how: 'Play the strong Piecie, take it back from the discard pile with TemPiecie, and play it again in the same turn.',
+      lines: [['card:dikke-taks|kleine-taks|pot-of-weed|super-saiyan-mos', 'card:tempiecie', 'card:dikke-taks|kleine-taks|pot-of-weed|super-saiyan-mos?', 'attack?'], ['card:tempiecie', 'card:dikke-taks|kleine-taks|pot-of-weed|super-saiyan-mos?', 'attack?']], holds: 'tempiecie' }
   ];
 })(globalThis.MosjesBot = globalThis.MosjesBot || {});
