@@ -9,6 +9,10 @@
       return `<tr class="${c.you ? 'you' : ''}"><td>${n + 1}</td><td class="l"><b>${U.esc(c.name)}</b>${d ? `<i class="mv ${d > 0 ? 'up' : 'down'}" aria-label="${d > 0 ? 'up' : 'down'} ${Math.abs(d)}"></i>` : ''}${U.form(c)}</td><td>${c.w + c.d + c.l}</td><td>${c.w}</td><td><b>${c.pts}</b></td></tr>`;
     }).join('') + '</tbody></table></section>';
 
+  /* Who has the belt now. */
+  U.holder = (S) => { const b = L.belt(S), you = !b.i;
+    return `<section class="panel holder">${U.belt(b.rubies)}<p><b>${you ? 'You are the champion' : U.esc(L.CLUBS[b.i].name) + (/ & |Jongens/.test(L.CLUBS[b.i].name) ? ' have' : ' has') + ' the belt'}</b><small>${U.rubies(b.rubies)}. ${you ? 'Win this season too for an extra one.' : 'Win the season to take it.'}</small></p></section>`; };
+
   /* The Mosjes with the most Knock Outs of all clubs. */
   U.top = (S, n) => S.clubs.flatMap((c, i) => Object.entries(c.career).map(([id, k]) => ({ id, i, k }))).sort((a, b) => b.k.ko - a.k.ko || b.k.dmg - a.k.dmg).slice(0, n);
   U.scorers = (S) => `<section class="panel scorers"><h2>Most Knock Outs</h2><ol>` + U.top(S, 5).map((x) =>

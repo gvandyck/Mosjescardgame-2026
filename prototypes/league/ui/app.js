@@ -26,8 +26,8 @@
   const DO = {
     pick: (b) => { const y = window.scrollY; X.pick = b.dataset.id; keep(); draw(); window.scrollTo(0, y); app.querySelector('.deck.on .choose').focus({ preventScroll: true }); },
     play: () => evening(false), away: () => evening(true), skip: draw,
-    take: (b) => { L.take(X.S, 0, X.V.gifts[+b.dataset.i]); X.screen = X.S.night >= L.NIGHTS ? 'end' : 'day'; keep(); draw(); },
-    new: () => { X = fresh('s' + Date.now(), 0); keep(); draw(); },
+    take: (b) => { L.take(X.S, 0, X.V.gifts[+b.dataset.i]); X.screen = X.S.night >= L.NIGHTS ? 'end' : 'day'; if (X.screen === 'end') L.crown(X.S); keep(); draw(); },
+    new: () => { const b = L.belt(X.S); X = fresh('s' + Date.now(), 0); X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
     zoom: (b) => { zoom.innerHTML = U.zoom(X.S, b.dataset.id, +b.dataset.club); zoom.showModal(); },
     close: () => zoom.close()
   };
