@@ -33,3 +33,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .hm-arts.glitch .hm-art, .hm-arts.glitch .hm-gl { animation: none !important; } }
 html[data-anim=off] .hm-arts.glitch .hm-art, html[data-anim=off] .hm-arts.glitch .hm-gl { animation: none !important; }
+/* "Coming soon..." above the deck name, only while a teaser picture is up. It hangs above the deck block, so nothing moves when it comes and goes. */
+.hm-deck { position: relative; }
+.hm-soon { position: absolute; right: 0; bottom: calc(100% + 6px); margin: 0; font: 700 11px/1 var(--font-head); letter-spacing: .18em; text-transform: uppercase; color: var(--ui-text); white-space: nowrap; opacity: 0; transition: opacity 600ms ease-out 500ms; pointer-events: none; }
+.hm-hero.hm-teasing .hm-soon { opacity: .9; }
+@media (max-width: 1099px) { .hm-soon { right: auto; left: 0; bottom: calc(100% + 3px); font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .hm-soon { transition: none; } }
+html[data-anim=off] .hm-soon { transition: none; }

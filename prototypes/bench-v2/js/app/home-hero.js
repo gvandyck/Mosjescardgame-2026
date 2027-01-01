@@ -21,6 +21,7 @@
         '<button class="btn hm-ghost" data-do="bot">Vs bot</button>' +
         '<button class="btn hm-ghost" data-do="auto">Auto battle</button></div>' +
         '<div class="hm-deck">' +
+          '<p class="hm-soon" aria-hidden="true">Coming soon...</p>' +   // only while a teaser picture is up (home-art.js, Gandalf 1 Jan 2027)
           '<div class="hm-name-view"><button type="button" class="hm-name" data-rename-open aria-label="Rename deck">' + esc(o.deckName) + '</button>' +
           '<button type="button" class="hm-pencil" data-rename-open aria-label="Rename deck">' + PENCIL + '</button></div>' +
           '<form class="hm-rename" data-rename-form hidden>' +

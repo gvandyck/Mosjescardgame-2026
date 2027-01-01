@@ -5,20 +5,21 @@
 (function (global) {
   'use strict';
   /* pos = which part of the picture stays in view on a wide banner, phone = on the tall phone banner.
-     zoom = how much bigger the picture is drawn on the phone (it grows from the phone spot), to push a card's name out of view there. */
+     zoom = how much bigger the picture is drawn on the phone (it grows from the phone spot), to push a card's name out of view there.
+     tease = a card that is not in the game yet: "Coming soon..." stands above the deck name while it shows. */
   const PICTURES = [
     { src: 'img/lobby/lobby-hero-destroyer.jpg', pos: '78% 0', phone: '78% 0' },
-    { src: 'img/lobby/teaser-west.jpg', pos: '72% 50%', phone: '62% 100%', zoom: 2 },
-    { src: 'img/lobby/teaser-coert.jpg', pos: '72% 50%', phone: '60% 90%', zoom: 1.8 },
-    { src: 'img/lobby/teaser-red-rebel.jpg', pos: '60% 50%', phone: '52% 50%' },
-    { src: 'img/lobby/teaser-1337.jpg', pos: '70% 50%', phone: '30% 50%' }
+    { src: 'img/lobby/teaser-west.jpg', tease: true, pos: '72% 50%', phone: '62% 100%', zoom: 2 },
+    { src: 'img/lobby/teaser-coert.jpg', tease: true, pos: '72% 50%', phone: '60% 90%', zoom: 1.8 },
+    { src: 'img/lobby/teaser-red-rebel.jpg', tease: true, pos: '60% 50%', phone: '52% 50%' },
+    { src: 'img/lobby/teaser-1337.jpg', tease: true, pos: '70% 50%', phone: '30% 50%' }
   ];
   const HOLD_MS = 15000;   // Gandalf, 1 Jan 2027: "change each 15s, slooow... let it breathe"
 
   /* The first picture is in the page at once; the others get their file only after the page is drawn (start). */
   function html() {
     return '<div class="hm-arts" aria-hidden="true">' + PICTURES.map((p, i) =>
-      '<img class="hm-art' + (i ? '' : ' on') + '" ' + (i ? 'data-src' : 'src') + '="' + p.src + '" alt="" style="--pos:' + p.pos + ';--pos-phone:' + p.phone + (p.zoom ? ';--zoom-phone:' + p.zoom : '') + '">').join('') +
+      '<img class="hm-art' + (i ? '' : ' on') + '" ' + (i ? 'data-src' : 'src') + '="' + p.src + '" alt=""' + (p.tease ? ' data-tease' : '') + ' style=""--pos:' + p.pos + ';--pos-phone:' + p.phone + (p.zoom ? ';--zoom-phone:' + p.zoom : '') + '">').join('') +
       '<i class="hm-gl hm-gl-r"></i><i class="hm-gl hm-gl-c"></i></div>';   // a red and a cyan ghost of the picture that comes in, only during the glitch
   }
 
@@ -31,6 +32,7 @@
     box.querySelectorAll('.hm-gl').forEach((g) => { g.style.cssText = to.style.cssText + ';background-image:url("' + to.getAttribute('src') + '")'; });
     arts.forEach((a) => { a.classList.toggle('on', a === to); a.classList.toggle('was', a === from); });
     /* Gandalf, 1 Jan 2027: "a glitch transition fx like the Obby House title". CSS does it all; this only restarts it. */
+    hero.classList.toggle('hm-teasing', to.hasAttribute('data-tease'));
     box.classList.remove('glitch'); void box.offsetWidth; box.classList.add('glitch');
   }
 
