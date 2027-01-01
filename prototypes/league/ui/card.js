@@ -6,7 +6,7 @@
   const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   /* The champion's cards have the game's own Elite foil, the code rain (Gandalf, 2 Jan 2027: no gold border, "we made a foil right? coded").
      foil/foil-elite.js finds the canvas by itself. mc, holo-3d, names, n1, body and the two fades are the names it looks for on a card. */
-  const foil = (id, artPos) => (G.MosjesFoilElite ? G.MosjesFoilElite.layer({ id, artPos }, `cards/${id === 'elites' ? '1337' : id}.webp`) + '<i class="fade-top"></i><i class="fade-bottom"></i>' : '');
+  const foil = (id, artPos, all1337) => (G.MosjesFoilElite ? G.MosjesFoilElite.layer({ id: all1337 ? 'elites' : id, artPos }, `cards/${id}.webp`) + '<i class="fade-top"></i><i class="fade-bottom"></i>' : '');
   U.card = (c) => {
     const d = L.def(c.id), bonus = U.bonus({ hp: { [c.id]: c.hp }, dmg: { [c.id]: c.plus } }, c.id);
     return `<div class="scard mc holo-3d t-${d.type} ${look(c)}" data-tilt><div class="face2"><img src="cards/${c.id}.webp" alt="" style="object-position:${U.esc(d.artPos || '50% 20%')}">${c.place === 1 ? foil(c.id, d.artPos) : ''}
@@ -18,12 +18,16 @@
   const open = (c, i) => `<button class="cardbtn" data-do="card" data-i="${i}" aria-label="Season ${c.season}: ${U.esc(U.full(L.def(c.id)))}">${U.card(c)}</button>`;
   /* On the day screen: the card so far. */
   U.sofar = (c) => (c ? `<section class="panel sofar">${open(c, -1)}<div><h2>Your season card so far</h2><p class="muted">Your best Mosje goes on it, and every match fills it. After the last evening it is yours, and nobody else has it.</p></div></section>` : '');
-  /* The champion's prize: the card 1337 with the season on it (Gandalf, 2 Jan 2027: "maybe we do the 1337 card here"). Not the one from packs. */
-  U.prize = (season, won) => `<div class="scard mc holo-3d champion prize" data-tilt><div class="face2"><img src="cards/1337.webp" alt="" style="object-position:50% 0%">${foil('elites', '50% 0%')}
-      <header><span class="names"><b class="n1">1337</b><small>Special Energy</small></span><span class="no"><small>Season</small><b>${season}</b></span></header>
-      <div class="story body"><p>This counts as all the Energy for any attack this Mosje makes this turn.</p><footer><span>${won ? 'Won by you' : 'For the champion'}</span><span>1 of 1</span></footer></div></div></div>`;
-  const openPrize = (season, won) => `<button class="cardbtn" data-do="prize" data-s="${season}" data-won="${won ? 1 : ''}" aria-label="1337, season ${season}">${U.prize(season, won)}</button>`;
-  U.playfor = (season) => `<section class="panel sofar">${openPrize(season)}<div><h2>The champion wins 1337</h2><p class="muted">With the season on it. There is only one each season, and it is never in a pack.</p></div></section>`;
+  /* The champion's prize: this season's Mosje (rules/prize.js) in the 1337 foil, the version where all the code is 1337. Until now only
+     the card 1337 had it; the foil script knows that version by the id elites. */
+  U.prize = (season, won) => { const d = L.def(L.prize(season));
+    return `<div class="scard mc holo-3d t-${d.type} prize" data-tilt><div class="face2"><img src="cards/${d.id}.webp" alt="" style="object-position:${U.esc(d.artPos || '50% 20%')}">${foil(d.id, d.artPos, 1)}
+      <header><span class="names"><b class="n1">${U.esc(d.name)}</b><small>${U.esc(d.epithet || '')}</small></span><span class="no"><small>Season</small><b>${season}</b></span></header>
+      <div class="story body"><p class="l33t"><b>1337</b> foil</p><footer><span>${won ? 'Champion' : 'For the champion'}</span><span>1 of 1</span></footer></div></div></div>`; };
+  U.prizeName = (season) => U.esc(L.def(L.prize(season)).name);
+  const openPrize = (season, won) => `<button class="cardbtn" data-do="prize" data-s="${season}" data-won="${won ? 1 : ''}" aria-label="The prize of season ${season}: ${U.prizeName(season)} in the 1337 foil">${U.prize(season, won)}</button>`;
+  /* On the day screen, all season long. */
+  U.playfor = (season) => `<section class="panel sofar">${openPrize(season)}<div><h2>You play for ${U.prizeName(season)}</h2><p class="muted">In the 1337 foil, only for the champion. Nobody can pull it from a pack.</p></div></section>`;
   U.cards = (list) => (list.length ? `<section class="panel"><h2>Your season cards</h2><div class="row">${list.map((c, i) => open(c, i) + (c.place === 1 ? openPrize(c.season, 1) : '')).join('')}</div></section>` : '');
   /* The card leans to the mouse, and its foil moves with it. */
   document.addEventListener('pointermove', (ev) => {

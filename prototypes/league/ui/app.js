@@ -17,14 +17,14 @@
   const season = () => X.season || (X.season = 1);
   function cards() {
     const all = X.cards || (X.cards = []);
-    if (X.screen !== 'day' && X.screen !== 'morning' && !all.some((c) => c.season === season())) { all.push(L.card(X.S, season())); keep(); }
+    if ((X.screen === 'end' || X.screen === 'reveal') && !all.some((c) => c.season === season())) { all.push(L.card(X.S, season())); keep(); }
     return all;
   }
 
   function draw() {
     if (stop) { stop(); stop = null; }
     app.dataset.screen = X.screen;
-    app.innerHTML = X.screen === 'morning' ? U.morning(X.S, X.V) : X.screen === 'end' ? U.end(X.S, cards()) : X.screen === 'reveal' ? U.reveal(cards()[cards().length - 1], X.step || 0) : U.day(X.S, X.pick, style(), swaps(), season(), cards());
+    app.innerHTML = X.screen === 'intro' ? U.intro(season()) : X.screen === 'morning' ? U.morning(X.S, X.V, season()) : X.screen === 'end' ? U.end(X.S, cards()) : X.screen === 'reveal' ? U.reveal(cards()[cards().length - 1], X.step || 0) : U.day(X.S, X.pick, style(), swaps(), season(), cards());
     window.scrollTo(0, 0);
   }
   /* The evening is played at once and kept, so closing the page during the match never changes the result. */
@@ -45,7 +45,8 @@
     take: (b) => { L.take(X.S, 0, X.V.gifts[+b.dataset.i]); X.screen = 'day'; keep(); draw(); },
     finish: () => { L.crown(X.S); X.screen = 'reveal'; X.step = 0; keep(); draw(); },
     next: () => { X.step += 1; if (X.step >= U.reveals(cards()[cards().length - 1])) X.screen = 'end'; keep(); draw(); },
-    new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
+    new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; X.screen = 'intro'; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
+    begin: () => { X.screen = 'day'; keep(); draw(); },
     zoom: (b) => { zoom.innerHTML = U.zoom(X.S, b.dataset.id, +b.dataset.club); zoom.showModal(); },
     card: (b) => { const c = +b.dataset.i < 0 ? L.card(X.S, season()) : X.cards[+b.dataset.i]; zoom.innerHTML = `<div class="bigcard detail-stage">${U.card(c)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
     prize: (b) => { zoom.innerHTML = `<div class="bigcard detail-stage">${U.prize(+b.dataset.s, b.dataset.won)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },

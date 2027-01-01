@@ -87,8 +87,8 @@ dialog:has(.swap){max-width:min(1180px,calc(100vw - 32px));width:100%;overflow:h
 .story{inset:auto 7.5cqw 6.5cqw}.story p{font-size:4.6cqw;line-height:1.35;margin-bottom:3cqw;text-align:start}.story dl{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2cqw}.story dd{font:800 10cqw/1.1 Sora;text-align:start}.story dt{text-align:start}
 .story footer{display:flex;justify-content:space-between;gap:3cqw;margin-top:3.5cqw;font-size:4cqw;font-weight:600}
 .fxc,.fxw{position:absolute;left:2.6cqw;top:2.6cqw;width:calc(100% - 5.2cqw);height:calc(100% - 5.2cqw);border-radius:3cqw;z-index:1;pointer-events:none}.fxw{visibility:hidden}.fxc.in{animation:foil .8s both}@keyframes foil{from{opacity:0}}
-.fade-top,.fade-bottom{position:absolute;inset:0 0 auto;height:26%;visibility:hidden}.fade-bottom{inset:auto 0 0;height:50%}.names{position:relative}.codename{position:absolute;max-width:none;pointer-events:none}.prize .face2 header .n1{font-size:15cqw}
-.scard{--t-physical:#C2410C;--t-digital:#0E7490;--t-creative:#A21CAF}.prize{--line:#F59E0B}
+.fade-top,.fade-bottom{position:absolute;inset:0 0 auto;height:26%;visibility:hidden}.fade-bottom{inset:auto 0 0;height:50%}.names{position:relative}.codename{position:absolute;max-width:none;pointer-events:none}.story .l33t{font-size:6cqw;margin-bottom:0}.l33t b{font:800 15cqw/1 Sora}.goal{display:none;color:var(--gold);text-align:start}@media(max-width:760px){.goal{display:block;order:3;width:100%;min-height:40px}}
+.scard{--t-physical:#C2410C;--t-digital:#0E7490;--t-creative:#A21CAF}
 .cardbtn{width:150px;flex:none}.row{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}.sofar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}.sofar p{margin-top:8px;line-height:1.4}
 .bigcard{display:grid;gap:18px;justify-items:center;padding:20px}.bigcard .scard{width:min(440px,calc(100vw - 72px),calc((100dvh - 150px)*5/7))}
 .result.end{justify-content:space-between;gap:32px;padding-right:clamp(20px,4vw,64px)}.result.end>.wins{display:flex;gap:24px;position:relative;z-index:1;padding:0;flex:none;margin:28px 0}.wins .scard{width:clamp(200px,16.5vw,320px)}.yours{max-width:36ch}
