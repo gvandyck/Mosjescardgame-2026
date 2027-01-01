@@ -17,7 +17,7 @@
     const h = Object.assign({ close: away }, handlers);
     UI.bind(layer, h);
     const scrim = layer.firstChild;
-    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) away(); });
+    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) h.close(); });
     if (card && !opts.quiet) Z.open({ card, from: start, backdrop: scrim });
   };
   UI.closeSheet = function () {

@@ -134,12 +134,12 @@ async function playGame(page, { seed, mode, forceReact, shotDir }) {
   return { s, errors, steps };
 }
 
-test('vs Bot: a full game by taps, to the end screen (Play again + Home only)', async ({ page }) => {
+test('vs Bot: a full game by taps, to the end screen (Play again, Home, Battle log)', async ({ page }) => {
   const { s, errors } = await playGame(page, { seed: 'phone-1', mode: 'bot', shotDir: process.env.SHOT_DIR });
   expect(errors).toEqual([]);
   expect(s.phase).toBe('over');
   expect(s.winner === 0 || s.winner === 1).toBe(true);
-  await expect(page.locator('#layer .panel button')).toHaveText(['Play again', 'Home']);
+  await expect(page.locator('#layer .panel button')).toHaveText(['Play again', 'Home', 'Battle log']);
   const summary = await page.evaluate(() => window.UI.summaryText());
   expect(summary).toContain('Seed: phone-1');
 });
