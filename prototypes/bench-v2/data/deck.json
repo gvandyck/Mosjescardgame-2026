@@ -201,6 +201,7 @@
     {"of": "rugbybal", "art": "assets/piecie-art/Rugbybal Neon.webp", "artPos": "50% 40%"},
     {"of": "fps-coert", "art": "assets/mosje-art/FPS Coert Deagle.webp", "artPos": "50% 100%"},
     {"of": "night-vision", "art": "assets/piecie-art/Night Vision Donker.webp", "artPos": "50% 100%"},
+    {"of": "minimap", "art": "assets/piecie-art/Minimap Tablet.webp", "artPos": "50% 100%"},
     {"of": "ming-natural", "art": "assets/mosje-art/Ming The Natural Police.webp", "artPos": "50% 100%"},
     {"of": "ronald-dr-phill-osoof", "art": "assets/mosje-art/Ronald Dr Phil-osoof Shotje.webp", "artPos": "50% 100%"},
     {"of": "fps-west", "art": "assets/mosje-art/FPS West Tower.webp", "artPos": "50% 100%"},

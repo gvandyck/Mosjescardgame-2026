@@ -190,6 +190,7 @@
     "rugbybal-alt":              {strength: 13, weight: 114, p6: 150, p10: 2200},
     "fps-coert-alt":             {strength: 30, weight: 59, p6: 293, p10: 4667},
     "night-vision-alt":          {strength: 11, weight: 130, p6: 60, p10: 860},
+    "minimap-alt":               {strength: 11, weight: 130, p6: 60, p10: 860},
     "ming-natural-alt":          {strength: 31, weight: 58, p6: 306, p10: 4849},
     "ronald-dr-phill-osoof-alt": {strength: 31, weight: 58, p6: 306, p10: 4849},
     "fps-west-alt":              {strength: 38, weight: 49, p6: 390, p10: 6253},

@@ -383,6 +383,10 @@
   "art": "assets/piecie-art/Mings Daggoe.jpeg",
   "sha": "f3182a3447ac695cc33074b92c6aa61859bfbe30"
  },
+ "piecie-art-minimap-tablet-webp.webp": {
+  "art": "assets/piecie-art/Minimap Tablet.webp",
+  "sha": "e51ac9a8564294dd6a7bb8c22edbbf7cd57ef934"
+ },
  "piecie-art-minimap-jpeg.webp": {
   "art": "assets/piecie-art/Minimap.jpeg",
   "sha": "fdf7f4ccce135dd3747d322c23d6796e85fd94ff"
