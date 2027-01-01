@@ -95,3 +95,15 @@ dialog:has(.swap){max-width:min(1180px,calc(100vw - 32px));width:100%;overflow:h
 .result.end{justify-content:space-between;gap:32px;padding-right:clamp(20px,4vw,64px)}.result.end>.wins{display:flex;gap:24px;position:relative;z-index:1;padding:0;flex:none;margin:28px 0}.wins .scard{width:clamp(200px,16.5vw,320px)}.yours{max-width:36ch}
 .mini{display:inline-block;width:38px;margin-inline-start:8px;vertical-align:middle}.mini .belt{filter:none}
 @media(max-width:760px){.result.end{flex-direction:column;align-items:center;padding:0}.result.end>.wins{order:-1;margin:24px 16px 0;gap:12px;justify-content:center}.wins .scard{width:min(290px,80vw)}.wins .scard:not(:only-child){width:calc(50vw - 38px)}.result.end>div:not(.wins){width:100%}.sofar,.cardbtn{--w:120px}.sofar{grid-template-columns:120px minmax(0,1fr)}.cardbtn{width:120px}}
+
+/* the last evening: your new cards turn over, big */
+.face2 header{text-align:start}.finale p{margin:10px 0 18px;font-size:18px;line-height:1.4}.panel.finale h2{font-size:34px}.finale.gold{background:linear-gradient(120deg,rgba(197,138,37,.55),rgba(20,14,30,.75) 70%)}
+.reveal{position:relative;min-height:calc(100dvh - 48px);display:grid;align-content:center;justify-items:center;gap:22px;text-align:center}.reveal>:not(.rays){position:relative}
+.reveal h1{font:800 clamp(34px,4vw,64px)/1.05 Sora}.reveal.huge h1{color:var(--gold)}.reveal .say{display:grid;gap:10px;justify-items:center;font-size:18px;animation:say .5s .9s both}
+.flip{width:min(400px,78vw,calc((100dvh - 330px)*5/7));transform-style:preserve-3d;animation:flip 1.5s cubic-bezier(.2,.8,.2,1) both}.huge .flip,.reveal.huge .flip{width:min(560px,82vw,calc((100dvh - 310px)*5/7))}
+.flip>*{backface-visibility:hidden}.rear{position:absolute;inset:0;transform:rotateY(180deg)}.rear img{width:100%;height:100%;object-fit:cover;border-radius:5%}
+.rays{position:fixed;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;opacity:0;pointer-events:none;background:repeating-conic-gradient(rgba(255,205,100,.34) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(#000,transparent 48%);mask:radial-gradient(#000,transparent 48%)}
+.reveal.gold .rays{opacity:.5;animation:rays 60s linear infinite}.reveal.huge .rays{opacity:1}
+@keyframes flip{0%{transform:perspective(1400px) translateY(40vh) rotateY(180deg) scale(.4)}45%{transform:perspective(1400px) rotateY(180deg) scale(.9)}80%{transform:perspective(1400px) rotateY(0) scale(1.08)}100%{transform:perspective(1400px)}}
+@keyframes say{from{opacity:0;transform:translateY(12px)}}@keyframes rays{to{transform:rotate(360deg)}}
+body:has(.reveal){overflow-x:hidden}

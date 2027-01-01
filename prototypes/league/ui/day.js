@@ -26,6 +26,6 @@
       <p class="swapbar"><button class="btn" data-do="swaps">Swap cards</button><span>${swaps.length ? swaps.map(([a, b]) => `${U.esc(L.def(a).name)} out, <b>${U.esc(L.def(b).name)}</b> in`).join('<br>') : 'Fit the deck to your style: up to 4 cards.'}</span></p>
       ${extra ? `<p class="plus">You start tonight with ${extra} extra card${extra > 1 ? 's' : ''}.</p>` : ''}
       <div class="go"><button class="btn primary" data-do="play">Go to 20:00</button><button class="btn" data-do="away">I’m not there tonight</button></div></section>
-    </div><aside>${U.holder(S)}${U.playfor(season)}${U.sofar(L.card(S, season))}${U.table(S)}${U.scorers(S)}${U.cards(cards)}</aside></div><p class="note">A try-out. The game’s bot plays every match with decks from Auto battle, not with your or your friends’ own decks.</p><p class="note"><button class="btn" data-do="jump">Skip to the last evening</button></p>`;
+    </div><aside>${U.holder(S)}${U.playfor(season)}${U.sofar(L.card(S, season))}${U.table(S)}${U.scorers(S)}${U.cards(cards)}</aside></div><p class="note">A try-out. The game’s bot plays every match with decks from Auto battle, not with your or your friends’ own decks.</p><p class="note"><button class="btn" data-do="jump">Skip to the last evening</button> <button class="btn" data-do="champ">Be champion on the last evening</button></p>`;
   };
 })(window);

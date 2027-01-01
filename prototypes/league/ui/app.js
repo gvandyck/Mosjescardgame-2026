@@ -17,14 +17,14 @@
   const season = () => X.season || (X.season = 1);
   function cards() {
     const all = X.cards || (X.cards = []);
-    if (X.screen === 'end' && !all.some((c) => c.season === season())) { all.push(L.card(X.S, season())); keep(); }
+    if (X.screen !== 'day' && X.screen !== 'morning' && !all.some((c) => c.season === season())) { all.push(L.card(X.S, season())); keep(); }
     return all;
   }
 
   function draw() {
     if (stop) { stop(); stop = null; }
     app.dataset.screen = X.screen;
-    app.innerHTML = X.screen === 'morning' ? U.morning(X.S, X.V) : X.screen === 'end' ? U.end(X.S, cards()) : U.day(X.S, X.pick, style(), swaps(), season(), cards());
+    app.innerHTML = X.screen === 'morning' ? U.morning(X.S, X.V) : X.screen === 'end' ? U.end(X.S, cards()) : X.screen === 'reveal' ? U.reveal(cards()[cards().length - 1], X.step || 0) : U.day(X.S, X.pick, style(), swaps(), season(), cards());
     window.scrollTo(0, 0);
   }
   /* The evening is played at once and kept, so closing the page during the match never changes the result. */
@@ -42,13 +42,26 @@
     pick: (b) => { const y = window.scrollY; X.pick = b.dataset.id; keep(); draw(); window.scrollTo(0, y); app.querySelector('.deck.on .choose').focus({ preventScroll: true }); },
     style: (b) => { const y = window.scrollY; X.style[X.pick] = b.dataset.k; keep(); draw(); window.scrollTo(0, y); app.querySelector('.style[aria-pressed=true]').focus({ preventScroll: true }); },
     play: () => evening(false), away: () => evening(true), skip: draw,
-    take: (b) => { L.take(X.S, 0, X.V.gifts[+b.dataset.i]); X.screen = X.S.night >= L.NIGHTS ? 'end' : 'day'; if (X.screen === 'end') L.crown(X.S); keep(); draw(); },
+    take: (b) => { L.take(X.S, 0, X.V.gifts[+b.dataset.i]); X.screen = 'day'; keep(); draw(); },
+    finish: () => { L.crown(X.S); X.screen = 'reveal'; X.step = 0; keep(); draw(); },
+    next: () => { X.step += 1; if (X.step >= U.reveals(cards()[cards().length - 1])) X.screen = 'end'; keep(); draw(); },
     new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
     zoom: (b) => { zoom.innerHTML = U.zoom(X.S, b.dataset.id, +b.dataset.club); zoom.showModal(); },
     card: (b) => { const c = +b.dataset.i < 0 ? L.card(X.S, season()) : X.cards[+b.dataset.i]; zoom.innerHTML = `<div class="bigcard">${U.card(c)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
     prize: (b) => { zoom.innerHTML = `<div class="bigcard">${U.prize(+b.dataset.s, b.dataset.won)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
     /* Only for trying out: play everything up to the last evening with this deck, and take the first reward each time. */
     jump: () => { while (X.S.night < L.NIGHTS - 1) L.take(X.S, 0, L.playNight(X.S, X.pick, style(), swaps()).gifts[0]); keep(); draw(); },
+    /* Only for trying out (Gandalf, 2 Jan 2027: "make me a champ final night pls"): the last evening, with you so far ahead that nobody can catch you, and a deck that wins tonight. */
+    champ: () => {
+      if (X.S.night >= L.NIGHTS) DO.new();
+      while (X.S.night < L.NIGHTS - 1) L.take(X.S, 0, L.playNight(X.S, X.pick, style(), swaps()).gifts[0]);
+      const me = X.S.clubs[0], lead = () => { const t = L.table(X.S); return t[0].you ? t[0].pts - t[1].pts : -1; };
+      while (lead() < 4 && me.w < L.NIGHTS - 1) { me[me.l ? 'l' : 'd'] -= 1; me.w += 1; const i = me.form.findIndex((f) => f !== 'w'); if (i >= 0) me.form[i] = 'w'; }
+      const wins = (d, k) => L.playNight(JSON.parse(JSON.stringify(X.S)), d, k, (X.swaps || {})[d] || []).games[0].f.winner === 0;
+      const ways = L.YOURS.flatMap((d) => Object.keys(L.STYLES).map((k) => [d, k])), way = ways.find(([d, k]) => wins(d, k));
+      if (way) { X.pick = way[0]; X.style[way[0]] = way[1]; }
+      X.screen = 'day'; keep(); draw();
+    },
     swaps: () => { out = ''; swapWindow(); zoom.showModal(); },
     out: (b) => { out = b.dataset.id === out ? '' : b.dataset.id; swapWindow(); }, in: (b) => change(L.swap(swaps(), out, b.dataset.id)), unswap: (b) => change(swaps().filter((x, i) => i !== +b.dataset.i)),
     close: () => zoom.close()
