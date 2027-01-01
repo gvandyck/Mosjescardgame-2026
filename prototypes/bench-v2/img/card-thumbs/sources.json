@@ -663,6 +663,10 @@
   "art": "assets/place-art/Tarkovia Icebreaker.webp",
   "sha": "193728274a2a8b9b04fb9596d02fab2e281f5d85"
  },
+ "place-art-tarkovia-labs-webp.webp": {
+  "art": "assets/place-art/Tarkovia Labs.webp",
+  "sha": "6bcd16262e48ac5e17ac7ed94ef10f5ff271a8de"
+ },
  "place-art-tarkovia-woods-webp.webp": {
   "art": "assets/place-art/Tarkovia Woods.webp",
   "sha": "5c29869c2968219ad31a0c53fd848b4ccdfd4475"

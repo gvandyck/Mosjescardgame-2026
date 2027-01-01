@@ -45,17 +45,17 @@
     if (!pl || !E.hasMosje(pl, 'fps-west')) return 0;
     return m.id === 'fps-coert' ? has(m, 'headset') : m.id === 'fps-west' ? E.mosjesOf(pl).reduce((n, x) => n + (x.id === 'fps-coert' ? has(x, 'headset') : 0), 0) : 0;
   };
-  /* The two Tarkovia maps, at the end of p's turn. m[count]: how often he came back from that map; it stays with him when the
+  /* The four Tarkovia maps, at the end of p's turn. m[count]: how often he came back from that map; it stays with him when the
      Place goes. Factory: his attacks do up more each time; Woods: he takes less from attacks each time;
-     Icebreaker: he has more HP each time (E.maxHp in core.js). */
-  E.RAID = { who: ['fps-west', 'fps-coert'], damage: 10, up: 20, less: 10, hp: 20, max: 3, maps: { 'tarkovia': 'raids', 'tarkovia-woods': 'woods', 'tarkovia-icebreaker': 'ice' } };
+     Icebreaker: he has more HP each time (E.maxHp in core.js); Labs: his player draws 1 card each time. */
+  E.RAID = { who: ['fps-west', 'fps-coert'], damage: 10, up: 20, less: 10, hp: 20, max: 3, maps: { 'tarkovia': 'raids', 'tarkovia-woods': 'woods', 'tarkovia-icebreaker': 'ice', 'tarkovia-labs': 'labs' } };
   E.canRaid = (m, map) => !!m && !!E.RAID.maps[map] && E.RAID.who.indexOf(m.id) >= 0 && (m[E.RAID.maps[map]] || 0) < E.RAID.max;
   E.tarkovia = function (s, p) {
     const m = s.players[p].active, map = s.place && s.place.id, count = E.RAID.maps[map];
     if (!E.canRaid(m, map) || !E.putDamage(s, m, E.RAID.damage, p)) return;
     const alive = E.hpLeft(m) > 0, name = E.nm(s.place);
     if (alive) m[count] = (m[count] || 0) + 1;
-    const gets = count === 'woods' ? ', and attacks do ' + E.RAID.less * m.woods + ' less to him' : count === 'ice' ? ' and now has +' + E.RAID.hp * m.ice + ' HP' : ' and his attacks do +' + E.RAID.up * m.raids;
+    const gets = count === 'woods' ? ', and attacks do ' + E.RAID.less * m.woods + ' less to him' : count === 'ice' ? ' and now has +' + E.RAID.hp * m.ice + ' HP' : count === 'labs' ? ' and ' + s.players[p].name + ' draws ' + (alive ? E.draw(s, p, 1) : 0) : ' and his attacks do +' + E.RAID.up * m.raids;
     E.log(s, name + ': ' + E.nm(m) + ' takes ' + E.RAID.damage + ' damage' + (alive ? gets : '') + '.', { p });
     if (alive && m[count] === E.RAID.max) E.log(s, name + ': ' + E.nm(m) + ' made it out and heals ' + E.heal(m, m.damage) + '.', { p });
   };

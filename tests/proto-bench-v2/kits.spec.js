@@ -162,9 +162,9 @@ const game = (page, fn) => page.evaluate(fn);
       expect(await active()).toBe('parkour-west');
     });
     test('the Tarkovia maps: a card opens with its own picture, and an FPS Mosje shows what he brought back', async ({ page }) => {
-      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, hand: ['tarkovia', 'tarkovia-woods', 'tarkovia-icebreaker'] });
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, hand: ['tarkovia', 'tarkovia-woods', 'tarkovia-icebreaker', 'tarkovia-labs'] });
       const src = (uid) => page.locator('#app .handbtn[data-uid="' + uid + '"] .art img').first().evaluate((i) => decodeURIComponent(i.src).split('/').pop());
-      expect([await src('meh0'), await src('meh1'), await src('meh2')]).toEqual(['Tarkovia Factory.webp', 'Tarkovia Woods.webp', 'Tarkovia Icebreaker.webp']);
+      expect([await src('meh0'), await src('meh1'), await src('meh2'), await src('meh3')]).toEqual(['Tarkovia Factory.webp', 'Tarkovia Woods.webp', 'Tarkovia Icebreaker.webp', 'Tarkovia Labs.webp']);
       await page.evaluate(() => { window.UI.flow.playHand('meh1'); });
       await skip(page);
       expect(await game(page, () => { const p = window.UI.st.g.place; return p && p.id; })).toBe('tarkovia-woods');

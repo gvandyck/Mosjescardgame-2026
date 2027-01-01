@@ -134,6 +134,23 @@ describe('Tarkovia: Woods', () => {
     expect(total(s, s.players[0].active, mos('ming-natural')) - total(s, mos('fps-west', ['D', 'D']), mos('ming-natural'))).toBeGreaterThanOrEqual(60);
     expect(taken(s)).toBe(before - 10); expect(hit).toBeGreaterThan(0);
   });
+  it('Labs: 10 damage, then draw 1 card each time; after 3 times no damage left and it stops', () => {
+    for (const id of ['fps-coert', 'fps-west']) {
+      let s = field(mos(id, [], 20), 'tarkovia-labs'); const hand = s.players[0].hand.length, left = E.hpLeft(s.players[0].active);
+      s = E.apply(s, { type: 'endTurn' });
+      expect([s.players[0].hand.length, E.hpLeft(s.players[0].active), s.players[0].active.labs]).toEqual([hand + 1, left - 10, 1]);
+      expect(log(s)).toMatch(/Tarkovia: Labs: FPS (Coert|West) takes 10 damage and .+ draws 1/);
+      s = field(mos(id, [], 20), 'tarkovia-labs'); s.players[0].active.labs = 2;
+      s = E.apply(s, { type: 'endTurn' }); expect([s.players[0].active.labs, s.players[0].active.damage]).toEqual([3, 0]);
+      s = field(mos(id, [], 20), 'tarkovia-labs'); s.players[0].active.labs = 3;
+      const h = s.players[0].hand.length; s = E.apply(s, { type: 'endTurn' });
+      expect([s.players[0].hand.length, s.players[0].active.damage]).toEqual([h, 20]);
+    }
+    const last = mos('fps-west', [], E.def('fps-west').hp - 10), s = field(last, 'tarkovia-labs'), h = s.players[0].hand.length, a = E.apply(s, { type: 'endTurn' });
+    expect(a.players[1].ko.map((m: any) => m.id)).toEqual(['fps-west']); expect(a.players[0].hand.length).toBe(h);   // he didn't survive: no card
+    const gain = (id: string) => { const g = board({ active: mos(id), hand: ['tarkovia-labs'] }, { active: tank() }); return B.placeGain(g, 0, g.players[0].hand[0]); };
+    expect(gain('fps-west')).toBeGreaterThan(0); expect(gain('parkour-west')).toBeLessThanOrEqual(0);
+  });
   it('Icebreaker: 10 damage, then 20 more HP each time; after 3 times +60 for good and no damage left', () => {
     for (const id of ['fps-coert', 'fps-west']) {
       let s = field(mos(id, [], 20), 'tarkovia-icebreaker'); const hp = E.maxHp(s.players[0].active), left = E.hpLeft(s.players[0].active);
