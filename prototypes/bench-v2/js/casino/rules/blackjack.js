@@ -1,5 +1,5 @@
-/* Blackjack against Jeffrey (The Silent Gambler). He stands on 17. Blackjack pays 3 to 2. You may double on your first two cards.
-   Five cards that are not over 21 win at once (Gandalf, 1 Jan 2027: more luck).
+/* Blackjack against Jeffrey (The Silent Gambler). He stands on 17. Blackjack pays 7 to 4 (3 to 2 in a real casino.
+   Gandalf, 1 Jan 2027: real rules and honest draws, hard to win, but a win pays more). You may double on your first two cards.
    Two equal cards may be split, once: s.hands = [{ you, doubled, done, result, pay }], s.at = the one you play now. Aces get one card each, and 21 after a split pays as a win. */
 (function (G) {
   'use strict';
@@ -10,14 +10,12 @@
     return { n: soft ? n + 10 : n, soft };
   }
   const natural = (cards) => cards.length === 2 && total(cards).n === 21;
-  const five = (cards) => cards.length >= 5 && total(cards).n <= 21;
   /* pay = what comes back, times your bet (a double puts in one more bet). */
   function settle(s) {
     const y = total(s.you).n, d = total(s.dealer).n, k = s.doubled ? 2 : 1;
     let result = 'lose', pay = 0;
     if (y > 21) result = 'bust';
-    else if (five(s.you)) { result = 'five'; pay = 2; }
-    else if (natural(s.you) && !natural(s.dealer)) { result = 'blackjack'; pay = 2.5; }
+    else if (natural(s.you) && !natural(s.dealer)) { result = 'blackjack'; pay = 2.75; }
     else if (natural(s.dealer) && !natural(s.you)) result = 'lose';
     else if (d > 21 || y > d) { result = 'win'; pay = 2 * k; }
     else if (y === d) { result = 'push'; pay = k; }
@@ -36,7 +34,7 @@
   function hit(s, rng) {
     if (s.hands) return playSplit(s, { you: [...s.hands[s.at].you, card(rng)] }, rng);
     const next = { ...s, you: [...s.you, card(rng)] }, n = total(next.you).n;
-    return n > 21 || five(next.you) ? settle(next) : n === 21 ? stand(next, rng) : next;
+    return n > 21 ? settle(next) : n === 21 ? stand(next, rng) : next;
   }
   function double(s, rng) {
     if (s.hands) return playSplit(s, { you: [...s.hands[s.at].you, card(rng)], doubled: true, done: true }, rng);
@@ -49,13 +47,13 @@
     return onward({ ...s, hands, at: 0 }, rng);
   }
   const playSplit = (s, change, rng) => onward({ ...s, hands: s.hands.map((h, i) => (i === s.at ? { ...h, ...change } : h)) }, rng);
-  /* To the next hand that still plays; after the last one Jeffrey takes his cards, unless both hands are over already (over 21, or five cards). */
+  /* To the next hand that still plays; after the last one Jeffrey takes his cards, unless both hands are over 21. */
   function onward(s, rng) {
-    const hands = s.hands.map((h) => (total(h.you).n >= 21 || five(h.you) ? { ...h, done: true } : h)), at = hands.findIndex((h) => !h.done);
+    const hands = s.hands.map((h) => (total(h.you).n >= 21 ? { ...h, done: true } : h)), at = hands.findIndex((h) => !h.done);
     if (at >= 0) return { ...s, hands, at };
     const dealer = [...s.dealer];
-    if (hands.some((h) => total(h.you).n <= 21 && !five(h.you))) while (total(dealer).n < 17) dealer.push(card(rng));
-    const d = total(dealer).n, ends = hands.map((h) => { const y = total(h.you).n, k = h.doubled ? 2 : 1, result = y > 21 ? 'bust' : five(h.you) ? 'five' : d > 21 || y > d ? 'win' : y === d ? 'push' : 'lose'; return { ...h, result, pay: result === 'win' || result === 'five' ? 2 * k : result === 'push' ? k : 0 }; });
+    if (hands.some((h) => total(h.you).n <= 21)) while (total(dealer).n < 17) dealer.push(card(rng));
+    const d = total(dealer).n, ends = hands.map((h) => { const y = total(h.you).n, k = h.doubled ? 2 : 1, result = y > 21 ? 'bust' : d > 21 || y > d ? 'win' : y === d ? 'push' : 'lose'; return { ...h, result, pay: result === 'win' ? 2 * k : result === 'push' ? k : 0 }; });
     return { ...s, dealer, hands: ends, at: -1, state: 'done', result: 'split', pay: ends[0].pay + ends[1].pay };
   }
   /* How many bets you put in. */

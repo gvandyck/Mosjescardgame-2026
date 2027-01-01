@@ -1,4 +1,4 @@
-// More luck in the ObbyCasino (Gandalf, 1 Jan 2027): five cards win in Zwarte Jaap, and a tie in Punto Banco pays a little.
+// Real rules, bigger wins in the ObbyCasino (Gandalf, 1 Jan 2027).
 import { test, expect } from '@playwright/test';
 const URL = '/prototypes/bench-v2/index.html?local';
 async function open(page, game) {
@@ -14,18 +14,17 @@ const coins = (page) => page.evaluate(() => MosjesCasino.wallet.coins());
 for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 390, height: 844 }]]) {
   test.describe(name, () => {
     test.use({ viewport });
-    test('Zwarte Jaap: five cards, not over 21, win at once', async ({ page }) => {
+    test('Zwarte Jaap: an ace and a picture pays 2.75 times your bet', async ({ page }) => {
       const f = await open(page, 'blackjack'), go = f.locator('#go'); await expect(go).toContainText('Deal'); const was = await coins(page);
-      await cards(f, [2, 3, 10, 10, 4, 5, 2]);                                    // you 2 3, Jeffrey 20
-      await go.click(); await expect(go).toContainText('Hit'); for (const n of [9, 14]) { await go.click(); await expect(f.locator('.yours .count')).toHaveText(String(n)); await expect(go).toBeEnabled(); }
-      await go.click(); await expect(f.locator('.note')).toHaveText('Five cards, you win'); await expect(f.locator('.yours .pc')).toHaveCount(5); expect(await coins(page)).toBe(was + 20);
-      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-five-' + name + '.png' });
+      await cards(f, [1, 13, 10, 9]); await go.click(); await expect(f.locator('.note')).toHaveText('Zwarte Jaap!'); expect(await coins(page)).toBe(was + 35);
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-jaap-' + name + '.png' });
       expect(page.errors).toEqual([]);
     });
-    test('Punto Banco: a tie gives your bet back with 10% extra', async ({ page }) => {
-      const f = await open(page, 'punto'), go = f.locator('#go'); await expect(go).toContainText('Deal'); const was = await coins(page);
-      await cards(f, [4, 4, 4, 4]); await go.click(); await expect(f.locator('.note')).toHaveText('A tie. Your bet back, and 10% extra', { timeout: 15000 }); expect(await coins(page)).toBe(was + 2);
-      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-tie-' + name + '.png' });
+    test('Punto Banco: a tie gives your bet back, a win a bit more than double', async ({ page }) => {
+      const f = await open(page, 'punto'), go = f.locator('#go'), more = f.locator('#more'); await expect(go).toContainText('Deal'); const was = await coins(page);
+      await cards(f, [4, 4, 4, 4, 5, 2, 4, 2]); await go.click(); await expect(f.locator('.note')).toHaveText('A tie. You get your coins back', { timeout: 15000 }); expect(await coins(page)).toBe(was);
+      await expect(go).toBeEnabled(); await more.click(); await more.click(); await expect(go).toContainText('100'); await go.click(); await expect(f.locator('.note')).toHaveText('Punto wins', { timeout: 15000 }); expect(await coins(page)).toBe(was + 103);
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-punto-' + name + '.png' });
       expect(page.errors).toEqual([]);
     });
   });
