@@ -13,10 +13,13 @@
     ko: { 'ff-haaltje-nemen': null }
   };
 
+  /* AS Val (1 Jan 2027): p can't play Snelle while an FPS Coert with this silenced gun attacks them. */
+  E.silenced = (s, p) => { const a = s.players[s.current].active; return s.current !== p && !!s.flow && s.flow.kind === 'attack' && !!a && a.id === 'fps-coert' && a.tools.some((t) => t.id === 'as-val'); };
   /* Ask player p whether to play a Snelle for this trigger (only the ones they hold and can pay). */
   E.offerReact = function (s, p, trigger, ctx) {
     if (!E.snelleAllowed(s)) return false;
     if (s.players[p].noSnelleUntil >= s.turn) return false;   /* Op Slot */
+    if (E.silenced(s, p)) return false;
     const pl = s.players[p], set = TRIGGERS[trigger], options = [];
     Object.keys(set).forEach((id) => {
       if (!pl.hand.some((c) => c.id === id)) return;

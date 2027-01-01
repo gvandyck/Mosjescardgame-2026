@@ -191,6 +191,10 @@
   "art": "assets/mosje-art/gandoe-the-destroyer.jpg",
   "sha": "ecc26ac28ada362b7ca7516579cae3a077ddea89"
  },
+ "piecie-art-as-val-webp.webp": {
+  "art": "assets/piecie-art/AS Val.webp",
+  "sha": "58d29c9ec8b40f475ca86ca8cd112ab170872ee0"
+ },
  "piecie-art-affoe-blunt-webp.webp": {
   "art": "assets/piecie-art/Affoe Blunt.webp",
   "sha": "28ef782059e55f198c7726bfa0895e35dade15a9"

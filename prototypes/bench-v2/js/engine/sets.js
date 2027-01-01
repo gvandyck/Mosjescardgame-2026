@@ -65,6 +65,7 @@
     att.tools.forEach((t) => {
       if (t.id === 'racestuur' && E.isFriend(att, ['West'])) add('Racestuur', 30);
       if (t.id === 'glock-18c' && att.id === 'fps-coert') add('Glock 18C', 30);   // FPS Coert's, 90 instead of 60 (1 Jan 2027)
+      if (t.id === 'as-val' && att.id === 'fps-coert') add('AS Val', 20);   // and no Snelle against him: E.silenced
       if (t.id === 'jeffreys-plates' && E.isFriend(att, ['Jeffrey'])) add("Jeffrey's Plates", 60);
     });
     if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', -10);   // his attacks also cost 1 less: E.attackCost

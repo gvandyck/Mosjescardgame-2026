@@ -202,6 +202,29 @@ describe('Glock 18C (1 Jan 2027, Gandalf: "gun needs to be tool")', () => {
   });
 });
 
+describe('AS Val (1 Jan 2027): the silenced gun', () => {
+  const field = (tools: string[], id = 'fps-coert') => board({ active: mos(id, ['D', 'D', 'D'], 0, tools) }, { active: mos('jeffrey-strongman', ['D', 'D']), hand: ['protector'] });
+  it('his attacks do +20', () => {
+    const hit = (tools: string[]) => { const s = field(tools); return total(s, s.players[0].active, s.players[1].active); };
+    expect(hit(['as-val'])).toBe(hit([]) + 20);
+  });
+  it('they can’t play Snelle while he attacks; without it they can', () => {
+    const asked = (tools: string[]) => E.apply(field(tools), { type: 'attack', index: 0 }).queue.some((q: any) => q.type === 'react');
+    expect([asked([]), asked(['glock-18c']), asked(['as-val'])]).toEqual([true, true, false]);
+  });
+  it('their Snelle still work outside his attack', () => {
+    let s = board({ active: mos('fps-coert', ['D', 'D', 'D'], 0, ['as-val']), hand: ['te-hard-gaan'] }, { active: mos('jeffrey-strongman', ['D', 'D']), hand: ['jensen'] });
+    s = E.apply(s, { type: 'play', uid: handUid(s, 0, 'te-hard-gaan'), target: s.players[0].active.uid, pay: E.def('te-hard-gaan').cost ? [s.players[0].active.energy[0].uid] : [] });
+    expect(s.queue.some((q: any) => q.type === 'react' && q.player === 1)).toBe(true);
+  });
+  it('goes on FPS Coert only, and the bot plays it on him', () => {
+    const s = board({ active: mos('fps-west', ['D']), bench: [mos('fps-coert'), mos('flightsim-coert')], hand: ['as-val'] }, { active: tank() });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[0].bench[0].uid]);
+    const t = board({ active: mos('fps-coert', ['D', 'D', 'D', 'D']), hand: ['as-val'] }, { active: tank() });
+    expect(B.piecieMove(t, 0)).toMatchObject({ type: 'play', target: t.players[0].active.uid });
+  });
+});
+
 describe('Red Rebel', () => {
   it('FPS Coert and FPS West retreat for free with it', () => {
     for (const id of ['fps-coert', 'fps-west']) {

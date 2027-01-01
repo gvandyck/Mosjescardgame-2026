@@ -186,6 +186,15 @@ const game = (page, fn) => page.evaluate(fn);
       await page.evaluate(() => window.UI.inspectMos('me'));
       await shot(page, size + '-glock');
     });
+    test('AS Val: +20 and no Snelle against his attack', async ({ page }) => {
+      await board(page, { active: { id: 'fps-coert', energy: ['energy-digital', 'energy-digital', 'energy-digital'], tools: ['as-val'] } }, { hand: ['protector'], active: { id: 'jeffrey-strongman', energy: ['energy-physical', 'energy-physical'] } });
+      await page.evaluate(() => window.UI.inspectMos('me'));
+      await expect(page.locator('#layer')).toContainText("can't play Snelle while he attacks");
+      await shot(page, size + '-as-val');
+      await page.evaluate(() => { window.UI.closeSheet(); window.UI.dispatch({ type: 'attack', index: 0 }); });
+      await skip(page);
+      expect(await game(page, () => { const m = window.UI.st.g.players[1].active; return m.damage; })).toBe(80);
+    });
     test('Red Rebel: attached by hand, FPS West retreats for free', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['red-rebel'] });
       await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
