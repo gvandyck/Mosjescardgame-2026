@@ -6,7 +6,7 @@
    data-foil a finish. bestIndex(list, fin, inDeck, look) = the copy a foil button picks. mount(strip, left) drags + scroll. */
 (function (global) {
   'use strict';
-  const ORDER = ['dubbel', 'coderegen', 'wavey', 'confetti', 'grinna', 'woozy', 'holo', 'normal'];
+  const ORDER = ['coderegen', 'dubbel', 'wavey', 'confetti', 'grinna', 'woozy', 'holo', 'normal'];
   const NAME = { dubbel: 'Fuzzy', wavey: 'Wavey', confetti: 'Confetti', coderegen: 'Elite', grinna: 'Grinna', woozy: 'Trippy', holo: 'Holo', normal: 'Plain' };
   const fin = (s) => (NAME[s.finish] ? s.finish : 'normal');
 

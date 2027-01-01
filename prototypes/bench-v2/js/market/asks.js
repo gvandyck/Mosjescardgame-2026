@@ -9,7 +9,7 @@
 (function (global, Save) {
   'use strict';
   const GRADES = [['any', 'Any'], ['raw', 'Raw card'], ['7', '7 or better'], ['8', '8 or better'], ['9', '9 or better'], ['10', '10']];
-  const FINISHES = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'coderegen', 'dubbel'];
+  const FINISHES = ['normal', 'holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel', 'coderegen'];
   const DAYS = 14, AGAIN = 60 * 1000, MAX_NO = 9999;
   const S = () => global.MosjesSwap;
   const W = () => global.MosjesMarketWorld;

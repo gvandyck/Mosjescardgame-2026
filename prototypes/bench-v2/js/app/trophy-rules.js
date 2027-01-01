@@ -19,7 +19,7 @@
     'casino-won': (p) => g.MosjesTrophyCount.casino(p).won,
     'casino-lost': (p) => g.MosjesTrophyCount.casino(p).lost
   };
-  const SHINE = [() => true, (f) => f !== 'normal', (f) => f !== 'normal' && f !== 'holo', (f) => f === 'wavey' || f === 'dubbel'];
+  const SHINE = [() => true, (f) => f !== 'normal', (f) => f !== 'normal' && f !== 'holo', (f) => f === 'wavey' || f === 'dubbel' || f === 'coderegen'];
   const TOP = { holo: 1, confetti: 2, wavey: 3 };
 
   /* The highest tier a trophy has: 4 (Platina) for a set, for a number as many as it has steps, 3 (Goud) for the rest. */

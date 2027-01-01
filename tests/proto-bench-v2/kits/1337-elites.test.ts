@@ -62,17 +62,17 @@ describe('Elites in the packs and the Collection', () => {
     expect(last).toMatchObject({ id: 'elites', name: '1337', number: 1337, kind: 'energy', energy: 'special', limit: 1, foilOnly: true });
     expect(P.isTopTier('elites')).toBe(true);
   });
-  it('comes as Holo (1 in 40.000 packs) and in the code rain (1 in 1.000.000), as rare there as The Protector (Gandalf, 31 Dec)', () => {
-    expect(Store.chance(pack, 'elites')).toBeCloseTo(1 / 40000 + 1 / 1000000, 12);
-    expect(Store.data.foilOnly.own.elites.coderegen).toBe(Store.data.foilOnly.oneIn.coderegen);
-    expect(Store.chance(pack, 'protector')).toBeCloseTo(1 / 25000 + 1 / 100000 + 2 / 1000000, 12);
+  it('comes in every foil, each as rare as on The Protector (Gandalf, 1 Jan 2027: "all types besides common. just like protector")', () => {
+    expect(Store.chance(pack, 'elites')).toBeCloseTo(1 / 25000 + 3 / 100000 + 3 / 1000000, 12);
+    expect(Store.chance(pack, 'protector')).toBeCloseTo(1 / 25000 + 3 / 100000 + 3 / 1000000, 12);
     expect(pull(1 - prot * 0.99, 0.5)).toMatchObject({ id: 'protector' });
     expect(pull(1 - prot - mine * 0.01, 0.99e-6 / mine)).toMatchObject({ id: 'elites', finish: 'coderegen' });
-    expect(pull(1 - prot - mine * 0.99, 1.01e-6 / mine)).toMatchObject({ id: 'elites', finish: 'holo' });
+    expect(pull(1 - prot - mine * 0.99, 1.01e-6 / mine)).toMatchObject({ id: 'elites', finish: 'dubbel' });
     expect(pull(1 - prot - mine * 1.05, 0.5)).toBeUndefined();
   });
   it('only The Protector and 1337 come in the Elite foil, worth 5 million as a 10', () => {
-    expect(deck.cards.filter((c: any) => c.foils).map((c: any) => [c.id, Array.from(c.foils)])).toEqual([['protector', ['holo', 'confetti', 'wavey', 'coderegen']], ['elites', ['holo', 'coderegen']]]);
+    const ALL = ['holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel', 'coderegen'];
+    expect(deck.cards.filter((c: any) => c.foils).map((c: any) => [c.id, Array.from(c.foils)])).toEqual([['protector', ALL], ['elites', ALL]]);
     for (const id of ['protector', 'elites']) expect(P.live(id, 10, 'coderegen', 1, false)).toBe(5000000);
     expect(ctx.MosjesCopies.NAMES.coderegen).toBe('Elite');
     expect(P.worth('elites', 10, 'normal')).toBe(P.worth('elites', 10, 'holo'));
