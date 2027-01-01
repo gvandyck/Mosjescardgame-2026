@@ -1,5 +1,5 @@
 /* Bench v2 Auto battle: the rules as pure functions (Gandalf's answers, 3 Dec 2026).
-   Your deck (the deck-builder) fights a friend's saved deck or a starter deck; the bot plays both sides.
+   Your deck (the deck-builder) fights a friend's saved deck or a bot deck (bot-decks.js); the bot plays both sides.
    - Rewards as in Player vs Bot (game-rewards.js; 7 Dec). Free to enter. Only the first 10 fights of a day pay (coins,
      the 3-0 pack and the Daily challenge); after that you fight for fun.
    - A fight stops after 30 turns each: more Knock Outs wins, the same number is a draw (the engine's tieBreak 'ko').
@@ -33,13 +33,13 @@
       return !n ? 'Can’t play yet' : n !== size ? 'Old deck' : '';
     },
     /* Opponents for the list: friends with a deck (never you; at least 1 card) first, by name, the ones that can't play now
-       (off) after them, then the starter decks. */
-    pool(friends, starters, myKey) {
+       (off) after them, then the bot decks. */
+    pool(friends, bots, myKey) {
       const f = (friends || []).filter((d) => d && d.key !== myKey && (d.off || A.size(d.cards) > 0))
         .map((d) => Object.assign({ kind: 'friend', wins: 0, losses: 0 }, d, { size: A.size(d.cards) }))
         .sort((a, b) => !!a.off - !!b.off || String(a.name).localeCompare(String(b.name)));
-      const s = (starters || []).map((d) => ({ key: 'starter:' + d.id, kind: 'starter', name: 'Bot', deckName: d.name, cards: d.cards, size: A.size(d.cards) }));
-      return f.concat(s);
+      const b = (bots || []).map((d) => ({ key: 'bot:' + d.id, kind: 'bot', name: 'Bot', deckName: d.name, cards: d.cards, size: A.size(d.cards) }));
+      return f.concat(b);
     },
     /* Record after a fight, for one deck: { wins, losses } + the result from that deck's side (a draw changes nothing). */
     record(rec, result) {

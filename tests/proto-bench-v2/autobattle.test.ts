@@ -44,7 +44,7 @@ describe('Auto battle rules', () => {
     expect([R.result(0), R.result(1), R.result(null)]).toEqual(['win', 'loss', 'draw']);
     expect([R.flip('win'), R.flip('loss'), R.flip('draw')]).toEqual(['loss', 'win', 'draw']);
   });
-  it('the opponent list: friends with a deck (not you, not empty) by name, then the starter decks', () => {
+  it('the opponent list: friends with a deck (not you, not empty) by name, then the bot decks', () => {
     const starters = ctx.MOSJES_DECK.decks.filter((d: any) => d.starter);
     const list = R.pool([
       { key: 'u3', name: 'Zara', deckName: 'Gamekamer', cards: { 'gym': 1 }, wins: 2, losses: 1 },
@@ -52,10 +52,10 @@ describe('Auto battle rules', () => {
       { key: 'u2', name: 'Anne', deckName: 'Sterke Jongens', cards: {} },
       { key: 'u1', name: 'Bas', deckName: 'Gamekamer', cards: { 'gym': 2, 'arcade': 1 } }
     ], starters, 'me');
-    expect(list.map((d: any) => d.key)).toEqual(['u1', 'u3'].concat(starters.map((d: any) => 'starter:' + d.id)));
+    expect(list.map((d: any) => d.key)).toEqual(['u1', 'u3'].concat(starters.map((d: any) => 'bot:' + d.id)));
     expect(list[0]).toMatchObject({ kind: 'friend', size: 3, wins: 0, losses: 0 });
     expect(list[1]).toMatchObject({ wins: 2, losses: 1 });
-    expect(list[2]).toMatchObject({ kind: 'starter', size: 30 });
+    expect(list[2]).toMatchObject({ kind: 'bot', size: 30 });
   });
   it('a friend whose deck can’t be fought now stays in the list, after the others, with the reason (Gandalf, 24 Dec)', () => {
     expect(R.off({ gym: 2 }, 2)).toBe('');

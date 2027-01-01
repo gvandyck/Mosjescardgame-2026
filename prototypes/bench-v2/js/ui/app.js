@@ -83,6 +83,7 @@
 
   UI.dispatch = function (action) {
     const st = UI.st, prev = st.g, actor = E.actor(prev);
+    if (st.ended) return false;   // the result is in: the board is only there to look at
     let next, before = null; // before: the board just before an attack ended the turn
     try { next = E.apply(prev, action, (s) => { before = s; }); } catch (e) {
       st.errors.push('Turn ' + prev.turn + ' P' + actor + ' ' + JSON.stringify(action) + ' refused: ' + e.message);
@@ -185,6 +186,7 @@
     ability: (el) => UI.flow.ability(el.dataset.uid, el.dataset.key),
     endTurn: () => { if (UI.watching()) return; UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
+    result: () => UI.endBack(),
     copyDebug: () => UI.copyDebug(),
     skip: () => { if (UI.skipToEnd) UI.skipToEnd(); }
   });

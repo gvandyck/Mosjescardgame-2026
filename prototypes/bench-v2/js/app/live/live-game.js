@@ -161,14 +161,13 @@
     const why = gave ? (winner === st.viewer ? name + ' gave up.' : name + ' wins.') : s.reason;
     st.ended = true;
     const look = gave ? { mood: winner === st.viewer ? 'win' : 'loss', art: null } : UI.endLook(s, st.viewer);
-    UI.openSheet(UI.endPanel({
+    UI.openEnd({
       eyebrow: 'Friend match', title: head, why: esc(why),
       got: global.MosjesLiveReward.view(global.MosjesLiveReward.claim(Object.assign({}, match, { status: 'done' })), name),
       mood: look.mood, art: look.art,
       stats: [['Turns', String(s.turn)], ['KOs', s.players[st.viewer].ko.length + '–' + s.players[1 - st.viewer].ko.length]],
       buttons: '<button class="btn primary" data-do="rematch">Rematch</button><button class="btn" data-do="games">Friend games</button><button class="btn" data-do="home">Home</button>'
-    }),
-    Object.assign({ rematch: () => global.MosjesLiveActions.rematch(match) }, exits()), { dismiss: false, center: true, cls: 'end ' + look.mood, kind: 'end' });
+    }, Object.assign({ rematch: () => global.MosjesLiveActions.rematch(match) }, exits()));
   }
   UI.showEnd = function (stopped) { if (live) endSheet(); else base.end(stopped); };
 

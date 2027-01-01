@@ -64,7 +64,7 @@ for (const [size, viewport, mobile] of SIZES) {
       if (SHOTS) { await page.locator('.pf-friends').scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await page.locator('.pf-friends').screenshot({ path: SHOTS + '/friends-' + size + '.png' }); }
 
       await go(page, 'autobattle');
-      expect(await make(page.locator('.ab-opp', { hasText: 'Coert' }).locator('.av'))).toEqual(top);
+      expect(await make(page.locator('.ab-opp.friend', { hasText: 'Coert' }).locator('.av'))).toEqual(top);
       expect(errors).toEqual([]);
     });
   });
