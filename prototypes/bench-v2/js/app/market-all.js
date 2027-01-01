@@ -41,7 +41,7 @@
   function top(all) {
     const st = F().st;
     return '<div class="seg mk-kinds" role="group" aria-label="Card kind">' + K().KINDS.map(([k, l]) =>
-      '<button data-kind="' + k + '"' + press(st.kind === k) + '>' + l + n(all.filter((r) => F().passes(r, 'kind') && (k === 'all' || r.d.kind === k)).length) + '</button>').join('') + '</div>' +
+      '<button data-kind="' + k + '"' + press(st.kind === k) + '>' + l + n(all.filter((r) => F().passes(r, 'kind') && F().inKind(r.d, k)).length) + '</button>').join('') + '</div>' +
       chips(all) + faces(all);
   }
   function tools() {
@@ -64,7 +64,7 @@
     const d = r.d, c = r.c, s = r.s || { slabs: [], loose: 0 }, show = F().st.show, set = K().isSet(d) ? K().friends(d) : [];
     const meta = [K().kindLine(d), K().no(d)].concat(set.length ? [set.join(' / ') + ' only'] : []).join(' · ');
     const tags = (c.trending ? '<i class="hot">×1.5</i>' : '') + (s.slabs.length ? '<i class="slab">' + s.slabs.length + (s.slabs.length === 1 ? ' slab' : ' slabs') + '</i>' : '') +
-      (s.loose ? '<i class="loose">' + s.loose + ' loose · ' + U().coinIcon + U().num(s.looseAt) + '</i>' : '') + (!s.slabs.length && !s.loose ? '<i class="none">none for sale</i>' : '');
+      (s.loose ? '<i class="loose">' + s.loose + ' loose · ' + U().coinIcon + U().num(s.looseAt) + '</i>' : '') + (!s.slabs.length && !s.loose ? '<i class="none">none for sale</i>' : '') + global.MosjesTrackUI.tags(c.cardId);
     return '<div class="mk-cell"><button class="mk-tile" data-card="' + esc(c.cardId) + '" aria-label="' + esc(U().cardName(c.cardId) + ', grade ' + show + ' slab sells for ' + c.sell + ' coins') + '">' +
       '<span class="mk-tile-card">' + global.MosjesCards.renderCard(d, { art: global.UI.art(d), width: '100cqw' }) + '</span></button>' +
       '<div class="mk-tile-t"><b>' + esc(d.name) + (d.epithet ? ' <span>· ' + esc(d.epithet) + '</span>' : '') + '</b><small>' + esc(meta) + '</small></div>' +
@@ -78,6 +78,7 @@
     return active() + '<p class="mk-count" role="status">' + list.length + (list.length === 1 ? ' card' : ' cards') + '</p>' +
       (list.length ? '<div class="mk-grid">' + list.slice(0, st.shown).map(tile).join('') + '</div>' +
         (rest > 0 ? '<button class="btn mk-more" data-more>Show ' + Math.min(rest, PAGE()) + ' more · ' + list.length + ' cards</button>' : '')
+        : st.kind === 'tracked' && !all.some((r) => F().inKind(r.d, 'tracked')) ? '<p class="mk-empty">You track no cards yet. Press Track under a card.</p>'
         : '<p class="mk-empty">No cards match these filters. <button class="btn small" data-clear="all">Clear all</button></p>');
   }
 

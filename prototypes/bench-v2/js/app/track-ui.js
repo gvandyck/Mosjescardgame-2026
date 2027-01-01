@@ -29,6 +29,8 @@
     return AT.filter((a) => found.some((x) => x.at === a[0])).map((a) => '<a class="btn small trk-at" href="' + a[1] + '">' + bell + '<span>' + a[2] + '</span></a>').join('');
   }
   const elsewhere = (cardId) => '<div class="trk-where" data-trk-where="' + esc(cardId) + '">' + links(cardId) + '</div>';
+  /* On a tile (All cards): the two places the board's own counts leave out. */
+  const tags = (cardId) => AT.filter((a) => Track.rows(cardId).some((x) => x.at === a[0])).map((a) => '<i class="loose" data-trk-at="' + a[0] + '">' + a[2] + '</i>').join('');
   const where = (id) => {
     const n = Track.count(id), at = global.MosjesTrackMatch.place(Track.rows(id));
     if (!n) return 'none for sale';
@@ -114,5 +116,5 @@
   });
   Track.onChange(paint);
 
-  global.MosjesTrackUI = { button, strip, elsewhere, paint, open, bell, marks };
+  global.MosjesTrackUI = { button, tags, strip, elsewhere, paint, open, bell, marks };
 })(window, window.Shell, window.MosjesSave, window.MosjesTrack);

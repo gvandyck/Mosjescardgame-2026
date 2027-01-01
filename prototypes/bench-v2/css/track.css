@@ -13,6 +13,7 @@
 /* The "Tracked" row above All cards. */
 .mk-tracked { margin-top: 18px; }
 .mk-tracked:empty { display: none; }
+.market-page:has(.mk-kinds [data-kind=tracked][aria-pressed=true]) .mk-tracked { display: none; }   /* its own tab shows the same cards (1 Jan 2027) */
 .mk-tracked ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .mk-tracked li { display: flex; align-items: center; border-radius: 16px; max-width: 100%; }
 .mk-tracked li.hit { background: color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 18%, transparent); }

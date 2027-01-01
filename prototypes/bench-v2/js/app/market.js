@@ -52,14 +52,30 @@
   const AF = () => global.MosjesMarketFilters;
   const AL = () => global.MosjesMarketAll;
   let rows = [];   // the last board's rows, for the filters (no fetch on a tap)
+  /* A phone swipes the kind tabs: they stay where they were. */
+  function paintTop(a) {
+    const was = a.querySelector('.mk-kinds'), x = was ? was.scrollLeft : 0;
+    a.innerHTML = AL().top(rows);
+    a.querySelector('.mk-kinds').scrollLeft = x;
+  }
   function paintAll(el) {
     const a = el.querySelector('.mk-all-a'), b = el.querySelector('.mk-all-b'), t = el.querySelector('.mk-all-t');
     if (!a || !b) return;
-    a.innerHTML = AL().top(rows);
+    paintTop(a);
     b.innerHTML = AL().bottom(rows);
     const n = AF().sheetOn(), btn = t && t.querySelector('[data-filters]');
     if (btn) btn.innerHTML = 'Filters' + (n ? ' <i class="mk-dot" data-fcount>' + n + '</i>' : '');
   }
+  /* What you track changed: the tab's count, and its cards when you are on it. */
+  let tracked = '';
+  global.MosjesTrack.onChange(() => {
+    const T = global.MosjesTrack, now = JSON.stringify(T.list().map((id) => [id, T.rows(id).map((x) => x.at)]));
+    if (now === tracked) return;
+    tracked = now;
+    const el = document.getElementById('screen');
+    if (['market', 'market-deals'].indexOf(Shell.current()) < 0 || !el.querySelector('.mk-all-a')) return;
+    if (AF().st.kind === 'tracked') paintAll(el); else paintTop(el.querySelector('.mk-all-a'));
+  });
   const scrollToAll = (el) => { const s = el.querySelector('.mk-board'); if (s) s.scrollIntoView({ block: 'start', behavior: global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   /* here: 'market' (New) or 'market-deals' (Deals), two tabs of the hero over the same cards. */
   async function renderBoard(el, quiet, here) {
