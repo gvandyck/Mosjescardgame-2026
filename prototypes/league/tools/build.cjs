@@ -7,14 +7,23 @@ js.forEach((f) => put(path.join(B, f), 'game/' + f.slice(3)));
 ['rules', 'ui', 'board'].forEach((d) => fs.readdirSync(path.join(P, d)).forEach((f) => put(path.join(P, d, f), d + '/' + f)));
 /* The Elite foil is not in the live game yet: it comes from the branch it was made on. */
 fs.mkdirSync(path.join(OUT, 'foil'), { recursive: true });
-const WORDS = ['KAMPIOEN', 'WINNER', 'TOURNAMENT OWNER', 'PWNED', 'SKILLED', 'SKILLER', 'PRO'];   // Gandalf, 2 Jan 2027: only these in the league's code rain, "to make it special" (at most 16 signs; the first one is on every card)
+/* The words of the final's 1337 card (Gandalf, 2 Jan 2027: "it should cycle only through the month, and year, plus winner kampioen/champion. not ALL words"): ui/card.js says which. */
+const WORDS = ['KAMPIOEN', 'WINNER', 'CHAMPION', 'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER', ...[...Array(10)].map((x, n) => String(2027 + n))];
 const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-elite.js changed: ' + a); return s.split(a).join(b); };
 ['foil-elite.js', 'foil-elite-name.js'].forEach((f) => {
   let s = require('child_process').execFileSync('git', ['show', 'origin/claude/project-thread-l92x2y:prototypes/bench-v2/js/' + f], { cwd: P, encoding: 'utf8' });
   if (f === 'foil-elite.js') {
     s = swap(s, s.match(/const WORDS = \[[^\n]*\];/)[0], 'const WORDS = ' + JSON.stringify(WORDS) + ';');
-    /* on a big 1337 card the words also light up by themselves, one after the other, so a phone without a mouse shows them too */
-    s = swap(s, 'on = w[2] >= 0 && o.h > .4 && d < (b[i] > .02 ? .2 : .15);', 'on = w[2] >= 0 && (o.h > .4 && d < (b[i] > .02 ? .2 : .15) || o.big && Math.floor(o.clk / 3) % 6 === i * 2);');
+    /* data-words="A B C|D E F": sets of three words that take turns, 10 seconds each. They light up by themselves one after the other, and all
+       are dark when the next set comes */
+    s = swap(s, 'on = w[2] >= 0 && o.h > .4 && d < (b[i] > .02 ? .2 : .15);', 'at = o.clk % 10, on = w[2] >= 0 && (o.sets ? at < 8.8 && (at > .3 + i * 1.8 && (o.big || o.h > .4) || o.h > .4 && d < .15) : o.h > .4 && d < (b[i] > .02 ? .2 : .15));');
+    s = swap(s, 'const b = o.wb, al = o.al && o.al[0] > 1 ? o.al : [36, 0], N = al[0];', 'const b = o.wb, al = o.al && o.al[0] > 1 ? o.al : [36, 0], N = al[0];\n    if (o.sets && Math.max(...b) < .02) o.wp = o.sets[Math.floor(o.clk / 10) % o.sets.length];');
+    s = swap(s, 'o.wp = pick(o.q).sort(', 'const spots = (list) => list.sort(');
+    s = swap(s, 'return at ? [at[0], at[1], i, g ? n : -n] : [0, 0, -1, 0]; });\n  }', `return at ? [at[0], at[1], i, g ? n : -n] : [0, 0, -1, 0]; });
+    const sets = o.c.dataset.words, base = boxes.length;
+    o.sets = sets ? sets.split('|').map((x) => { boxes.length = base; const l = x.split(' ').map((w) => WORDS.indexOf(w)), got = spots(l.slice()); return l.map((k) => got.find((g) => g[2] === k) || [0, 0, -1, 0]); }) : null;
+    o.wp = o.sets ? o.sets[0] : spots(pick(o.q));
+  }`);
     /* the prize's code slowly changes colour (Gandalf, 2 Jan 2027): a calm rainbow, one round in 24 seconds, and the colour runs on over the
        card. Rolling waves of light and the three type colours were tried and dropped ("this is too much haha", "keep the rain we had") */
     const i = s.indexOf('coderegen: `') + 12, j = s.indexOf('`', i), main = 'void main(){vec2 u=v;bool own=uX>.5;';

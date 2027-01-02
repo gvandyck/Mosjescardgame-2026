@@ -29,7 +29,7 @@
   const openPrize = (season, won) => `<button class="cardbtn" data-do="prize" data-s="${season}" data-won="${won ? 1 : ''}" aria-label="The prize of season ${season}: ${U.prizeName(season)} in the rainbow foil">${U.prize(season, won)}</button>`;
   /* On the day screen, all season long. */
   /* The prize of the final: the card 1337 with the champion words, one for each month. */
-  U.cup = (n, won) => `<div class="scard mc holo-3d prize cupcard" data-tilt><div class="face2"><img src="cards/1337.webp" alt="" style="object-position:50% 0%">${foil('1337', '50% 0%', 'gold')}
+  U.cup = (n, won) => `<div class="scard mc holo-3d prize cupcard" data-tilt><div class="face2"><img src="cards/1337.webp" alt="" style="object-position:50% 0%">${foil('1337', '50% 0%', 'gold').replace(' data-codename', ` data-words="${['KAMPIOEN', 'WINNER', 'CHAMPION'].map((w) => `${w} ${L.month(n).toUpperCase()}`).join('|')}" data-codename`)}
       <header><span class="names"><b class="n1">1337</b></span><span class="no"><small>${L.month(n).split(' ')[1]}</small><b class="mon">${L.month(n).split(' ')[0]}</b></span></header>
       <div class="story body"><p class="l33t"><b>${won ? 'Kampioen' : 'For the winner'}</b></p><footer><span>${won ? 'Winner of the final' : 'Of the final'}</span><span>1 of 1</span></footer></div></div></div>`;
   U.playfor = (season) => `<section class="panel sofar">${openPrize(season)}<div><h2>You play for ${U.prizeName(season)}</h2><p class="muted">In the rainbow foil, only for the champion. Nobody can pull it from a pack.</p></div></section>`;
