@@ -163,7 +163,7 @@ describe('the bot uses them', () => {
   const next = (s: any) => B.next(s, 0);
   it('Headshot and Binti Brandt for a Knock Out', () => {
     expect(next(onBank('fps-coert', ['D'], { active: JEFF([], 100), bench: [mos('ming-natural')] }))).toMatchObject({ type: 'ability', key: 'headshot' });
-    const s = onBank('binti-sharp-tongue', ['C'], { active: JEFF(), bench: [mos('ming-natural', [], 60)] });
+    const s = onBank('binti-sharp-tongue', ['C'], { active: JEFF(), bench: [mos('ming-natural', [], 80)] });
     expect(next(s)).toMatchObject({ key: 'binti-brandt', target: s.players[1].bench[0].uid });
   });
   it('¡Olé! waits until their Active is dangerous', () => {

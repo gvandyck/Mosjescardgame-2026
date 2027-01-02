@@ -68,8 +68,8 @@ const MOSJES: Record<string, any[]> = {
   'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '30×']]],
   'cless-teacher': ['Creative', 90, 1, 'Cless', true, [['Overhoren', 'C', 10], ['Proefwerk', 'C**', '50+']]],
   'martin-senor-west': ['Physical', 100, 1, 'West', true, [['¡Arriba!', 'P*', 40]]],
-  'fps-west': ['Digital', 80, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
-  'jisca-maestro': ['Creative', 90, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
+  'fps-west': ['Digital', 120, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
+  'jisca-maestro': ['Creative', 110, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
   'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Lucky Pull', 'P*', 40]]]
 };
 const WEAK: any = { Physical: 'Creative', Digital: 'Physical', Creative: 'Digital' };
