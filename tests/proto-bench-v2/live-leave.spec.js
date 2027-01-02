@@ -33,6 +33,7 @@ const open = async (page) => {
 };
 const row = (page, id) => page.locator('.live-row[data-id=' + id + ']');
 const leave = (page, id) => row(page, id).getByRole('button', { name: 'Leave' });
+const history = (page) => page.getByRole('button', { name: 'History' });
 const box = (page) => page.locator('.mk-confirm');
 
 for (const [view, viewport] of VIEWS) {
@@ -43,11 +44,16 @@ for (const [view, viewport] of VIEWS) {
       const errors = await login(page, 'Gandalf');
       await open(page);
       for (const id of ['early', 'late', 'fresh', 'theirs']) await expect(leave(page, id)).toBeVisible();
-      for (const id of ['asked', 'won']) await expect(leave(page, id)).toHaveCount(0);
+      await history(page).click();
+      for (const id of ['asked', 'won']) {
+        await expect(row(page, id)).toBeVisible();
+        await expect(leave(page, id)).toHaveCount(0);
+      }
       const sizes = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth <= innerWidth,
         small: [...document.querySelectorAll('.live-row button')].filter((b) => b.getBoundingClientRect().height < 44).length,
         twoLines: [...document.querySelectorAll('.live-row .live-line')].filter((l) => l.getBoundingClientRect().height > 60).length }));
       expect(sizes).toEqual({ wide: true, small: 0, twoLines: 0 });
+      await history(page).click();
       await row(page, 'early').scrollIntoViewIfNeeded();
       await shot(page, view + '-list');
       expect(errors).toEqual([]);
@@ -65,6 +71,8 @@ for (const [view, viewport] of VIEWS) {
       expect(await page.evaluate(() => window.left)).toEqual([]);
       await leave(page, 'late').click();
       await box(page).getByRole('button', { name: 'Leave' }).click();
+      await expect(row(page, 'late')).toHaveCount(0);   // it moved to History
+      await history(page).click();
       await expect(row(page, 'late')).toHaveAttribute('data-kind', 'lost');
       await expect(row(page, 'early')).toHaveAttribute('data-kind', 'yours');   // only that one
       expect(await page.evaluate(() => window.left)).toEqual([['late', 0]]);
@@ -78,8 +86,40 @@ for (const [view, viewport] of VIEWS) {
       await leave(page, 'early').click();
       await expect(box(page)).toContainText('nothing counts');
       await box(page).getByRole('button', { name: 'Leave' }).click();
+      await history(page).click();
       await expect(row(page, 'early')).toHaveAttribute('data-kind', 'lost');
       expect(await page.evaluate(() => window.left)).toEqual([['early', 1]]);
+    });
+
+    /* Gandalf, 2 Jan 2027: "make this history and collapsed card. cleaner UI". */
+    test('finished games are in History, closed until you click it', async ({ page }) => {
+      const errors = await login(page, 'Gandalf');
+      await open(page);
+      const games = page.locator('.live-box').filter({ has: page.getByRole('heading', { name: 'Your games' }) });
+      await expect(games.locator('.live-row')).toHaveCount(5);
+      await expect(history(page)).toHaveAttribute('aria-expanded', 'false');
+      await expect(row(page, 'won')).toHaveCount(0);
+      expect((await history(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await history(page).click();
+      await expect(history(page)).toHaveAttribute('aria-expanded', 'true');
+      await expect(history(page)).toBeFocused();
+      await expect(row(page, 'won')).toContainText('You won');
+      await expect(games.locator('.live-row')).toHaveCount(5);
+      await page.evaluate(() => window.tell.forEach((cb) => cb(window.list)));   // a friend moved: it stays open
+      await expect(row(page, 'won')).toBeVisible();
+      await history(page).scrollIntoViewIfNeeded();
+      await shot(page, view + '-history-open');
+      await history(page).click();
+      await expect(row(page, 'won')).toHaveCount(0);
+      /* Only finished games left: no empty "Your games" card. No games at all: no History. */
+      await page.evaluate(() => { window.list = window.list.filter((m) => m.status === 'done'); window.tell.forEach((cb) => cb(window.list)); });
+      await expect(games).toHaveCount(0);
+      await expect(history(page)).toBeVisible();
+      await shot(page, view + '-history-closed');
+      await page.evaluate(() => { window.list = []; window.tell.forEach((cb) => cb([])); });
+      await expect(games).toContainText('No games yet.');
+      await expect(history(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
     });
 
     test('refused by the database: you are told, and the game stays', async ({ page }) => {

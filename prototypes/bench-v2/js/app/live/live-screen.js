@@ -5,7 +5,7 @@
   'use strict';
   const esc = Shell.esc, doc = global.document;
   const query = () => new URLSearchParams(global.location.search);
-  let box = null, stops = [], games = null, broken = false, shown = '', invite = null, busy = false;
+  let box = null, stops = [], games = null, broken = false, shown = '', invite = null, busy = false, past = false;   // past: History is open
 
   /* ----- the invite link ----- */
   const link = (id) => global.location.origin + global.location.pathname + '?' + (query().has('emulator') ? 'emulator&' : '') + 'play=' + id;
@@ -67,11 +67,18 @@
         : '<h3>Friends</h3><p>A win pays ' +
           global.MosjesLivePay.COINS.win + ' coins and a pack.</p>' + Friends.html(games) +
           '<button class="btn" data-do="invite"' + (busy ? ' disabled' : '') + '>Invite by link</button>') +
-      '</section><section class="glass live-box"><h3>Your games</h3>' +
+      '</section>' + (!broken && !open.length && done.length ? '' : '<section class="glass live-box"><h3>Your games</h3>' +
       (broken ? '<p class="dmuted">Your games did not load. Check your connection.</p>' : !games ? '<p class="dmuted">Loading…</p>'
-        : open.length + done.length ? '<ul>' + open.concat(done).map(row).join('') + '</ul>' : '<p class="dmuted">No games yet.</p>') +
-      '</section></div>';
+        : open.length ? '<ul>' + open.map(row).join('') + '</ul>' : '<p class="dmuted">No games yet.</p>') + '</section>') +
+      history(done) + '</div>';
   }
+  /* Finished games: their own card, closed until you click it (Gandalf, 2 Jan 2027: "history and collapsed card"). */
+  function history(done) {
+    if (broken || !done.length) return '';
+    return '<section class="glass live-box live-past"><h3><button type="button" class="live-fold" data-do="history" aria-expanded="' + past + '">History</button></h3>' +
+      (past ? '<ul>' + done.map(row).join('') + '</ul>' : '') + '</section>';
+  }
+  function fold() { past = !past; draw(); const b = box && box.querySelector('.live-fold'); if (b) b.focus({ preventScroll: true }); }
 
   /* ----- what you tap ----- */
   function newInvite() {
@@ -112,7 +119,7 @@
     send: (id) => { shown = id; draw(); },
     cancel: (id) => { Store.cancel(id).catch(() => global.UI.toast('That did not work.')); },
     share: (id) => { global.navigator.share({ text: 'Play MOSJES with me', url: link(id) }).catch(() => {}); },
-    copy, leave: leaveGame,
+    copy, leave: leaveGame, history: fold,
     open: (id) => { const m = byId(id); if (m) Game.open(m); }
   };
 
@@ -148,7 +155,7 @@
     draw();
     stops = [Friends.watch(draw), Store.mine(arrived, () => { broken = true; draw(); })];
   }
-  function leave() { stops.forEach((s) => s()); stops = []; box = null; shown = ''; }
+  function leave() { stops.forEach((s) => s()); stops = []; box = null; shown = ''; past = false; }
 
   Shell.route('play', { render, leave, needsPlayer: true });
 

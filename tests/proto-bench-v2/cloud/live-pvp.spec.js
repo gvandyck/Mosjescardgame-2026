@@ -153,15 +153,18 @@ test('invite link, join, a whole match on two phones', async ({ browser }) => {
   await expect.poll(async () => ((await (await a.request.get(DOCS + '/benchBattles', { headers: OWNER })).json()).documents || [])
     .map((d) => d.fields.mode.stringValue)).toEqual(['live']);
   await w.getByRole('button', { name: 'Friend games' }).click();
+  await w.getByRole('button', { name: 'History' }).click();   // finished games are in a closed card
   await expect(w.locator('.live-row[data-kind=won]')).toHaveCount(1);
   await w.reload();
   await expect.poll(() => w.evaluate(() => window.MosjesSave && !!MosjesSave.current())).toBe(true);
   await go(w, 'play');
+  await w.getByRole('button', { name: 'History' }).click();   // finished games are in a closed card
   await w.locator('.live-row[data-kind=won] [data-do=open]').click();
   await expect(w.locator('.panel.end')).toContainText('already in your record');
   expect((await got(w)).coins).toBe(1000);
   await w.locator('.panel.end [data-do=games]').click();
   await l.getByRole('button', { name: 'Friend games' }).click();
+  await l.getByRole('button', { name: 'History' }).click();   // finished games are in a closed card
   await expect(l.locator('.live-row[data-kind=lost]')).toHaveCount(1);
   expect(a.errors.concat(b.errors)).toEqual([]);
 });
