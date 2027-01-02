@@ -37,7 +37,7 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
   await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer'); });
   await page.goto(URL + '#dashboard');
   await page.reload();
-  const TAB = { dashboard: 'Home', autobattle: 'Home', deck: 'Decks', collection: 'Collection', store: 'Shop', slabs: 'Vault', market: 'Market', 'market-trades': 'Market', 'market-history': 'Market' };
+  const TAB = { dashboard: 'Home', autobattle: 'Home', deck: 'Deck', collection: 'Collection', store: 'Shop', slabs: 'Vault', market: 'Market', 'market-trades': 'Market', 'market-history': 'Market' };
   for (const [route, tab] of Object.entries(TAB)) {
     await page.evaluate((x) => window.Shell.showNow(x), route);
     await page.waitForTimeout(500);
