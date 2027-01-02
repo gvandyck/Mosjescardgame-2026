@@ -26,7 +26,7 @@ describe('Substance rework: card texts', () => {
     expect(t('grammetje-pieter')).toBe('Put this on one of your Mosjes. At the start of your next 3 turns, roll 1 die for it. 1–3: put 10 damage on it. 4–6: remove 40 damage from it. Then discard this.');
   });
   it('the one-offs are smaller (Straffoe changed on 20 Dec: doorroken.test.ts)', () => {
-    expect(t('ff-haaltje-nemen')).toBe('Your opponent\'s turn, when your Active is Knocked Out: draw 1.');
+    expect(t('ff-haaltje-nemen')).toBe('Your opponent\'s turn, when your Active is Knocked Out: draw 2.');
     expect(t('sleutelpuntje')).toBe('Your Active\'s attacks do +60 this turn. At the end of your turn, put 20 damage on it.');
   });
 });
@@ -123,7 +123,7 @@ describe('One-off Substances, smaller', () => {
     s = play(s, 'sleutelpuntje');
     expect(s.players[0].active.boosts).toContainEqual(['Sloepoe', 60]);
   });
-  it('Ff Haaltje Nemen: draw 1', () => {
+  it('Ff Haaltje Nemen: draw 2 (Gandalf, 2 Jan 2027)', () => {
     const a = mos('alyssa-bulldozer', ['P', 'P', 'P']), m = MING();
     m.damage = E.maxHp(m) - 10;
     let s = bd({ active: a }, { active: m, bench: [MING()], hand: ['ff-haaltje-nemen'], deck: Array(8).fill('energy-creative') });
@@ -131,7 +131,7 @@ describe('One-off Substances, smaller', () => {
     while (s.queue[0] && s.queue[0].type === 'react' && s.queue[0].kind !== 'ko') s = pass(s);
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'ko', player: 1 });
     s = E.apply(s, { type: 'respond', use: 'ff-haaltje-nemen', pay: [] });
-    expect(s.players[1].hand.length).toBe(1);
-    expect(log(s)).toMatch(/draws 1\./);
+    expect(s.players[1].hand.length).toBe(2);
+    expect(log(s)).toMatch(/draws 2\./);
   });
 });
