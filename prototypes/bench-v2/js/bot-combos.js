@@ -19,7 +19,7 @@
     { id: 'pull-up', name: 'Pull up and Knock Out', cards: ['minimap', 'te-hard-gaan', 'sleutelpuntje', 'super-saiyan-mos'],
       how: 'Minimap brings a weak Mosje up from their Bank. A boost finishes it.', lines: [['card:minimap', 'boosts?', 'attack']] },
     { id: 'spread-finish', name: 'Spread and finish', cards: ['kleine-taks', 'dikke-taks', 'fps-coert', 'binti-sharp-tongue', 'warm-kannetje-melk', 'harde-didde'],
-      how: 'Bring a Mosje down to 60 HP or less, then Harde Didde takes it out. No attack needed, so the attack can hit another one.',
+      how: 'Bring a Mosje down to 20 HP or less, then Harde Didde takes it out. No attack needed, so the attack can hit another one.',
       lines: [['card:kleine-taks|dikke-taks|warm-kannetje-melk', 'card:harde-didde', 'attack?'], ['ability:headshot|binti-brandt', 'card:harde-didde', 'attack?'],
         ['card:kleine-taks|dikke-taks', 'ability:headshot|binti-brandt', 'attack?'], ['ability:headshot|binti-brandt', 'boosts', 'attack']] },
     { id: 'gandoe-michelle', name: 'Gandoe and Michelle', cards: ['gandoe-destroyer', 'michelle-iron-tuk', 'boxing-gloves', 'shadowboxen', 'de-box'],

@@ -306,8 +306,8 @@ describe('New Piecies', () => {
     s = E.apply(s, { type: 'endTurn' });
     expect(E.attackInfo(s, 1)[1].calc.total).toBe(90 - 60);
   });
-  it('Harde Didde Knocks Out a Mosje with 60 HP or less left', () => {
-    const s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['harde-didde'] }, { active: mos('youri-speedrunner', [], 40), bench: [mos('coert-tech-savant')] });
+  it('Harde Didde Knocks Out a Mosje with 20 HP or less left', () => {
+    const s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['harde-didde'] }, { active: mos('youri-speedrunner', [], E.def('youri-speedrunner').hp - 20), bench: [mos('coert-tech-savant')] });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[1].active.uid]);
     const s2 = play(s, 'harde-didde', { target: s.players[1].active.uid });
     expect(s2.players[0].ko).toHaveLength(1);
