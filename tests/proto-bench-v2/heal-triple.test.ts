@@ -95,8 +95,8 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
   });
   it('Thuiszorg: after a Michelle takes attack damage, remove 60 from her', () => {
     let s = attack(board({ active: mos('michelle-iron-tuk', ['P'], 60), hand: ['thuiszorg', 'gym'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
-    s = respond(s, 'thuiszorg');                              // 60 + 10 from the attack − 60
-    expect(dmg(s)).toBe(10);
+    s = respond(s, 'thuiszorg');                              // 60 + 20 from the attack − 60
+    expect(dmg(s)).toBe(20);
     expect(text('thuiszorg')).toContain('remove 60 damage');
   });
   it('Bijna Welloe: remove 60 from a Mosje left on 30 HP or less', () => {

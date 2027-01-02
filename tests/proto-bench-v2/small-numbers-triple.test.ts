@@ -186,6 +186,6 @@ describe('kept as they were', () => {
   });
   it('self-damage, HP and Mosje abilities', () => {
     expect(text('dumbbells')).toBe('Attach: this Mosje gets +20 HP.');
-        expect(hitBy(board({ active: mos('michelle-iron-tuk') }, { active: mos('gandoe-destroyer') }), 'Iron Tuk')).toBe(-10);
+        expect(hitBy(board({ active: mos('michelle-iron-tuk'), bench: [mos('gandoe-destroyer')] }, { active: mos('gandoe-destroyer') }), 'Iron Tuk')).toBe(-10);
   });
 });

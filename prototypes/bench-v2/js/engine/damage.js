@@ -25,8 +25,12 @@
   E.TYPE_PLACE_N = 30;   // Gym, Woonkamer, Het Podium: +30 (18 Dec 2026, was +10)
   E.PET_CUT = { base: 20, fan: 30 };   // 18 Dec 2026: was 10 / 20 (not 3×: the sim made Sterke Jongens too strong)
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? E.PET_CUT.fan : E.PET_CUT.base);
-  /* Is a Michelle, Iron Tuk in play on the same side as Mosje m? */
-  const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
+  /* Michelle, Iron Tuk and a Gandoe in play on the same side: both take 10 less (Gandalf, 2 Jan 2027). Is Mosje m one of such a pair? */
+  const isTuk = (m) => m.id === 'michelle-iron-tuk', isGandoe = (m) => E.isFriend(m, ['Gandoe']);
+  const tukPair = (s, m) => {
+    const o = (isTuk(m) || isGandoe(m)) && E.findMos(s, m.uid), side = o ? E.mosjesOf(s.players[o.p]) : [];
+    return side.some(isTuk) && side.some(isGandoe);
+  };
   /* FPS Coert's Headshot (bank-abilities.js): 30 on their Active, 50 while player p has a West in play (19 Dec 2026). */
   E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 50 : 30);
   /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
@@ -92,7 +96,7 @@
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
     if (atk.name === 'Proefwerk' && pl && pl.hand.length) add('cards in hand', Math.min(40, 10 * pl.hand.length));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
-    if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once
+    if (tukPair(s, def)) sub('Iron Tuk', 10);   // once, however many of them
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
     if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 40);
     if (def.chillOn === s.turn) sub('Laat me chillen!' + (def.chillN > 1 ? ' ×' + def.chillN : ''), E.chillCut(def));

@@ -53,7 +53,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
 
     test('the attacks panel: 1232 to 1652, centred on your Active, never lower than y 800', async ({ page }) => {
       await board(page, { place: 0, hand: 10 });
-      for (const [id, buttons] of [['michelle-iron-tuk', 2], ['jeffrey-strongman', 3], ['cless-teacher', 4]]) {
+      for (const [id, buttons] of [['alyssa-bulldozer', 2], ['michelle-iron-tuk', 3], ['jeffrey-strongman', 3], ['cless-teacher', 4]]) {
         await change(page, (s, UI, id) => { s.players[0].active = window.__bench.E.toPlay({ uid: 'a0', id }); }, id);
         await expect(page.locator('#app .dattacks button')).toHaveCount(buttons);
         const p = await page.evaluate(() => {

@@ -365,7 +365,7 @@ describe('New Piecies', () => {
   });
   it('Tools: Koksmes +20 (a Ronald +40; 18 Dec: was +10 / +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
     const k = board({ active: mos('ronald-dr-phill-osoof', ['C'], 0, ['koksmes']) }, { active: mos('michelle-iron-tuk') });
-    expect(E.attackInfo(k, 0)[0].calc.total).toBe(30 + 40 + 20 - 10);
+    expect(E.attackInfo(k, 0)[0].calc.total).toBe(30 + 40 + 20);
     const h = board({ active: mos('coert-tech-savant', [], 0, ['hawaiishirt']), bench: [mos('youri-speedrunner')] }, { active: mos('jeffrey-strongman') });
     expect(E.retreatInfo(h, 0).cost).toBe(0);
     expect(E.maxHp(mos('youri-speedrunner', [], 0, ['dumbbells']))).toBe(90);
@@ -376,7 +376,7 @@ describe('New Piecies', () => {
     const s = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('ming-natural', [], 0, ['mings-daggoe']) });
     expect(E.attackInfo(s, 0)[1].calc.total).toBe(90 - 30);   // Gekke highkick 90
     const v = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('michelle-iron-tuk', [], 0, ['viannapoes']) });
-    expect(E.attackInfo(v, 0)[1].calc.total).toBe(90 - 20 - 10);
+    expect(E.attackInfo(v, 0)[1].calc.total).toBe(90 - 20);
   });
   it('Bong Hit Demolition destroys a tool; De Belt moves one to your Mosje', () => {
     const b = board({ active: mos('jeffrey-strongman', ['P']), hand: ['bong-hit-demolition'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
@@ -498,7 +498,7 @@ describe('New Snelle', () => {
     s = attack(s, 1);
     s = E.apply(s, { type: 'respond', use: 'bodyguard', pay: [], toss: [s.players[1].hand[1].uid], target: s.players[1].bench[0].uid });
     expect(s.players[1].active.id).toBe('michelle-iron-tuk');
-    expect(s.players[1].active.damage).toBe(60 - 10);
+    expect(s.players[1].active.damage).toBe(60);
     expect(s.players[1].bench[0].damage).toBe(0);
   });
   it('Brander hits back for 20', () => {

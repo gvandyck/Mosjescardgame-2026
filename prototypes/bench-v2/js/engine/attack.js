@@ -93,7 +93,7 @@
       case 'Charge!': if (E.putDamage(s, att, 10, p)) E.log(s, 'Alyssa takes 10 damage from her own Charge!', { p }); break;
       case 'Ongevraagd Advies': if (def) { def.cantRetreatOn = s.turn + 1; E.log(s, E.nm(def) + " can't retreat next turn.", { p }); } break;
       case 'Aloha Tech Support': if (pl.bench.length) E.FX.energyBack(s, p, benchT(pl.bench), 'Aloha Tech Support'); break;
-      case 'Grinden': E.FX.energyBack(s, p, att, 'Grinden'); break;
+      case 'Grinden': case 'Grote mond': E.FX.energyBack(s, p, att, key); break;
       case 'Vol Gas': case 'Gekke highkick': case 'Hoogste Level': case 'Bossen':   // discard 1 Energy from this Mosje (Gandalf, 20 Dec: the big hits)
         if (E.keepsEnergy(att)) E.log(s, 'Autoclicker: ' + E.nm(att) + ' keeps his Energy.', { p });
         else if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
