@@ -148,6 +148,7 @@
     "a-mili":                  {strength: 16, weight: 932, p6: 40, p10: 630},
     "affoe":                   {strength: 18, weight: 840, p6: 55, p10: 790},
     "straffoe":                {strength: 21, weight: 733, p6: 65, p10: 960},
+    "call-of-the-welloes":     {strength: 13, weight: 1119, p6: 100, p10: 1600},
     "frenssen":                {strength: 20, weight: 766, p6: 115, p10: 1760},
     "blensen":                 {strength: 20, weight: 766, p6: 115, p10: 1760},
     "bijna-welloe":            {strength: 30, weight: 535, p6: 85, p10: 1250},
