@@ -488,7 +488,7 @@ describe('New Snelle', () => {
     expect(s.players[1].active.damage).toBe(60 - 10);
     expect(s.players[1].bench[0].damage).toBe(0);
   });
-  it('Aansteker hits back for 20', () => {
+  it('Brander hits back for 20', () => {
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P']), hand: ['aansteker'] });
     s = attack(s, 1);
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged' });

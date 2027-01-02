@@ -2,7 +2,7 @@
 // attacks do 50"). Extra attack damage, less damage taken and direct damage from Tools, Special Energy, Places, Piecies,
 // Substances and Snelle: +10 → +30, +20 → +60, 10 less → 30 less, 20 damage → 60. Self-damage, costs and limits stay.
 // Tuned after the 1,000-game sim (Gandalf, 18 Dec): Te Hard Gaan, Super Saiyan Mos, Koksmes and Coert's Bong 2×,
-// the Pets 2× (their friend 30 less), Aansteker unchanged (20) — all-3× made Sterke Jongens win 77% vs Obby Crew.
+// the Pets 2× (their friend 30 less), Brander unchanged (20) — all-3× made Sterke Jongens win 77% vs Obby Crew.
 // Mosjes' own attacks and abilities are not touched. Each card runs on the real engine and its text names the same number.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
@@ -165,7 +165,7 @@ describe('(c) direct damage on the opponent is 3×', () => {
     expect(text('warm-kannetje-melk')).toContain("Put 30 damage on your opponent's Active.");
   });
   // Straffoe changed on 20 Dec 2026 (Doorroken): doorroken.test.ts.
-  it('Aansteker: still 20 on the attacking Mosje (kept, for balance)', () => {
+  it('Brander: still 20 on the attacking Mosje (kept, for balance)', () => {
     let s = attack(board({ active: mos('jeffrey-strongman'), hand: ['aansteker'] }, { active: mos('gandoe-destroyer', ['P']) }, { current: 1 }), 0);
     s = respond(s, 'aansteker');
     expect(s.players[1].active.damage).toBe(20);

@@ -150,7 +150,7 @@ test('Hot-seat: pass cover, Snelle reactions and Knock Outs + promote, by taps',
   expect(s.phase).toBe('over');
   expect(s.log.some((t) => / is Knocked Out!/.test(t))).toBe(true);
   expect(s.log.some((t) => / moves .* up to Active\./.test(t))).toBe(true);
-  expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen|Bodyguard|Aansteker|Jensen|Nog Niet Klaar|Je Weet Niet|Jammertje Gepakt)!/.test(t))).toBe(true);
+  expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen|Bodyguard|Brander|Jensen|Nog Niet Klaar|Je Weet Niet|Jammertje Gepakt)!/.test(t))).toBe(true);
 });
 
 test('Pop-ups set to "Close by themselves": a bot move shows for about 2.5 s, then goes by itself', async ({ page }) => {
