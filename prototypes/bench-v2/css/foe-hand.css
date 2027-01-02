@@ -1,0 +1,15 @@
+/* Bench v2 battle: the opponent's hand, a small fan of card backs (js/ui/foe-hand.js).
+   --fw: a card's width, --fs: the step between two cards, --fy: how far the outer cards sink. */
+.foehand { --fw: 17px; --fs: 9px; --fy: .25px; display: flex; align-items: center; gap: 8px; flex: none; margin-top: 3px; }
+.foefan { position: relative; flex: none; height: calc(var(--fw) * 1.4); width: calc(var(--fw) + (var(--n) - 1) * var(--fs)); }
+.foefan i { position: absolute; top: 0; left: calc(var(--i) * var(--fs)); width: var(--fw); height: 100%; border-radius: 5.45% / 3.9%;
+  background: linear-gradient(100deg, rgba(255,255,255,.34), rgba(255,255,255,.06) 45%, transparent 70%), url("../img/card-back.svg") 50% 50% / 100% 100%; box-shadow: -1px 1px 4px rgba(0,0,0,.7), 0 0 5px color-mix(in srgb, var(--ui-text) 30%, transparent);
+  transform: translateY(calc(var(--y) * var(--fy))) rotate(var(--r)); }
+.foehand strong { font: 800 14px/1 var(--font-head); color: var(--ui-text); }
+.foefan:empty { display: none; }
+.foefan:empty + strong::before { content: "Hand "; font: 600 12px/1 var(--font-body); color: var(--ui-muted); }
+
+#app.desk .foehand { --fw: 44px; --fs: 20px; --fy: .8px; gap: 16px; margin: 0 0 0 16px; }
+#app.desk .dwho { flex: none; }   /* the LAST TURN chip makes room, never the hand */
+#app.desk .dwho b { max-width: 300px; }
+#app.desk .foehand strong { font-size: 22px; }

@@ -13,7 +13,7 @@
     if (!app) return cap;
     app.querySelectorAll('[data-mos]').forEach((el) => { cap.tiles[el.dataset.mos] = UI.flatRect(el); });   // without the card's tilt (js/ui/tilt.js)
     app.querySelectorAll('.hand [data-uid], .ddrag[data-uid]').forEach((el) => { cap.hand[el.dataset.uid] = el.getBoundingClientRect(); });
-    cap.avatarThem = rectOf(app.querySelector('.bar.top .av'));
+    cap.avatarThem = rectOf(app.querySelector('.bar.top .foefan i:last-child') || app.querySelector('.bar.top .av'));   // their cards come out of their small hand
     /* Each player has a Place slot, a deck and a Welloe pile (by player number). cap.place: the slot with the Place on it. */
     app.querySelectorAll('[data-place]').forEach((el) => { cap.places[el.dataset.place] = UI.flatRect(el.querySelector('.dplacecard')) || el.getBoundingClientRect(); });
     app.querySelectorAll('[data-pile]').forEach((el) => { cap.piles[el.dataset.pile][el.dataset.p] = el.getBoundingClientRect(); });

@@ -128,7 +128,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
       /* the words of the board itself: the labels and what a screen reader hears (not the texts printed on the cards) */
       const text = await page.evaluate(() => ({ top: document.querySelector('.dtop').innerText, corner: document.querySelector('.dbl').innerText,
         board: Array.from(document.querySelectorAll('.dboard .plab, .dboard .tile.empty')).map((el) => el.textContent).concat(Array.from(document.querySelectorAll('.dboard [aria-label]')).map((el) => el.getAttribute('aria-label'))).join(' | ') }));
-      expect(text.top).toMatch(/Hand \d+/);
+      await expect(page.locator('.dtop .foehand')).toHaveAttribute('aria-label', /^Their hand: \d+ cards?$/);   // theirs is a small fan (foe-hand.spec.js)
       expect(text.corner).toMatch(/Hand 5/);
       for (const t of [text.top, text.corner]) expect(t).not.toMatch(/Deck|Discard/i);
       expect(text.board).not.toMatch(/Discard|Shared/i);
