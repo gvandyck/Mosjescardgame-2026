@@ -26,9 +26,9 @@ const BOARDS: Record<string, { s: () => any; good: (t: any) => boolean }> = {
     s: () => board({ active: mos('jisca-maestro', ['C', 'C', 'C']), bench: [mos('dj-8020', ['C'])], hand: ['shhh-popo', 'afblijven', 'hawaiishirt', 'laat-me-chillen'] }, { active: mos('ronald-dr-phill-osoof', ['C', 'C'], 10), bench: [mos('tuk-healing-spirit')] }),
     good: (t) => t.s.players[0].ko.length === 1   // 50 + 4 x 20 = 130
   },
-  'spread and finish: Kleine Taks, then Harde Didde': {
-    s: () => { const s = board({ active: mos('fps-west', ['D', 'D']), bench: [mos('cless-grinder', ['D'])], hand: ['harde-didde', 'kleine-taks'] }, { active: strong(0, ['dumbbells']), bench: [mos('alyssa-bulldozer', [], 40)] }); s.players[0].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; return s; },
-    good: (t) => t.s.winner === 0   // Alyssa 80 - 60 = 20 left: the third Knock Out
+  'spread and finish: Dikke Taks, then Harde Didde': {
+    s: () => { const s = board({ active: mos('fps-west', ['D', 'D']), bench: [mos('cless-grinder', ['D'])], hand: ['harde-didde', 'dikke-taks'] }, { active: strong(0, ['dumbbells']), bench: [mos('alyssa-bulldozer', [], 50)] }); s.players[0].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; return s; },
+    good: (t) => t.s.winner === 0   // Alyssa 70 - 50 = 20 left: the third Knock Out
   },
   'looks ahead: gets a Mosje out of the Knock Out that loses the game': {
     s: () => { const s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 60), bench: [mos('ronald-dr-phill-osoof')], hand: [] }, { active: strong(), bench: [mos('alyssa-bulldozer', ['P', 'P'])] }); s.players[1].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; s.players[1].active.energy.push({ uid: 'e9', id: 'energy-physical' }); return s; },

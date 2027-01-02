@@ -51,7 +51,7 @@
       case 'te-hard-gaan': case 'super-saiyan-mos': case 'sleutelpuntje': case 'a-mili': return B.boostNow(s, p, c) ? {} : null;   // bot-boosts.js
       case 'laat-me-chillen': return act && !(att && att.calc.ko) && B.threat(s, p, act) >= Math.min(40, hpLeft(act)) ? {} : null;
       case 'kleine-taks': {   // not on an Active the attack Knocks Out anyway
-        const on = ts.filter((m) => !(att && att.calc.ko && m === opp.active)), ko = most(on.filter((m) => hpLeft(m) <= 60), (m) => m.energy.length * 20 + hpLeft(m));
+        const on = ts.filter((m) => !(att && att.calc.ko && m === opp.active)), ko = most(on.filter((m) => hpLeft(m) <= E.KLEINE_TAKS_N), (m) => m.energy.length * 20 + hpLeft(m));
         const t = ko || most(on, (m) => -hpLeft(m));
         return t ? { target: t.uid } : null;
       }
@@ -117,7 +117,7 @@
     const pl = s.players[p], opp = s.players[E.other(p)], t = extra.target && mos(s, extra.target);
     switch (c.id) {
       case 'harde-didde': case 'dikke-jonko': case 'affoe': return true;
-      case 'kleine-taks': return hpLeft(t) <= 60;
+      case 'kleine-taks': return hpLeft(t) <= E.KLEINE_TAKS_N;
       case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (B.inDanger(s, p, pl.active) && B.lockSaves(s, p, pl.active) >= 60);
       case 'super-saiyan-mos': return true;   // only played when it is part of a Knock Out (bot-boosts.js)

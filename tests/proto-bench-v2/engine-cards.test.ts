@@ -185,7 +185,7 @@ describe('New Energy and Places', () => {
     expect(E.attackInfo(pd, 0)[0].calc.total).toBe(40 + 30 + 20);   // Scherpe Tong 40
     let k = board({ active: mos('binti-sharp-tongue', [], 90), hand: ['kannetje-melk'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
     k = E.apply(k, { type: 'attach', uid: hand(k, 0, 'kannetje-melk'), target: k.players[0].active.uid });
-    expect(k.players[0].active.damage).toBe(30);
+    expect(k.players[0].active.damage).toBe(20);   // Kannetje Melk 40 + 30
     const d = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-cloude-wizard', ['D']), hand: ['protector'] }, { place: { uid: 'd', id: 'dooie-boel', owner: 0 } });
     expect(attack(d, 1).queue).toHaveLength(0);
   });

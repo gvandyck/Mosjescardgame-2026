@@ -147,11 +147,12 @@ describe('(b) less damage taken is 3× (Pets and Coert\'s Bong 2×)', () => {
 });
 
 describe('(c) direct damage on the opponent is 3×', () => {
-  it('Kleine Taks: 60 on a Mosje on their Bank', () => {
+  it('Kleine Taks: free, 30 on a Mosje on their Bank (Gandalf, 2 Jan 2027; was 60 for 1 Energy)', () => {
     const s0 = board({ active: mos('jeffrey-strongman', ['P']), hand: ['kleine-taks'] }, { active: FOE(), bench: [mos('cless-grinder')] });
-    const s = paid(s0, 'kleine-taks', { target: s0.players[1].bench[0].uid });
-    expect(s.players[1].bench[0].damage).toBe(60);
-    expect(text('kleine-taks')).toBe("Put 60 damage on one of your opponent's Mosjes.");
+    const s = play(s0, 'kleine-taks', { target: s0.players[1].bench[0].uid });
+    expect(s.players[1].bench[0].damage).toBe(30);
+    expect(s.players[0].active.energy).toHaveLength(1);
+    expect(text('kleine-taks')).toBe("Put 30 damage on one of your opponent's Mosjes.");
   });
   it('Dikke Taks: 50 on each of their Mosjes', () => {
     const s = paid(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['dikke-taks'] }, { active: FOE(), bench: [mos('cless-grinder')] }), 'dikke-taks');
@@ -181,7 +182,7 @@ describe('(c) direct damage on the opponent is 3×', () => {
 describe('kept as they were', () => {
   it('costs of the changed Piecies and Snelle', () => {
     const ids = ['te-hard-gaan', 'kleine-taks', 'super-saiyan-mos', 'laat-me-chillen', 'koksmes', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk', 'a-mili', 'straffoe', 'aansteker', 'blaze-grenade'];
-    expect(ids.map((id) => E.def(id).cost)).toEqual([0, 1, 1, 0, 1, 0, 2, 2, 0, 0, 0, 1]);
+    expect(ids.map((id) => E.def(id).cost)).toEqual([0, 0, 1, 0, 1, 0, 2, 2, 0, 0, 0, 1]);
   });
   it('self-damage, HP and Mosje abilities', () => {
     expect(text('dumbbells')).toBe('Attach: this Mosje gets +20 HP.');

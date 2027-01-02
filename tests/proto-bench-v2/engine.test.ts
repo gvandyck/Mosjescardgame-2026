@@ -78,14 +78,13 @@ describe('Energy (RULES.md §5)', () => {
 
 describe('Paying costs with attached Energy (RULES.md §6)', () => {
   it("can't play a cost-1 Piecie without attached Energy, and pays by discarding one", () => {
-    const s = board({ active: mos('jeffrey-strongman'), hand: ['kleine-taks'] }, { active: mos('gandoe-cloude-wizard'), bench: [mos('youri-speedrunner')] });
+    const s = board({ active: mos('jeffrey-strongman'), hand: ['super-saiyan-mos'] }, { active: mos('gandoe-cloude-wizard') });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);
     s.players[0].active.energy.push(inst(EN.P));
-    const target = s.players[1].bench[0].uid;
-    const s2 = E.apply(s, { type: 'play', uid: s.players[0].hand[0].uid, target, pay: [] });
+    const s2 = E.apply(s, { type: 'play', uid: s.players[0].hand[0].uid, pay: [] });
     expect(s2.players[0].active.energy.length).toBe(0);
-    expect(s2.players[1].bench[0].damage).toBe(60);   // Kleine Taks (18 Dec: was 20)
-    expect(s2.players[0].discard.map((c: any) => c.id).sort()).toEqual([EN.P, 'kleine-taks'].sort());
+    expect(s2.players[0].active.boosts).toContainEqual(['Super Saiyan Mos', 60]);
+    expect(s2.players[0].discard.map((c: any) => c.id).sort()).toEqual([EN.P, 'super-saiyan-mos'].sort());
   });
 });
 

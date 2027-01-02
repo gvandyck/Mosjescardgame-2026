@@ -16,11 +16,11 @@ describe('Harde Didde: 20 HP or less left (2 Jan 2027; was 60)', () => {
     expect(text('harde-didde')).toBe('Target 1 opponent Mosje with 20 HP or less left. It is Knocked Out.');
   });
 });
-describe('Kleine Taks: 60 on any of their Mosjes', () => {
+describe('Kleine Taks: 30 on any, free of their Mosjes', () => {
   it('the Active too, also with nobody on their Bank', () => {
     const s = board(mine(['kleine-taks']), { active: mos('jeffrey-strongman') });
-    expect(play(s, 'kleine-taks', { target: s.players[1].active.uid, pay: pay(s, 1) }).players[1].active.damage).toBe(60);
-    expect(text('kleine-taks')).toBe("Put 60 damage on one of your opponent's Mosjes.");
+    expect(play(s, 'kleine-taks', { target: s.players[1].active.uid }).players[1].active.damage).toBe(30);
+    expect(text('kleine-taks')).toBe("Put 30 damage on one of your opponent's Mosjes.");
   });
   it('Zo is Natuur: only the Active', () => {
     const s = board(mine(['kleine-taks']), { active: mos('jeffrey-strongman'), bench: [mos('ming-natural')] }, { place: { uid: 'z', id: 'zo-is-natuur', owner: 1 } });
