@@ -86,7 +86,7 @@
       if (!att) return;
       if (E.putDamage(s, att, 20, p)) E.log(s, 'Brander: 20 damage on ' + E.nm(att) + '.', { p });
     },
-    'ff-haaltje-nemen': (s, p) => { E.draw(s, p, 1); E.log(s, s.players[p].name + ' draws 1.', { p }); }   // 19 Dec 2026: was 2
+    'ff-haaltje-nemen': (s, p) => { const n = E.draw(s, p, 2); E.log(s, s.players[p].name + ' draws ' + n + '.', { p }); }   // Gandalf, 2 Jan 2027 (1 since 19 Dec 2026)
   };
 
   /* Shady Dice (Jeffrey, The Silent Gambler, Active or on de Bank; Gandalf, 25 Dec 2026): each 3 that player rolls counts as a 4.
