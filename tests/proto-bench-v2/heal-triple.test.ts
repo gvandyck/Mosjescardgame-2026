@@ -94,7 +94,7 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     expect(text('bank-chilling')).toContain('remove 30 damage');
   });
   it('Thuiszorg: after a Michelle takes attack damage, remove 60 from her', () => {
-    let s = attack(board({ active: mos('michelle-iron-tuk', ['P'], 60), hand: ['thuiszorg'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
+    let s = attack(board({ active: mos('michelle-iron-tuk', ['P'], 60), hand: ['thuiszorg', 'gym'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
     s = respond(s, 'thuiszorg');                              // 60 + 10 from the attack − 60
     expect(dmg(s)).toBe(10);
     expect(text('thuiszorg')).toContain('remove 60 damage');
@@ -107,7 +107,7 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
   });
 
   it('kept: costs and card limits', () => {
-    expect(['knijpkat', 'thuiszorg', 'protein-shake', 'tikker'].map((id) => E.def(id).cost)).toEqual([1, 1, 0, 0]);
+    expect(['knijpkat', 'thuiszorg', 'protein-shake', 'tikker'].map((id) => E.def(id).cost)).toEqual([1, 0, 0, 0]);   // Thuiszorg: 1 card from your hand since 2 Jan 2027
     expect(['kannetje-melk', 'ronald-kip', 'dikke-jonko', 'varkenspootjes'].map((id) => E.def(id).limit)).toEqual([4, 2, 2, 2]);
   });
 });

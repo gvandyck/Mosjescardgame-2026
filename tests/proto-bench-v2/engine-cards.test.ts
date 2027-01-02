@@ -494,9 +494,9 @@ describe('New Snelle', () => {
     expect(t.players[0].deck.slice(-1)[0].id).toBe('koksmes');
   });
   it('Bodyguard: a Benched Mosje jumps in and takes the attack', () => {
-    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('youri-speedrunner', ['D']), bench: [mos('michelle-iron-tuk')], hand: ['bodyguard'] });
+    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('youri-speedrunner', ['D']), bench: [mos('michelle-iron-tuk')], hand: ['bodyguard', 'gym'] });
     s = attack(s, 1);
-    s = E.apply(s, { type: 'respond', use: 'bodyguard', pay: [], target: s.players[1].bench[0].uid });
+    s = E.apply(s, { type: 'respond', use: 'bodyguard', pay: [], toss: [s.players[1].hand[1].uid], target: s.players[1].bench[0].uid });
     expect(s.players[1].active.id).toBe('michelle-iron-tuk');
     expect(s.players[1].active.damage).toBe(60 - 10);
     expect(s.players[1].bench[0].damage).toBe(0);

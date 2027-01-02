@@ -143,6 +143,7 @@
     if (info.ok && !UI.watching()) {
       let label = PLAY_LABEL[info.kind];
       if (info.kind === 'piecie' && info.cost) label += ' · pay ' + info.cost + ' Energy';
+      if (info.discard) label += (info.cost ? ' + ' : ' · discard ') + info.discard + ' card' + (info.discard > 1 ? 's' : '');
       if (info.over) label = 'Replace ' + info.over;   // your own Place, or theirs with Ming, The Natural
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
@@ -176,12 +177,13 @@
     draw();
   };
 
-  /* Pick one card from a list of card instances (Rebouleh's Basic Energy, a tool to destroy or move). */
-  UI.pickCards = function (title, cards, done) {
-    const h = '<h2>' + esc(title) + '</h2><div class="picks">' + cards.map((c) =>
+  /* Pick one card from a list of card instances (Rebouleh's Basic Energy, a tool to destroy or move, a card to discard).
+     cancel: where Cancel goes back to (a Snelle: the question stays open). */
+  UI.pickCards = function (title, cards, done, cancel) {
+    const h = '<h2>' + esc(title) + '</h2><div class="picks' + (cards.length > 6 ? ' many' : '') + '">' + cards.map((c) =>
       '<button class="pickbtn" data-do="pick" data-uid="' + c.uid + '">' + UI.card(c, '110px') + '</button>').join('') +
-      '</div><div class="row"><button class="btn ghost" data-do="close">Cancel</button></div>';
-    UI.openSheet(h, { pick: (el) => { UI.closeSheet(); done(el.dataset.uid); } });
+      '</div><div class="row"><button class="btn ghost" data-do="no">Cancel</button></div>';
+    UI.openSheet(h, { pick: (el) => { UI.closeSheet(); done(el.dataset.uid); }, no: () => { UI.closeSheet(); if (cancel) cancel(); } }, cancel ? { dismiss: false, kind: 'queue' } : {});
   };
 
   /* ---------- Queue prompts: choose Active, promote, react ---------- */

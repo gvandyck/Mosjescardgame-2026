@@ -63,6 +63,28 @@
     if (n) E.log(s, pl.name + ' discards ' + n + ' Energy to pay.', { p });
   };
 
+  /* DISCARD_COST (Gandalf, 2 Jan 2027: "throw away 1 card from your hand to activate"): deck.json "discardCost", on top of the
+     Energy cost. tossOptions: the cards that can go, every other card in the hand. canToss: are there enough? */
+  E.discardCost = (inst) => E.def(inst).discardCost || 0;
+  E.tossOptions = (pl, inst) => pl.hand.filter((c) => c.uid !== inst.uid);
+  E.canToss = (pl, inst) => E.tossOptions(pl, inst).length >= E.discardCost(inst);
+  /* Which cards go for inst: the picked uids, or all of them when that is the only way. Throws before anything is paid. */
+  E.tossPick = function (pl, inst, uids) {
+    const n = E.discardCost(inst), all = E.tossOptions(pl, inst).map((c) => c.uid);
+    uids = n ? uids || [] : [];
+    if (uids.length === n && new Set(uids).size === n && uids.every((u) => all.indexOf(u) >= 0)) return uids;
+    if (!uids.length && all.length === n) return all;
+    throw new Error('Pick ' + n + ' card' + (n > 1 ? 's' : '') + ' from your hand to discard');
+  };
+  E.toss = function (s, p, inst, uids) {
+    const pl = s.players[p];
+    uids.forEach((u) => {
+      const c = E.takeFromHand(pl, u);
+      pl.discard.push(c);
+      E.log(s, pl.name + ' discards ' + E.nm(c) + ' to play ' + E.nm(inst) + '.', { p });
+    });
+  };
+
   /* Special Energy bonus when attached (RULES.md §5, deck.json). Returns damage healed. */
   const FANS = {
     'kannetje-melk': { heal: 30 },

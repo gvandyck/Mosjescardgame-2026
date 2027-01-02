@@ -19,7 +19,8 @@
      says so: Ming, The Natural, while he is your Active. Either way it is your Place for this turn. */
   E.mayReplacePlace = (s, p) => s.place.owner === p || !!s.players[p].active && s.players[p].active.id === 'ming-natural';
 
-  /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand } */
+  /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand,
+     discard + discardFrom: how many cards from your hand it costs too, and the uids that can go (costs.js) } */
   E.playInfo = function (s, p, inst) {
     const pl = s.players[p], d = E.def(inst);
     const no = (reason) => ({ ok: false, reason });
@@ -41,7 +42,9 @@
     if (missing) return no(missing);
     const cost = E.isTool(inst) ? E.toolMinCost(s, p, inst) : d.cost || 0;
     if (E.energyCount(pl) < cost) return no('Needs ' + cost + ' attached Energy to discard');
+    if (!E.canToss(pl, inst)) return no('Needs another card in your hand to discard');
     const res = { ok: true, kind: 'piecie', cost, targetSide: 'own', targets: null };
+    if (E.discardCost(inst)) { res.discard = E.discardCost(inst); res.discardFrom = E.tossOptions(pl, inst).map((c) => c.uid); }
     const card = E.PIECIES[d.id];
     if (!card) return no('Unknown card');
     const why = card.check(s, p, res, inst);

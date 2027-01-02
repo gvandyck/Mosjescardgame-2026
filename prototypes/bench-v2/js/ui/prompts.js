@@ -36,11 +36,12 @@
     const s = UI.st.g, r = E.reactInfo(s), me = s.players[r.player];
     const shown = r.kind === 'piecie' || r.kind === 'drew' ? '<div class="cardwrap">' + UI.holoCard(s.flow.card) + '</div>' : '';
     const opts = r.options.map((o) => '<button class="pickbtn" data-do="use" data-id="' + o.id + '">' + UI.card(o.card, '120px') +
-      '<span class="btn primary small">Play' + (o.cost ? ' · pay ' + o.cost : '') + '</span></button>').join('');
+      '<span class="btn primary small">Play' + (o.cost ? ' · pay ' + o.cost : '') + (o.discard ? ' · discard ' + o.discard : '') + '</span></button>').join('');
     const h = '<h2>Respond?</h2><p>' + esc(context(s, r)) + '</p>' + shown + '<p class="label">Your Snelle</p><div class="picks">' + opts + '</div>' +
       '<div class="row"><button class="btn ghost" data-do="pass">Pass</button></div>';
     const play = (id, target) => UI.flow.pay('Pay for ' + E.nm(id), E.def(id).cost || 0, 'all',
-      (pay) => UI.dispatch({ type: 'respond', use: id, pay, target }), () => UI.reactSheet());
+      (pay) => UI.flow.toss(me.hand.find((c) => c.id === id), (toss) => UI.dispatch(Object.assign({ type: 'respond', use: id, pay, target }, toss.length ? { toss } : {})), () => UI.reactSheet()),
+      () => UI.reactSheet());
     UI.openSheet(h, {
       use: (el) => {
         const id = el.dataset.id;

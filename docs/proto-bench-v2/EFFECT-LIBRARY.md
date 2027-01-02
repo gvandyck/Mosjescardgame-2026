@@ -70,6 +70,7 @@
 | `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Gekke highkick, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
+| `DISCARD_COST` | Discard 1 card from your hand to play this. (a price) | **Piecie:** Dikke Jonko (and 1 Energy)<br>**Snelle:** Bodyguard, Thuiszorg | 3 |  | costs.js (E.discardCost; deck.json "discardCost") | New on 2 Jan 2027. |
 | `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 
 ## Moving and locks

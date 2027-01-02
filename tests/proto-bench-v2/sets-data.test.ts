@@ -14,7 +14,7 @@ const CARDS: Record<string, any[]> = {
   'magicprompt': ['piecie', 'Gear', 1, 'Gandoe', 'Play only with a Gandoe in play. Search your deck for a card and put it into your hand. Shuffle your deck.'],
   'shadowboxen': ['energy', 'special', undefined, 'Gandoe', 'Attach only to a Gandoe. While this is attached to him: his attacks do +30.'],
   'knijpkat': ['piecie', T, 1, 'Michelle', 'Attach to a Michelle. At the end of your turn, remove 30 damage from her.'],
-  'thuiszorg': ['snelle', undefined, 1, null, "Your opponent's turn, after one of your Michelles takes damage from an attack: remove 60 damage from her."],
+  'thuiszorg': ['snelle', undefined, 0, null, "Discard 1 card from your hand to play this. Your opponent's turn, after one of your Michelles takes damage from an attack: remove 60 damage from her."],
   'turblow': ['energy', 'special', undefined, 'Aad', 'Attach only to an Aad. This counts as 2 Energy.'],
   'terras-aad': ['place', undefined, undefined, null, 'Attacks by an Aad do +20 for each tool attached to him.'],
   'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 30 damage on one of your opponent's Mosjes on de Bank."],
@@ -120,7 +120,7 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('every new card has a price group: Mosjes rare, cost 0 Common, cost 1 Uncommon, Places and Special Energy Uncommon', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     Object.keys(MOSJES).forEach((id) => expect(packs.rarity[id]).toBe('rare'));
-    const KEPT = ['magicprompt', 'boosterpackkie'];   // their cost changed (24 and 25 Dec), not their price group
+    const KEPT = ['magicprompt', 'boosterpackkie', 'thuiszorg'];   // their cost changed (24 and 25 Dec, 2 Jan), not their price group
     Object.keys(CARDS).filter((id) => !KEPT.includes(id)).forEach((id) => {
       const c = card(id), want = c.kind === 'place' || c.kind === 'energy' ? 'uncommon' : ['common', 'uncommon', 'rare'][c.cost];
       expect(packs.rarity[id], id).toBe(want);

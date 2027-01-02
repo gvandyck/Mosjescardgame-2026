@@ -36,7 +36,7 @@ async function setUp(page) {
     }
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
     s.place = null;
-    p0.hand = [{ uid: 'jonko', id: 'dikke-jonko' }];
+    p0.hand = [{ uid: 'jonko', id: 'dikke-jonko' }, { uid: 'extra', id: 'gym' }];
     p0.deck = ['energy-creative', 'affoe', 'energy-creative', 'straffoe', 'energy-creative'].map((id, i) => ({ uid: 'd' + i, id }));
     p0.active = Object.assign(E.toPlay({ uid: 'ming', id: 'ming-natural' }), { damage: 70 });
     p0.active.energy = [1, 2, 3].map((n) => ({ uid: 'e' + n, id: 'energy-creative' }));
@@ -53,7 +53,7 @@ const state = (page) => page.evaluate(() => {
 });
 
 /* Tap the hand card: the big card shows its text. Then Play, the target, the Energy to pay. */
-async function playCard(page, uid, text, { target, pay = [] } = {}) {
+async function playCard(page, uid, text, { target, pay = [], toss } = {}) {
   await page.locator('#app .handbtn[data-uid="' + uid + '"]').click();
   await expect(page.locator('#layer')).toContainText(text);
   await shot(page, 'inspect-' + uid);
@@ -63,6 +63,7 @@ async function playCard(page, uid, text, { target, pay = [] } = {}) {
     for (const p of pay) await page.locator('#layer .paypip[data-uid="' + p + '"]').click();
     await page.locator('#layer [data-do=ok]').click();
   }
+  if (toss) await page.locator('#layer .pickbtn[data-uid="' + toss + '"]').click();   // Dikke Jonko also costs 1 card (2 Jan 2027)
 }
 async function pickFromDeck(page, title) {
   await skipPopups(page);   // "X heals 40. Tap to continue" comes first
@@ -79,14 +80,14 @@ test('the chain in one turn: Jonko heals 40 and finds Affoe, Affoe heals 20 and 
   page.on('pageerror', (e) => errors.push(String(e)));
   await setUp(page);
 
-  await playCard(page, 'jonko', 'Search your deck for an Affoe', { target: 'jef', pay: ['e1', 'e2'] });
+  await playCard(page, 'jonko', 'Search your deck for an Affoe', { target: 'jef', pay: ['e1'], toss: 'extra' });
   await pickFromDeck(page, 'Pick an Affoe from your deck');
   let st = await state(page);
   expect(st.jef).toBe(10);
   expect(st.hand).toEqual(['affoe']);
 
   const affoe = await page.evaluate(() => window.__bench.st.g.players[0].hand[0].uid);
-  await playCard(page, affoe, 'Search your deck for a Straffoe', { target: 'ming', pay: ['e3'] });
+  await playCard(page, affoe, 'Search your deck for a Straffoe', { target: 'ming', pay: ['e2'] });
   await pickFromDeck(page, 'Pick a Straffoe from your deck');
   st = await state(page);
   expect(st.ming).toBe(50);
