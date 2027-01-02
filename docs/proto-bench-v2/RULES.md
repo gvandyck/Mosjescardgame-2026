@@ -88,10 +88,10 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!). Dubbele Dosis: every die of the next attack roll counts as a 6, so nobody can roll again.
 
 ## 10. Abilities
-- **Jeffrey, The Strongman:** can hold 3 tools, and tools his player attaches to him cost 0 (24 Dec 2026).
+- **Jeffrey, The Strongman:** tools his player attaches to him cost 0 (24 Dec 2026). He holds 2 tools like everyone (2 Jan 2027, was 3).
 - **Michelle, Iron Tuk:** while she and a Gandoe (DJ 80/20 too) are both in play on your side, Active or on de Bank, she and your Gandoes take 10 less damage from attacks; without a Gandoe she takes full damage, and two Iron Tuks still give 10, not 20 (2 Jan 2027). Grote mond is 20 for 1 Physical and, like Grinden, attaches 1 Basic Energy from your discard pile to her. Her Ironman is a plain 50 since the kits of 24 Dec 2026.
 - **Alyssa:** while she has 30+ damage (29 Dec 2026, was 50+), Charge! does +40 (always on).
-- **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
+- **Youri:** once during your turn, while he's on your Bench and you have 4 or fewer cards in hand (2 Jan 2027): draw 1 (a button on his tile).
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.
 - **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 70 instead of 50 while you have a West in play.
 - **Abilities from de Bank (Gandalf, 25 Dec 2026):** Mosjes with weak attacks work from de Bank. Each of these is once during your turn, only while that Mosje is on de Bank, and costs 1 Energy of any kind from that Mosje (a Turblow pays it whole):

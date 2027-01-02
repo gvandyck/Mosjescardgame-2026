@@ -32,7 +32,7 @@ const CARDS: Record<string, any[]> = {
   'silverstone': ['place', undefined, undefined, null, 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.'],
   'zwoele-ming-power': ['piecie', 'Trick', 0, 'Ming', 'Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck.'],
   'obby-keuken': ['place', undefined, undefined, null, 'A Ronald takes 30 less damage from attacks.'],
-  'grip-schoenen': ['piecie', T, 1, 'West', 'Attach to a West. His retreat costs 0.'],
+  'grip-schoenen': ['piecie', T, 0, 'West', 'Attach to a West. His retreat costs 0.'],
   'de-daken': ['place', undefined, undefined, null, 'Attacks by a West do +30.'],
   'racestuur': ['piecie', T, 1, 'West', 'Attach to a West. His attacks do +30.'],
   'track-highscore': ['piecie', 'Trick', 0, 'West', 'Play only with a West in play. Draw 1.'],
@@ -49,7 +49,7 @@ const CARDS: Record<string, any[]> = {
   'boosterpackkie': ['piecie', 'Trick', 1, 'Coert', 'Play only with a Coert in play. Show the top 3 cards of your deck. Your Active\'s attacks do +30 this turn for each Mosje or Special Energy among them. Put them on the bottom of your deck.'],
   'senor-wests-sombrero': ['piecie', T, 1, 'West', 'Attach to a West. He takes 30 less damage from attacks. At the end of your turn: remove 20 damage from him.'],
   'those-eyelashes-tho': ['snelle', undefined, 1, null, 'When your opponent plays a Snelle: if you have a West in play, cancel it.'],
-  'gekke-vogels': ['piecie', 'Tool · Pet', 1, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
+  'gekke-vogels': ['piecie', 'Tool · Pet', 0, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
   'a-mili': ['piecie', 'Trick', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +60 this turn.'],
   'straffoe': ['piecie', 'Substance', 0, null, 'Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.'],   // 20 Dec: Doorroken
   'frenssen': ['snelle', undefined, 1, null, 'When your opponent plays Jensen!: cancel it.'],
@@ -60,7 +60,7 @@ const CARDS: Record<string, any[]> = {
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
   'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Switch your opponent\'s Active with one of their Mosjes on de Bank.'],
-  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack."]
+  'blaze-grenade': ['snelle', undefined, 0, null, "When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
 const MOSJES: Record<string, any[]> = {
@@ -120,7 +120,7 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('every new card has a price group: Mosjes rare, cost 0 Common, cost 1 Uncommon, Places and Special Energy Uncommon', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     Object.keys(MOSJES).forEach((id) => expect(packs.rarity[id]).toBe('rare'));
-    const KEPT = ['magicprompt', 'boosterpackkie', 'thuiszorg'];   // their cost changed (24 and 25 Dec, 2 Jan), not their price group
+    const KEPT = ['magicprompt', 'boosterpackkie', 'thuiszorg', 'grip-schoenen', 'gekke-vogels', 'blaze-grenade'];   // their cost changed (24 and 25 Dec, 2 Jan), not their price group
     Object.keys(CARDS).filter((id) => !KEPT.includes(id)).forEach((id) => {
       const c = card(id), want = c.kind === 'place' || c.kind === 'energy' ? 'uncommon' : ['common', 'uncommon', 'rare'][c.cost];
       expect(packs.rarity[id], id).toBe(want);

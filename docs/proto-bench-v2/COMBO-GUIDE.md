@@ -12,7 +12,7 @@ The bot knows these 21 combos. Each turn it plays the ones it can start out in i
 | Gandoe and Michelle | Gandoe (The Destroyer), Michelle (Iron Tuk), Boxing Gloves, Shadowboxen, De Box | Michelle on de Bank shields Gandoe. Shadowboxen and De Box boost him: Gekke highkick for 90 + 30 + 60 = 180. Boxing Gloves protect him after he attacks. |
 | Coert and West | FPS Coert, FPS West, Yoke & Pedals, Racestuur, Minimap | FPS West hits harder with a Coert in play, and Headshot with a West. Put the partner down first. |
 | Ronald the cook | Ronald (The Master Chef), Koksmes, Ronald's Fles Fireman, Ronald Kip, Ronnie's Kitchen | Fles Fireman and Koksmes in one turn: Koekenpan Klap for 160. Ronnie’s Kitchen first when he needs the heal. |
-| Jeffrey’s tools | Jeffrey (The Strongman), Jeffrey's Plates, Boxing Gloves, Koksmes | The Strongman holds 3 tools for free. Load him on de Bank, then bring him up. |
+| Jeffrey’s tools | Jeffrey (The Strongman), Jeffrey's Plates, Boxing Gloves, Koksmes | The Strongman gets his 2 tools for free. Load him on de Bank, then bring him up. |
 | Ming and his Places | Ming (The Natural), Zwoele Ming Power, Het Podium, Perron | His big attack does +40 in a turn you played a Place. Play one Place a turn and keep the next in hand. |
 | Jisca’s Crescendo | Jisca (The Maestro), Te Hard Gaan, Sloepoe, Dobbeltje | +10 for each Piecie played this turn, up to +40. Save the free Piecies and play them all when she attacks. |
 | Aad’s toolbox | Aad (The Master Key), Turblow, Terras Aad, Malibu Cola | Turblow counts as 2 Energy, so he attacks a turn sooner. His ability fetches a tool. Each tool on him is +20 with Terras Aad. |
