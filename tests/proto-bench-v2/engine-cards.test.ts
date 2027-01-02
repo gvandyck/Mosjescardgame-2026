@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(127);   // + Affoe (20 Dec)   // + Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(128);   // + Call of the Welloes (2 Jan 2027)   // + Affoe (20 Dec)   // + Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -134,7 +134,7 @@ describe('New Mosjes', () => {
   });
   it('Tuk: her attack has a fixed damage and no die, and she has more HP', () => {
     const d = E.def({ id: TUK }), s = board({ active: mos(TUK, ['C', 'C'], 30) }, { active: mos('jeffrey-strongman') });
-    expect([d.hp, d.retreat, d.attacks[0].damage]).toEqual([120, 0, 30]);   // Gandalf, 24 Dec
+    expect([d.hp, d.retreat, d.attacks[0].damage]).toEqual([130, 0, 30]);   // Gandalf, 24 Dec; 130 HP since 2 Jan
     expect(d.attacks).toHaveLength(1);
     expect(typeof d.attacks[0].damage).toBe('number');
     const x = attack(s, 0);

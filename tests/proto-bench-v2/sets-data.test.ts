@@ -68,8 +68,8 @@ const MOSJES: Record<string, any[]> = {
   'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '30×']]],
   'cless-teacher': ['Creative', 90, 1, 'Cless', true, [['Overhoren', 'C', 10], ['Proefwerk', 'C**', '50+']]],
   'martin-senor-west': ['Physical', 100, 1, 'West', true, [['¡Arriba!', 'P*', 40]]],
-  'fps-west': ['Digital', 80, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
-  'jisca-maestro': ['Creative', 90, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
+  'fps-west': ['Digital', 120, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
+  'jisca-maestro': ['Creative', 110, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
   'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Lucky Pull', 'P*', 40]]]
 };
 const WEAK: any = { Physical: 'Creative', Digital: 'Physical', Creative: 'Digital' };
@@ -78,7 +78,7 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('7 new Mosjes and 51 new cards, 150 in all; Bagga of Greed is not built', () => {
     expect(Object.keys(MOSJES)).toHaveLength(7);
     expect(Object.keys(CARDS)).toHaveLength(51);
-    expect(deck.cards).toHaveLength(152);   // + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#152, no gaps
+    expect(deck.cards).toHaveLength(153);   // + Call of the Welloes (2 Jan 2027)   // + Firewall (19 Dec), + Affoe (20 Dec); numbers #1-#152, no gaps
     expect(deck.cards.some((c: any) => /bagga/i.test(c.id + c.name))).toBe(false);
   });
   it.each(Object.keys(CARDS))('%s: approved text, kind, cost and friend rule', (id) => {

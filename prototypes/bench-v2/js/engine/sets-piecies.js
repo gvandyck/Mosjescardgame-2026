@@ -81,4 +81,28 @@
     },
     run(s, f) { E.FX.switchOpp(s, f.p, f.a.target, 'Minimap'); }
   };
+  /* Call of the Welloes (Gandalf, 2 Jan 2027; a wink to Call of the Haunted): one of your Knocked Out Mosjes comes back from their
+     Knock Out row onto your Bank, fresh, with this card on it as a tool. They lose that Knock Out. The two are linked: the Mosje
+     goes down → the card is discarded with it (checkKOs); the card leaves it → E.welloeLink Knocks the Mosje Out. */
+  P['call-of-the-welloes'] = {
+    check(s, p, res) {
+      if (!opp(s, p).ko.length) return 'None of your Mosjes is Knocked Out';
+      if (s.players[p].bench.length >= 3) return 'De Bank is full';
+      res.targets = null; return '';
+    },
+    run(s, f) { f.stage = 'chosen'; E.ask(s, f.p, 'call-of-the-welloes', { options: opp(s, f.p).ko.map((c) => c.uid), from: 'ko' }); },
+    after(s, f) {
+      const row = opp(s, f.p).ko, m = E.toPlay(row.splice(row.findIndex((c) => c.uid === f.choice), 1)[0]);
+      m.tools.push(f.card); m.calledBy = f.card.uid; f.keep = true;
+      s.players[f.p].bench.push(m);
+      log(s, f, 'Call of the Welloes: ' + E.full(m) + ' comes back from the Welloe pile onto de Bank.');
+    }
+  };
+  E.welloeLink = function (s) {
+    s.players.forEach((pl, p) => E.mosjesOf(pl).forEach((m) => {
+      if (!m.calledBy || m.tools.some((t) => t.uid === m.calledBy)) return;
+      m.calledBy = null; m.damage = Math.max(m.damage, E.maxHp(m));
+      E.log(s, 'Call of the Welloes is gone: ' + E.nm(m) + ' goes back to the Welloe pile.', { p });
+    }));
+  };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});
