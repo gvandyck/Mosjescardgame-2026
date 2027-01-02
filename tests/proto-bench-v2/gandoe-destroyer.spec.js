@@ -1,4 +1,4 @@
-// Bench v2: Gandoe, The Destroyer's Lichten Uit in the real game screen (Gandalf, 20 Dec 2026). No more 1-turn cooldown:
+// Bench v2: Gandoe, The Destroyer's Gekke highkick in the real game screen (Gandalf, 20 Dec 2026). No more 1-turn cooldown:
 // the attack discards 1 Energy from Gandoe instead, and he can use it again next turn if he still has P P + 1.
 import { test, expect } from '@playwright/test';
 
@@ -28,7 +28,7 @@ const toOurTurn = (page, start) => page.evaluate((start) => {
 }, start);
 
 // The same for the other big hits (Gandalf, 20 Dec): Cless, The Grinder's Hoogste Level and Jeffrey, The Maple's Bossen.
-const CARDS = [['gandoe-destroyer', 'energy-physical', 'Lichten Uit', 'Gandoe', 110], ['cless-grinder', 'energy-digital', 'Hoogste Level', 'Cless', 90], ['jeffrey-maple', 'energy-digital', 'Bossen', 'Jeffrey', 80]];
+const CARDS = [['gandoe-destroyer', 'energy-physical', 'Gekke highkick', 'Gandoe', 110], ['cless-grinder', 'energy-digital', 'Hoogste Level', 'Cless', 90], ['jeffrey-maple', 'energy-digital', 'Bossen', 'Jeffrey', 80]];
 for (const [id, en, name, who, dmg] of CARDS) for (const [n, again] of [[4, true], [3, false]]) {
   test(name + ' with ' + n + ' Energy: ' + dmg + ' damage, discards 1, ' + (again ? 'can' : 'can’t') + ' use it next turn', async ({ page }) => {
     const errors = [];

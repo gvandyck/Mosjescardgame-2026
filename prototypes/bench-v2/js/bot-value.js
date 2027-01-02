@@ -12,7 +12,7 @@
   const EXTRA = { 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
     'Op Slot': 10, 'Overhoren': 12, 'Aloha Tech Support': 15 };
   const SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
-  const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
+  const COSTLY = ['Vol Gas', 'Gekke highkick', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
   /* The chance that 1 die is a hit, with Shady Dice (a 3 counts as a 4). */
   const hitChance = (s, p, need) => Math.min(1, (7 - need + (need === 4 && E.shadyDice(s, p) ? 1 : 0)) / 6);

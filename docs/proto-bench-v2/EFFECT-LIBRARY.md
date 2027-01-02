@@ -67,7 +67,7 @@
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `ENERGY_BACK` | Attach 1 Basic Energy from your discard pile to [target]. | **Attack:** Aloha Tech Support, Grinden<br>**When attached:** Late Night clicks, Tezloezoe (up to 2) | 4 |  | effects-lib.js (FX.energyBack) |  |
-| `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
+| `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Gekke highkick, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
 | `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
@@ -143,7 +143,7 @@ These are the same effect with the same numbers on more than one card. They are 
 | Same text | Cards | Why it stays |
 |---|---|---|
 | "30×. Roll 3 dice. 30 damage for each 4+." | Hocus Pocus (Gandoe, The Cloude Wizard), Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, ChestPress, Perfect stepchart). |
-| "90. Discard 1 Energy from this Mosje." | Lichten Uit (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | Different types and different kits. |
+| "90. Discard 1 Energy from this Mosje." | Gekke highkick (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | Different types and different kits. |
 | "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey. |
 | "Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck." | Mouse, Keyboard | They sit in two different kits (FPS Coert and Gandoe, The Cloude Wizard). |
 
