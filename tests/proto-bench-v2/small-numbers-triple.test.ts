@@ -70,10 +70,9 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(board({ active: mos('coert-tech-savant', [], 0, ['yoke-pedals']) }, { active: FOE() }), 'Yoke')).toBe(90);
     expect(text('yoke-pedals')).toContain('its attacks do +60. A Coert does +90 instead.');
   });
-  it('Boxing Gloves: +30, a Gandoe or Michelle +60', () => {
-    expect(part(board({ active: mos('jeffrey-strongman', [], 0, ['boxing-gloves']) }, { active: FOE() }), 'Boxing')).toBe(30);
-    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['boxing-gloves']) }, { active: FOE() }), 'Boxing')).toBe(60);
-    expect(text('boxing-gloves')).toContain('its attacks do +30. A Gandoe or Michelle does +60 instead.');
+  it('Boxing Gloves: protection, no extra damage (live 2 Jan 2027)', () => {
+    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['boxing-gloves']) }, { active: FOE() }), 'Boxing')).toBeFalsy();
+    expect(text('boxing-gloves')).toBe("Attach to a Physical Mosje. After it attacks, it takes 30 less damage during your opponent's next turn.");
   });
   it('Malibu Cola (19 Dec): +30 during one of its 3 turns, once it has damage', () => {
     const on = (dmg: number) => { const m = mos('gandoe-destroyer', [], dmg, ['malibu-cola']); m.tools[0].onTurn = 3; return m; };

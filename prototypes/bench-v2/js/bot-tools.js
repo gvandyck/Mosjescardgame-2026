@@ -5,15 +5,15 @@
   'use strict';
   const hpLeft = (m) => E.hpLeft(m);
   /* Tools that add damage: [on anyone, on their friend]. */
-  const HIT = { 'koksmes': [20, 40], 'boxing-gloves': [30, 60], 'yoke-pedals': [60, 90], 'racestuur': [30, 30], 'jeffreys-plates': [60, 60], 'malibu-cola': [30, 30], 'rugbybal': [20, 20] };
-  const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'], 'boxing-gloves': ['Gandoe', 'Michelle'] };
+  const HIT = { 'koksmes': [20, 40], 'yoke-pedals': [60, 90], 'racestuur': [30, 30], 'jeffreys-plates': [60, 60], 'malibu-cola': [30, 30], 'rugbybal': [20, 20] };
+  const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'] };
   const LATER = ['jeffreys-plates', 'malibu-cola'];   // these add nothing the turn they go on
   /* A guess for the rest: a card now and then, a cheaper retreat. */
   const OTHER = { 'tezloezoe': 45, 'dancepad': 15, 'draaitafels': 25, 'youris-beta': 10, 'grip-schoenen': 10, 'gekke-vogels': 10, 'toploader': 5 };
   /* KO: a Knock Out in damage (as in bot-value.js). RATE: a tool that adds damage must bring twice the Energy it costs; at even
      odds Big Hit and Sniper lost 0.7 and 1.1 points (8,000 fights each). Pets are worth more than they look: see cut below. */
   const KO = 60, RATE = 2;
-  const cutOf = (id, m) => (E.PETS[id] ? E.petReduction(id, m) : id === 'senor-wests-sombrero' ? 30 : 0);
+  const cutOf = (id, m) => (E.PETS[id] ? E.petReduction(id, m) : id === 'senor-wests-sombrero' ? 30 : id === 'boxing-gloves' && hits(m, 1) ? E.GLOVES_N : 0);   // Boxing Gloves guard only a Mosje that attacks
   const printed = (a) => parseInt(a.damage, 10) || 0;
   /* Does m pay an attack that does damage, with n more Energy of its own type? */
   const hits = (m, n) => { const more = Array(n).fill({ id: 'energy-' + E.def(m).type.toLowerCase() });

@@ -31,6 +31,7 @@
     const fp = E.FRIEND_PLACE[s.place.id];
     return fp.less && s.place.since !== undefined ? Math.max(fp.min, fp.n - fp.less * (s.turn - s.place.since)) : fp.n;
   };
+  E.GLOVES_N = 30;   // Boxing Gloves (live 2 Jan 2027): less damage in the opponent's turn right after its attack (attack.js sets guardOn)
   E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
   E.GUARD_PLACE = { 'rugby-training': ['Alyssa'], 'de-cockpit': ['Coert'], 'obby-keuken': ['Ronald'], 'obby-2': ['Chris', 'Gandoe'] };
   /* Places that only help a player with that friend in play (the bot reads this). */
@@ -49,6 +50,7 @@
   };
   E.setGuards = function (s, def, sub) {
     def.tools.forEach((t) => { if (t.id === 'senor-wests-sombrero' && E.isFriend(def, ['West'])) sub("Señor West's Sombrero", 30); });
+    if (def.guardOn === s.turn && has(def, 'boxing-gloves')) sub('Boxing Gloves', E.GLOVES_N);
     if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };
 
