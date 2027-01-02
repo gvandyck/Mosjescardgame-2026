@@ -38,6 +38,15 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-e
   } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "mc.querySelector('[data-codename]').dataset.codename === 'gold' ? (lit && d < 1 ? '#7a3d00' : '#d98200') : " + "'hsl(' + (((t / 24 + x * size / 400) % 1) * 360).toFixed(0) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
   fs.writeFileSync(path.join(OUT, 'foil', f), s);
 });
+/* The prizes are drawn with the game's own card face (Gandalf, 2 Jan 2027: "keep desc text normal, i wanna be able to use the card too"). It
+   comes from the same branch as the foil. Its styles only count inside .gamecard, so they never touch this page. */
+{
+  const git = (f) => require('child_process').execFileSync('git', ['show', 'origin/claude/project-thread-l92x2y:prototypes/bench-v2/' + f], { cwd: P, encoding: 'utf8', maxBuffer: 1e8 });
+  const face = ['mosjes-ui', 'finish', 'borderless', 'finish-woozy', 'finish-elite'].map((f) => git('css/' + f + '.css')).join('\n').replace(/@import[^;]+;/g, '').replace(/@font-face\s*\{[^}]*\}/g, '').replace(/:root/g, ':scope').replace('.mc:has(.fxc[data-codename]) .names .n1', '.mc:has(.fxc[data-codename="gold"], .fxw[data-codename="gold"]) .names .n1').replace('.mc:has(.fxc[data-codename]) .names {', '.mc .names {');
+  fs.writeFileSync(path.join(OUT, 'foil/card.css'), '@scope (.gamecard) {\n' + face + '\n}\n');
+  const c = require('vm').createContext({}); require('vm').runInContext(git('js/deck.js'), c);
+  fs.writeFileSync(path.join(OUT, 'foil/game-card.js'), git('js/mosjes-cards.js') + '\n;League.CUP = ' + JSON.stringify(c.MOSJES_DECK.cards.find((x) => x.id === 'elites')) + ';\n');
+}
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));
 ['Sora', 'DMSans'].forEach((f) => put(path.resolve(P, '../../assets/fonts', f + '-Variable.woff2'), 'fonts/' + f + '-Variable.woff2'));
 const tags = js.map((f) => `<script src="game/${f.slice(3)}"></script>`).join('\n') + '\n<script>MosjesEngine.setDeck(MOSJES_DECK)</script>';
