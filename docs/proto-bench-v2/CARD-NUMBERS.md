@@ -184,6 +184,8 @@ the test checks it.
 
 **30 Dec 2026, the FPS duo:** #154 Headset, #155 Airdrop (FPS Coert's own Energy since 1 Jan 2027, before that a Piecie), #156 Perfect Shot, #157 Tarkovia: Factory, #158 Sniper, #159 Glock 18C (FPS Coert's tool, Rush B does 90; until 1 Jan 2027 the Energy One Deag), for FPS Coert and FPS West. All six are in the Frosty Booster; Dubbele Dosis, Aansteker and Stookerino moved to Eclipse, so both boosters stay the same size. #160 Hart van Goud (Michelle's own Energy) is in Eclipse. #161 Tarkovia: Woods is the second map (one per FPS Mosje, both work for both; also in Frosty). #162 Tarkovia: Icebreaker is the third map (+20 HP each time), in Frosty; Bodyguard moved to Eclipse. #163 Red Rebel (FPS West's tool: 30 damage back on whoever attacks him) is in Frosty. #164 Instant Dining (Place, a Ronald or Ming do +30) and #165 Hospitality Awards (Ming's own Energy, +30 while a Place is in play) are in Eclipse. #166 Tarkovia: Labs is the fourth map (draw 1 card each time), in Frosty. #167 AS Val (FPS Coert's tool: +20, no Snelle while he attacks) is in Frosty.
 
+**2 Jan 2027:** #169 Ginyu Scam (Trick, cost 2), in the Eclipse Booster. #168 is Call of the Welloes, on its own branch until the two come together.
+
 **31 Dec 2026:** #1337, named "1337" since 04:44 (Gandalf; first "Elites", the id stays `elites`) (Special Energy, Top Tier like The Protector, foil only). Its number is on purpose (Gandalf): it stays the
 last card of the Collection and is the ONE gap. The next new card still gets the next number after #166. The Weekend Trader never has it (`noPrize`). It only comes from packs: in every foil and never Common, with The Protector's odds (`foilOnly.oneIn`; Gandalf, 1 Jan 2027).
 

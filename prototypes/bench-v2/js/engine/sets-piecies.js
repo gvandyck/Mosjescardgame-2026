@@ -45,6 +45,31 @@
       else if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
+  /* Ginyu Scam (Gandalf, 28 Dec 2026; a wink to Captain Ginyu): 30 on your Active, then all damage on it trades places with all
+     damage on their Active. Never a Knock Out: 10 HP stays (on a Mosje with less than that, nothing is added). */
+  const HANDS_OFF = 'Afblijven!: their Mosjes can’t be touched';
+  const upTo = (m, n) => Math.min(n, Math.max(m.damage, E.maxHp(m) - 10));
+  E.GINYU_N = 30;
+  E.ginyu = (mine, theirs) => { const n = upTo(mine, mine.damage + E.GINYU_N); return { self: n, mine: upTo(mine, theirs.damage), theirs: upTo(theirs, n) }; };   // the bot reads it
+  P['ginyu-scam'] = {
+    check(s, p) {
+      const a = s.players[p].active, t = opp(s, p).active;
+      if (!a) return 'No Active';
+      if (!t) return 'Your opponent has no Active';
+      if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
+      if (E.handsOff(s, s.players[p])) return 'Afblijven!: your Mosjes can’t be touched';
+      return E.hasToploader(t) ? 'Toploader: no damage from your Piecies' : '';
+    },
+    run(s, f) {
+      const a = s.players[f.p].active, t = opp(s, f.p).active;
+      if (!a || !t) return;
+      const g = E.ginyu(a, t);
+      log(s, f, 'Ginyu Scam: ' + E.nm(a) + ' takes ' + (g.self - a.damage) + ' damage, then trades all damage with ' + E.nm(t) + '.');
+      a.damage = g.mine; t.damage = g.theirs;
+      log(s, f, E.nm(a) + ' has ' + E.hpLeft(a) + ' HP left, ' + E.nm(t) + ' has ' + E.hpLeft(t) + '.');
+      a.pizzaOn = s.turn; a.pizzaFrom = 'Ginyu Scam';
+    }
+  };
   /* Doorroken (Gandalf, 20 Dec 2026): one joint in three stages. Dikke Jonko → Affoe → Baffoe (was Straffoe until 29 Dec, id stays straffoe); each heals less and fetches
      the next stage from the deck (the search above, filtered to one card name). Straffoe, the last bit: a die (like Kan het?!). */
   const own = (s, p) => E.mosjesOf(s.players[p]);

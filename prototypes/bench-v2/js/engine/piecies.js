@@ -79,7 +79,7 @@
     run(s, f) {
       const t = tgt(s, f);
       log(s, f, E.nm(t) + ' heals ' + E.heal(t, E.pizzaHeals(t)) + ' and can’t attack this turn.');
-      t.pizzaOn = s.turn;
+      t.pizzaOn = s.turn; t.pizzaFrom = 'Texas Pizza';
     }
   };
   E.HARDE_DIDDE_N = 60;   // 24 Dec 2026: was 30

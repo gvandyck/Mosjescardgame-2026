@@ -53,6 +53,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Dubbel of Niks** (Jeffrey, The Silent Gambler, 25 Dec 2026): only the printed 30 doubles (60, then 120); boosts and Weakness are added after. A miss does 0, boosts included. Dubbele Dosis makes the first of its rolls a sure hit.
 - **Shady Dice** (the same Jeffrey, Active or on de Bank): a 3 counts as a 4 on every die that player rolls.
 - Damage that a card **puts on** a Mosje (Kleine Taks, Binti Brandt, Headshot, Te Hard Gaan's self-damage) is not an attack: no Weakness, no reductions.
+- **Ginyu Scam** (2 Jan 2027, not live yet): a Piecie, cost 2. 30 damage on your Active, then all damage on it trades places with all damage on their Active. It never Knocks Out: a Mosje stays at 10 HP. That Active can't attack this turn; the lock is on that Mosje, so after a retreat another one may attack. Afblijven! on either side stops it, and so does a Toploader on their Coert.
 - **Knock Out:** the Mosje goes to the attacker's Knock Out row; its Energy and tools go to its owner's discard pile. The owner moves a benched Mosje up to Active right away (their choice). No Mosje to move up = they lose.
 
 ## 8. Tools

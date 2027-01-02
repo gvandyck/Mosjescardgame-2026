@@ -299,6 +299,10 @@
   "art": "assets/piecie-art/Gekke Vogels.jpeg",
   "sha": "79cb94a7835c57a64306181f5b71a8153db0d428"
  },
+ "piecie-art-ginyu-scam-webp.webp": {
+  "art": "assets/piecie-art/Ginyu Scam.webp",
+  "sha": "be4f784d04399e16bd5935b08a4c06e8f9e65c07"
+ },
  "piecie-art-glock-18c-webp.webp": {
   "art": "assets/piecie-art/Glock 18C.webp",
   "sha": "d6fbba02dd4069e347f2ebf870ecdb1fab0c98ad"
