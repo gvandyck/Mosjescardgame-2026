@@ -289,6 +289,21 @@ test('1 Jan: Gandalf gets 8000000 once, in the coin ledger as a gift; nobody els
   expect(r).toEqual({ got: ['gandalf-8000000-1jan'], again: 0, coins: 8003046, gift: 8000000, others: [false, false] });
 });
 
+test('2 Jan: Tuk gets 500000 once, in the coin ledger as a gift; nobody else does, and no new or similar name', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, id = 'tuk-500000-2jan', has = (p) => G.apply(p).some((g) => g.id === id);
+    const done = Object.fromEntries(G.GIFTS.filter((g) => g.id !== id).map((g) => [g.id, 1]));
+    const me = { name: 'Tuk', coins: 60, createdAt: Date.UTC(2027, 0, 1), stats: { gifts: done } };
+    const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
+    const day = Object.values(me.ledger.days)[0];
+    return { got, again, coins: me.coins, gift: day.by.gift,
+      others: ['Gandalf', 'Gandoe', 'Coert', 'Wastum', 'Tukker', 'Iron Tuk', 'Tuk 2'].map((name) => has({ name, coins: 0, createdAt: Date.UTC(2026, 11, 2) })),
+      late: has({ name: 'Tuk', coins: 0, createdAt: Date.UTC(2027, 0, 3) }) };
+  });
+  expect(r).toEqual({ got: ['tuk-500000-2jan'], again: 0, coins: 500060, gift: 500000, others: Array(7).fill(false), late: false });
+});
+
 test('16 Dec: every account from before noon gets 1 extra spin, once; a newer account does not', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
