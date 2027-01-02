@@ -82,7 +82,9 @@ describe('play sleeves', () => {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/app/sleeve-look.js'), 'utf8'), g);
     const L = g.MosjesSleeveLook, look = { front: 'matte', back: 'rays', colour: '#2dd4bf', ink: '#17161d' };
     expect(L.unpack(L.pack(look))).toEqual(look);
-    ['', undefined, 'sleeve-obby', 'matte rays red #17161d', 'matte rays #2dd4bf #17161d"><b>'].forEach((x) => expect(L.unpack(x)).toBeNull());
+    const mine = { ...look, back: 'r-level', level: 41 };   // your opponent sees your number
+    expect(L.unpack(L.pack(mine))).toEqual(mine);
+    ['matte r-level #2dd4bf #17161d x', 'matte rays #2dd4bf #17161d 41', '', undefined, 'sleeve-obby', 'matte rays red #17161d', 'matte rays #2dd4bf #17161d"><b>'].forEach((x) => expect(L.unpack(x)).toBeNull());
   });
 
   it('buys a new pack by itself only when you switched that on and have the coins', () => {
@@ -134,5 +136,30 @@ describe('sleeve colours', () => {
       const hex = new RegExp('--t-' + token + ': (#\\w{6})').exec(css)![1].toLowerCase();
       expect(look).toContain(`['${name}', '${hex}']`);
     }
+  });
+});
+
+describe('rank backs (Gandalf, 2 Jan 2027)', () => {
+  const look = (level: number, back: string) => {
+    const g = load(); g.MosjesLevel = { of: () => level };
+    ['js/app/sleeve-number.js', 'js/app/sleeve-look.js', 'js/app/level-track-config.js', 'js/app/level-rules.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), g));
+    return { g, L: g.MosjesSleeveLook, mine: g.MosjesSleeveLook.mine({ stats: { sleeves: { look: { back } } } }) };
+  };
+  it('open at the level of their title; patterns and logos are free', () => {
+    expect(look(59, 'r-eindbaas').mine.back).toBe('obby');
+    expect(look(60, 'r-eindbaas').mine.back).toBe('r-eindbaas');
+    expect(look(1, 'stars').mine.back).toBe('stars');
+    expect(look(1, 'crest').mine.back).toBe('crest');
+  });
+  it('carry the real titles and their levels', () => {
+    const { g, L } = look(1, 'obby'), titles = g.MosjesLevelRules.titleList();
+    L.SETS[3][2].slice(1).forEach(([, name, level]: any) => expect(titles.find((t: any) => t.name === name), name).toMatchObject({ level }));
+  });
+  it('"Your level" has your own number, and every picture exists', () => {
+    const { g, L, mine } = look(63, 'r-level');
+    expect(mine.level).toBe(63);
+    expect(L.back(mine).style).toContain(g.MosjesSleeveNumber(63));
+    expect(g.MosjesSleeveNumber(63)).not.toMatch(/['"() ]/);
+    L.SETS.slice(1).forEach((s: any) => s[2].forEach(([id]: any) => expect(fs.existsSync(path.join(ROOT, 'img/card/sleeves', id + '.svg')), id).toBe(true)));
   });
 });

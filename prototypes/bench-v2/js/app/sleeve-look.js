@@ -8,6 +8,19 @@
   'use strict';
   const FRONTS = [['clear', 'Glossy'], ['matte', 'Matte'], ['rainbow', 'Rainbow']];
   const BACKS = [['obby', 'Obby'], ['obbies', 'Obbies'], ['waves', 'Waves'], ['stripes', 'Stripes'], ['rays', 'Rays'], ['split', 'Split'], ['eclipse', 'Eclipse'], ['plain', 'Plain']];
+  /* Backs that are one picture, img/card/sleeves/<id>.svg (the print as a see-through stencil): [id, name, level of that title]. */
+  const PATTERNS = [['stars', 'Star Valley'], ['contour', 'Map lines'], ['carbon', 'Carbon'], ['camo', 'Camo'], ['circuit', 'Circuit'], ['code', 'Code'], ['cracked', 'Cracked'], ['flag', 'Pit Lane'],
+    ['leopard', 'Leopard'], ['smoke', 'Smoke'], ['leaf', 'Leaf'], ['halftone', 'Halftone']];
+  const LOGOS = [['crest', 'Crest'], ['stamp', 'Stamp'], ['sunset', 'Sunset'], ['glitch', 'Glitch'], ['twin', 'Playing card'], ['monogram', 'Monogram'], ['huge', 'Close-up'], ['l33t', '1337']];
+  const RANKS = [['r-level', 'Your level', 1], ['r-spaarder', 'De Spaarder', 5], ['r-druktemaker', 'De Druktemaker', 5], ['r-allrounder', 'De Allrounder', 15], ['r-kaartenjager', 'De Kaartenjager', 20],
+    ['r-schatgraver', 'De Schatgraver', 25], ['r-bottensloper', 'De Bottensloper', 30], ['r-taksert', 'De Taksert', 35], ['r-kampioen', 'De Kampioen', 45], ['r-duizendpoot', 'De Duizendpoot', 45],
+    ['r-slabbaron', 'De Slabbaron', 50], ['r-eindbaas', 'De Eindbaas', 60], ['r-vitrinekoning', 'De Vitrinekoning', 60], ['r-grootmeester', 'De Grootmeester', 60], ['r-obbygod', 'De Obby God', 75],
+    ['r-huisvolkarton', 'Huis Vol Karton', 75], ['r-geenlevenmeer', 'Geen Leven Meer', 75]];
+  const SETS = [['basic', 'Basic', BACKS], ['patterns', 'Patterns', PATTERNS], ['logos', 'Obby', LOGOS], ['ranks', 'Ranks', RANKS]];
+  const ALL = [].concat(BACKS, PATTERNS, LOGOS, RANKS);
+  const fill = ' 50% 50% / 100% 100% no-repeat';
+  const print = (l) => (BACKS.some((b) => b[0] === l.back) ? '' : ";--print:url('../img/card/sleeves/" + l.back + ".svg')" + fill +
+    (l.back === 'r-level' ? ",url('" + G.MosjesSleeveNumber(l.level) + "')" + fill : ''));
   /* 24 colours, in rows of 6 (phone) and 12 (desktop). First every card type (Gandalf, 31 Dec 2026): the first seven are the
      game's own type colours (--t-... in css/mosjes-ui.css), the Piecie kinds after that got theirs here. Then colours that
      come back most in the card pictures (measured 31 Dec 2026), and neutrals. */
@@ -21,8 +34,17 @@
   /* Whatever is in a save: only known looks and a plain colour ever reach the page. */
   function read(l) {
     l = l && typeof l === 'object' ? l : {};
-    return { front: one(FRONTS, l.front, FIRST.front), back: one(BACKS, l.back, FIRST.back),
+    const out = { front: one(FRONTS, l.front, FIRST.front), back: one(ALL, l.back, FIRST.back),
       colour: hex(l.colour, FIRST.colour), ink: hex(l.ink, FIRST.ink) };
+    if (out.back === 'r-level') out.level = Math.min(999, Math.max(1, Math.floor(+l.level) || 1));
+    return out;
+  }
+  /* A rank's back opens at the level of its title (Gandalf, 2 Jan 2027); every other back is free. */
+  const levelOf = (back) => (RANKS.find((r) => r[0] === back) || [0, 0, 1])[2];
+  /* Player p's own look as it is now: with their level on it, and never a back they haven't reached. */
+  function mine(p) {
+    const level = G.MosjesLevel ? G.MosjesLevel.of(p) : 1, l = read(Object.assign({}, p && p.stats && p.stats.sleeves && p.stats.sleeves.look, { level }));
+    return levelOf(l.back) > level ? Object.assign(l, { back: FIRST.back }) : l;
   }
   const cls = (l) => 'slv-f-' + l.front + ' slv-b-' + l.back;
   const inner = (width) => 'calc(' + width + ' * .972)';
@@ -31,16 +53,16 @@
     o = o || {};
     return '<span class="slv ' + cls(l) + (o.cls ? ' ' + o.cls : '') + '" style="--slc:' + l.colour + ';--sli:' + l.ink + ';--slw:' + o.width + '">' +
       '<span class="slv-front"><i class="slv-sheet"></i><span class="slv-in">' + card + '</span><i class="slv-film"></i></span>' +
-      (o.turn ? '<span class="slv-turned slv-back"></span>' : '') + '</span>';
+      (o.turn ? '<span class="slv-turned slv-back" style="' + print(l).slice(1) + '"></span>' : '') + '</span>';
   }
-  const back = (look) => { const l = read(look); return { cls: 'slv-back ' + cls(l), style: '--slc:' + l.colour + ';--sli:' + l.ink }; };
+  const back = (look) => { const l = read(look); return { cls: 'slv-back ' + cls(l), style: '--slc:' + l.colour + ';--sli:' + l.ink + print(l) }; };
   /* A Mosje on the board: the tile keeps its own drawing, the sleeve is the edge around it and the film over the picture. */
   const tile = (look) => { const l = read(look); return { cls: 'slv-tile slv-f-' + l.front, style: '--slc:' + l.colour }; };
-  /* One short text for a friend match ("clear waves #2dd4bf #17161d") and back; anything else is no sleeve. */
-  const pack = (look) => { const l = read(look); return [l.front, l.back, l.colour, l.ink].join(' '); };
+  /* One short text for a friend match ("clear waves #2dd4bf #17161d", and the level after "r-level") and back; anything else is no sleeve. */
+  const pack = (look) => { const l = read(look); return [l.front, l.back, l.colour, l.ink].concat(l.level || []).join(' '); };
   function unpack(text) {
-    const [front, back, colour, ink] = String(text || '').split(' '), l = read({ front, back, colour, ink });
+    const [front, back, colour, ink, level] = String(text || '').split(' '), l = read({ front, back, colour, ink, level });
     return pack(l) === text ? l : null;
   }
-  G.MosjesSleeveLook = { FRONTS, BACKS, COLOURS, FIRST, read, html, back, tile, inner, pack, unpack };
+  G.MosjesSleeveLook = { FRONTS, BACKS, SETS, COLOURS, FIRST, read, mine, levelOf, html, back, tile, inner, pack, unpack };
 })(typeof window !== 'undefined' ? window : globalThis);

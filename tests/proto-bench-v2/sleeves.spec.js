@@ -138,3 +138,20 @@ test('Battle: without sleeves nothing changes', async ({ page }) => {
   await expect(page.locator('.slv, .slv-back, .slv-tile')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('Studio: rank backs open at their level, "Your level" shows your number (Gandalf, 2 Jan 2027)', async ({ page }) => {
+  const bad = [];
+  page.on('response', (r) => { if (r.status() >= 400 && /sleeves/.test(r.url())) bad.push(r.url()); });
+  await login(page, '#sleeves');
+  await page.evaluate(() => { window.MosjesLevel.of = () => 30; });
+  const shown = page.waitForResponse((r) => r.url().endsWith('/img/card/sleeves/r-level.svg') && r.ok());
+  await page.locator('[data-set=ranks]').click();
+  await shown;
+  await expect(page.locator('[data-back=r-bottensloper]')).toBeEnabled();
+  await expect(page.locator('[data-back=r-taksert]')).toBeDisabled();
+  await expect(page.locator('[data-back=r-taksert]')).toContainText('Level 35');
+  await page.locator('[data-back=r-level]').click();
+  expect(await page.evaluate(() => window.MosjesSleeveLook.mine(window.MosjesSave.me()))).toMatchObject({ back: 'r-level', level: 30 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(bad).toEqual([]);
+});

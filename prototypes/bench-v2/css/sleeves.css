@@ -79,6 +79,12 @@
 .slv-opt > .slv, .slv-opt > i { box-shadow: 0 3px 8px rgba(0,0,0,.35); }
 .slv-opt > i { position: relative; display: block; width: 44px; aspect-ratio: 5 / 7; border-radius: 0 0 4px 4px; }
 .slv-opt .slv-art { display: block; width: calc(var(--slw) * .972); aspect-ratio: 5 / 7; border-radius: 3px; object-fit: cover; background: #0b0910; }
+.slv-opt small { display: block; margin-top: 2px; font: 600 11.5px/1.2 var(--font-body); opacity: .8; }
+.slv-opt span { text-align: center; }
+.slv-opt:disabled { cursor: default; } .slv-opt:disabled > i { opacity: .38; }   /* a rank you haven't reached */
+@media (max-width: 619px) { .slv-row.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* the long title names */
+.slv-tabs { display: flex; margin-bottom: 8px; }
+.slv-tabs button { flex: 1; }
 .slv-cols-row { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; }
 @media (min-width: 620px) { .slv-cols-row { grid-template-columns: repeat(12, 1fr); margin: 0 -6px; } .slv-cols-row .slv-dot { width: 40px; height: 42px; } }
 .slv-dot { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }

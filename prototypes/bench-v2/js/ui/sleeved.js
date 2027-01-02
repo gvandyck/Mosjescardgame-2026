@@ -12,7 +12,7 @@
     if (known && known.game === game) return known.look;
     const Save = window.MosjesSave, S = window.MosjesSleeves, me = Save && Save.current() && Save.me();
     const s = me && S && S.has(me) ? S.state(me) : null;
-    known = { game, look: s && s.sleeved ? window.MosjesSleeveLook.read(s.look) : null };
+    known = { game, look: s && s.sleeved ? window.MosjesSleeveLook.mine(me) : null };
     return known.look;
   }
   /* The look of player p's sleeves, or null. "Yours" = your seat with your own deck; two bots without your deck have no "you". */

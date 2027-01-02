@@ -12,6 +12,7 @@
   const face = (id, copy, width) => global.MosjesCards.renderCard(def(id), { art: def(id).art ? global.MosjesStore.art(def(id).art) : null, width,
     finish: copy && copy.finish !== 'normal' ? copy.finish : undefined, condition: copy ? copy.scores : undefined, anim: false });
   const LOW = 10;   // Game over says so when this few spare ones are left
+  let tab = null;   // which set of backs is open; null = the one your back is in
   let turned = false, slip = false;
 
   const need = (n) => 'Your deck needs ' + n + ' more sleeve' + (n === 1 ? '' : 's');
@@ -35,15 +36,17 @@
     const pic = esc(global.MosjesCardIndex.thumbUrl(def('protector')));
     const fronts = L().FRONTS.map(([k, n]) => '<button type="button" class="slv-opt" data-front="' + k + '" aria-pressed="' + (k === look.front) + '">' +
       L().html('<img class="slv-art" src="' + pic + '" alt="">', Object.assign({}, look, { front: k }), { width: '52px' }) + n + '</button>').join('');
-    const backs = L().BACKS.map(([k, n]) => {
-      const b = L().back(Object.assign({}, look, { back: k }));
-      return '<button type="button" class="slv-opt" data-back="' + k + '" aria-pressed="' + (k === look.back) + '"><i class="' + b.cls + '" style="' + b.style + '"></i>' + n + '</button>';
+    const level = global.MosjesLevel.of(p), sets = L().SETS, open = sets.find((x) => x[0] === tab) || sets.find((x) => x[2].some((b) => b[0] === look.back));
+    const tabs = '<div class="seg slv-tabs" role="group" aria-label="Backs">' + sets.map(([k, n]) => '<button type="button" data-set="' + k + '" aria-pressed="' + (k === open[0]) + '" class="' + (k === open[0] ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+    const backs = open[2].map(([k, n, at]) => {
+      const b = L().back(Object.assign({}, look, { back: k, level })), locked = at > level;
+      return '<button type="button" class="slv-opt" data-back="' + k + '" aria-pressed="' + (k === look.back) + '"' + (locked ? ' disabled' : '') + '><i class="' + b.cls + '" style="' + b.style + '"></i><span>' + n + (locked ? '<small>Level ' + at + '</small>' : '') + '</span></button>';
     }).join('');
     const named = (v) => (L().COLOURS.find((x) => x[1] === v) || ['Your own'])[0];
     const dots = (part, label) => '<div class="slv-cols-row">' + L().COLOURS.map(([n, c]) => '<button type="button" class="slv-dot" data-' + part + '="' + c + '" style="--slc:' + c + '" title="' + n + '" aria-label="' + label + ': ' + n + '" aria-pressed="' + (c === look[part]) + '"><i></i></button>').join('') +
       (C().ownColour ? '<label class="slv-dot own" title="Your own colour" aria-pressed="' + !L().COLOURS.some((c) => c[1] === look[part]) + '" style="--slc:' + look[part] + '"><i></i><input type="color" data-own="' + part + '" aria-label="' + label + ': your own colour" value="' + look[part] + '"></label>' : '') + '</div>';
     return '<section class="glass slv-panel"><div><h2>Colour <small>' + named(look.colour) + '</small></h2>' + dots('colour', 'Colour') + '</div>' +
-      '<div><h2>Front</h2><div class="slv-row" style="--n:3">' + fronts + '</div></div><div><h2>Back</h2><div class="slv-row" style="--n:4">' + backs + '</div></div>' +
+      '<div><h2>Front</h2><div class="slv-row" style="--n:3">' + fronts + '</div></div><div><h2>Back</h2>' + tabs + '<div class="slv-row' + (open[0] === 'ranks' ? ' wide' : '') + '" style="--n:4">' + backs + '</div></div>' +
       (look.back === 'plain' ? '' : '<div><h2>Print colour <small>' + named(look.ink) + '</small></h2>' + dots('ink', 'Print colour') + '</div>') + '</section>';
   }
 
@@ -54,7 +57,7 @@
   }
 
   function draw(el, focus) {
-    const p = Save.me(), s = S().state(p), look = L().read(s.look);
+    const p = Save.me(), s = S().state(p), look = L().mine(p);
     el.innerHTML = '<div class="shell-page sleeves-page">' + global.MosjesHead.bar({ title: 'Sleeve Studio', back: 'store', cls: 'slab-bar', coins: p.coins }) +
       '<div class="slv-cols">' + stage(p, look) + '<div class="slv-side">' + stock(s) + looks(p, look) + who(s) + '</div></div></div>';
     slip = false;
@@ -86,9 +89,10 @@
     const paint = (part, v) => change((s) => { s.look = Object.assign(L().read(s.look), { [part]: v }); }, '[data-' + part + '="' + v + '"]');
     draw(el);
     el.onclick = async (ev) => {
-      const t = ev.target.closest('[data-front],[data-back],[data-colour],[data-ink],[data-sl]');
+      const t = ev.target.closest('[data-front],[data-back],[data-set],[data-colour],[data-ink],[data-sl]');
       if (!t || !el.contains(t)) return;
       const d = t.dataset;
+      if (d.set) { tab = d.set; return draw(el, '[data-set=' + tab + ']'); }
       if (d.front) return paint('front', d.front);
       if (d.back) return paint('back', d.back);
       if (d.colour) return paint('colour', d.colour);
@@ -143,7 +147,7 @@
     if (global.MosjesSfx) global.MosjesSfx.cash();
   }, true);
 
-  Shell.route('sleeves', { render, needsPlayer: true, leave() { turned = false; slip = false; } });
+  Shell.route('sleeves', { render, needsPlayer: true, leave() { tab = null; turned = false; slip = false; } });
   const shop = global.MosjesNav && global.MosjesNav.NAV.find((n) => n.label === 'Shop');
   if (shop) shop.routes.push('sleeves');
   global.MosjesSleevesUI = { door, end, buy };
