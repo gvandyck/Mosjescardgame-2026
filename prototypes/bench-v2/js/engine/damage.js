@@ -114,6 +114,7 @@
   /* Remove every Mosje whose damage ≥ HP. KO'd cards go to the opponent's KO row (RULES.md §7). */
   E.checkKOs = function (s) {
     const knocked = [];
+    if (E.welloeLink) E.welloeLink(s);   // Call of the Welloes: its card is gone, so the Mosje goes too
     s.players.forEach((pl, p) => {
       E.mosjesOf(pl).slice().forEach((m) => {
         if (m.damage < E.maxHp(m)) return;

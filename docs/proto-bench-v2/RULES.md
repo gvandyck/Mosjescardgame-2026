@@ -59,6 +59,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 ## 8. Tools
 - Tool Piecies (Bowie & Stormey) attach face-up to a Mosje. Max **2** tools per Mosje (**Jeffrey 3**), of which max **1 Pet** (decided 1 Dec).
 - Tools stay through retreat and go to the discard pile when the Mosje is Knocked Out.
+- **Call of the Welloes (2 Jan 2027, not live yet):** a tool, cost 2, 1 per deck. One of your Knocked Out Mosjes comes back from your opponent's Knock Out row onto your Bank with no damage and no Energy, with this card on it; your opponent loses that Knock Out. The card leaves play (Bong Hit Demolition): that Mosje is Knocked Out. The Mosje leaves play: the card is discarded. It fits no other Mosje, so De Belt can't take it.
 
 ## 8b. Substances that work over 3 turns (19 Dec 2026)
 - **Larry, Stripje Bennies, Grammetje Pieter** go onto one of your Mosjes in their own spot (not a tool: no tool limit, Bong Hit Demolition can't hit them). **Malibu Cola** is a tool. (Dikke Jonko was a Special Energy here until 20 Dec 2026; now a one-off Piecie, see 8c.)

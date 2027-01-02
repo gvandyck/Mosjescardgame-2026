@@ -82,6 +82,8 @@
       case 'magicprompt': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
+      /* Call of the Welloes takes a Knock Out back from them: always worth its 2 Energy when the attack this turn still goes. */
+      case 'call-of-the-welloes': return !act || E.energyCount(pl) - 2 >= 1 || opp.ko.length >= 2 ? {} : null;
       case 'track-highscore': return pl.deck.length >= 3 ? {} : null;
       /* Pull up the Mosje this turn's attacks do most to: a Knock Out, or clearly more damage than on their Active. */
       case 'minimap': {
