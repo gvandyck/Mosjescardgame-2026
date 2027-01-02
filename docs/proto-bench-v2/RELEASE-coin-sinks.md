@@ -36,7 +36,7 @@ Not ready at reopen time? Leave `shut: true`. The game stays closed.
 ## Watch out
 
 - A phone that has been asleep since before today's 17:35 update, and stays asleep through the whole break, can keep the old game (it only shows the "New version" bar). Run the renumber dry run again tomorrow.
-- A Traded Slab counts for trophies (Gandalf, yes). It gets no "No." number.
+- A Traded Slab counts for trophies (Gandalf, yes). It gets its "No." from the card's Wavey list (2 Jan 2027; before that it had its own list).
 - The rules only check that 100.000 was paid for an autograph; the gold price (150.000) is checked by the game.
 - The renumber tool does not look in `weekendHold` (slabs the trader holds). That is empty today; add it before ever renumbering again.
 - The rules no longer check slab decorations on the main profile (the rules size limit). The game cleans them when it reads them.

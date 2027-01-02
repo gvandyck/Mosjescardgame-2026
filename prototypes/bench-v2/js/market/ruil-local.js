@@ -34,7 +34,7 @@
     W.tick();
     const now = W.now(), h = R().hours(now);
     if (!h.open) return ok({ error: 'Daggoe Van Obby is not in town.' });
-    /* Cert and, for a 10, the "No." (its own list, js/market/toppers.js): W.mint, like any slab of the local market. */
+    /* Cert and, for a 10, the "No." (the card's Wavey list, js/market/toppers.js): W.mint, like any slab of the local market. */
     const make = (spec) => {
       const s = Object.assign({ id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), at: now }, spec);
       if (W.mint) return W.mint(s);

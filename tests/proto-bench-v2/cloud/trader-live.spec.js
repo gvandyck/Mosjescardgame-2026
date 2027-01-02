@@ -243,8 +243,8 @@ test('a request with a script in it is never run, and autographs still work', as
 });
 
 // Gandalf, 9 Dec 2026: the Traded Slab is a 10, so it gets a "No." like any 10: the first of a card No. 1, the second No. 2, kept on
-// its own list (toppers/{card}_ruil_vissa), claimed in the same write as the trade, with the real rules.
-test('the Traded Slab gets a No. online: No. 1, then No. 2, on its own list, both in the saves', async ({ browser, request }) => {
+// the card's Wavey list (toppers/{card}_vissa, 2 Jan 2027), claimed in the same write as the trade, with the real rules.
+test('the Traded Slab gets a No. online: No. 1, then No. 2, on the Wavey list, both in the saves', async ({ browser, request }) => {
   const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
   const b = await join(browser, 'coert@test.nl', 'Coert');
   await a.evaluate(() => MarketService.getWeeklyDeals());
@@ -269,10 +269,28 @@ test('the Traded Slab gets a No. online: No. 1, then No. 2, on its own list, bot
   expect((await mine(request, 'Gandalf')).slabs.find((s) => s.ruil).topper.no).toBe(1);
   expect((await mine(request, 'Coert')).slabs.find((s) => s.ruil).topper.no).toBe(2);
   const lists = await docs(request, 'toppers');
-  expect(lists.find((d) => d._id === r.prize + '_ruil_vissa').list).toEqual([first.id, second.id]);
-  expect(lists.find((d) => d._id === r.prize + '_vissa')).toBeUndefined();   // the plain card's list is untouched
+  expect(lists.find((d) => d._id === r.prize + '_vissa').list).toEqual([first.id, second.id]);
+  expect(lists.find((d) => d._id === r.prize + '_ruil_vissa')).toBeUndefined();   // no list of its own any more
   expect(a.refused).toEqual([]);
   expect(b.refused).toEqual([]);
+});
+
+// Gandalf, 2 Jan 2027: a Traded Slab No. 1 from before is THE Wavey No. 1, so a pack gives No. 2. The old list is copied
+// over one entry per write, as the rules ask; a broken old number goes on the shared list too.
+test('numbers given to Traded Slabs before the lists were joined are taken', async ({ browser, request }) => {
+  await plant(request, 'toppers/fps-coert_ruil_vissa', { finish: 'vissa', list: ['old1', 'old2'] });
+  await plant(request, 'toppers/gym_ruil_vissa', { finish: 'vissa', list: ['old3'] });
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
+  const wavey = { id: 'mine1', cardId: 'fps-coert', grade: 10, finish: 'wavey' };
+  expect(await a.evaluate((s) => MarketService.nextNo(s), wavey)).toEqual({ no: 3 });
+  expect(await a.evaluate((s) => MarketService.claimTopper(s), wavey)).toEqual({ no: 3 });
+  expect(await a.evaluate((s) => MarketService.claimTopper(s), wavey)).toEqual({ no: 3 });   // asked twice: the same
+  await a.evaluate(() => MarketService.breakNo({ cardId: 'gym', grade: 9.5, finish: 'wavey', ruil: { week: 1, at: 1 } }, 1));
+  const lists = await docs(request, 'toppers'), of = (id) => lists.find((d) => d._id === id).list;
+  expect(of('fps-coert_vissa')).toEqual(['old1', 'old2', 'mine1']);
+  expect(of('gym_vissa')).toEqual(['old3']);
+  expect((await docs(request, 'market')).find((d) => d._id === 'broken').nos).toEqual({ gym_vissa: [1] });
+  expect(a.refused).toEqual([]);
 });
 
 // Gandalf, 1 Jan 2027: five slabs with a No. 1 came to 158.123 on the screen and the trade was refused for 140.185 (local: trader-no.spec.js).

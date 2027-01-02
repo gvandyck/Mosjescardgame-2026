@@ -364,8 +364,8 @@
     },
     /* The No. this slab would get next, nothing claimed (the Trader's "You get" preview): { no } or {}. */
     nextNo(slab) {
-      const Tp = global.MosjesToppers;
-      return ok(Tp && Tp.numbered(slab) ? { no: ((W.load().toppers || {})[Tp.key(slab)] || []).length + 1 } : {});
+      const no = W.nextNo(slab);
+      return ok(no ? { no } : {});
     },
     /* The No. for a 10 (js/market/toppers.js): { no }. */
     claimTopper(slab) {

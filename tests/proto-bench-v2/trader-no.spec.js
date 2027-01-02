@@ -1,6 +1,6 @@
 // Gandalf, 9 Dec 2026: the Traded Slab from Daggoe Van Obby is a grade 10, so it gets a "No." like any 10: the first
-// Traded Jeffrey is No. 1, the second No. 2 ... Its own list (it is its own version, js/market/toppers.js), so it never
-// takes a number from the plain card and a player's own Wavey 10 of that card never takes one from it.
+// Traded Jeffrey is No. 1, the second No. 2 ... Since 2 Jan 2027 it is numbered with the card's Wavey 10s, on one list
+// (js/market/toppers.js): a Traded Slab No. 1 is THE Wavey No. 1, so the first Wavey 10 from a pack is No. 2.
 // Run: BENCH_PORT=5611 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs trader-no
 import { test, expect } from '@playwright/test';
 
@@ -66,18 +66,47 @@ test('the Traded Slab of one card: first one No. 1, second No. 2, third No. 3; o
   expect(new Set([a, b, c].map((t) => t.slab.cert)).size).toBe(3);
 });
 
-test('a player\'s own Wavey 10 of that card has its own No. 1; the Traded Slab does not take it', async ({ page }) => {
+// Gandalf, 2 Jan 2027: "buying a wavey 10 no. 1 also counts as 1 wavey, and no. 1 shouldn't be pullable from packs anymore".
+test('a Traded Slab and a Wavey 10 from a pack share one row of numbers', async ({ page }) => {
   await page.goto(URL);
   await page.evaluate(() => window.MosjesSave.reset());
   await page.evaluate(async () => { await window.MarketService.dev.reset(); });
   const a = await tradeAs(page, 'Gandalf');
   const own = await gradeWavey(page, 'Coert', a.prize);
   const b = await tradeAs(page, 'Marloes');
-  expect(a.slab.topper.no).toBe(1);
-  expect(own).toMatchObject({ grade: 10, ruil: false, topper: { no: 1 } });
-  expect(b.slab.topper.no).toBe(2);
   const again = await gradeWavey(page, 'Jeroen', a.prize);
-  expect(again.topper.no).toBe(2);   // the plain Wavey list went on by itself
+  expect(a.slab.topper.no).toBe(1);
+  expect(own).toMatchObject({ grade: 10, ruil: false, topper: { no: 2 } });
+  expect(b.slab.topper.no).toBe(3);
+  expect(again.topper.no).toBe(4);
+});
+
+test('the slab page counts a Traded Slab as a Wavey 10 too', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.MosjesSave.reset());
+  await page.evaluate(async () => { await window.MarketService.dev.reset(); });
+  const a = await tradeAs(page, 'Gandalf');
+  await page.evaluate(() => window.MosjesSlabs.open(window.MosjesSave.me().slabs.find((s) => s.ruil).id));
+  const chips = () => page.locator('.pop-box .pop-tens li').evaluateAll((l) => l.map((t) => t.innerText.replace(/\s+/g, ' ').trim()));
+  await expect(page.locator('.pop-box .pop-tens li')).toHaveCount(6);
+  expect(await chips()).toEqual(['COMMON 0', 'HOLO 0', 'CONFETTI 0', 'WAVEY 1', 'FUZZY 0', 'TRADED SLAB 1']);
+  await expect(page.locator('.pop-box li.here')).toContainText('Traded Slab');
+  await gradeWavey(page, 'Coert', a.prize);
+  await page.evaluate(() => window.MosjesSlabs.open(window.MosjesSave.me().slabs[0].id));
+  await expect(page.locator('.pop-box .pop-tens li')).toHaveCount(6);
+  expect((await chips())[3]).toBe('WAVEY 2');
+});
+
+/* Traded Slabs from before 2 Jan stand on a list of their own, with their No. printed: those numbers are taken too. */
+test('a No. 1 traded before the lists were joined is taken: a pack gives No. 2', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.MosjesSave.reset());
+  await page.evaluate(async () => { await window.MarketService.dev.reset(); window.MosjesMarketWorld.load().toppers['fps-coert_ruil_vissa'] = ['old1']; });
+  const next = () => page.evaluate(() => window.MarketService.nextNo({ cardId: 'fps-coert', grade: 10, finish: 'wavey' }));
+  expect(await next()).toEqual({ no: 2 });
+  expect((await gradeWavey(page, 'Coert', 'fps-coert')).topper.no).toBe(2);
+  expect(await next()).toEqual({ no: 3 });
+  expect(await page.evaluate(() => window.MosjesMarketWorld.load().toppers['fps-coert_vissa'][0])).toBe('old1');
 });
 
 // Gandalf, 9 Dec (screenshot): the "You get" slab on the Daggoe page read "Traded Slab" where every slab reads "Cert … · No. …".
