@@ -1,11 +1,11 @@
-/* Bench v2: the main menu (Play, Decks, Collection, Shop, Vault, Market) on every screen (Gandalf, 4 Dec 2026:
+/* Bench v2: the main menu (Play, Deck, Collection, Shop, Vault, Market) on every screen (Gandalf, 4 Dec 2026:
    "the bottom menu disappears on all pages except homepage"). Phone: a bar along the bottom. Desktop (7 Dec): the whole top
    bar (top-bar.js) above every screen; the Lobby draws it inside its own page (dashboard.js). */
 (function (global) {
   'use strict';
   const NAV = [
     { label: 'Home', href: '#dashboard', routes: ['dashboard', 'autobattle'] },
-    { label: 'Decks', href: '#deck', routes: ['deck'] },
+    { label: 'Deck', href: '#deck', routes: ['deck'] },
     { label: 'Collection', href: '#collection', routes: ['collection'] },
     { label: 'Shop', href: '#store', routes: ['store', 'packs', 'looks'] },
     { label: 'Vault', href: '#slabs', routes: ['slabs', 'slab', 'slabs-grade', 'slab-sell'] },

@@ -7,13 +7,28 @@
   const VALUE = { mosje: 3, energy: 2, place: 1, piecie: 4, snelle: 4 };
   B.cardValue = (c) => { const d = E.def(c); return (VALUE[d.kind] || 1) * 10 + (d.cost || 0) * 5 + (d.kind === 'energy' && d.energy === 'special' ? 3 : 0); };
 
+  /* Which cards to discard for card c (E.discardCost): the ones that do least now. What can't be played on this board goes first,
+     Energy stays while it is scarce. */
+  function tossValue(s, p, c) {
+    const pl = s.players[p], d = E.def(c), all = E.mosjesOf(pl);
+    if (E.playWithMissing(pl, c) || (d.onlyFriend && !all.some((m) => E.friendFits(m, c)))) return 5;
+    if (d.kind === 'mosje' && pl.bench.length >= 3) return 15;
+    return B.cardValue(c) + (d.kind === 'energy' && pl.hand.filter((x) => E.def(x).kind === 'energy').length < 3 ? 15 : 0);
+  }
+  B.pickToss = (s, p, c) => E.tossOptions(s.players[p], c).sort((a, b) => tossValue(s, p, a) - tossValue(s, p, b)).slice(0, E.discardCost(c)).map((x) => x.uid);
+  /* As a part of the action: { toss } or nothing. */
+  B.tossFor = (s, p, c) => (E.discardCost(c) ? { toss: B.pickToss(s, p, c) } : {});
+
   function react(s, p) {
     const r = E.reactInfo(s), pl = s.players[p], has = (id) => r.options.some((o) => o.id === id);
-    const use = (id, extra) => Object.assign({ type: 'respond', use: id, pay: B.pickPayment(s, p, E.snelleCost(s, id), 'all') }, extra);
+    const use = (id, extra) => Object.assign({ type: 'respond', use: id, pay: B.pickPayment(s, p, E.snelleCost(s, id), 'all') }, B.tossFor(s, p, pl.hand.find((c) => c.id === id)), extra);
     const no = { type: 'respond', use: false };
     if (r.kind === 'ko') return use('ff-haaltje-nemen');
     if (r.kind === 'lethal') return use('nog-niet-klaar');
-    if (r.kind === 'damaged') return use(['thuiszorg', 'bijna-welloe', 'aansteker'].find(has));
+    if (r.kind === 'damaged') {   // Thuiszorg costs a card (2 Jan 2027): not for a scratch
+      const id = [pl.active.damage >= 40 ? 'thuiszorg' : '', 'bijna-welloe', 'aansteker'].find((x) => x && has(x));
+      return id ? use(id) : no;
+    }
     if (r.kind === 'snelle' || r.kind === 'drew') return use(r.options[0].id);   // always cancel their Snelle; always draw along
     if (r.kind === 'ownDice') return s.flow.dice.some((d, i) => !E.dieHits(s.flow, i)) ? use('lucky-coin') : no;
     if (r.kind === 'ownPiecie') return B.TWICE.indexOf(s.flow.card.id) >= 0 ? use('dubbele-temminks') : no;

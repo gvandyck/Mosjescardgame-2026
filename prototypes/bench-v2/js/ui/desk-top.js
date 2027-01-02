@@ -64,7 +64,7 @@
     const v = UI.st.viewer, opp = E.other(v), them = s.players[opp];
     return '<header class="bar top dtop"><div class="dwho">' + window.MosjesPics.seat(opp, them.name, 'av-bar them') +
       '<div><b>' + esc(them.name) + '</b></div>' +
-      UI.deskKo(them.ko.length, 'Their') + UI.foeHand(s, opp) + '</div>' +
+      UI.deskKo(them.ko.length, 'Their') + '</div>' + UI.foeHand(s, opp) +
       '<div class="dtools">' + lastTurnChip(s, opp) +   // the log opens from the LOG tab on the right edge or the chip (19 Dec: one Log button, not two)
       window.MosjesMeMenu.chip({ cls: 'me-pic', pic: 'av-bar' }) + '</div></header>';
   };

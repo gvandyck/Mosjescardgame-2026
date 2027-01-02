@@ -8,9 +8,9 @@
     const info = E.playInfo(s, p, c), opp = s.players[E.other(p)];
     if (!info.ok) return [];
     if (info.kind !== 'piecie') return info.targets ? info.targets.map((t) => ({ type: 'attach', uid: c.uid, target: t })) : [{ type: info.kind, uid: c.uid }];
-    if (!info.targets) return [{ type: 'play', uid: c.uid, pay: B.pickPayment(s, p, info.cost, 'all') }];
+    if (!info.targets) return [Object.assign({ type: 'play', uid: c.uid, pay: B.pickPayment(s, p, info.cost, 'all') }, B.tossFor(s, p, c))];
     return info.targets.map((t) => {
-      const a = { type: 'play', uid: c.uid, target: t, pay: B.pickPayment(s, p, info.costs ? info.costs[t] : info.cost, 'all', t) };
+      const a = Object.assign({ type: 'play', uid: c.uid, target: t, pay: B.pickPayment(s, p, info.costs ? info.costs[t] : info.cost, 'all', t) }, B.tossFor(s, p, c));
       if (c.id !== 'bong-hit-demolition') return a;
       return Object.assign(a, B.stripPick(s, p, [E.mosjesOf(opp).find((m) => m.uid === t)]));   // the Energy or tool they miss most
     });
@@ -38,7 +38,7 @@
     if (q.type === 'reroll') return [{ type: 'reroll', die: null }].concat(s.flow.combo ? [{ type: 'reroll', die: s.flow.dice.length - 1 }] : s.flow.dice.map((_, i) => ({ type: 'reroll', die: i })));
     if (q.type === 'react') {
       return E.reactInfo(s).options.reduce((out, o) => {
-        const a = { type: 'respond', use: o.id, pay: B.pickPayment(s, p, o.cost, 'all') };
+        const a = Object.assign({ type: 'respond', use: o.id, pay: B.pickPayment(s, p, o.cost, 'all') }, B.tossFor(s, p, o.card));
         return out.concat(o.id === 'bodyguard' ? pl.bench.map((m) => Object.assign({ target: m.uid }, a)) : [a]);
       }, [{ type: 'respond', use: false }]);
     }

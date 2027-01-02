@@ -19,6 +19,14 @@
     UI.paySheet(title, n, scope, done, cancel);
   };
 
+  /* The cards from your hand that card c costs (DISCARD_COST, costs.js): none → [], else you pick, also when there is only 1 left. */
+  F.toss = function (c, done, cancel) {
+    const n = E.discardCost(c), pl = UI.st.g.players[E.actor(UI.st.g)], picked = [];
+    const next = () => (picked.length >= n ? done(picked) : UI.pickCards(E.nm(c) + ': discard ' + (n > 1 ? 'card ' + (picked.length + 1) + ' of ' + n : '1 card'), E.tossOptions(pl, c).filter((x) => picked.indexOf(x.uid) < 0),
+      (u) => { picked.push(u); next(); }, cancel));
+    next();
+  };
+
   /* The banner prompt for a Piecie's target. */
   const PROMPT = {
     'kleine-taks': 'Kleine Taks: pick their Mosje (60 damage)',
@@ -37,7 +45,8 @@
     if (info.kind === 'place') return UI.dispatch({ type: 'place', uid });
     if (info.kind === 'attach') return F.pick('Attach ' + name + ' to…', info.targets, (t) => UI.dispatch({ type: 'attach', uid, target: t }));
     const a = { type: 'play', uid };
-    const finish = () => F.pay('Pay for ' + name, info.costs && a.target ? info.costs[a.target] : info.cost, 'all', (pay) => UI.dispatch(Object.assign(a, { pay })));
+    const finish = () => F.pay('Pay for ' + name, info.costs && a.target ? info.costs[a.target] : info.cost, 'all',
+      (pay) => F.toss(c, (toss) => UI.dispatch(Object.assign(a, { pay }, toss.length ? { toss } : {}))));
     /* De Belt: which of your Mosjes gets the tool. */
     const dest = () => {
       if (!info.pickDest) return finish();

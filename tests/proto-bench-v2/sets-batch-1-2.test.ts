@@ -18,7 +18,7 @@ describe('Batch 1', () => {
     expect(s.players[0].active.damage).toBe(30);
   });
   it('Thuiszorg: after a Michelle takes attack damage, remove 60 from her (18 Dec); not for anyone else', () => {
-    const turn = (active: any) => board({ active, hand: ['thuiszorg'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 });
+    const turn = (active: any) => board({ active, hand: ['thuiszorg', 'gym'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 });
     let s = attack(turn(mos('michelle-iron-tuk', ['P'])), 0);   // Opdrukken 20 − Iron Tuk 10 = 10
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged', options: ['thuiszorg'] });
     s = respond(s, 'thuiszorg');

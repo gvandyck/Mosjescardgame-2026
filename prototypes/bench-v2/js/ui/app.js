@@ -84,14 +84,19 @@
   };
   UI.toDashboard = function () { if (window.Shell) window.Shell.go(window.Shell.home()); };
 
-  UI.dispatch = function (action) {
+  /* result: the board after this move as your friend's game has it (only js/app/live/live-game.js, when the two run different
+     versions of the game). It counts; this game's own sum only says where the turn switches. */
+  UI.dispatch = function (action, result) {
     const st = UI.st, prev = st.g, actor = E.actor(prev);
     if (st.ended) return false;   // the result is in: the board is only there to look at
     let next, before = null; // before: the board just before an attack ended the turn
     try { next = E.apply(prev, action, (s) => { before = s; }); } catch (e) {
-      st.errors.push('Turn ' + prev.turn + ' P' + actor + ' ' + JSON.stringify(action) + ' refused: ' + e.message);
-      UI.toast(e.message); return false;
+      if (!result) {
+        st.errors.push('Turn ' + prev.turn + ' P' + actor + ' ' + JSON.stringify(action) + ' refused: ' + e.message);
+        UI.toast(e.message); return false;
+      }
     }
+    if (result) { next = result; if (result.turn === prev.turn) before = null; }
     st.actions.push(action); // with the seed, this replays the game exactly (UI.debugReport)
     if (window.MosjesWear) window.MosjesWear.track(prev, next, action, actor);   // which of your cards were played (wear, 2 Dec)
     if (window.MosjesBattleRecord) window.MosjesBattleRecord.track(prev, next, action, actor);   // cards played, for the battle record (9 Dec)

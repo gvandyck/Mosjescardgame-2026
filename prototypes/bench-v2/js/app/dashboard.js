@@ -65,7 +65,7 @@
   function tiles(s) {
     const latestCard = s.latest && cardById(s.latest.cardId);
     return '<div class="dtiles">' +
-      tile('#deck', 'Decks', esc(s.deckName) + ' · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · can’t play yet'), 'assets/mosje-art/Jeffrey-The-Strongman.JPG', 'decks') +
+      tile('#deck', 'Deck', esc(s.deckName) + ' · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · can’t play yet'), 'assets/mosje-art/Jeffrey-The-Strongman.JPG', 'decks') +
       tile('#collection', 'Collection', s.owned + ' / ' + s.total + ' cards', 'assets/piecie-art/kannetje-melk.jpeg', 'collection') +
       tile('#slabs', 'Slab Vault', slabLine(s),
         latestCard && latestCard.art ? latestCard.art : 'assets/place-art/Place The Gym.jpeg', 'slabs') + '</div>';
@@ -198,7 +198,7 @@
       if (ev.target.closest('[data-challenge][href="#game/bot"]')) { ev.preventDefault(); vsBot(el); return; }
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;
-      // Play = another player, live (js/app/play-live.js). Edit deck and the packs are in the main menu (Decks, Shop).
+      // Play = another player, live (js/app/play-live.js). Edit deck and the packs are in the main menu (Deck, Shop).
       // Vs bot = #game/bot, which starts Player vs Bot straight away (screen 4's link).
       if (b.dataset.do === 'play') global.MosjesPlayLive.start();
       if (b.dataset.do === 'bot') vsBot(el);

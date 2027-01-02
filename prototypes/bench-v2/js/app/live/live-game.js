@@ -84,6 +84,20 @@
     UI.tick();
   }
 
+  /* Your friend plays another version of the game: the board in the match is the real one, but the move is still shown, from
+     the difference between the two boards (Gandalf, 2 Jan 2027: a Knock Out came without the attack). Moves before the
+     last one are played here first (pump); one this version can't play is shown together with what came after it. */
+  function takeOver(match) {
+    const r = L.load(E, match, version());
+    if (r.error) { halt(r.error); return; }
+    let action;
+    try { action = JSON.parse(match.moves[match.moves.length - 1].a); } catch (e) { reload(match); return; }
+    live.keys = r.keys;
+    UI.closeSheet();
+    live.replaying = true;
+    try { if (!UI.dispatch(action, r.g)) reload(match); } catch (e) { console.warn('[live] move not shown', e && e.message); reload(match); } finally { if (live) live.replaying = false; }
+  }
+
   function halt(why) {
     if (!live || live.halted) return;
     live.halted = why;
@@ -105,8 +119,9 @@
       if (st.sheetOpen === 'sheet') { clearTimeout(timer); timer = setTimeout(() => UI.tick(), 400); return true; }   // let them read
       const move = match.moves[live.keys.length];
       if (move.v !== version() && !live.told) { live.told = true; UI.toast('Your games are different versions. Both reload the page.'); }
-      if (move.v !== version() || missed > CATCH_UP) { reload(match); return true; }
+      if (missed > CATCH_UP) { reload(match); return true; }
       const r = L.read(E, st.g, move);
+      if (match.moves.some((m) => m.v !== version()) && (missed === 1 || !r)) { takeOver(match); return true; }
       if (!r) { halt('move'); return true; }
       live.keys.push(L.moveKey(move));
       live.replaying = true;
@@ -129,9 +144,9 @@
     Store.get(id).then((m) => { if (m && live && live.id === id) reload(m); });
   }
 
-  UI.dispatch = function (action) {
+  UI.dispatch = function (action, result) {
     const st = UI.st;
-    if (!live || st.mode !== 'live' || live.replaying) return base.dispatch(action);
+    if (!live || st.mode !== 'live' || live.replaying) return base.dispatch(action, result);
     const match = live.match;
     if (live.halted || match.status !== 'playing' || match.moves.length > live.keys.length || E.actor(st.g) !== st.viewer) return false;
     const actor = st.viewer, id = live.id;

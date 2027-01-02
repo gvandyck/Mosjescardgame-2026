@@ -102,7 +102,9 @@
     if (!info || !info.ok || info.kind !== 'piecie') throw new Error(info ? info.reason : 'No such card');
     if (info.targets && info.targets.indexOf(a.target) < 0) throw new Error('Pick a legal target');
     if (info.energyFromHand && info.energyFromHand.indexOf(a.energyUid) < 0) throw new Error('Pick a Basic Energy from your hand');
+    const toss = E.tossPick(pl, inst, a.toss);
     E.pay(s, p, a.pay, info.costs ? info.costs[a.target] : info.cost, 'all');
+    E.toss(s, p, inst, toss);
     pl.piecesPlayed = (pl.piecesPlayed || 0) + 1;   // Jisca's Crescendo
     const card = E.takeFromHand(pl, a.uid);
     E.log(s, pl.name + ' plays ' + E.nm(card) + '.', { p });

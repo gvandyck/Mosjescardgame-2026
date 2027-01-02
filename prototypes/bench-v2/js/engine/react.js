@@ -20,7 +20,7 @@
     const pl = s.players[p], set = TRIGGERS[trigger], options = [];
     Object.keys(set).forEach((id) => {
       if (!pl.hand.some((c) => c.id === id)) return;
-      if (E.energyCount(pl) < E.snelleCost(s, id)) return;
+      if (E.energyCount(pl) < E.snelleCost(s, id) || !E.canToss(pl, pl.hand.find((c) => c.id === id))) return;
       if (set[id] && !set[id](s, pl, ctx || {})) return;
       options.push(id);
     });
@@ -32,16 +32,16 @@
   /* Blensen!: free when a Jensen! was played this turn (9 Dec). */
   E.snelleCost = (s, id) => (id === 'blensen' && s.jensenOn === s.turn ? 0 : E.def(id).cost || 0);
 
-  /* What the head-of-queue react offers. { player, kind, options: [{ id, card, cost }], card, cost } (card/cost = the first). */
+  /* What the head-of-queue react offers. { player, kind, options: [{ id, card, cost, discard }], card, cost } (card/cost = the first). */
   E.reactInfo = function (s) {
     const q = s.queue[0];
     if (!q || q.type !== 'react') return null;
     const pl = s.players[q.player];
-    const options = q.options.map((id) => ({ id, card: pl.hand.find((c) => c.id === id), cost: E.snelleCost(s, id) }));
+    const options = q.options.map((id) => ({ id, card: pl.hand.find((c) => c.id === id), cost: E.snelleCost(s, id), discard: E.discardCost(id) }));
     return { player: q.player, kind: q.kind, options, card: options[0].card, cost: options[0].cost };
   };
 
-  /* a: { use: false | true (the first option) | cardId, pay: [energy uids], target (Bodyguard: Benched Mosje) } */
+  /* a: { use: false | true (the first option) | cardId, pay: [energy uids], toss: [hand uids] (costs.js), target (Bodyguard: Benched Mosje) } */
   E.respond = function (s, a) {
     const q = s.queue[0];
     if (!q || q.type !== 'react') throw new Error('Nothing to respond to');
@@ -51,8 +51,10 @@
     if (q.options.indexOf(id) < 0) throw new Error('You can’t play that now');
     const card = pl.hand.find((c) => c.id === id);
     if (id === 'bodyguard' && a.target && !pl.bench.some((m) => m.uid === a.target)) throw new Error('Pick a Mosje on de Bank');
+    const toss = E.tossPick(pl, card, a.toss);
     s.queue.shift();
     E.pay(s, p, a.pay, E.snelleCost(s, id), 'all');
+    E.toss(s, p, card, toss);
     pl.discard.push(E.takeFromHand(pl, card.uid));
     E.log(s, pl.name + ' plays ' + E.nm(card) + (/!$/.test(E.nm(card)) ? '' : '!'), { p, big: true });
     if (id === 'jensen') s.jensenOn = s.turn;

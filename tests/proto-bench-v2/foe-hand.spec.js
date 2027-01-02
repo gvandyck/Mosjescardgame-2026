@@ -1,5 +1,6 @@
 // Bench v2 (Gandalf, 2 Jan 2027): "add a small hand of the opponent, i cant see how many cards they have".
-// The top line shows the opponent's hand as a small fan of card backs with the number next to it, never what the cards are.
+// Then: "flip it vertically so it looks like the opponents hand!"
+// Card backs hang upside down from the top edge, mirrored like your own hand, with the number; never what the cards are.
 import { test, expect } from '@playwright/test';
 import { DESK, board, change } from './welloe-setup.js';
 
@@ -15,18 +16,28 @@ for (const [name, use] of [['desktop 1920 x 1080', { viewport: { width: 1920, he
       for (const n of [0, 1, 4, 7, 12]) {
         await deal(page, n);
         await expect(page.locator('#app .bar.top .foefan i')).toHaveCount(n);
-        await expect(page.locator('#app .bar.top .foehand strong')).toHaveText(String(n));
+        await expect(page.locator('#app .bar.top :is(.foehand, .who) strong:visible')).toHaveText(String(n));
+        expect(await page.locator('#app .bar.top :is(.foehand, .who) strong:visible').evaluate((el) => { const b = el.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === el; }), 'the number is not cut off').toBe(true);
         const r = await page.evaluate(() => {
           const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-          const hand = [...document.querySelectorAll('#app .foefan i, #app .foehand strong')].map(box);
+          const hand = [...document.querySelectorAll('#app .foefan i, #app .foehand strong')].filter((e) => e.offsetWidth).map(box);
           const others = [...document.querySelectorAll('#app .bar.top :is(.av, .dkos, .dlast, .ko, .me-pic), #app :is(.dwho, .who) b, #app .tile, #app .pile')].filter((e) => e.offsetWidth).map(box);
           return { hand, hits: hand.filter((a) => others.some((b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1)).length,
             wide: document.documentElement.scrollWidth - innerWidth };
         });
         expect(r.hits, n + ' cards touch something').toBe(0);
         expect(r.wide).toBeLessThanOrEqual(0);
-        r.hand.forEach((b) => { expect(b.t).toBeGreaterThanOrEqual(0); expect(b.l).toBeGreaterThanOrEqual(0); });
+        r.hand.forEach((b) => { expect(b.b).toBeGreaterThan(10); expect(b.l).toBeGreaterThanOrEqual(0); });
       }
+    });
+
+    test('upside down, the middle card lowest, the outer ones turned outward', async ({ page }) => {
+      await board(page, { place: null, hand: 4 });
+      await deal(page, 5);
+      const c = await page.evaluate(() => [...document.querySelectorAll('#app .foefan i')].map((el) => { const m = new DOMMatrix(getComputedStyle(el).transform), b = el.getBoundingClientRect(); return { up: m.d, turn: m.b, mid: (b.top + b.bottom) / 2, top: b.top }; }));
+      c.forEach((x) => expect(x.up).toBeLessThan(-.9));          // 180 degrees
+      expect(c[0].turn).toBeLessThan(0); expect(c[4].turn).toBeGreaterThan(0);
+      expect(c[2].mid).toBeGreaterThan(c[0].mid); expect(Math.abs(c[0].mid - c[4].mid)).toBeLessThan(1);
     });
 
     test('a long name and a long last turn stay clear of it', async ({ page }) => {
