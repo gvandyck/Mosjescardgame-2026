@@ -13,9 +13,9 @@ const attach = (s: any, id: string, target = on(s)) => E.apply(s, { type: 'attac
 const text = (id: string) => E.def(id).text;
 
 describe('Heal cards heal 3× (18 Dec 2026)', () => {
-  it('Kannetje Melk: attach, remove 30', () => {
+  it('Kannetje Melk: attach, remove 40 (Gandalf, 2 Jan 2027; was 30)', () => {
     const s = attach(board({ active: mos('alyssa-bulldozer', [], 50), hand: ['kannetje-melk'] }, { active: JEFF() }), 'kannetje-melk');
-    expect([dmg(s), text('kannetje-melk')]).toEqual([20, 'When you attach this: remove 30 damage from that Mosje.']);
+    expect([dmg(s), text('kannetje-melk')]).toEqual([10, 'When you attach this: remove 40 damage from that Mosje.']);
   });
   it('Ronald Kip: attach, remove 60', () => {
     const s = attach(board({ active: mos('jeffrey-strongman', [], 80), hand: ['ronald-kip'] }, { active: JEFF() }), 'ronald-kip');
@@ -31,7 +31,7 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
   it("Ronnie's Kitchen: a healing Special Energy removes 30 more", () => {
     let s = board({ active: mos('alyssa-bulldozer', [], 80), hand: ['kannetje-melk'] }, { active: JEFF() }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
     s = attach(s, 'kannetje-melk');
-    expect(dmg(s)).toBe(20);                                  // 30 + 30
+    expect(dmg(s)).toBe(10);                                  // 40 + 30
     expect(text('ronnies-kitchen')).toContain('removes 30 more');
   });
 

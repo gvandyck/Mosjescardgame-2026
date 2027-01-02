@@ -7,7 +7,7 @@
   const isMosje = (c) => E.def(c).kind === 'mosje', isEnergy = (c) => E.def(c).kind === 'energy';
   const top = B.top, energyValue = B.energyValue;   // bot-value.js
 
-  const HEALS = { 'kannetje-melk': 30, 'ronald-kip': 60, 'varkenspootjes': 90 };
+  const HEALS = { 'kannetje-melk': 40, 'ronald-kip': 60, 'varkenspootjes': 90 };
   /* The best Energy to attach now, and to whom. A healing Energy waits until it heals or pays for something. */
   function attachPlan(s, p) {
     const pl = s.players[p], moves = [];

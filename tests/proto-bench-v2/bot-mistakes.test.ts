@@ -73,8 +73,8 @@ describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', 
   const mine = (hand: string[], more: string[] = []) => ({ active: mos('alyssa-bulldozer', ['P', 'P', ...more]), bench: [mos('gandoe-destroyer', ['P', 'P'])], hand });
   const energy = (t: any) => E.energyCount(t.s.players[0]);
 
-  it('keeps the Energy instead of paying for a tool, Kleine Taks or Jantje jantje jantje...', () => {
-    ['koksmes', 'kleine-taks', 'jantje-jantje'].forEach((id) => {
+  it('keeps the Energy instead of paying for a tool or Jantje jantje jantje...', () => {
+    ['koksmes', 'jantje-jantje'].forEach((id) => {
       const s = board(mine([id]), target());
       s.players[1].hand = [{ uid: 'h1', id: 'jensen' }, { uid: 'h2', id: 'gym' }];
       const t = turn(s);
@@ -87,9 +87,14 @@ describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', 
     expect(t.played).toEqual(['koksmes']);
     expect(t.s.players[0].active.energy).toHaveLength(2);
   });
-  it('pays when the card Knocks Out: Kleine Taks on de Bank, or a tool that makes the attack enough', () => {
-    const taks = turn(board(mine(['kleine-taks']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], 80)] }));
-    expect(taks.played).toEqual(['kleine-taks']);
+  it('Kleine Taks is free (2 Jan 2027): it plays it and keeps its Energy', () => {
+    const t = turn(board(mine(['kleine-taks']), target()));
+    expect(t.played).toEqual(['kleine-taks']);
+    expect(energy(t)).toBe(4);
+  });
+  it('pays when the card Knocks Out: Dikke Taks on de Bank, or a tool that makes the attack enough', () => {
+    const taks = turn(board(mine(['dikke-taks']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], E.def('coert-tech-savant').hp - 50)] }));
+    expect(taks.played[0]).toBe('dikke-taks');
     expect(taks.s.players[0].ko).toHaveLength(1);
     const mes = turn(board(mine(['koksmes']), { active: mos('jeffrey-strongman', [], 60), bench: [mos('coert-tech-savant')] }));   // Charge! 40 + Koksmes 20 = the 60 HP left
     expect(mes.played).toEqual(['koksmes']);
@@ -148,10 +153,10 @@ describe('The bot gets out of a lock', () => {
 
 describe('The bot pays an Energy for a tool that earns it back', () => {
   const ids = (list: any[]) => list.map((c) => c.id);
-  it('puts Boxing Gloves on Michelle, Iron Tuk with an Energy from de Bank: +60 on every attack', () => {
+  it('puts Boxing Gloves on Michelle, Iron Tuk with an Energy from de Bank: 30 less damage after every attack', () => {
     const t = turn(board({ active: mos('michelle-iron-tuk', ['P', 'P']), bench: [mos('alyssa-bulldozer', ['P'])], hand: ['boxing-gloves'] }, target()));
     expect(ids(t.s.players[0].active.tools)).toEqual(['boxing-gloves']);
-    expect(t.s.players[1].active.damage).toBe(110);   // Ironman 50 + 60, no Knock Out: the Gloves stay for the next hit
+    expect(t.s.players[1].active.damage).toBe(50);   // Ironman 50: the Gloves add no damage
   });
   it('puts Jeffrey’s Plates on the Jeffrey on de Bank, who is not attacking this turn anyway, and leaves him his Energy', () => {
     const t = turn(board({ active: mos('alyssa-bulldozer', ['P', 'P']), bench: [mos('jeffrey-strongman', ['P', 'P']), mos('alyssa-bulldozer', ['P'])], hand: ['jeffreys-plates'] }, target()));

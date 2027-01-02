@@ -22,6 +22,7 @@
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
     run(s, f) { const a = s.players[f.p].active; const on = s.turn + 1; a.chillN = a.chillOn === on ? (a.chillN || 1) + 1 : 1; a.chillOn = on; log(s, f, E.nm(a) + ' takes ' + E.chillCut(a) + ' less damage from attacks next turn.'); }
   };
+  E.KLEINE_TAKS_N = 30;   // Gandalf, 2 Jan 2027: free and half the damage (was 60 for 1 Energy); the bot reads it
   P['kleine-taks'] = {
     check(s, p, res) {
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
@@ -30,7 +31,7 @@
     },
     run(s, f) {
       const t = tgt(s, f);
-      if (E.putDamage(s, t, 60, f.p)) log(s, f, E.nm(t) + (E.onBench(s, t) ? ' (de Bank)' : '') + ' takes 60 damage.');
+      if (E.putDamage(s, t, E.KLEINE_TAKS_N, f.p)) log(s, f, E.nm(t) + (E.onBench(s, t) ? ' (de Bank)' : '') + ' takes ' + E.KLEINE_TAKS_N + ' damage.');
     }
   };
   /* Rebouleh (Gandalf 5 Dec 2026, "hyper" like a Red Bull): your Active may attack twice this turn; sugar crash: it can't attack

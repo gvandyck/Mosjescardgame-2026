@@ -43,7 +43,7 @@
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
       else if (t.id === 'firewall') out.push(fact('No Weakness: Physical attacks do not get +20', 'Firewall'));   // 19 Dec 2026
-      else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 60 : 30), 'Boxing Gloves'));
+      else if (t.id === 'boxing-gloves') out.push(fact(m.guardOn >= s.turn ? 'Takes ' + E.GLOVES_N + ' less damage from attacks ' + (m.guardOn === s.turn ? 'this turn' : 'next turn') : 'After an attack: takes ' + E.GLOVES_N + ' less damage next turn', 'Boxing Gloves'));
       else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +30 this turn' : 'Attacks do +30 this turn once it has damage') : 'Attacks do +30 on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (E.TOOL_HP[t.id]) out.push(fact('+' + E.TOOL_HP[t.id] + ' HP (' + E.maxHp(m) + ' HP)', E.nm(t)));

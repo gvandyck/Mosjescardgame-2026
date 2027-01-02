@@ -69,7 +69,7 @@
     effects(s, f) {
       f.stage = 'ko';
       const p = s.current, att = s.players[p].active;
-      if (att && att.uid === f.attacker) { sideEffects(s, p, atkOf(s, f), att, f); E.rugbybal(s, p, att, f.target); }
+      if (att && att.uid === f.attacker) { att.guardOn = s.turn + 1; sideEffects(s, p, atkOf(s, f), att, f); E.rugbybal(s, p, att, f.target); }
     },
     look(s, f) { f.stage = 'ko'; },
     ko(s) { s.flow = null; E.checkKOs(s); }

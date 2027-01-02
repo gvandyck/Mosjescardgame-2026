@@ -87,7 +87,7 @@
 
   /* Special Energy bonus when attached (RULES.md §5, deck.json). Returns damage healed. */
   const FANS = {
-    'kannetje-melk': { heal: 30 },
+    'kannetje-melk': { heal: 40 },
     'ronald-kip': { heal: 60 },
     'varkenspootjes': { heal: 90, only: ['Binti'] }
   };
