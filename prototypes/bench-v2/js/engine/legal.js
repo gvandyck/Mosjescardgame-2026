@@ -42,7 +42,7 @@
     if (missing) return no(missing);
     const cost = E.isTool(inst) ? E.toolMinCost(s, p, inst) : d.cost || 0;
     if (E.energyCount(pl) < cost) return no('Needs ' + cost + ' attached Energy to discard');
-    if (!E.canToss(pl, inst)) return no('Needs another card in your hand to discard');
+    if (!E.canToss(pl, inst)) return no(E.discardCost(inst) > 1 ? 'Needs ' + E.discardCost(inst) + ' other cards in your hand to discard' : 'Needs another card in your hand to discard');
     const res = { ok: true, kind: 'piecie', cost, targetSide: 'own', targets: null };
     if (E.discardCost(inst)) { res.discard = E.discardCost(inst); res.discardFrom = E.tossOptions(pl, inst).map((c) => c.uid); }
     const card = E.PIECIES[d.id];

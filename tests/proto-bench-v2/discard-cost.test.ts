@@ -15,7 +15,7 @@ describe('Dikke Jonko costs 1 Energy and 1 card from your hand', () => {
   it('the card you pick goes to the discard pile, the other stays, and the heal and the search happen', () => {
     const s = jonko(['dikke-jonko', 'gym', 'protein-shake']);
     const t = E.apply(s, act(s, { toss: [handUid(s, 0, 'gym')] }));
-    expect(t.players[0].active.damage).toBe(30);
+    expect(t.players[0].active.damage).toBe(10);
     expect(t.players[0].active.energy).toHaveLength(0);
     expect(ids(t.players[0].hand)).toEqual(['protein-shake']);
     expect(ids(t.players[0].discard)).toEqual(expect.arrayContaining(['gym', 'energy-creative']));

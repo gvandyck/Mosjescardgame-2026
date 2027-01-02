@@ -74,7 +74,7 @@ for (const [name, view] of [['desktop', { viewport: { width: 1920, height: 1080 
       await pick(page, 'gym').click();
       await skipPopups(page);
       const after = await me(page);
-      expect(after).toMatchObject({ damage: 20, energy: 0 });
+      expect(after).toMatchObject({ damage: 0, energy: 0 });
       expect(after.hand).not.toContain('gym');
       expect(after.discard).toEqual(expect.arrayContaining(['gym', 'energy-creative']));
       await expect(page.locator('#layer')).toContainText('Pick an Affoe from your deck');

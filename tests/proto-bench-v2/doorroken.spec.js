@@ -40,7 +40,7 @@ async function setUp(page) {
     p0.deck = ['energy-creative', 'affoe', 'energy-creative', 'straffoe', 'energy-creative'].map((id, i) => ({ uid: 'd' + i, id }));
     p0.active = Object.assign(E.toPlay({ uid: 'ming', id: 'ming-natural' }), { damage: 70 });
     p0.active.energy = [1, 2, 3].map((n) => ({ uid: 'e' + n, id: 'energy-creative' }));
-    p0.bench = [Object.assign(E.toPlay({ uid: 'jef', id: 'jeffrey-strongman' }), { damage: 50 })];
+    p0.bench = [Object.assign(E.toPlay({ uid: 'jef', id: 'jeffrey-strongman' }), { damage: 70 })];
     opp.active = E.toPlay({ uid: 'oa', id: 'jeffrey-strongman' });
     opp.bench = []; opp.hand = [];
     UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
@@ -75,7 +75,7 @@ async function pickFromDeck(page, title) {
   await skipPopups(page);
 }
 
-test('the chain in one turn: Jonko heals 40 and finds Affoe, Affoe heals 20 and finds Straffoe, Straffoe rolls', async ({ page }) => {
+test('the chain in one turn: Jonko heals 60 and finds Affoe, Affoe heals 20 and finds Straffoe, Straffoe rolls', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await setUp(page);

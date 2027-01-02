@@ -22,7 +22,7 @@
   /* The cards from your hand that card c costs (DISCARD_COST, costs.js): none → [], else you pick, also when there is only 1 left. */
   F.toss = function (c, done, cancel) {
     const n = E.discardCost(c), pl = UI.st.g.players[E.actor(UI.st.g)], picked = [];
-    const next = () => (picked.length >= n ? done(picked) : UI.pickCards(E.nm(c) + ': discard 1 card', E.tossOptions(pl, c).filter((x) => picked.indexOf(x.uid) < 0),
+    const next = () => (picked.length >= n ? done(picked) : UI.pickCards(E.nm(c) + ': discard ' + (n > 1 ? 'card ' + (picked.length + 1) + ' of ' + n : '1 card'), E.tossOptions(pl, c).filter((x) => picked.indexOf(x.uid) < 0),
       (u) => { picked.push(u); next(); }, cancel));
     next();
   };

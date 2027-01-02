@@ -44,7 +44,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 ## 6. Paying costs (new in this prototype)
 - A **Piecie or Snelle cost N** is paid by discarding **N attached Energy from any of your Mosjes** (Active or Bench, any kind). Cost 0 is free.
 - The player picks which Energy to discard when more than one choice exists. If there's only one way to pay, pay it automatically.
-- **Discard cost** (Gandalf, 2 Jan 2027): some cards also, or only, cost a card from your hand: "Discard 1 card from your hand to play this." You choose any other card in your hand. With no other card you can't play it. The cost stays paid when the card is cancelled. Dikke Jonko: 1 Energy and 1 card (was 2 Energy). Bodyguard and Thuiszorg: 1 card, no Energy (were 1 Energy).
+- **Discard cost** (Gandalf, 2 Jan 2027): some cards also, or only, cost a card from your hand: "Discard 1 card from your hand to play this." You choose any other card in your hand. With no other card you can't play it. The cost stays paid when the card is cancelled. Dikke Jonko: 1 Energy and 1 card, removes 60 (was 2 Energy, 40). Bodyguard and Thuiszorg: 1 card, no Energy (were 1 Energy).
 - You can't play a card you can't pay for: don't offer it.
 
 ## 7. Damage
@@ -67,7 +67,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - The Mosje is Knocked Out: all of them go to the discard pile with its Energy and tools. Retreat: they stay.
 
 ## 8c. Doorroken: one joint in three stages (20 Dec 2026)
-- **Dikke Jonko** (cost 1): Discard 1 card from your hand to play this. Remove 40 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
+- **Dikke Jonko** (cost 1): Discard 1 card from your hand to play this. Remove 60 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
 - **Affoe** (cost 1): Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.
 - **Straffoe** (cost 0): Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.
 - Anyone can play them (no friend rule). Each is a one-off Piecie · Substance, max 2 per deck. The deck search shows only the named card; none left = nothing found, the deck is still shuffled.
