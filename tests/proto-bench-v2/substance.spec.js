@@ -69,12 +69,8 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
 
   was = await state(page);
   await playCard(page, 'pot-of-weed');
-  if (await page.locator('#layer [data-do]').count()) {      // two Energy attached, 1 to pay: pick it
-    await page.locator('#layer [data-uid="e1"]').first().click();
-    const ok = page.locator('#layer [data-do=ok], #layer [data-do=confirm], #layer [data-do=pay]');
-    if (await ok.count()) await ok.first().click();
-    await skipPopups(page);
-  }
+  await page.locator('#layer .pickbtn[data-uid="spare"]').click();   // it costs 1 card from your hand (2 Jan 2027)
+  await skipPopups(page);
   await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 3);
 
   was = await state(page);

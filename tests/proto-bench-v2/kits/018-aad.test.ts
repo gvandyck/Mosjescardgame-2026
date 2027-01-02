@@ -41,17 +41,17 @@ describe('Turblow counts as 2 Energy', () => {
     expect(E.canPayAttack([{ id: T }, { id: T }], cost)).toBe(false);
   });
   it('pays a cost of 2 alone, and a retreat of 2', () => {
-    let s = board({ active: aad([T]), bench: [JEFF()], hand: ['dikke-taks'] }, { active: JEFF() });
+    let s = board({ active: aad([T]), bench: [JEFF()], hand: ['warm-kannetje-melk'] }, { active: JEFF() });
     expect(E.retreatInfo(s, 0)).toMatchObject({ ok: true, cost: 2 });
-    s = play(s, 'dikke-taks', { pay: ['en0' + T] });
+    s = play(s, 'warm-kannetje-melk', { pay: ['en0' + T] });
     expect(s.players[0].active.energy).toHaveLength(0);
     expect(log(s)).toMatch(/discards 2 Energy to pay/);
   });
   it('may pay a cost of 1 (the rest is lost), but nobody pays more cards than needed', () => {
-    const s = board({ active: aad([T, 'energy-creative', 'energy-creative']), hand: ['pot-of-weed', 'dikke-taks'] }, { active: JEFF() });
-    expect(play(s, 'pot-of-weed', { pay: ['en0' + T] }).players[0].active.energy).toHaveLength(2);
-    expect(() => play(s, 'dikke-taks', { pay: ['en0' + T, 'en1energy-creative'] })).toThrow(/Pay exactly 2/);
-    expect(() => play(s, 'dikke-taks', { pay: ['en1energy-creative'] })).toThrow(/Pay exactly 2/);
+    const s = board({ active: aad([T, 'energy-creative', 'energy-creative']), hand: ['super-saiyan-mos', 'warm-kannetje-melk'] }, { active: JEFF() });
+    expect(play(s, 'super-saiyan-mos', { pay: ['en0' + T] }).players[0].active.energy).toHaveLength(2);
+    expect(() => play(s, 'warm-kannetje-melk', { pay: ['en0' + T, 'en1energy-creative'] })).toThrow(/Pay exactly 2/);
+    expect(() => play(s, 'warm-kannetje-melk', { pay: ['en1energy-creative'] })).toThrow(/Pay exactly 2/);
   });
   it('the bot pays 2 with it, and with no more than it needs', () => {
     const s = board({ active: aad([T, 'energy-creative']) }, { active: JEFF() });

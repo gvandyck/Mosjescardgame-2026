@@ -155,7 +155,7 @@ describe('(c) direct damage on the opponent is 3×', () => {
     expect(text('kleine-taks')).toBe("Put 30 damage on one of your opponent's Mosjes.");
   });
   it('Dikke Taks: 50 on each of their Mosjes', () => {
-    const s = paid(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['dikke-taks'] }, { active: FOE(), bench: [mos('cless-grinder')] }), 'dikke-taks');
+    const s = paid(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['dikke-taks', 'gym'] }, { active: FOE(), bench: [mos('cless-grinder')] }), 'dikke-taks');
     expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([50, 50]);
     expect(text('dikke-taks')).toContain("Put 50 damage on each of your opponent's Mosjes.");
   });
@@ -182,7 +182,7 @@ describe('(c) direct damage on the opponent is 3×', () => {
 describe('kept as they were', () => {
   it('costs of the changed Piecies and Snelle', () => {
     const ids = ['te-hard-gaan', 'kleine-taks', 'super-saiyan-mos', 'laat-me-chillen', 'koksmes', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk', 'a-mili', 'straffoe', 'aansteker', 'blaze-grenade'];
-    expect(ids.map((id) => E.def(id).cost)).toEqual([0, 0, 1, 0, 1, 0, 2, 2, 0, 0, 0, 1]);
+    expect(ids.map((id) => E.def(id).cost)).toEqual([0, 0, 1, 0, 1, 0, 1, 2, 0, 0, 0, 1]);
   });
   it('self-damage, HP and Mosje abilities', () => {
     expect(text('dumbbells')).toBe('Attach: this Mosje gets +20 HP.');

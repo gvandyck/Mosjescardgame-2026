@@ -34,7 +34,7 @@ const game = (page, fn) => page.evaluate(fn);
   test.describe(size, () => {
     test.use(use);
     test('Turblow: two pips, one tap pays 2', async ({ page }) => {
-      await board(page, { active: { id: 'aad-master-key', energy: ['turblow', 'energy-creative'] }, bench: [{ id: 'chris-beatmaker', energy: ['energy-creative'] }], hand: ['dikke-taks'] });
+      await board(page, { active: { id: 'aad-master-key', energy: ['turblow', 'energy-creative'] }, bench: [{ id: 'chris-beatmaker', energy: ['energy-creative'] }], hand: ['warm-kannetje-melk'] });
       await expect(page.locator('#app [data-do=attack][data-i="0"]')).toBeEnabled();   // C + Turblow pays Op Slot's C**
       await shot(page, size + '-turblow-tile');
       await page.evaluate(() => window.UI.flow.playHand('meh0'));

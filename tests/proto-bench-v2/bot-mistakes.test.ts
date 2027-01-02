@@ -93,7 +93,7 @@ describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', 
     expect(energy(t)).toBe(4);
   });
   it('pays when the card Knocks Out: Dikke Taks on de Bank, or a tool that makes the attack enough', () => {
-    const taks = turn(board(mine(['dikke-taks']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], E.def('coert-tech-savant').hp - 50)] }));
+    const taks = turn(board(mine(['dikke-taks', 'protector']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], E.def('coert-tech-savant').hp - 50)] }));
     expect(taks.played[0]).toBe('dikke-taks');
     expect(taks.s.players[0].ko).toHaveLength(1);
     const mes = turn(board(mine(['koksmes']), { active: mos('jeffrey-strongman', [], 60), bench: [mos('coert-tech-savant')] }));   // Charge! 40 + Koksmes 20 = the 60 HP left

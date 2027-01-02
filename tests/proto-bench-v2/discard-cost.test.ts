@@ -119,3 +119,20 @@ describe('the bot pays it too', () => {
     list.forEach((a: any) => expect(() => E.apply(s, a)).not.toThrow());
   });
 });
+
+describe('Three more (Gandalf, 2 Jan 2027: "lets try it! deploy")', () => {
+  it.each([['pot-of-weed', 0], ['nog-niet-klaar', 1], ['dikke-taks', 1]])('%s costs %i Energy and 1 card', (id, cost) => {
+    expect([E.def(id).cost, E.def(id).discardCost]).toEqual([cost, 1]);
+    expect(E.def(id).text).toMatch(/^Discard 1 card from your hand to play this\. /);
+  });
+  it('Pot of Weed without any Energy in play: the picked card goes, 3 come', () => {
+    const s = board({ active: mos('ming-natural'), hand: ['pot-of-weed', 'gym', 'protein-shake'], deck: ['affoe', 'affoe', 'affoe', 'affoe'] }, { active: mos('ming-natural') });
+    const t = E.apply(s, { type: 'play', uid: handUid(s, 0, 'pot-of-weed'), pay: [], toss: [handUid(s, 0, 'gym')] });
+    expect(ids(t.players[0].hand)).toEqual(['protein-shake', 'affoe', 'affoe', 'affoe']);
+    expect(ids(t.players[0].discard)).toContain('gym');
+  });
+  it('Nog Niet Klaar as your last card is not offered: the Mosje is Knocked Out', () => {
+    const s = attack(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P'], 100), bench: [mos('ming-natural')], hand: ['nog-niet-klaar'] }), 1);
+    expect(s.players[0].ko).toHaveLength(1);
+  });
+});
