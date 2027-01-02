@@ -53,7 +53,6 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Dubbel of Niks** (Jeffrey, The Silent Gambler, 25 Dec 2026): only the printed 30 doubles (60, then 120); boosts and Weakness are added after. A miss does 0, boosts included. Dubbele Dosis makes the first of its rolls a sure hit.
 - **Shady Dice** (the same Jeffrey, Active or on de Bank): a 3 counts as a 4 on every die that player rolls.
 - Damage that a card **puts on** a Mosje (Kleine Taks, Binti Brandt, Headshot, Te Hard Gaan's self-damage) is not an attack: no Weakness, no reductions.
-- **Ginyu Scam** (2 Jan 2027, not live yet): a Piecie, cost 2. 30 damage on your Active, then all damage on it trades places with all damage on their Active. It never Knocks Out: a Mosje stays at 10 HP. That Active can't attack this turn; the lock is on that Mosje, so after a retreat another one may attack. Afblijven! on either side stops it, and so does a Toploader on their Coert.
 - **Knock Out:** the Mosje goes to the attacker's Knock Out row; its Energy and tools go to its owner's discard pile. The owner moves a benched Mosje up to Active right away (their choice). No Mosje to move up = they lose.
 
 ## 8. Tools
@@ -78,6 +77,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - In hot-seat: when a Snelle is legal, show the pass cover, then a **"Respond?"** box with the playable Snelle plus **Pass**. Vs the bot: the bot uses The Protector when the attack would Knock Out its Mosje.
 - One Snelle per trigger. No chains in this prototype, except a Snelle that answers a Snelle (9 Dec 2026: Those Eyelashes Tho...,
   Frenssen!, Blensen!): the answer is resolved first and cancels the Snelle right below it.
+- **Ginyu Scam** (2 Jan 2027, not live yet): a Snelle, cost 1, 1 per deck. After an attack damages your Active and it is still in play, all damage on it trades places with all damage on the attacker. It never Knocks Out: a Mosje stays at 10 HP. You only get the question when your Active has more damage than the attacker. Their Afblijven! stops it, and so does everything that stops Snelle.
 - Some Snelle are played on **your own** turn, at the moment the card says (9 Dec 2026: Lucky Cóin, Dubbele Temmings).
 - **Set cards (9 Dec 2026):** a set card works only for its friend ("Attach to a Gandoe", "Play only with a Gandoe in play"):
   any Mosje with that friend tag (DJ 80/20 is a Gandoe, Tuk a Michelle, Martin and FPS West are Wests).

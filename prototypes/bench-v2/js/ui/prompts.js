@@ -9,6 +9,12 @@
     return null;
   };
 
+  /* Ginyu Scam: what both Mosjes have left after the trade. */
+  function ginyu(a, t) {
+    const g = E.ginyu(a, t);
+    return ' With Ginyu Scam: ' + E.nm(a) + ' has ' + (E.maxHp(a) - g.mine) + ' HP left, ' + E.nm(t) + ' has ' + (E.maxHp(t) - g.theirs) + '.';
+  }
+
   /* What just happened, for the Respond? box. */
   function context(s, r) {
     const att = s.players[s.current], me = s.players[r.player], f = s.flow;
@@ -24,7 +30,7 @@
     if (r.kind === 'piecie') return att.name + ' plays ' + E.nm(f.card) + ': ' + E.def(f.card).text;
     if (r.kind === 'dice') return att.name + ' rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + f.need + '+' + '). Je Weet Niet makes them roll all again.';
     if (r.kind === 'lethal') return 'This attack Knocks Out ' + E.nm(me.active) + '. With Nog Niet Klaar it takes no damage and heals 60.';
-    if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage.' + (r.options.some((o) => o.id === 'aansteker') ? ' Aansteker puts 20 damage on ' + E.nm(att.active) + '.' : '');
+    if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage.' + (r.options.some((o) => o.id === 'aansteker') ? ' Aansteker puts 20 damage on ' + E.nm(att.active) + '.' : '') + (r.options.some((o) => o.id === 'ginyu-scam') ? ginyu(me.active, att.active) : '');
     if (r.kind === 'snelle') { const top = s.queue[0].chain.slice(-1)[0]; return s.players[top.p].name + ' plays ' + E.def(top.id).name + ': ' + E.def(top.id).text; }
     if (r.kind === 'ownDice') return 'You rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + f.need + '+). Lucky Cóin lets you roll 1 of them again.';
     if (r.kind === 'ownPiecie') return 'You play ' + E.nm(f.card) + ': ' + E.def(f.card).text + ' Dubbele Temmings makes it happen twice.';

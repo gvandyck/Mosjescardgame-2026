@@ -205,20 +205,19 @@ const game = (page, fn) => page.evaluate(fn);
       await skip(page);
       expect(await game(page, () => { const m = window.UI.st.g.players[1].active; return m.damage; })).toBe(80);
     });
-    test('Ginyu Scam: the damage of both Actives trades places, and the Active can’t attack', async ({ page }) => {
-      await board(page, { active: { id: 'jeffrey-strongman', energy: ['energy-physical', 'energy-physical', 'energy-physical'], damage: 70 }, hand: ['ginyu-scam'] }, { active: { id: 'alyssa-bulldozer', energy: ['energy-physical'], damage: 10 }, hand: [] });
-      await shot(page, size + '-ginyu-before');
-      await page.evaluate(() => window.UI.flow.playHand('meh0'));
-      await shot(page, size + '-ginyu-pay');
-      await page.evaluate(() => { window.UI.closeSheet(); window.UI.dispatch({ type: 'play', uid: 'meh0', pay: ['mee0', 'mee1'] }); });
+    test('Ginyu Scam: after their attack, the damage of both Actives trades places', async ({ page }) => {
+      await board(page, { active: { id: 'alyssa-bulldozer', energy: ['energy-physical', 'energy-physical'], damage: 40 }, hand: ['ginyu-scam'] }, { active: { id: 'jeffrey-strongman', energy: ['energy-physical', 'energy-physical', 'energy-physical'], damage: 10 } });
+      const before = await game(page, () => { const U = window.UI, E = window.MosjesEngine; U.st.g.current = 1; U.st.g = E.apply(U.st.g, { type: 'attack', index: 0 }); U.render(); U.reactSheet(); return U.st.g.players.map((p) => p.active.damage); });
+      expect(before[0]).toBeGreaterThan(40);
+      await expect(page.locator('#layer')).toContainText('With Ginyu Scam:');
+      await shot(page, size + '-ginyu-ask');
+      await page.locator('#layer [data-do=use]').click();
+      const ok = page.locator('#layer [data-do=ok]');
+      if (await ok.count()) { await shot(page, size + '-ginyu-pay'); if (await ok.isDisabled()) await page.locator('#layer .paypip').first().click(); await ok.click(); }
       await shot(page, size + '-ginyu-popup');
       await skip(page);
-      expect(await game(page, () => window.UI.st.g.players.map((p) => p.active.damage))).toEqual([10, 100]);
-      await expect(page.locator('#app [data-do=attack]:enabled')).toHaveCount(0);
+      expect(await game(page, () => window.UI.st.g.players.map((p) => p.active.damage))).toEqual([before[1], before[0]]);
       await shot(page, size + '-ginyu-after');
-      await page.evaluate(() => window.UI.inspectMos('me'));
-      await expect(page.locator('#layer')).toContainText('Ginyu Scam');
-      await shot(page, size + '-ginyu-mosje');
     });
     test('Red Rebel: attached by hand, it hits back', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['red-rebel'] });

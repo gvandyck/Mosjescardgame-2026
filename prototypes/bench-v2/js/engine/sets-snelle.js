@@ -16,6 +16,15 @@
   T.piecie['kanji-flashcards'] = (s, pl) => hasFriend(pl, ['Cless']);
   T.damaged['thuiszorg'] = (s, pl) => stillIn(pl) && E.isFriend(pl.active, ['Michelle']);
   T.damaged['bijna-welloe'] = (s, pl) => stillIn(pl) && E.hpLeft(pl.active) <= 30;
+  /* Ginyu Scam (Gandalf, 2 Jan 2027; a wink to Captain Ginyu): all damage on your Active trades places with all damage on the Mosje
+     that just attacked it. Never a Knock Out: 10 HP stays. Offered only when yours has more damage, so there is something to gain.
+     Their Afblijven! stops it; your own doesn't, because yours only ends up with less. */
+  const upTo = (m, n) => Math.min(n, Math.max(m.damage, E.maxHp(m) - 10));
+  E.ginyu = (mine, theirs) => ({ mine: upTo(mine, theirs.damage), theirs: upTo(theirs, mine.damage) });   // the bot and the Respond? box read it
+  T.damaged['ginyu-scam'] = (s, pl) => {
+    const foe = s.players[s.current];
+    return stillIn(pl) && stillIn(foe) && pl.active.damage > foe.active.damage && !E.handsOff(s, foe);
+  };
   T.snelle = {
     'those-eyelashes-tho': (s, pl) => hasFriend(pl, ['West']),
     'frenssen': (s, pl, ctx) => ctx.id === 'jensen',
@@ -29,6 +38,13 @@
   S['kanji-flashcards'] = (s, p) => draws(s, p, 1, 'Kanji Flashcards');
   S['thuiszorg'] = (s, p) => healActive(s, p, 60, 'Thuiszorg');
   S['bijna-welloe'] = (s, p) => healActive(s, p, 60, 'Bijna Welloe');
+  S['ginyu-scam'] = (s, p) => {
+    const a = s.players[p].active, t = s.players[s.current].active;
+    if (!a || !t) return;
+    const g = E.ginyu(a, t);
+    a.damage = g.mine; t.damage = g.theirs;
+    E.log(s, 'Ginyu Scam: ' + E.nm(a) + ' and ' + E.nm(t) + ' trade all damage. ' + E.nm(a) + ' has ' + E.hpLeft(a) + ' HP left, ' + E.nm(t) + ' has ' + E.hpLeft(t) + '.', { p, big: true });
+  };
   /* Lucky Cóin: pick 1 die to roll again (the same question as DJ 80/20). */
   S['lucky-coin'] = (s, p) => { s.queue.unshift({ type: 'reroll', player: p, src: 'lucky-coin' }); };
   S['dubbele-temminks'] = (s) => { s.flow.twice = true; };

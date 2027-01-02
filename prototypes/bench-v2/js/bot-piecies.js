@@ -43,12 +43,6 @@
     return best && best.v > 0 ? { target: best.target, toolUid: best.toolUid } : null;
   };
 
-  /* Ginyu Scam: the damage that moves their way plus what it takes off your Active, minus the attack it costs this turn. */
-  B.ginyuGain = function (s, p, att) {
-    const a = s.players[p].active, t = s.players[E.other(p)].active, g = E.ginyu(a, t);
-    return g.theirs - t.damage + a.damage - g.mine - (att ? Math.max(0, B.attackValue(s, p, att)) : 0);
-  };
-
   /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
   function plan(s, p, c, info, att) {
     const pl = s.players[p], opp = s.players[E.other(p)], act = pl.active;
@@ -82,7 +76,6 @@
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (!(att && att.calc.ko) && act && B.lockSaves(s, p, act) >= 30) ? {} : null;
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': return healed(s, p, ts, () => 30);
-      case 'ginyu-scam': return B.ginyuGain(s, p, att) >= 50 ? {} : null;
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
       case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && B.dosisGain(s, p, att) >= 20 ? {} : null; }
       /* 9 Dec set cards */
@@ -119,7 +112,6 @@
     const pl = s.players[p], opp = s.players[E.other(p)], t = extra.target && mos(s, extra.target);
     switch (c.id) {
       case 'harde-didde': case 'dikke-jonko': case 'affoe': return true;
-      case 'ginyu-scam': return B.ginyuGain(s, p, att) >= 80;
       case 'kleine-taks': return hpLeft(t) <= 60;
       case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (B.inDanger(s, p, pl.active) && B.lockSaves(s, p, pl.active) >= 60);
@@ -141,7 +133,7 @@
       if (!info.ok) continue;
       const pay = B.pickPayment(s, p, info.cost, 'all');   // info.cost: the cheapest target
       // keep the Energy the Active needs for its attack
-      if (info.cost && att && c.id !== 'ginyu-scam') {   // after Ginyu Scam the Active doesn't attack anyway
+      if (info.cost && att) {
         const left = pl.active.energy.filter((e) => pay.indexOf(e.uid) < 0);
         if (!E.canPayAttack(left, att.atk.cost)) continue;
       }

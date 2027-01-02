@@ -96,9 +96,8 @@
   E.dropsEnergy = (m) => E.def(m).attacks.some((a) => /Discard 1 Energy from this Mosje/.test(a.text || ''));
 
   /* Toploader: the opponent's Piecies can't put damage on that Coert (core.js putDamage). */
-  E.hasToploader = (m) => has(m, 'toploader') && E.isFriend(m, ['Coert']);
   E.toploaded = function (s, m) {
-    if (!E.hasToploader(m) || !s.flow || s.flow.kind !== 'piecie') return false;
+    if (!has(m, 'toploader') || !E.isFriend(m, ['Coert']) || !s.flow || s.flow.kind !== 'piecie') return false;
     return !E.mosjesOf(s.players[s.flow.p]).includes(m);
   };
 

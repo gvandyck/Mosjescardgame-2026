@@ -13,7 +13,11 @@
     const no = { type: 'respond', use: false };
     if (r.kind === 'ko') return use('ff-haaltje-nemen');
     if (r.kind === 'lethal') return use('nog-niet-klaar');
-    if (r.kind === 'damaged') return use(['thuiszorg', 'bijna-welloe', 'aansteker'].find(has));
+    if (r.kind === 'damaged') {
+      if (has('ginyu-scam') && B.ginyuGain(s, p) >= B.GINYU_MIN) return use('ginyu-scam');
+      const other = ['thuiszorg', 'bijna-welloe', 'aansteker'].find(has);
+      return other ? use(other) : no;
+    }
     if (r.kind === 'snelle' || r.kind === 'drew') return use(r.options[0].id);   // always cancel their Snelle; always draw along
     if (r.kind === 'ownDice') return s.flow.dice.some((d, i) => !E.dieHits(s.flow, i)) ? use('lucky-coin') : no;
     if (r.kind === 'ownPiecie') return B.TWICE.indexOf(s.flow.card.id) >= 0 ? use('dubbele-temminks') : no;
@@ -44,10 +48,16 @@
     }
     return no;
   }
+  /* Ginyu Scam: the damage it takes off your Active plus what the attacker gets. 1 per deck, so not for a little. */
+  B.GINYU_MIN = 80;
+  B.ginyuGain = function (s, p) {
+    const a = s.players[p].active, t = s.players[E.other(p)].active, g = E.ginyu(a, t);
+    return a.damage - g.mine + g.theirs - t.damage;
+  };
   /* Jensen! answers these (the ones that hurt); not heals, searches or Kan het?!. */
   B.JENSEN = ['harde-didde', 'super-saiyan-mos', 'te-hard-gaan', 'kleine-taks', 'de-belt', 'bong-hit-demolition', 'jantje-jantje', 'stookerino',
     'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'firewall', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk',
-    'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'glute-day', 'headset', 'sniper', 'glock-18c', 'as-val', 'red-rebel', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap', 'ginyu-scam'];
+    'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'glute-day', 'headset', 'sniper', 'glock-18c', 'as-val', 'red-rebel', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap'];
   /* Dubbele Temmings: worth doubling these. */
   B.TWICE = ['pot-of-weed', 'super-saiyan-mos', 'kleine-taks', 'dikke-taks', 'track-highscore', 'roast-boekje'];
 

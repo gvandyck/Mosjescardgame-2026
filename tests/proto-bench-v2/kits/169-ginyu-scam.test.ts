@@ -1,77 +1,71 @@
-// Bench v2: Ginyu Scam (Gandalf, 28 Dec 2026, built 2 Jan 2027; a wink to Captain Ginyu's body change). Cost 2: put 30 damage on
-// your Active, then switch all damage on it with all damage on their Active. Nobody is Knocked Out by it: 10 HP stays.
+// Bench v2: Ginyu Scam (Gandalf, 28 Dec 2026; a Snelle since 2 Jan 2027: "maybe make ginyu a snelle?"). After your Active takes
+// damage from an attack: all damage on it trades places with all damage on the attacker. Nobody is Knocked Out by it: 10 HP stays.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
 import { E, B, mos, board, play, pass, deck, log } from '../sets-load.mjs';
 
 const ID = 'ginyu-scam';
-/* Strongman against Bulldozer: the HP comes from the deck, so a balance change doesn't break this. */
-const ME = 'jeffrey-strongman', THEM = 'alyssa-bulldozer';
+/* They (player 1) attack with Strongman, the card is in player 0's hand. HP and damage come from the deck, so a balance change doesn't break this. */
+const ME = 'alyssa-bulldozer', FOE = 'jeffrey-strongman';
 const field = (mine: number, theirs: number, p0: any = {}, p1: any = {}) =>
-  board({ active: mos(ME, ['P', 'P', 'P', 'P'], mine), hand: [ID], ...p0 }, { active: mos(THEM, ['P', 'P', 'P'], theirs), ...p1 });
-const pay = (s: any) => s.players[0].active.energy.slice(0, 2).map((e: any) => e.uid);
-const scam = (s: any) => { let n = play(s, ID, { pay: pay(s) }); while (n.queue[0] && ['respond', 'react'].includes(n.queue[0].type)) n = pass(n); return n; };
+  board({ active: mos(ME, ['P', 'P', 'P'], mine), hand: [ID], ...p0 }, { active: mos(FOE, ['P', 'P', 'P', 'P'], theirs), ...p1 }, { current: 1 });
+const hit = (s: any) => E.apply(s, { type: 'attack', index: 0 });
+const offered = (s: any) => s.queue[0]?.type === 'react' && s.queue[0].options.includes(ID);
+const pay = (s: any) => s.players[0].active.energy.slice(0, 1).map((e: any) => e.uid);
+const scam = (s: any) => E.apply(s, { type: 'respond', use: ID, pay: pay(s) });
 const dmg = (s: any) => [s.players[0].active.damage, s.players[1].active.damage];
-const info = (s: any) => E.playInfo(s, 0, s.players[0].hand[0]);
 
 describe('Ginyu Scam', () => {
-  it('the card: a Trick, cost 2, with its picture', () => {
+  it('the card: a Snelle, cost 1, 1 per deck', () => {
     const d = deck.cards.find((c: any) => c.id === ID);
-    expect(d).toMatchObject({ kind: 'piecie', subtype: 'Trick', cost: 2, name: 'Ginyu Scam' });
+    expect(d).toMatchObject({ kind: 'snelle', cost: 1, limit: 1, name: 'Ginyu Scam' });
+    expect(d.subtype).toBeUndefined();
     expect(d.flavour).toBeUndefined();
   });
-  it('30 on your Active, then all damage trades places', () => {
-    const s = scam(field(60, 20));
-    expect(dmg(s)).toEqual([20, 90]);
+  it('after the attack lands, all damage trades places', () => {
+    const h = hit(field(40, 10)), took = h.players[0].active.damage;
+    expect(took).toBeGreaterThan(40);
+    expect(offered(h)).toBe(true);
+    expect(h.queue[0].kind).toBe('damaged');
+    const s = scam(h);
+    expect(dmg(s)).toEqual([10, took]);
     expect(s.players[0].active.energy).toHaveLength(2);
     expect(s.players[0].discard.map((c: any) => c.id)).toContain(ID);
     expect(log(s)).toMatch(/Ginyu Scam/);
+    expect(s.current).toBe(0);                 // their turn is over, yours starts
   });
-  it('a fresh opponent: yours is fresh, theirs has it all', () => {
-    expect(dmg(scam(field(40, 0)))).toEqual([0, 70]);
+  it('the attacker stays at 10 HP when it would get more than it can take', () => {
+    const small = 'youri-speedrunner', big = E.def(ME).hp;
+    const s = scam(hit(field(big - 70, 0, {}, { active: mos(small, ['D', 'D', 'D']) })));
+    expect(E.hpLeft(s.players[1].active)).toBe(Math.max(10, E.def(small).hp - (big - 70 + E.def(small).attacks[0].damage)));
+    expect(s.players.map((p: any) => p.ko.length)).toEqual([0, 0]);
+    expect(E.ginyu({ ...mos(ME), damage: big - 10 }, { ...mos(small), damage: 0 })).toEqual({ mine: 0, theirs: E.def(small).hp - 10 });
   });
-  it('the 30 can’t Knock Out your own Mosje: it stays at 10 HP, and that is what trades', () => {
-    const top = E.def(ME).hp, s = scam(field(top - 20, 0));
-    expect(dmg(s)).toEqual([0, Math.min(top - 10, E.def(THEM).hp - 10)]);
-    expect(s.players[0].ko).toHaveLength(0);
+  it('not offered when there is nothing to gain, or when your Active is Knocked Out', () => {
+    expect(offered(hit(field(0, 130)))).toBe(false);
+    expect(offered(hit(field(E.def(ME).hp - 10, 0)))).toBe(false);
   });
-  it('a small Mosje that gets more damage than its HP stays at 10 HP, on both sides', () => {
-    const small = 'youri-speedrunner', hp = E.def(small).hp;
-    expect(E.def(ME).hp).toBeGreaterThan(hp);
-    const a = scam(field(E.def(ME).hp - 40, 0, {}, { active: mos(small, ['D']) }));
-    expect(E.hpLeft(a.players[1].active)).toBe(10);
-    const b = scam(field(0, E.def(THEM).hp - 10, { active: mos(small, ['D', 'D']) }));
-    expect(E.hpLeft(b.players[0].active)).toBe(10);
-    expect([a, b].map((s) => s.players.map((p: any) => p.ko.length))).toEqual([[0, 0], [0, 0]]);
+  it('not offered without Energy, or on your own turn', () => {
+    expect(offered(hit(field(40, 0, { active: mos(ME, [], 40) })))).toBe(false);
+    const own = field(40, 0); own.current = 0;
+    expect(E.playInfo(own, 0, own.players[0].hand[0]).ok).toBe(false);
   });
-  it('that Active can’t attack this turn, and the reason names the card', () => {
-    const s = scam(field(60, 20));
-    E.attackInfo(s, 0).forEach((x: any) => expect(x).toMatchObject({ ok: false, reason: 'Ginyu Scam: can’t attack this turn' }));
+  it('their Afblijven! stops it, your own doesn’t', () => {
+    const off = field(40, 0); off.players[1].handsOffUntil = off.turn;
+    expect(offered(hit(off))).toBe(false);
+    const own = field(40, 0); own.players[0].handsOffUntil = own.turn;
+    expect(offered(hit(own))).toBe(true);
   });
-  it('the turn after that it attacks again', () => {
-    let s = scam(field(60, 20));
-    for (let i = 0; i < 2; i++) { s = E.apply(s, { type: 'endTurn' }); while (s.queue.length) s = pass(s); }
-    expect(s.current).toBe(0);
-    expect(E.attackInfo(s, 0).some((x: any) => x.ok)).toBe(true);
+  it('Those Eyelashes Tho... cancels it: nothing moves', () => {
+    let s = hit(field(40, 10, {}, { bench: [mos('parkour-west')], hand: ['those-eyelashes-tho'] }));
+    const before = dmg(s);
+    s = scam(s);
+    s = E.apply(s, { type: 'respond', use: 'those-eyelashes-tho', pay: [s.players[1].active.energy[0].uid] });
+    expect(dmg(s)).toEqual(before);
   });
-  it('Afblijven! on their side, or a Toploader on their Coert, stops it, and it says why', () => {
-    const off = field(60, 0); off.players[1].handsOffUntil = off.turn;
-    expect(info(off)).toMatchObject({ ok: false, reason: 'Afblijven!: their Mosjes can’t be touched' });
-    const own = field(60, 0); own.players[0].handsOffUntil = own.turn;
-    expect(info(own).ok).toBe(false);
-    const top = field(60, 0, {}, { active: mos('coert-tech-savant', ['D'], 0, ['toploader']) });
-    expect(info(top)).toMatchObject({ ok: false, reason: 'Toploader: no damage from your Piecies' });
-  });
-  it('Jensen! cancels it: nothing moves, and the Active isn’t locked', () => {
-    let s = field(60, 20, {}, { hand: ['jensen'] });
-    s = E.apply(play(s, ID, { pay: pay(s) }), { type: 'respond', use: 'jensen', pay: [s.players[1].active.energy[0].uid] });
-    while (s.queue.length) s = pass(s);
-    expect(dmg(s)).toEqual([60, 20]);
-    expect(E.attackInfo(s, 0).every((x: any) => !/Ginyu/.test(x.reason))).toBe(true);
-  });
-  it('the bot plays it when it turns the fight around, and not for nothing', () => {
-    const hurt = field(E.def(ME).hp - 30, 0);
-    expect(B.piecieMove(hurt, 0)).toMatchObject({ type: 'play', uid: hurt.players[0].hand[0].uid });
-    expect(B.piecieMove(field(0, 60), 0)).toBeNull();
+  it('the bot plays it when it turns the fight around, and not for a little', () => {
+    const big = hit(field(60, 0));
+    expect(B.answer(big, 0)).toMatchObject({ type: 'respond', use: ID });
+    expect(B.answer(hit(field(20, 20)), 0)).toMatchObject({ type: 'respond', use: false });
   });
 });
