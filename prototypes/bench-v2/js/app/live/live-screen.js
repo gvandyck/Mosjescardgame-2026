@@ -40,7 +40,8 @@
     const btn = r.kind === 'asked' ? '<button class="btn primary" data-do="take" data-id="' + esc(m.id) + '">Play</button>' + cancel('Decline')
       : r.kind === 'invite'
         ? (byLink && shown !== m.id ? '<button class="btn primary" data-do="send" data-id="' + esc(m.id) + '">Send link</button>' : '') + cancel('Cancel')
-        : '<button class="btn' + (play ? ' primary' : '') + '" data-do="open" data-id="' + esc(m.id) + '">' + (play ? 'Play' : 'Look') + '</button>';
+        : (m.status === 'playing' ? '<button class="btn live-leave" data-do="leave" data-id="' + esc(m.id) + '">Leave</button>' : '') +
+          '<button class="btn' + (play ? ' primary' : '') + '" data-do="open" data-id="' + esc(m.id) + '">' + (play ? 'Play' : 'Look') + '</button>';
     return '<li class="live-row" data-kind="' + r.kind + '" data-id="' + esc(m.id) + '"><div class="live-line">' + pic +
       '<span class="live-who"><b>' + esc(name) + '</b><small>' + esc(WORDS[r.kind](r, m)) + '</small></span><span class="live-btns">' + btn + '</span></div>' +
       (byLink && shown === m.id ? shareBox(m.id) : '') + '</li>';
@@ -93,6 +94,15 @@
     (c ? c.writeText(link(id)) : Promise.reject(new Error('no clipboard')))
       .then(() => global.UI.toast('Link copied'), () => global.UI.toast('Hold the link to copy it'));
   }
+  /* Leave a running game from the list (Gandalf, 2 Jan 2027): the same as Give up in the match, and it asks first. */
+  async function leaveGame(id) {
+    const m = byId(id);
+    if (!m) return;
+    const early = m.turn < global.MosjesLivePay.EARLY_TURN;
+    const yes = await global.MosjesConfirm.open({ title: 'Leave this game?', ok: 'Leave', cancel: 'Keep playing', safe: true,
+      html: '<p>' + (early ? 'It only just started, so nothing counts.' : esc(L.row(m, Store.uid()).them) + ' wins this game.') + '</p>' });
+    if (yes) Store.giveUp(id, L.seat(m, Store.uid())).catch(() => global.UI.toast('That did not work. Try again.'));
+  }
   const ACTIONS = {
     invite: newInvite, join,
     ask: (uid) => { const f = Friends.find(uid); if (f) Actions.invite({ uid: f.uid, name: f.name.slice(0, 20) }); },
@@ -102,7 +112,7 @@
     send: (id) => { shown = id; draw(); },
     cancel: (id) => { Store.cancel(id).catch(() => global.UI.toast('That did not work.')); },
     share: (id) => { global.navigator.share({ text: 'Play MOSJES with me', url: link(id) }).catch(() => {}); },
-    copy,
+    copy, leave: leaveGame,
     open: (id) => { const m = byId(id); if (m) Game.open(m); }
   };
 
