@@ -17,12 +17,14 @@ describe('Warm Kannetje Melk: 30 damage and no attack at all', () => {
 });
 describe('Nog Niet Klaar: no damage from that attack, and 60 off', () => {
   it('stays in, heals 60, and Brander has nothing to answer', () => {
-    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P'], 100), hand: ['nog-niet-klaar', 'aansteker'] });   // 10 HP left
+    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P'], 100), hand: ['nog-niet-klaar', 'aansteker', 'gym'] });   // 10 HP left
     s = attack(s, 1);
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'lethal' });
-    s = E.apply(s, { type: 'respond', use: 'nog-niet-klaar', pay: B.pickPayment(s, 1, 2, 'all') });
+    s = E.apply(s, { type: 'respond', use: 'nog-niet-klaar', pay: B.pickPayment(s, 1, 1, 'all'), toss: [handUid(s, 1, 'gym')] });
+    expect(s.players[1].active.energy).toHaveLength(1);   // 1 Energy and 1 card (Gandalf, 2 Jan 2027; was 2 Energy)
+    expect(s.players[1].hand.map((c: any) => c.id)).not.toContain('gym');
     expect([s.players[1].active.damage, s.players[0].ko.length, s.queue.length, s.current]).toEqual([40, 0, 0, 1]);
     expect(log(s)).toMatch(/but Nog Niet Klaar: Gandoe takes no damage and heals 60/);
-    expect(E.def('nog-niet-klaar').text).toBe('When your Active would be Knocked Out by an attack: it takes no damage from that attack. Remove 60 damage from it.');
+    expect(E.def('nog-niet-klaar').text).toBe('Discard 1 card from your hand to play this. When your Active would be Knocked Out by an attack: it takes no damage from that attack. Remove 60 damage from it.');
   });
 });

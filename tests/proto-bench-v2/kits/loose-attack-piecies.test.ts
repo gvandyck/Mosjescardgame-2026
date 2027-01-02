@@ -16,7 +16,7 @@ describe('Harde Didde: 20 HP or less left (2 Jan 2027; was 60)', () => {
     expect(text('harde-didde')).toBe('Target 1 opponent Mosje with 20 HP or less left. It is Knocked Out.');
   });
 });
-describe('Kleine Taks: 30 on any, free of their Mosjes', () => {
+describe('Kleine Taks: free, 30 on any of their Mosjes', () => {
   it('the Active too, also with nobody on their Bank', () => {
     const s = board(mine(['kleine-taks']), { active: mos('jeffrey-strongman') });
     expect(play(s, 'kleine-taks', { target: s.players[1].active.uid }).players[1].active.damage).toBe(30);
@@ -33,16 +33,16 @@ describe('Kleine Taks: 30 on any, free of their Mosjes', () => {
 });
 describe('Dikke Taks: 50 on each', () => {
   it('50, 50 and draw 1', () => {
-    const s = board(mine(['dikke-taks']), { active: mos('jeffrey-strongman'), bench: [mos('ming-natural')] });
-    const t = play(s, 'dikke-taks', { pay: pay(s, 2) });
+    const s = board(mine(['dikke-taks', 'gym']), { active: mos('jeffrey-strongman'), bench: [mos('ming-natural')] });
+    const t = play(s, 'dikke-taks', { pay: pay(s, 1) });
     expect([t.players[1].active.damage, t.players[1].bench[0].damage, t.players[0].hand.length]).toEqual([50, 50, 1]);
-    expect(text('dikke-taks')).toBe("Put 50 damage on each of your opponent's Mosjes. Draw 1.");
+    expect(text('dikke-taks')).toBe("Discard 1 card from your hand to play this. Put 50 damage on each of your opponent's Mosjes. Draw 1.");
   });
 });
 describe('Pot of Weed: draw 3', () => {
   it('draws 3', () => {
-    const s = board(mine(['pot-of-weed']), { active: mos('jeffrey-strongman') });
-    expect(play(s, 'pot-of-weed', { pay: pay(s, 1) }).players[0].hand).toHaveLength(3);
-    expect(text('pot-of-weed')).toBe('Draw 3.');
+    const s = board(mine(['pot-of-weed', 'gym']), { active: mos('jeffrey-strongman') });
+    expect(play(s, 'pot-of-weed').players[0].hand).toHaveLength(3);
+    expect(text('pot-of-weed')).toBe('Discard 1 card from your hand to play this. Draw 3.');
   });
 });

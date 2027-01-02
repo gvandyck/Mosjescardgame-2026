@@ -1,7 +1,7 @@
 // Bench v2: the sets plan, batch 5 (Gandalf, 9 Dec 2026): Substances, the Frenssen!/Blensen!/Jensen! chain, Snelle on your own turn.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
-import { E, B, mos, board, play, attack, respond, choose, withDice, pass, log } from './sets-load.mjs';
+import { E, B, mos, board, play, attack, respond, choose, withDice, pass, handUid, log } from './sets-load.mjs';
 
 const JEFF = () => mos('jeffrey-strongman');
 const at = (id: string) => ({ place: { uid: 'pl', id, owner: 1 } });
@@ -68,8 +68,8 @@ describe('Batch 5: Snelle', () => {
     expect(s.queue.some((q: any) => q.kind === 'damaged')).toBe(false);
   });
   it('Dubbele Temmings: your Piecie (not a tool) works twice', () => {
-    let s = board({ active: mos('ming-natural', en(3)), hand: ['pot-of-weed', 'dubbele-temminks'], deck: en(6).map(() => 'energy-creative') }, { active: JEFF() });
-    s = play(s, 'pot-of-weed', { pay: [s.players[0].active.energy[0].uid] });
+    let s = board({ active: mos('ming-natural', en(2)), hand: ['pot-of-weed', 'dubbele-temminks', 'gym'], deck: en(6).map(() => 'energy-creative') }, { active: JEFF() });
+    s = play(s, 'pot-of-weed', { toss: [handUid(s, 0, 'gym')] });
     expect(s.queue[0]).toMatchObject({ kind: 'ownPiecie', player: 0, options: ['dubbele-temminks'] });
     s = respond(s, 'dubbele-temminks');
     expect(s.players[0].hand).toHaveLength(6);
@@ -86,7 +86,7 @@ describe('Batch 5: Snelle', () => {
     expect(log(s)).toMatch(/can’t work a second time/);
   });
   it('Gevalletje Klakkeloos: their Piecie made them draw 3: you draw 3', () => {
-    let s = board({ active: mos('ming-natural', ['C']), hand: ['pot-of-weed'] }, { active: mos('ming-natural', ['C']), hand: ['gevalletje-klakkeloos'] });
+    let s = board({ active: mos('ming-natural', ['C']), hand: ['pot-of-weed', 'gym'] }, { active: mos('ming-natural', ['C']), hand: ['gevalletje-klakkeloos'] });
     s = play(s, 'pot-of-weed');
     expect(s.queue[0]).toMatchObject({ kind: 'drew', player: 1 });
     s = respond(s, 'gevalletje-klakkeloos');

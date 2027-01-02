@@ -552,10 +552,10 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = play(s, 'larry-zegeltje', { target: on(s) });
     expect([dmg(s), s.players[0].active.subs.map((c: any) => c.id + ':' + c.left), s.flow]).toEqual([90, ['larry-zegeltje:3'], null]);
   });
-  it('Pot of Weed costs 1 Energy and draws 3', () => {
-    const s0 = board({ active: mos('alyssa-bulldozer', ['P']), hand: ['pot-of-weed'] }, { active: mos('michelle-iron-tuk') });
+  it('Pot of Weed costs 1 card from your hand, no Energy, and draws 3 (Gandalf, 2 Jan 2027; was 1 Energy)', () => {
+    const s0 = board({ active: mos('alyssa-bulldozer', ['P']), hand: ['pot-of-weed', 'gym'] }, { active: mos('michelle-iron-tuk') });
     const s = play(s0, 'pot-of-weed');
-    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([3, 0]);
+    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([3, 1]);
   });
   it('Stripje Bennies (19 Dec): goes onto your Mosje, nothing now', () => {
     let s = two({ board: { hand: ['stripje-bennies'] } });
@@ -701,16 +701,16 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(run(['mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse'])).toBe(90);   // 7 × 30 caps at 150, more than any Mosje has (heal-triple.test.ts checks the cap)
   });
 
-  it('Dikke Taks costs 2: 50 damage (24 Dec: was 30) on each of their Mosjes, draw 1', () => {
-    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks'] }, { active: mos('michelle-iron-tuk'), bench: [mos('ming-natural'), mos('dj-8020')] });
-    s = play(s, 'dikke-taks', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
+  it('Dikke Taks costs 1 Energy and 1 card (2 Jan 2027; was 2 Energy): 50 damage (24 Dec: was 30) on each of their Mosjes, draw 1', () => {
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks', 'gym'] }, { active: mos('michelle-iron-tuk'), bench: [mos('ming-natural'), mos('dj-8020')] });
+    s = play(s, 'dikke-taks', { pay: [s.players[0].active.energy[0].uid] });
     expect(E.mosjesOf(s.players[1]).map((m: any) => m.damage)).toEqual([50, 50, 50]);
-    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([1, 0]);
+    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([1, 1]);
   });
   it('Dikke Taks can Knock Out two at once', () => {
     const low = (id: string) => mos(id, [], E.def(id).hp - 10);
-    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks'] }, { active: low('michelle-iron-tuk'), bench: [low('ming-natural'), mos('dj-8020')] });
-    s = answer(play(s, 'dikke-taks', { pay: s.players[0].active.energy.map((e: any) => e.uid) }));
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks', 'gym'] }, { active: low('michelle-iron-tuk'), bench: [low('ming-natural'), mos('dj-8020')] });
+    s = answer(play(s, 'dikke-taks', { pay: [s.players[0].active.energy[0].uid] }));
     expect(s.players[0].ko).toHaveLength(2);
     expect(s.queue[0]).toMatchObject({ type: 'promote', player: 1 });
   });
@@ -743,7 +743,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     s = E.apply(s, { type: 'endTurn' });
     ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt'].forEach((id) => expect(can(s, 1, id).reason, id).toContain('Afblijven!'));
     const was = E.mosjesOf(s.players[0]).map((m: any) => m.damage);
-    s = E.apply(s, { type: 'play', uid: hand(s, 1, 'dikke-taks'), pay: s.players[1].active.energy.map((e: any) => e.uid) });
+    s = E.apply(s, { type: 'play', uid: hand(s, 1, 'dikke-taks'), pay: [s.players[1].active.energy[0].uid], toss: [hand(s, 1, 'de-belt')] });
     expect(E.mosjesOf(s.players[0]).map((m: any) => m.damage)).toEqual(was);
     s = E.apply(s, { type: 'endTurn' });             // my next turn: over
     s = E.apply(s, { type: 'endTurn' });
