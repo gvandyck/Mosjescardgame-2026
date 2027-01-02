@@ -57,14 +57,14 @@ describe('Batch 5: the Jensen! chain', () => {
 describe('Batch 5: Snelle', () => {
   it('Bijna Welloe: an attack leaves your Mosje with 30 HP or less: remove 60 damage (18 Dec)', () => {
     const go = (damage: number) => attack(board({ active: mos('ming-natural', [], damage), hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
-    let s = go(50);   // 90 HP, 50 + 20 = 70: 20 left
+    let s = go(70);   // 110 HP, 70 + 20 = 90: 20 left
     expect(s.queue[0]).toMatchObject({ kind: 'damaged', options: ['bijna-welloe'] });
     s = respond(s, 'bijna-welloe');
-    expect(s.players[0].active.damage).toBe(10);
-    expect(go(10).queue).toHaveLength(0);   // 60 HP left: not offered
+    expect(s.players[0].active.damage).toBe(30);
+    expect(go(10).queue).toHaveLength(0);   // 80 HP left: not offered
   });
   it('Bijna Welloe can’t save a Mosje the attack Knocked Out', () => {
-    const s = attack(board({ active: mos('ming-natural', [], 80), bench: [JEFF()], hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
+    const s = attack(board({ active: mos('ming-natural', [], 100), bench: [JEFF()], hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
     expect(s.queue.some((q: any) => q.kind === 'damaged')).toBe(false);
   });
   it('Dubbele Temmings: your Piecie (not a tool) works twice', () => {

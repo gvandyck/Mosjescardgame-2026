@@ -38,7 +38,7 @@ describe('Batch 3', () => {
     s.players[0].active.energy = [{ uid: 'e1', id: 'energy-digital' }, { uid: 'e2', id: 'energy-digital' }];
     s = E.apply(s, { type: 'retreat', target: s.players[0].bench[0].uid });
     expect(s.players[0].hand).toHaveLength(1);
-    let k = board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('ming-natural', [], 70), bench: [mos('youri-speedrunner', [], 0, ['youris-beta'])] });
+    let k = board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('ming-natural', [], 90), bench: [mos('youri-speedrunner', [], 0, ['youris-beta'])] });
     k = attack(k, 0);
     expect(k.queue[0]).toMatchObject({ type: 'promote', player: 1 });
     const before = k.players[1].hand.length;

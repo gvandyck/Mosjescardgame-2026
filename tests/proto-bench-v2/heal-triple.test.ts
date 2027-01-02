@@ -100,9 +100,9 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     expect(text('thuiszorg')).toContain('remove 60 damage');
   });
   it('Bijna Welloe: remove 60 from a Mosje left on 30 HP or less', () => {
-    let s = attack(board({ active: mos('ming-natural', [], 50), hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
-    s = respond(s, 'bijna-welloe');                           // 50 + 20 − 60
-    expect(dmg(s)).toBe(10);
+    let s = attack(board({ active: mos('ming-natural', [], 70), hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
+    s = respond(s, 'bijna-welloe');                           // 70 + 20 − 60
+    expect(dmg(s)).toBe(30);
     expect(text('bijna-welloe')).toContain('remove 60 damage');
   });
 
