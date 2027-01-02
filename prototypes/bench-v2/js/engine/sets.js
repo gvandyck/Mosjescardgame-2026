@@ -23,8 +23,14 @@
   };
 
   /* Places for a friend. Boost: their attacks do +n. Guard: they take 30 less damage from attacks. */
-  E.FRIEND_PLACE = { 'de-box': { who: ['Gandoe'], n: 60 }, 'eendjes-voeren': { who: ['Michelle'], n: 60 },
+  E.FRIEND_PLACE = { 'de-box': { who: ['Gandoe'], n: 60 }, 'eendjes-voeren': { who: ['Michelle'], n: 60, less: 10, min: 20 },
     'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe', 'Ronald'], n: 30 }, 'de-daken': { who: ['West'], n: 30 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 30 } };
+  /* What the boost Place in play gives now. less / min: it drops by `less` after each turn, never under `min` (Eendjes Voeren,
+     Gandalf, 2 Jan 2027: the ducks get full). s.place.since = the turn it was played; without it (an older battle) the full boost. */
+  E.placeBoost = function (s) {
+    const fp = E.FRIEND_PLACE[s.place.id];
+    return fp.less && s.place.since !== undefined ? Math.max(fp.min, fp.n - fp.less * (s.turn - s.place.since)) : fp.n;
+  };
   E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
   E.GUARD_PLACE = { 'rugby-training': ['Alyssa'], 'de-cockpit': ['Coert'], 'obby-keuken': ['Ronald'], 'obby-2': ['Chris', 'Gandoe'] };
   /* Places that only help a player with that friend in play (the bot reads this). */

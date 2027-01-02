@@ -98,7 +98,7 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect([at('gandoe-destroyer', 'de-box'), at('michelle-iron-tuk', 'eendjes-voeren')]).toEqual([60, 60]);
     expect([at('cless-grinder', 'silverstone'), at('parkour-west', 'de-daken'), at('ronald-master-chef', 'obby-1')]).toEqual([30, 30, 30]);
     expect([text('de-box'), text('eendjes-voeren'), text('silverstone'), text('de-daken'), text('obby-1')]).toEqual(['Attacks by a Gandoe do +60.',
-      'Attacks by a Michelle do +60.', 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.', 'Attacks by a West do +30.', 'Attacks by a West, Ronald or Gandoe do +30.']);
+      'Attacks by a Michelle do +60. After each turn, this is 10 less, down to +20.', 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.', 'Attacks by a West do +30.', 'Attacks by a West, Ronald or Gandoe do +30.']);
   });
   it("Youri's Woonkamer: a Youri that moved up +30", () => {
     const s = board({ active: mos('youri-speedrunner') }, { active: FOE() }, place('youris-woonkamer'));

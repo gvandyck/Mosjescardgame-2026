@@ -80,7 +80,7 @@
       if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));
       if (s.place.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(s.place)));
       const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
-      if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
+      if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + E.placeBoost(s), E.nm(s.place)));
       if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));
       if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +30' : 'Attacks do +30 the turn he moves up', E.nm(s.place)));
       if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Switches between Active and de Bank for free', 'Circuit Zandvoort'));
