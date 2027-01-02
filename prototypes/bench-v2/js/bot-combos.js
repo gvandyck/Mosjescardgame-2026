@@ -23,7 +23,7 @@
       lines: [['card:kleine-taks|dikke-taks|warm-kannetje-melk', 'card:harde-didde', 'attack?'], ['ability:headshot|binti-brandt', 'card:harde-didde', 'attack?'],
         ['card:kleine-taks|dikke-taks', 'ability:headshot|binti-brandt', 'attack?'], ['ability:headshot|binti-brandt', 'boosts', 'attack']] },
     { id: 'gandoe-michelle', name: 'Gandoe and Michelle', cards: ['gandoe-destroyer', 'michelle-iron-tuk', 'boxing-gloves', 'shadowboxen', 'de-box'],
-      how: 'Michelle on de Bank shields Gandoe. Gloves, Shadowboxen and De Box go on him: Lichten Uit for 90 + 60 + 30 + 60 = 240.',
+      how: 'Michelle on de Bank shields Gandoe. Gloves, Shadowboxen and De Box go on him: Gekke highkick for 90 + 60 + 30 + 60 = 240.',
       lines: [['card:de-box|eendjes-voeren|gym?', 'card:shadowboxen?', 'card:boxing-gloves', 'attack']] },
     { id: 'coert-west', name: 'Coert and West', cards: ['fps-coert', 'fps-west', 'yoke-pedals', 'racestuur', 'minimap'],
       how: 'FPS West hits harder with a Coert in play, and Headshot with a West. Put the partner down first.',

@@ -58,7 +58,7 @@ describe('The card pool', () => {
 });
 
 describe('New Mosjes', () => {
-  it('Gandoe, The Destroyer: Lichten Uit 90 and discards 1 Energy from Gandoe, no cooldown (20 Dec)', () => {
+  it('Gandoe, The Destroyer: Gekke highkick 90 and discards 1 Energy from Gandoe, no cooldown (20 Dec)', () => {
     let s = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
     s = attack(s, 1);
     expect(s.players[1].active.damage).toBe(90);
@@ -70,7 +70,7 @@ describe('New Mosjes', () => {
     t.current = 0; t.turn += 1; t.queue = [];
     expect(t.players[0].active.energy).toHaveLength(2);
     expect(E.attackInfo(t, 0)[1].ok).toBe(false);   // 2 Energy left: not enough
-    expect(E.attackInfo(t, 0)[0].ok).toBe(true);   // Prikje still works
+    expect(E.attackInfo(t, 0)[0].ok).toBe(true);   // Jab still works
   });
   it('Cless, The Grinder: Hoogste Level 90; Jeffrey, The Maple: Bossen 80; both discard 1 Energy from themselves (20 Dec)', () => {
     const c = attack(board({ active: mos('cless-grinder', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 1);
@@ -294,14 +294,14 @@ describe('New Piecies', () => {
     expect(E.attackInfo(s, 0)[0].calc.total).toBe(20 + 60);
     let c = play(board({ active: mos('jeffrey-strongman'), hand: ['laat-me-chillen'] }, { active: mos('gandoe-destroyer', ['P', 'P', 'P']) }), 'laat-me-chillen');
     c = E.apply(c, { type: 'endTurn' });
-    expect(E.attackInfo(c, 1)[1].calc.total).toBe(90 - 60);   // Lichten Uit 90
+    expect(E.attackInfo(c, 1)[1].calc.total).toBe(90 - 60);   // Gekke highkick 90
   });
   it('Laat me chillen! stacks: every copy takes off 60 more (18 Dec: was 20), for one turn only', () => {
     let s = board({ active: mos('jeffrey-strongman'), hand: ['laat-me-chillen', 'laat-me-chillen', 'laat-me-chillen'] }, { active: mos('gandoe-destroyer', ['P', 'P', 'P']) });
     s = play(play(s, 'laat-me-chillen'), 'laat-me-chillen');
     expect(s.log[s.log.length - 1].text).toContain('takes 120 less damage');
     s = E.apply(s, { type: 'endTurn' });
-    expect(E.attackInfo(s, 1)[1].calc.total).toBe(0);   // Lichten Uit 90 − 120
+    expect(E.attackInfo(s, 1)[1].calc.total).toBe(0);   // Gekke highkick 90 − 120
     s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'play', uid: hand(s, 0, 'laat-me-chillen'), pay: [] });   // a new turn starts at 60 again
     s = E.apply(s, { type: 'endTurn' });
     expect(E.attackInfo(s, 1)[1].calc.total).toBe(90 - 60);
@@ -374,7 +374,7 @@ describe('New Piecies', () => {
   });
   it('Pets: 20 less, their friends 30 less (18 Dec: was 10 / 20)', () => {
     const s = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('ming-natural', [], 0, ['mings-daggoe']) });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(90 - 30);   // Lichten Uit 90
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(90 - 30);   // Gekke highkick 90
     const v = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('michelle-iron-tuk', [], 0, ['viannapoes']) });
     expect(E.attackInfo(v, 0)[1].calc.total).toBe(90 - 20 - 10);
   });

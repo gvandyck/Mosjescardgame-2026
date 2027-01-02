@@ -69,7 +69,7 @@ describe('The bot does not waste cards', () => {
 
 /* 24 Dec 2026: 12 cards did worse than a blank card in the bot's hands, all of them cards that cost Energy (tools/bot-lab/styles.cjs). */
 describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', () => {
-  /* Alyssa needs both Energy for Charge!, Gandoe is one short of Lichten Uit: no Energy to spare. */
+  /* Alyssa needs both Energy for Charge!, Gandoe is one short of Gekke highkick: no Energy to spare. */
   const mine = (hand: string[], more: string[] = []) => ({ active: mos('alyssa-bulldozer', ['P', 'P', ...more]), bench: [mos('gandoe-destroyer', ['P', 'P'])], hand });
   const energy = (t: any) => E.energyCount(t.s.players[0]);
 
@@ -176,7 +176,7 @@ describe('The bot pays an Energy for a tool that earns it back', () => {
 describe('The bot picks the right attack', () => {
   it('takes the attack that keeps its Energy when both Knock Out', () => {
     const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant')] }));
-    expect(t.did.pop().name).toBe('Prikje');
+    expect(t.did.pop().name).toBe('Jab');
   });
   it('does not Knock Out its own Alyssa with Charge!', () => {
     const s = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 90), bench: [mos('jeffrey-strongman')] }, target());

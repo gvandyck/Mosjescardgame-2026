@@ -9,7 +9,7 @@ The bot knows these 21 combos. Each turn it plays the ones it can start out in i
 | Attack twice | Redbouleh, Blikje Monsteros, Te Hard Gaan, Sloepoe, Super Saiyan Mos | A boost lasts the whole turn, so it counts for both attacks. Drink first, then boost, then hit twice. |
 | Pull up and Knock Out | Minimap, Te Hard Gaan, Sloepoe, Super Saiyan Mos | Minimap brings a weak Mosje up from their Bank. A boost finishes it. |
 | Spread and finish | Kleine Taks, Dikke Taks, FPS Coert, Binti (The Sharp Tongue), Warm Kannetje Melk, Harde Didde | Bring a Mosje down to 60 HP or less, then Harde Didde takes it out. No attack needed, so the attack can hit another one. |
-| Gandoe and Michelle | Gandoe (The Destroyer), Michelle (Iron Tuk), Boxing Gloves, Shadowboxen, De Box | Michelle on de Bank shields Gandoe. Gloves, Shadowboxen and De Box go on him: Lichten Uit for 90 + 60 + 30 + 60 = 240. |
+| Gandoe and Michelle | Gandoe (The Destroyer), Michelle (Iron Tuk), Boxing Gloves, Shadowboxen, De Box | Michelle on de Bank shields Gandoe. Gloves, Shadowboxen and De Box go on him: Gekke highkick for 90 + 60 + 30 + 60 = 240. |
 | Coert and West | FPS Coert, FPS West, Yoke & Pedals, Racestuur, Minimap | FPS West hits harder with a Coert in play, and Headshot with a West. Put the partner down first. |
 | Ronald the cook | Ronald (The Master Chef), Koksmes, Ronald's Fles Fireman, Ronald Kip, Ronnie's Kitchen | Fles Fireman and Koksmes in one turn: Koekenpan Klap for 160. Ronnie’s Kitchen first when he needs the heal. |
 | Jeffrey’s tools | Jeffrey (The Strongman), Jeffrey's Plates, Boxing Gloves, Koksmes | The Strongman holds 3 tools for free. Load him on de Bank, then bring him up. |
