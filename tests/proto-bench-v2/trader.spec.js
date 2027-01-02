@@ -46,13 +46,14 @@ async function seed(page, extra = 0) {
     window.MosjesSave.changeMe((p) => {
       for (let i = 0; i <= r.count; i++) p.slabs.push(slab('t' + i, dear[i % dear.length], 10, finish));
       const odd = slab('t9', unfit ? unfit.id : r.cards[0], unfit ? 10 : 5, 'normal');
-      if (r.upTo) odd.listing = 'l1';
       p.slabs.push(odd);
       for (let i = 0; i < more; i++) p.slabs.push(slab('x' + i, dear[i % dear.length], 10, finish));
       p.coins = 400000;
       window.MosjesLevel.settle(p);
       p.xp.seen = window.MosjesLevel.of(p);
     });
+    /* Really for sale: a mark without a listing is taken off again by the Market itself. */
+    if (r.upTo) { const out = await M.listForPlayers('t9', 100); if (out.error) throw new Error(out.error); }
     return { label: r.label, count: r.count, prize: r.prize };
   }, extra);
   await page.goto(URL + '#dashboard');
@@ -65,7 +66,7 @@ for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
 
-    test('in town: from Home to him, hand in slabs, get the Traded Slab, which can’t be sold', async ({ page }) => {
+    test('in town: from Home to him, hand in slabs, get the Traded Slab, which only players buy', async ({ page }) => {
       const { errors, asked } = await seed(page);
       const bar = page.locator('.mk-banner.trader');
       await expect(bar).toContainText('Daggoe Van Obby is in town');
@@ -105,8 +106,9 @@ for (const [name, viewport, mobile] of SIZES) {
 
       await page.locator('[data-see]').click();
       await expect(page.locator('.detail-stage .mk')).toBeVisible();
-      await expect(page.locator('.slab-listed')).toContainText('It can never be sold.');
-      await expect(page.locator('[data-do=sell], [data-do=put-up]')).toHaveCount(0);
+      await expect(page.locator('.slab-listed')).toContainText('Only players buy it');
+      await expect(page.locator('[data-do=sell]')).toHaveCount(0);   // the Market doesn't buy it
+      await expect(page.locator('[data-do=put-up]')).toBeVisible();   // players may (Gandalf, 1 Jan 2027)
       await shot(page, 'trader-vault-' + name);
 
       await page.evaluate(() => window.Shell.go('trader'));
@@ -239,10 +241,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.hero-copy')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);
       await page.evaluate(() => window.Shell.go('market'));
-      await expect(page.locator('.mk-tabs')).toBeVisible();
+      await expect(page.locator('.mh-tabs')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);   // 21 Dec: his own tab, no banner
       await shot(page, 'trader-market-away-' + name);
-      await page.locator('.mk-tabs a[href="#trader"]').click();
+      await page.locator('.mh-tab[href="#trader"]').click();
       await expect(page.locator('.tr-who')).toContainText('He is not in town');
       await expect(page.locator('.tr-big')).toContainText('day');
       await expect(page.locator('[data-pick], [data-sign]')).toHaveCount(0);
@@ -412,7 +414,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect((await one('x0')).signedBy).toBe('player');
       await off.click();
       await page.locator('[data-erase]').click();
-      await expect(page.locator('.mk-msg')).toHaveText('Signature removed.');
+      await expect(page.locator('#toast:visible')).toHaveText('Signature removed.');
       await expect(off).toHaveCount(0);
       const s = await one('x0');
       expect([s.signedBy, s.sign, (await me(page)).coins]).toEqual([undefined, undefined, 0]);

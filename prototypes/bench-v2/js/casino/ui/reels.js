@@ -75,7 +75,7 @@
       const price = c.price;
       if (!c.pay(price)) return;
       const r = R.spin(rng);
-      if (r.pay || !r.pack) c.give(r.pay * price);                                // the pack still pays: the round is not over
+      if (r.pay || !r.pack) c.give(r.pay * price, !!r.pack);                      // the pack still pays: the round is not over
       note.textContent = ''; amount.classList.remove('on'); lines.innerHTML = ''; win.classList.remove('won');
       await turn(r.grid);
       if (r.pay) {
@@ -90,6 +90,6 @@
     }
     c.bar({ label: 'Spin', get cost() { return c.price; }, run: () => c.round(spin) });
   }
-  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'booster', back: 'booster', returns: 95, prizes, mount,
+  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'booster', back: 'booster', returns: 99, prizes, mount,
     how: 'Three the same on one of five lines pays. Lucky Cóin is wild: it counts as any card you need. Two boosters anywhere give your bet back, and three open a pack: turn three of the five cards.' });
 })(window);

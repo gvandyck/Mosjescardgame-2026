@@ -1,6 +1,6 @@
 // Bench v2, 20 Dec 2026 (Gandalf: "more options for sorting/filtering (wavey, fuzzy)"). The Slab Vault gets a "Show" row:
 // All · one finish at a time (with its count, only finishes you have) · "10s only"; and a "Finish" sort (Fuzzy, Wavey,
-// Confetti, Holo, Common; worth within). Remembered on the device; "Your slabs 3 of 8"; Select all = only what is shown.
+// Confetti, Holo, Common; worth within). Remembered on the device; "Slabs: 3" counts what you see (Gandalf, 31 Dec); Select all = only what is shown.
 // Run: BENCH_PORT=5611 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs proto-bench-v2/vault-filter.spec
 import { test, expect } from '@playwright/test';
 
@@ -36,9 +36,10 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone'
     const errors = await seeded(page);
     // Only the finishes this player has (no Confetti), each with its count.
     await expect(chip(page, '.chip')).toHaveText(['All 8', 'Common 3', 'Holo 1', 'Wavey 2', 'Fuzzy 2', '10s only 3']);
+    await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Slabs: 8');
     await chip(page, '[data-fin=dubbel]').click();
     expect(await shown(page)).toEqual(['f10', 'f95']);
-    await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Your slabs 2 of 8');
+    await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Slabs: 2');
     await chip(page, '[data-fin=wavey]').click();   // one at a time
     expect(await shown(page)).toEqual(['w10', 'w95']);
     await chip(page, '[data-ten]').click();
@@ -84,7 +85,7 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone'
     await kind('mosje').click();
     expect(await shown(page)).toEqual(['h8', 'n7', 'n9', 'w10', 'w95']);
     await expect(kind('mosje')).toBeFocused();
-    await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Your slabs 5 of 8');
+    await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Slabs: 5');
     if (SHOTS) { await page.locator('#screen .slab-shelf').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 90)); await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + '/vault-kind-' + name + '.png' }); }
     await kind('snelle').click();   // one at a time
     expect(await shown(page)).toEqual(['f95']);

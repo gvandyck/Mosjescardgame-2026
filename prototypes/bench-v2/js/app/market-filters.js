@@ -7,6 +7,8 @@
   'use strict';
   const K = () => global.MosjesMarketKinds;
   const E = () => global.MosjesEngine;
+  /* The kind tab a card stands under; 'tracked' = the cards you track (js/app/track.js; Gandalf, 1 Jan 2027). */
+  const inKind = (d, k) => k === 'all' || (k === 'tracked' ? !!(global.MosjesTrack && global.MosjesTrack.get(d.id)) : d.kind === k);
   const SHEET = { sale: 'any', works: 'any', finish: 'any', grade: 'any', show: 10 };
   const DEF = Object.assign({ kind: 'all', sub: '', tool: '', friend: '', q: '', sort: 'num' }, SHEET);
   const st = Object.assign({ shown: 0 }, DEF);
@@ -38,7 +40,7 @@
   function passes(r, skip, o) {
     o = o || st;
     const d = r.d, s = r.s || NONE;
-    if (skip !== 'kind' && o.kind !== 'all' && d.kind !== o.kind) return false;
+    if (skip !== 'kind' && !inKind(d, o.kind)) return false;
     if (skip !== 'kind' && skip !== 'sub' && o.sub) {
       const x = sub(o.kind, o.sub);
       if (x && !x[2](d)) return false;
@@ -67,11 +69,16 @@
     'price-down': (a, b) => b.c.sell - a.c.sell, 'price-up': (a, b) => a.c.sell - b.c.sell,
     up: (a, b) => b.c.change - a.c.change, down: (a, b) => a.c.change - b.c.change
   };
-  const shown = (all, o) => all.filter((r) => passes(r, null, o)).sort(BY[(o || st).sort] || BY.num);
+  /* On Tracked the ones you can get now come first. */
+  const hit = (r) => (global.MosjesTrack.count(r.d.id) ? 1 : 0);
+  function shown(all, o) {
+    const list = all.filter((r) => passes(r, null, o)).sort(BY[(o || st).sort] || BY.num);
+    return (o || st).kind === 'tracked' ? list.sort((a, b) => hit(b) - hit(a)) : list;
+  }
   /* Filters from the sheet that are not at their start value (the number on the Filters button). */
   const sheetOn = (o) => Object.keys(SHEET).filter((k) => k !== 'show' && String((o || st)[k]) !== String(SHEET[k])).length;
   const label = (k, v) => ((OPTS[k] || []).find((x) => String(x[0]) === String(v)) || [])[1] || v;
   const reset = (keep) => { Object.assign(st, DEF, keep || {}); st.shown = 0; };
 
-  global.MosjesMarketFilters = { st, DEF, SHEET, OPTS, SORTS, forSale, passes, rows, shown, sheetOn, label, reset };
+  global.MosjesMarketFilters = { st, DEF, SHEET, OPTS, SORTS, forSale, inKind, passes, rows, shown, sheetOn, label, reset };
 })(window);

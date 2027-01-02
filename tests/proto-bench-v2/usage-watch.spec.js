@@ -108,3 +108,61 @@ test('The question comes back after a page change or another dialog, and stops w
   await expect(title).toHaveText('Pay as you go?');
   expect(errors).toEqual([]);
 });
+
+/* 31 Dec 2026: the brake closed the game and Gandalf did not see the question. It opened under full-screen pop-ups (a level-up,
+   a slab close-up), one stray tap beside it was a silent "Not now", and after that only a reload asked again. */
+for (const [name, vp] of [['desktop 1920x1080', { width: 1920, height: 1080 }], ['phone 390', { width: 390, height: 844 }]]) {
+  test('The question lies on top of everything, a tap beside it is no answer, and the bar can always open the game (' + name + ')', async ({ page }) => {
+    await page.setViewportSize(vp);
+    const errors = await open(page);
+    const U = { at: Date.now(), alert: true, title: 'Writes passed the free amount for today: the game is closed for players', lines: ['⚠ Writes: 13.965 in 12 h (70% of a free day), 20.032 today (100%)'],
+      ask: { day: '2026-12-30', level: 1, opens: Date.parse('2026-12-31T08:00:00Z') } };
+    await page.evaluate((u) => {
+      const over = document.createElement('div'); over.id = 'lvl-up'; over.textContent = 'Level up'; document.body.appendChild(over);
+      window.__saved = null; const save = async (d) => { window.__saved = d; };
+      window.MosjesUsageWatch.show(u, Date.now(), save); window.MosjesUsageWatch.ask(u, save);
+    }, U);
+    const title = page.locator('.mk-confirm h3'), yes = page.locator('.mk-confirm [data-c=yes]');
+    await expect(title).toHaveText('Pay as you go?');
+    const onTop = () => yes.evaluate((b) => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+    expect(await onTop()).toBe(true);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/ask-' + vp.width + '.png' });
+    await page.evaluate(() => document.getElementById('lvl-up').remove());
+
+    await page.mouse.click(5, 5);   // beside it: comes back
+    await expect(title).toHaveCount(0);
+    await expect(title).toHaveText('Pay as you go?', { timeout: 5000 });
+    await page.locator('.mk-confirm [data-c=no]').click();   // a real Not now
+    await page.waitForTimeout(1500);
+    await expect(title).toHaveCount(0);
+    expect(await page.evaluate(() => window.__saved)).toBeNull();
+
+    const bar = page.locator('#usage-watch');
+    await expect(bar.getByRole('button')).toHaveText(['Open the game']);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/bar-' + vp.width + '.png' });
+    await bar.getByRole('button').click();   // the way back, without a reload
+    await expect(title).toHaveText('Pay as you go?');
+    await yes.click();
+    await expect.poll(() => page.evaluate(() => window.__saved)).toMatchObject({ day: '2026-12-30', allow: true, level: 1 });
+    await expect(bar.locator('b')).toContainText('You said Yes');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('A tap beside the question and then the bar at once: still one question, and one Yes ends it', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const errors = await open(page), title = page.locator('.mk-confirm h3');
+  await page.evaluate(() => {
+    window.__saved = []; const save = async (d) => { window.__saved.push(d); };
+    const u = { at: Date.now(), alert: true, title: 'Writes passed the free amount for today', lines: [], ask: { day: '2026-12-30', level: 1, opens: Date.now() } };
+    window.MosjesUsageWatch.show(u, Date.now(), save); window.MosjesUsageWatch.ask(u, save);
+  });
+  await expect(title).toHaveText('Pay as you go?');
+  await page.mouse.click(5, 5);
+  await page.locator('#usage-watch').getByRole('button').click();
+  await page.locator('.mk-confirm [data-c=yes]').click();
+  await page.waitForTimeout(2500);
+  await expect(title).toHaveCount(0);
+  expect(await page.evaluate(() => window.__saved.length)).toBe(1);
+  expect(errors).toEqual([]);
+});

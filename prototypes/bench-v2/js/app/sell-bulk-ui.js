@@ -26,6 +26,9 @@
     const has = { kinds: KINDS.filter((k) => spare.some((x) => x.kind === k[0])), finishes: C().FINISHES.filter((f) => f === 'normal' || spare.some((x) => x.finish === f)) };
     const all = { kinds: has.kinds.map((k) => k[0]) };
     const st = fresh(all);
+    /* Foils you own but have no spare copy of get no chip, so one line says why (Gandalf, 30 Dec), the rarest first. */
+    const owned = global.MOSJES_DECK.cards.flatMap((c) => C().list(p, c.id));
+    const stays = C().FINISHES.filter((f) => has.finishes.indexOf(f) < 0).map((f) => ({ name: C().NAMES[f], n: owned.filter((c) => c.finish === f).length })).filter((f) => f.n).reverse();
     const name = {}, number = {};
     global.MOSJES_DECK.cards.forEach((c) => { name[c.id] = global.MosjesMarketUI.cardName(c.id); number[c.id] = c.number || 0; });
     let cur = [];   // what the list shows right now: the only thing a yes can sell
@@ -35,7 +38,12 @@
       group('Grade', B().GRADE_CAPS.map((g) => chip('data-grade', g, cap(g), st.maxGrade === g)).join('')) +
       (has.kinds.length > 1 ? group('Card type', has.kinds.map((k) => chip('data-kind', k[0], k[1], st.kinds.indexOf(k[0]) >= 0)).join('')) : '') +
       (has.finishes.length > 1 ? group('Finish', has.finishes.map((f) => chip('data-finish', f, C().NAMES[f], st.finishes.indexOf(f) >= 0)).join('')) : '');
-    const html = () => '<div class="bulk-body"><div class="bulk-filters">' + chips() + '</div>' +
+    const stayLine = () => {
+      if (!stays.length) return '';
+      const names = stays.map((f) => f.name), last = names.pop(), one = stays.length === 1 && stays[0].n === 1;
+      return '<p class="bulk-stay">Your ' + esc((names.length ? names.join(', ') + ' and ' : '') + last) + (one ? ' card stays: it' : ' cards stay: each') + ' is your best copy or in your deck.</p>';
+    };
+    const html = () => '<div class="bulk-body"><div class="bulk-filters">' + chips() + '</div>' + stayLine() +
       '<dl class="bulk-sum" aria-live="polite"><div><dt>Cards</dt><dd class="bulk-n"></dd></div><div class="get"><dt>You get</dt><dd class="bulk-coins"></dd></div></dl>' +
       '<p class="bulk-high" hidden></p><ul class="bulk-list" tabindex="0" aria-label="The cards that will be sold"></ul>' +
       '<p class="bulk-note">You always keep ' + esc(B().KEEP) + '.</p></div>';

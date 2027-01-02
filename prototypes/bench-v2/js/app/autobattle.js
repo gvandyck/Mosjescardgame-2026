@@ -1,5 +1,5 @@
 /* Bench v2 app shell: #autobattle, Auto battle (Gandalf, 3 Dec 2026: "bot vs bot with your deck VS theirs, and it earns you money too").
-   Your deck, today's paid fights, and a list of opponents: friends' saved decks (with their record) and the two starter decks.
+   Your deck, today's paid fights, and a list of opponents: friends' saved decks (with their record) and the bot's own decks.
    Tap one (or Random opponent) and the bot plays both sides on the board; Skip finishes it at once. Rules: autobattle-rules.js. */
 (function (global, Shell, Save) {
   'use strict';
@@ -9,7 +9,7 @@
 
   function opp(d, i) {
     const who = d.kind === 'friend' ? esc(d.name) + '’s deck' : esc(d.deckName);
-    const sub = (d.kind === 'friend' ? esc(d.deckName) : 'Starter deck') + (d.off ? '' : ' · ' + d.size + ' cards') + (d.kind === 'friend' ? ' · ' + rec(d) : '');
+    const sub = (d.kind === 'friend' ? esc(d.deckName) : 'Bot') + (d.off ? '' : ' · ' + d.size + ' cards') + (d.kind === 'friend' ? ' · ' + rec(d) : '');
     return '<li><button class="glass ab-opp' + (d.kind === 'friend' ? ' friend' : '') + '" data-do="fight" data-i="' + i + '"' + (d.off ? ' disabled' : '') + '>' +
       (d.kind === 'friend' ? global.MosjesPics.friend(d.key, d.name, '', d) : global.MosjesPics.html({}, d.deckName)) +
       '<span class="ab-who"><b>' + who + '</b><small>' + sub + '</small></span><span class="btn ab-go' + (d.off ? ' off">' + esc(d.off) : '">Fight') + '</span></button></li>';

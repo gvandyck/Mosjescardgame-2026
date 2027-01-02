@@ -109,10 +109,11 @@ describe('the Digital tank: Coert, The Hawaiian Tech Savant', () => {
 
 describe('the Creative tank: Ronald, Dr. Phil-osoof', () => {
   const phil = (where: 'active' | 'bench') => (where === 'active' ? { active: mos('ronald-dr-phill-osoof'), bench: [mos('ming-natural')] } : { active: JEFF(), bench: [mos('ronald-dr-phill-osoof'), mos('ming-natural')] });
-  it('140 HP, retreat 2, Ongevraagd Advies 20 for 2 and no retreat', () => {
+  it('140 HP, retreat 2, both attacks 30 (2 Jan 2027; was 20), Ongevraagd Advies for 2 and no retreat', () => {
     expect(E.def('ronald-dr-phill-osoof')).toMatchObject({ hp: 140, retreat: 2 });
+    expect(attack(board({ active: mos('ronald-dr-phill-osoof', ['C']) }, { active: mos('ming-natural') }), 0).players[1].active.damage).toBe(30);
     const s = attack(board({ active: mos('ronald-dr-phill-osoof', ['C', 'C']) }, { active: mos('ming-natural', ['C', 'C']), bench: [JEFF()] }), 1);
-    expect(s.players[1].active.damage).toBe(20);
+    expect(s.players[1].active.damage).toBe(30);
     expect(E.retreatInfo(s, 1).reason).toMatch(/can’t retreat/);
   });
   it('as the Active, his Bank takes no damage from their attacks, abilities or Piecies', () => {

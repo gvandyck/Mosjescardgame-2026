@@ -59,10 +59,10 @@ test('list a raw Holo for 100.000 from the Collection pop-up; another player buy
   await list(page, 100000);
   expect(copyOf(await me(page), 'g-holo')).toBeNull();
 
-  // the Market board: From players, yours first, drawn as the card; the card's tile counts it as a loose card
+  // New on the market: drawn as the card, and it is yours
   await page.evaluate(() => { location.hash = 'market'; });
-  await expect(page.locator('.mk-from .mine')).toContainText('Your card');
-  await expect(page.locator('.mk-from .mine')).toHaveAttribute('aria-label', /raw card/);
+  await expect(page.locator('.mh-it[data-d="0"]')).toHaveAttribute('aria-label', /raw card/i);
+  await expect(page.locator('[data-new-down]')).toBeVisible();
   if (SHOTS) await page.screenshot({ path: SHOTS + '/raw-listing-2-mine.png' });
 
   // Coert buys it on the card's page
@@ -75,7 +75,7 @@ test('list a raw Holo for 100.000 from the Collection pop-up; another player buy
   if (SHOTS) await page.screenshot({ path: SHOTS + '/raw-listing-3-for-sale.png' });
   await row.locator('[data-listing]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toHaveText('Bought! It is in your Collection.');
+  await expect(page.locator('#toast:visible')).toHaveText('Bought! It is in your Collection.');
   const coert = await me(page);
   expect(coert.coins).toBe(100000);
   expect(copyOf(coert, 'g-holo')).toEqual(before);   // same uid, same scores
@@ -94,11 +94,11 @@ test('cancel brings the copy back exactly; a copy in the deck can not be listed'
   await list(page, 7);
   expect(copyOf(await me(page), 'g-wavey')).toBeNull();
   await page.evaluate(() => { location.hash = 'market'; });
-  await page.locator('.mk-from .mine').click();   // your raw card: straight to "Cancel this listing?"
+  await page.locator('[data-new-down]').click();   // your raw card: straight to "Cancel this listing?"
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toHaveText('Listing cancelled. The card is back in your collection.');
+  await expect(page.locator('#toast:visible')).toHaveText('Listing cancelled. The card is back in your collection.');
   expect(copyOf(await me(page), 'g-wavey')).toEqual(before);
-  await expect(page.locator('.mk-from .mine')).toHaveCount(0);
+  await expect(page.locator('[data-new-down]')).toHaveCount(0);
 
   // the plain starter copy is in the deck: the button is off, and the Market says no too
   await page.evaluate(() => { location.hash = 'collection'; });

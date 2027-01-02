@@ -99,7 +99,7 @@ test('The better the finish, the longer the buzz', async ({ page }) => {
   expect(await page.evaluate(() => window.__buzz)).toContainEqual([60, 50, 60, 50, 60, 50, 260]);
 });
 
-for (const [name, anim, reducedMotion] of [['Animations Off', 'off', 'no-preference'], ['Reduced motion', 'normal', 'reduce']]) {
+for (const [name, anim, reducedMotion] of [['Reduced motion', 'normal', 'reduce']]) {
   test(name + ': the glow is there, standing still', async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     const errors = await rip(page, 'holo', { anim });

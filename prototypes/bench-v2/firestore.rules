@@ -100,7 +100,7 @@ service cloud.firestore {
     /* Our own Firebase usage check (21 Dec 2026, tools/usage/watch.cjs, every 12 hours): its last verdict, for the admin's
        warning in the game (js/app/usage-watch.js). Only the admin reads it; only the check (a service account) writes it. */
     match /site/usage {
-      allow read: if isAdmin();
+      allow read: if owner();   // admin switch on or off (31 Dec 2026)
       allow write: if false;
     }
     /* Fast tickets (Gandalf, 21 Dec 2026, js/app/ticket-store.js): €1 = 25 tickets, 1 ticket = one card graded in 10 minutes.
@@ -149,8 +149,8 @@ service cloud.firestore {
     }
     /* The brake's question (21 Dec 2026): the admin's "pay as you go" Yes for one free day, read by the check at its next run. */
     match /site/brake {
-      allow read: if isAdmin();
-      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['day', 'allow', 'level', 'at'])
+      allow read: if owner();
+      allow write: if owner() && request.resource.data.keys().hasOnly(['day', 'allow', 'level', 'at'])
         && request.resource.data.day is string && request.resource.data.day.size() == 10
         && request.resource.data.allow is bool && request.resource.data.level is int
         && request.resource.data.level >= 1 && request.resource.data.level <= 50 && request.resource.data.at is number;
@@ -399,7 +399,7 @@ service cloud.firestore {
     // in the buyer's save exactly as listed when bought. No undo for a raw card.
     function listedCard(d) { return 'slab' in d ? d.slab.cardId : d.card.cardId; }
     function listingThing(d) {
-      return ('slab' in d && !('card' in d) && validSlab(d.slab) && notRuil(d.slab))   // coin sinks: a Traded Slab is never listed
+      return ('slab' in d && !('card' in d) && validSlab(d.slab))   // a Traded Slab too (Gandalf, 1 Jan 2027): players buy it, the shelf below never takes it
         || ('card' in d && !('slab' in d) && cardLeaves(d.card) && leaves([]));
     }
     match /listings/{id} {
@@ -773,7 +773,7 @@ service cloud.firestore {
           'pic-mat-dragon-waves', 'pic-mat-leaf-dragon', 'pic-mat-overgrown-city',
           'pic-mat-nebula', 'pic-mat-milky-way', 'pic-mat-galaxy', 'pic-mat-water', 'pic-mat-fire']
         && d.get('frame', '') in ['', 'frame-holo', 'frame-confetti', 'frame-wavey',
-          'frame-lightning', 'frame-smoke', 'frame-gold', 'frame-frost', 'frame-glitch', 'frame-orbit', 'frame-birds'];
+          'frame-lightning', 'frame-smoke', 'frame-gold', 'frame-frost', 'frame-glitch', 'frame-orbit', 'frame-birds', 'frame-fire'];
     }
     // The banner on your Profile: a playmat you have (24 Dec 2026), left out while it is the same as your playmat.
     function validBanner(d) {
@@ -888,7 +888,7 @@ service cloud.firestore {
     function postArrives(d) { return ('slab' in d && arrives([d.slab])) || ('card' in d && !('slab' in d) && cardArrives(d.card) && arrives([])); }
     // after a yes the offerer collects the post and the owner's extra slabs (offer.moreSlabs) together
     function postArrivesWith(d, extra) { return ('slab' in d && arrives([d.slab].concat(extra))) || ('card' in d && !('slab' in d) && cardArrives(d.card) && arrives(extra)); }
-    // A Traded Slab (ruil) may be swapped; a listing and the shelf still refuse it (notRuil), so it never sells.
+    // A Traded Slab (ruil) may be swapped and listed for players; only the shelf refuses it (notRuil), so the Market never buys it.
     function swappable(s) { return validSlab(s) && !('listing' in s); }
     // Offered slabs are read by the two players only, and the game leaves a broken one unseen (swap-fire.js, drawable): a
     // short check, because five full ones pass the 1000-step limit of a rule. A slab that is up gets the full check.
@@ -970,10 +970,16 @@ service cloud.firestore {
     }
     // raw cards in a counter: kept as they are, or all sent home
     function swapCardsKept(o, n) { return cardsOf(n) == cardsOf(o) || (cardsOf(n).size() == 0 && cardsArrive(cardsOf(o))); }
+    // A post may ask one friend for slabs or coins at once (30 Dec 2026, swap-counter.js wishOf). It moves nothing.
+    function swapWish(d) {
+      return !('wish' in d) || (d.wish is map && d.wish.keys().hasOnly(['to', 'want', 'give', 'coins', 'topUp']) && d.wish.to is string
+        && d.wish.want is list && d.wish.want.size() <= 5 && d.wish.give is list && d.wish.give.size() <= 4
+        && goodCoins(d.wish.coins) && goodCoins(d.wish.topUp));
+    }
     match /swapPosts/{id} {
       allow read: if signedIn();
-      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'slab', 'card', 'at', 'status', 'coins', 'vault'])
-        && swapVault(request.resource.data)
+      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'slab', 'card', 'at', 'status', 'coins', 'vault', 'wish'])
+        && swapVault(request.resource.data) && swapWish(request.resource.data)
         && goodCoins(swapCoins(request.resource.data)) && coinsOut(swapCoins(request.resource.data))
         && request.resource.data.owner == request.auth.uid && shortName(request.resource.data.ownerName)
         && request.resource.data.at is number
@@ -1006,7 +1012,8 @@ service cloud.firestore {
     // "Ask for a card" (26 Dec 2026, js/market/asks.js): the banner your friends see. It moves nothing. Six
     // at once, like things up for trade: {uid}_1 to {uid}_6 ({uid} itself is from the first hours, one ask per player).
     function validAsk(d) {
-      return d.keys().hasOnly(['name', 'cardId', 'grade', 'finish', 'no', 'at']) && shortName(d.name) && d.name.size() >= 1
+      return d.keys().hasOnly(['name', 'cardId', 'grade', 'finish', 'no', 'at', 'said'])
+        && d.get('said', []) is list && d.get('said', []).size() <= 20 && shortName(d.name) && d.name.size() >= 1
         && d.cardId is string && d.cardId.size() <= 60 && d.grade in ['any', 'raw', '7', '8', '9', '10']
         && (d.finish in ['any', 'normal', 'holo', 'confetti', 'wavey', 'dubbel']   // one version, from the first hours
           || (d.finish is list && d.finish.size() <= 5 && d.finish.hasOnly(['normal', 'holo', 'confetti', 'wavey', 'dubbel'])))
@@ -1020,6 +1027,22 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if myAsk(id) && validAsk(request.resource.data);
       allow delete: if myAsk(id);
+    }
+    // The slabs of someone who asks for a card, for the friend who has it (30 Dec 2026, js/market/swap-vaults.js). Only shown.
+    match /swapVaults/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['vault', 'at']) && request.resource.data.at is number
+        && request.resource.data.vault is list && request.resource.data.vault.size() <= 400;
+      allow delete: if isMe(uid);
+    }
+    // What a player sold this week, slabs and raw cards (30 Dec 2026, js/market/week-sales.js), for Best sellers.
+    match /salesWeeks/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['week', 'name', 'slabs', 'raw', 'coins', 'at'])
+        && request.resource.data.week is int && id == string(request.resource.data.week) + '_' + request.auth.uid
+        && shortName(request.resource.data.name) && request.resource.data.at is number
+        && request.resource.data.slabs is int && request.resource.data.slabs >= 0 && request.resource.data.raw is int && request.resource.data.raw >= 0
+        && request.resource.data.coins is int && request.resource.data.coins >= 0;
     }
     // "Nice or Ice" (28 Dec 2026, js/app/vote/): cardVotes/{week}/by/{uid} = the cards you find beautiful and ugly this week. Only
     // yours to see until the week is over; then everyone reads them and nobody can vote in it any more. A week ends on Sunday
@@ -1038,8 +1061,8 @@ service cloud.firestore {
       allow list: if signedIn() && (resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       // one offer per player per slab that is up
       allow create: if marketOpen() && signedIn()
-        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'cards', 'want', 'at', 'status', 'coins', 'turn', 'vault', 'more', 'postIds', 'postSlabs'])
-        && swapTurn(request.resource.data) == 'owner' && swapVault(request.resource.data) && swapMore(request.resource.data)
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'cards', 'want', 'at', 'status', 'coins', 'turn', 'vault', 'more', 'postIds', 'postSlabs', 'topUp'])
+        && goodCoins(swapTop(request.resource.data)) && swapTurn(request.resource.data) == 'owner' && swapVault(request.resource.data) && swapMore(request.resource.data)
         && goodCoins(swapCoins(request.resource.data)) && coinsOut(swapCoins(request.resource.data))
         && request.resource.data.from == request.auth.uid && id == request.resource.data.post + '_' + request.auth.uid
         && request.resource.data.status == 'open' && shortName(request.resource.data.fromName) && shortName(request.resource.data.ownerName)
@@ -1048,7 +1071,7 @@ service cloud.firestore {
         && request.resource.data.owner != request.auth.uid
         && swapOffered(request.resource.data.slabs) && leaves(request.resource.data.slabs)
         && cardsLeave(cardsOf(request.resource.data)) && swapPostedShape(request.resource.data)
-        && swapCount(request.resource.data) >= 1 && swapCount(request.resource.data) <= 5;
+        && (swapCount(request.resource.data) >= 1 || swapCoins(request.resource.data) > 0) && swapCount(request.resource.data) <= 5;
       // the owner says no, or yes (together with the post)
       allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
         && changed().hasOnly(['status', 'moreSlabs'])
@@ -1077,7 +1100,7 @@ service cloud.firestore {
         && goodCoins(swapCoins(request.resource.data)) && goodCoins(swapTop(request.resource.data)) && swapVault(request.resource.data)
         && swapOffered(request.resource.data.slabs) && swapCardsKept(resource.data, request.resource.data)
         && swapPostedShape(request.resource.data)
-        && swapCount(request.resource.data) >= 1 && swapCount(request.resource.data) <= 5
+        && (swapCount(request.resource.data) >= 1 || swapCoins(request.resource.data) > 0) && swapCount(request.resource.data) <= 5
         && swapReshaped(resource.data, request.resource.data);
       // your slabs come back (any time before a yes), or after a yes you collect the slab in the same write
       allow delete: if marketOpen() && signedIn() && resource.data.from == request.auth.uid

@@ -4,7 +4,7 @@
 
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
-    'Hocus Pocus': { n: 3, need: 4, per: 40 }, 'Stepchart': { n: 3, need: 4, per: 30 },
+    'Hocus Pocus': { n: 3, need: 4, per: 40 }, 'Stepchart': { n: 4, need: 4, per: 20 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Dubbel of Niks': { n: 1, need: 4, double: 2 }, 'Scroll Gokken': { n: 1, need: 4 },
     'Wild Card': { n: 3, need: 4, per: 30 },
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 120, small: 40 }   // DJ 80/20 (30 Dec 2026, was 90 / 10): 2+ hits = 120, otherwise 40

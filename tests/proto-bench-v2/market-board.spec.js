@@ -23,25 +23,24 @@ async function seeded(page, extra) {
     W.save();
     if (x) window.eval(x);
   }, extra || '');
-  await page.evaluate(() => { location.hash = 'market'; });
+  await page.evaluate(() => { location.hash = 'market-deals'; });   // the Deals tab (30 Dec): Prime slab, Daily Deals, All cards
   await expect(page.locator('.mk-today')).toBeVisible();
   return errors;
 }
 const kindCount = async (page, k) => +(await page.locator('[data-kind="' + k + '"] em').textContent());
 const shown = async (page) => +((await page.locator('.mk-count').textContent()).match(/\d+/)[0]);
 
-test('the board has Today and All cards; no loose, shelf or players rows and no separate banners', async ({ page }) => {
+test('Deals has the Prime slab, the Daily Deals and All cards; no loose, shelf or players rows and no separate banners', async ({ page }) => {
   const errors = await seeded(page);
-  await expect(page.locator('.mk-today h2')).toHaveText('Today');
+  await expect(page.locator('.mk-today h2')).toHaveText('Daily Deals');
   await expect(page.locator('.mk-today-clock')).toContainText('New deals in');
-  await expect(page.locator('.mk-t-dhd, .mk-flag-ic.up')).toHaveCount(0);   // 21 Dec: no Daily Deals heading, no riser row
+  await expect(page.locator('.mk-flag-ic.up')).toHaveCount(0);   // 21 Dec: no riser row
   await expect(page.locator('.mk-t-deal')).toHaveCount(3);
   await expect(page.locator('.mk-t-deal .btn, .mk-t-prime .btn')).toHaveCount(0);   // no Buy buttons on the Today card
   for (const gone of ['.mk-loose', '.mk-shelf', '.mk-players', '.mk-banner.trend', '.mk-banner.hot', '.mk-banner.trader', '.mk-fold', '.mk-mine', '.mk-away'])
     await expect(page.locator('.market-page ' + gone)).toHaveCount(0);
   // no help text under or beside a section title (Gandalf, 21 Dec); Today's went on 24 Dec
-  await expect(page.locator('.mk-today-hd small')).toHaveCount(0);
-  await expect(page.locator('.mk-board > .mk-hd small, .mk-from .mk-hd small')).toHaveCount(0);
+  await expect(page.locator('.mk-board > .mk-hd small')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -102,7 +101,7 @@ test('the Filters sheet counts live and only applies on Show; slabs and loose co
   await seeded(page, "window.MosjesSave.changeMe((p) => { window.MosjesCopies.add(p, 'protein-shake', 'normal'); });");
   // a loose copy for sale: sell one raw to the Market (js/app/sell-raw.js path, through the service)
   await page.evaluate(async () => { const p = window.MosjesSave.me(), c = window.MosjesCopies.list(p, 'protein-shake')[0]; await window.MarketService.sellRaw([{ id: 'protein-shake', uid: c.uid }]); location.hash = 'dashboard'; });
-  await page.evaluate(() => { location.hash = 'market'; });
+  await page.evaluate(() => { location.hash = 'market-deals'; });
   await expect(page.locator('.mk-today')).toBeVisible();
   await page.locator('[data-filters]').click();
   const sheet = page.locator('.mk-fsheet');
@@ -132,14 +131,13 @@ test('Today: tap the Prime slab or a deal → the Look dialog → Buy', async ({
   await expect(page.locator('.mk-t-prime')).toContainText('Coert');
   // less text (Gandalf, 24 Dec): another slab takes the spot after a buy, so it is never "the only one"
   await expect(page.locator('.mk-today')).not.toContainText('only one');
-  await expect(page.locator('.mk-today-hd')).not.toContainText('highlights');
   await page.locator('.mk-t-prime').click();
   const look = page.locator('.mk-look');
   await expect(look).toContainText('Prime slab');
   await expect(look).not.toContainText('only one');
   await look.locator('[data-look=go]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toContainText('Bought');
+  await expect(page.locator('#toast:visible')).toContainText('Bought');
   expect(await page.evaluate(() => window.MosjesSave.me().slabs.some((s) => s.cardId === 'coert-tech-savant' && s.grade === 10))).toBe(true);
 
   const deal = page.locator('.mk-t-deal').first();
@@ -149,7 +147,7 @@ test('Today: tap the Prime slab or a deal → the Look dialog → Buy', async ({
   await expect(look).toContainText('Market price · first come, first served');
   await look.locator('[data-look=go]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
-  await expect(page.locator('.mk-msg')).toContainText('Bought');
+  await expect(page.locator('#toast:visible')).toContainText('Bought');
   await expect(page.locator('.mk-t-deal[data-today="deal:' + id + '"]')).toContainText('Sold to you');
   expect(errors).toEqual([]);
 });

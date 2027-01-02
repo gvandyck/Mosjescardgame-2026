@@ -3,7 +3,7 @@
    wipe:  shell → battle, an Obby-red diagonal covers the screen, a dark layer covers the red, the red is removed,
           only then the battle is swapped in and the dark layer fades away (brand red is never seen with battle UI).
    enter: battle → shell, the new screen rises (no ghost). none: Animations Off / reduced motion / first boot → swap() at once.
-   Shell transitions never use the Bot vs Bot pace (UI.fxBaseK, UI.fxMs(name, true)).
+   Shell transitions never use the Bot vs Bot pace and follow the player's own Animations pick, also to and from the Shop (UI.fxBaseK(true), UI.fxMs(name, true, true)).
    ShellFx.once(kind) (Phase 76): the next run() uses this kind instead of kindOf, once ('none' = swap at once, no slide;
    used by the buy and fly-to-vault moments, D-11/D-12).
    Test hook: ShellFx.hold(true) schedules no timers; ShellFx.step() advances one stage; ShellFx.stage names it. */
@@ -14,7 +14,7 @@
 
   function kindOf(from, to, routes) {
     const UI = global.UI;
-    if (!UI || UI.animMode() === 'off' || from == null || from === to) return 'none';
+    if (!UI || UI.animMode(true) === 'off' || from == null || from === to) return 'none';
     const a = routes[from], b = routes[to];
     if (!a || !b || (a.game && b.game)) return 'none';
     return b.game ? 'wipe' : a.game ? 'enter' : 'slide';
@@ -54,7 +54,7 @@
   }
 
   function slide(swap, withGhost) {
-    const UI = global.UI, k = UI.fxBaseK(), screen = document.getElementById('screen');
+    const UI = global.UI, k = UI.fxBaseK(true), screen = document.getElementById('screen');
     let ghost = null;
     if (withGhost && screen.firstChild) {
       ghost = document.createElement('div');
@@ -80,15 +80,15 @@
       el.classList.add('fx-enter');
       cur.els.push(el);
     });
-    later(finish, UI.fxMs('screen', true) + last);
+    later(finish, UI.fxMs('screen', true, true) + last);
   }
 
   function wipe(swap) {
-    const UI = global.UI, total = UI.fxMs('wipe', true);
+    const UI = global.UI, total = UI.fxMs('wipe', true, true);
     const el = document.createElement('div');
     el.className = 'fx-wipe';
     el.setAttribute('aria-hidden', 'true');
-    el.style.setProperty('--fx-k', String(UI.fxBaseK()));
+    el.style.setProperty('--fx-k', String(UI.fxBaseK(true)));
     el.innerHTML = '<span class="fx-wipe-red"></span><span class="fx-wipe-dark"></span>';
     document.body.appendChild(el);
     const c = cur = { kind: 'wipe', wipe: el, swap, swapped: false };

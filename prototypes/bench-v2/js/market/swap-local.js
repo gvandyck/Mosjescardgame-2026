@@ -71,6 +71,16 @@
     return o.slabs.concat(S().postSlabs(o)).map((s) => S().arrived(s, now)).concat(o.cards || []);
   }
 
+  /* The owner said yes before you did (your counter, or a wish on the post): done now, when they still can. */
+  function finish(o, post) {
+    const owner = Save.profiles().find((x) => x.id === o.owner);
+    const m = owner ? K().giveMore(Object.assign(Save.defaults(), clone(owner)), o, W.now()) : { error: 'gone' };
+    if (m.error || (owner.coins || 0) + S().coinsOf(o) < K().topUpOf(o) || !postedOk(o)) return false;
+    o.moreSlabs = m.slabs;
+    deal(o, post);
+    return true;
+  }
+
   Object.assign(Local, {
     getSwaps() {
       const p = me(), now = W.now();
@@ -85,7 +95,7 @@
       const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length + made.filter((o) => o.askNew).length;
       return ok({ now, posts: open.sort((a, b) => b.at - a.at), mine, offers: made, news, fresh });
     },
-    swapPost(slabId, extra) {   // a slab id, or a raw card's pick (MosjesSwap.rawPick)
+    swapPost(slabId, extra, wish) {   // wish: what you ask one friend for it (swap-counter.js wishOf); a slab id, or a raw card's pick (MosjesSwap.rawPick)
       const p = me(), add = extra || 0;
       if (!p) return fail('Sign in first.');
       const r = S().pick(p, [slabId], W.now(), 1);
@@ -97,7 +107,11 @@
       const poor = S().coinsWhy(p, add);
       if (poor) return fail(poor);
       if (add) Object.assign(post, { coins: add });
-      Save.changeMe((x) => { S().take(x, r.slabs.map((s) => s.id)); S().takeCards(x, r.cards); S().pay(x, add); post.vault = K().vaultOf(x, W.now()); });
+      const w = wish && K().wishOf({ wish });
+      if (w && w.topUp > (p.coins || 0) - add) return fail('You do not have that many coins.');
+      if (w && w.give.some((id) => id === slabId || !(p.slabs || []).some((s) => s.id === id))) return fail('Pick from your own slabs.');
+      if (w) post.wish = w;
+      Save.changeMe((x) => { S().take(x, r.slabs.map((s) => s.id)); S().takeCards(x, r.cards); S().pay(x, add); post.vault = K().vaultOf(x, W.now(), null, w ? w.give : null); });
       posts().push(post);
       W.save();
       return ok({ post: clone(post) });
@@ -109,13 +123,14 @@
       W.save();
       return ok({ back: true });
     },
-    swapOffer(postId, slabIds, extra, more) {
-      const add = extra || 0, p = me(), post = posts().find((x) => x.id === postId);
+    /* topUp: coins you ask from the owner (30 Dec). Exactly what the owner's wish asks for: the swap is done at once. */
+    swapOffer(postId, slabIds, extra, more, topUp) {
+      const top = topUp || 0, add = extra || 0, p = me(), post = posts().find((x) => x.id === postId);
       if (!p) return fail('Sign in first.');
       if (!post) return fail('That slab is not up any more.');
       if (post.owner === p.id) return fail('That is your own slab.');
       if (offers().some((o) => o.post === postId && o.from === p.id)) return fail('You already made an offer for it.');
-      const r = S().pick(p, slabIds, W.now(), S().cfg().maxSlabs, mineUp(p.id));
+      const r = S().pick(p, slabIds, W.now(), S().cfg().maxSlabs, mineUp(p.id), add);
       if (r.error) return fail(r.error);
       const offer = { id: postId + '_' + p.id, post: postId, owner: post.owner, ownerName: post.ownerName, from: p.id, fromName: p.name,
         slabs: clone(r.slabs), want: S().brief(S().thing(post)), at: W.now(), status: 'open' };
@@ -128,8 +143,10 @@
       const want = K().ids(more), seen = (post.vault || []).map((s) => s.id);
       if (want.some((id) => seen.indexOf(id) < 0)) return fail('Pick from their slabs.');
       if (want.length) offer.more = want;
+      if (top) offer.topUp = top;
       Save.changeMe((x) => { S().take(x, r.slabs.map((s) => s.id)); S().takeCards(x, r.cards); S().pay(x, add); offer.vault = K().vaultOf(x, W.now(), mineUp(p.id)); });
       offers().push(offer);
+      if (K().wishMet(offer, post) && finish(offer, post)) { W.save(); return ok({ offer: clone(offer), swapped: true }); }
       W.save();
       return ok({ offer: clone(offer) });
     },
@@ -169,7 +186,7 @@
       const a = K().askOf({ turn: 'from', ask });
       const known = (o.slabs || []).concat(S().postSlabs(o), o.vault || []).map((s) => s.id);
       if (!a || a.slabs.some((id) => known.indexOf(id) < 0)) return fail('Pick from their slabs.');
-      if (!a.slabs.length && !(a.cards && (o.cards || []).length)) return fail('Pick a slab first.');
+      if (!a.slabs.length && !a.coins && !(a.cards && (o.cards || []).length)) return fail('Pick a slab first.');
       if (a.topUp > (p.coins || 0)) return fail('You do not have that many coins.');
       if (a.more.some((id) => !(p.slabs || []).some((s) => s.id === id))) return fail('Pick from your own slabs.');
       Object.assign(o, { ask: a, turn: 'from', askAt: W.now(), ownerVault: K().vaultOf(p, W.now(), null, a.more) });
@@ -182,7 +199,7 @@
       if (!o || !p || o.from !== p.id || !post) return fail('That offer is gone.');
       const coins = extra || 0, top = topUp || 0;
       if (agree && !(o.turn === 'from' && o.ask)) return fail('There is no counter to say yes to.');
-      const r = K().reshape(p, o, slabIds, W.now(), keepCards !== false, null, mineUp(p.id));
+      const r = K().reshape(p, o, slabIds, W.now(), keepCards !== false, null, mineUp(p.id), coins);
       if (r.error) return fail(r.error);
       if (coins - S().coinsOf(o) > (p.coins || 0)) return fail('You do not have that many coins.');
       const ask = o.ask, want = agree ? K().askOf(o).more : K().ids(more !== undefined ? more : o.more);
@@ -198,11 +215,7 @@
       delete o.ask; delete o.askAt; delete o.agreed;
       if (agree) {
         Object.assign(o, { ask, agreed: true });
-        const owner = Save.profiles().find((x) => x.id === o.owner);
-        const m = owner ? K().giveMore(Object.assign(Save.defaults(), clone(owner)), o, W.now()) : { error: 'gone' };
-        if (K().matches(Object.assign({}, o, { turn: 'from' })) && !m.error && (owner.coins || 0) + S().coinsOf(o) >= K().topUpOf(o) && postedOk(o)) {
-          o.moreSlabs = m.slabs;
-          deal(o, post);
+        if (K().matches(Object.assign({}, o, { turn: 'from' })) && finish(o, post)) {
           W.save();
           return ok({ swapped: true });
         }

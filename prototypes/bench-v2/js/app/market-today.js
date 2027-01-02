@@ -1,4 +1,4 @@
-/* Bench v2 Market board, the Today card (Gandalf, 20 Dec 2026, direction B): the highlights of the day in one glass panel.
+/* Bench v2 Market board, Deals (Gandalf, 20 Dec 2026; since 30 Dec a tab of the hero, js/app/market-hero.js).
    Left the Prime slab (js/app/market-prime.js: the dearest slab for sale that is not yours; none for sale: no spot), right
    the three Daily Deals (hand-picked slabs at market price, first come, first served: js/market/offers.js). Under them two
    slim row: the trending friend (Show = All cards filtered to that friend). The riser of the day row is gone (21 Dec).
@@ -35,10 +35,9 @@
   }
   function html(t) {
     const f = flags(t);
-    return '<section class="mk-today" aria-labelledby="mk-today-h"><div class="mk-today-hd"><h2 id="mk-today-h">Today</h2>' +
-      '<i class="mk-pill mk-today-clock">New deals in ' + U().left(t.ends - t.now) + '</i></div>' +
+    return '<section class="mk-today" aria-label="Deals">' +
       '<div class="mk-today-body' + (t.prime ? '' : ' no-prime') + '">' + prime(t.prime, t.now) +
-      '<div class="mk-t-deals">' +   // no Daily Deals heading: "Today" is the card's only title (Gandalf, 21 Dec)
+      '<div class="mk-t-deals"><div class="mk-hd"><h2>Daily Deals</h2><small class="mk-today-clock">New deals in ' + U().left(t.ends - t.now) + '</small></div>' +
       '<div class="mk-t-row" aria-label="Daily Deals">' + t.deals.map((d) => deal(d, t)).join('') + '</div></div></div>' +
       (f ? '<div class="mk-today-foot">' + f + '</div>' : '') + '</section>';
   }

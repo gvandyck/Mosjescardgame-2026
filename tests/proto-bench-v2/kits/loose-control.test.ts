@@ -16,7 +16,7 @@ describe('Warm Kannetje Melk: 30 damage and no attack at all', () => {
   });
 });
 describe('Nog Niet Klaar: no damage from that attack, and 60 off', () => {
-  it('stays in, heals 60, and Aansteker has nothing to answer', () => {
+  it('stays in, heals 60, and Brander has nothing to answer', () => {
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P'], 100), hand: ['nog-niet-klaar', 'aansteker'] });   // 10 HP left
     s = attack(s, 1);
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'lethal' });

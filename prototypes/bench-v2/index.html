@@ -61,7 +61,7 @@
 <link rel="stylesheet" href="css/screens/card-index.css">
 <link rel="stylesheet" href="css/screens/auto-open.css">
 <link rel="stylesheet" href="css/screens/battles.css">
-<link rel="stylesheet" href="css/screens/closed.css">
+<link rel="stylesheet" href="css/screens/closed.css"><link rel="stylesheet" href="css/look-only.css">
 <link rel="stylesheet" href="css/app-nav.css">
 <link rel="stylesheet" href="css/app-head.css">
 <link rel="stylesheet" href="css/desktop-nav.css">
@@ -105,9 +105,9 @@
 <link rel="stylesheet" href="css/battle-desk.css">
 <link rel="stylesheet" href="css/battle-piles.css">
 <link rel="stylesheet" href="css/card-grid.css">
-<link rel="stylesheet" href="css/alert-bar.css"><link rel="stylesheet" href="css/ask.css"><link rel="stylesheet" href="css/vote.css">
+<link rel="stylesheet" href="css/alert-bar.css"><link rel="stylesheet" href="css/ask.css"><link rel="stylesheet" href="css/market-hero.css"><link rel="stylesheet" href="css/trade-pop.css"><link rel="stylesheet" href="css/vote.css">
 <link rel="stylesheet" href="css/card-room.css">
-<link rel="stylesheet" href="css/toast.css">
+<link rel="stylesheet" href="css/toast.css"><link rel="stylesheet" href="css/offer-alert.css">
 <link rel="stylesheet" href="css/hover-light.css">
 <link rel="stylesheet" href="css/top-tier.css">
 <link rel="stylesheet" href="css/theme-light.css">
@@ -159,6 +159,12 @@
 <script src="js/bot.js"></script>
 <script src="js/bot-answers.js"></script>
 <script src="js/bot-piecies.js"></script>
+<script src="js/bot-moves.js"></script>
+<script src="js/bot-combos.js"></script>
+<script src="js/bot-lines.js"></script>
+<script src="js/bot-score.js"></script>
+<script src="js/bot-guess.js"></script>
+<script src="js/bot-think.js"></script>
 <script src="js/ui/util.js"></script>
 <script src="js/ui/tilt.js"></script>
 <script src="js/ui/bank-spots.js"></script>
@@ -234,6 +240,7 @@
 <script src="js/app/cloud/config.js"></script>
 <script src="js/app/launch.js"></script>
 <script src="js/app/cloud/save-sync.js"></script>
+<script src="js/app/cloud/read-only.js"></script>
 <script src="js/app/cloud/cloud-save.js"></script>
 <script src="js/app/copies.js"></script>
 <script src="js/app/packs-opened.js"></script>
@@ -259,6 +266,7 @@
 <script src="js/app/fx-travel.js"></script>
 <script src="js/app/login.js"></script>
 <script src="js/app/break-carousel.js"></script>
+<script src="js/app/look-only.js"></script>
 <script src="js/app/closed.js"></script>
 <script src="js/app/open-party.js"></script>
 <script src="js/app/game-rewards.js"></script>
@@ -322,6 +330,8 @@
 <!-- Profile screens: display case and trophy cabinet; the Looks shop; one rent card for both -->
 <script src="js/app/birds-fly.js"></script>
 <script src="js/app/birds.js"></script>
+<script src="js/app/fire.js"></script>
+<script src="js/app/fire-run.js"></script>
 <script src="js/app/pics.js"></script>
 <script src="js/app/rent-card.js"></script>
 <script src="js/app/drag-list.js"></script>
@@ -357,7 +367,7 @@
 <script src="js/app/foil-shimmer.js"></script>
 <script src="js/app/auto-speed.js"></script><script src="js/app/auto-speed-ui.js"></script><script src="js/app/pack-auto.js"></script><script src="js/app/packs.js"></script>
 <script src="js/app/pack-keys.js"></script>
-<script src="js/app/auto-run.js"></script><script src="js/app/auto-foils.js"></script><script src="js/app/auto-open.js"></script>
+<script src="js/app/auto-run.js"></script><script src="js/app/auto-foils.js"></script><script src="js/app/auto-cards.js"></script><script src="js/app/auto-open.js"></script>
 <script src="js/app/sell-raw.js"></script>
 <script src="js/app/sell-run.js"></script><script src="js/app/pack-sell.js"></script>
 <script src="js/app/sell-pick.js"></script>
@@ -426,7 +436,7 @@
 <script src="js/market/ruil-local.js"></script>
 <script src="js/market/ruil-fire.js"></script>
 <script src="js/market/ruil-owner.js"></script>
-<script src="js/market/swap.js"></script><script src="js/market/swap-counter.js"></script><script src="js/market/raw-listing.js"></script><script src="js/market/swap-local.js"></script><script src="js/market/swap-fire.js"></script><script src="js/market/asks.js"></script>
+<script src="js/market/swap.js"></script><script src="js/market/swap-counter.js"></script><script src="js/market/raw-listing.js"></script><script src="js/market/swap-local.js"></script><script src="js/market/swap-fire.js"></script><script src="js/market/swap-vaults.js"></script><script src="js/market/asks.js"></script><script src="js/market/week-sales.js"></script>
 <script src="js/market/service.js"></script>
 <script src="js/market/supply-local.js"></script>
 <script src="js/market/supply-fire.js"></script>
@@ -445,27 +455,28 @@
 <script src="js/app/market-all.js"></script>
 <script src="js/app/market-sheet.js"></script>
 <script src="js/app/market-today.js"></script>
-<script src="js/app/drag-scroll.js"></script>
+<script src="js/app/drag-scroll.js"></script><script src="js/app/wheel-scroll.js"></script>
 <script src="js/app/market-from.js"></script>
 <script src="js/app/market-card-trade.js"></script>
-<script src="js/app/market.js"></script>
+<script src="js/app/slab-tools.js"></script><script src="js/app/market-hero.js"></script><script src="js/app/market-new.js"></script><script src="js/app/market.js"></script>
 <script src="js/app/market-sell.js"></script>
 <script src="js/app/raw-list.js"></script>
-<script src="js/app/market-trades.js"></script>
+<script src="js/app/market-trades.js"></script><script src="js/app/market-sales.js"></script>
 <script src="js/app/market-look.js"></script>
 <script src="js/app/pop-ui.js"></script>
 <script src="js/app/market-dev.js"></script>
-<script src="js/app/swap-coins.js"></script><script src="js/app/swap-worth.js"></script><script src="js/app/swap-screen.js"></script><script src="js/app/swap-pick.js"></script><script src="js/app/ask-ui.js"></script><script src="js/app/vote/vote-rules.js"></script><script src="js/app/vote/votes.js"></script><script src="js/app/vote/vote-swipe.js"></script><script src="js/app/vote/vote-results.js"></script><script src="js/app/vote/vote-ui.js"></script><script src="js/app/swap-counter-ui.js"></script>
+<script src="js/app/swap-coins.js"></script><script src="js/app/swap-worth.js"></script><script src="js/app/swap-screen.js"></script><script src="js/app/trade-pop.js"></script><script src="js/app/trade-raw.js"></script><script src="js/app/swap-pick.js"></script><script src="js/app/ask-ui.js"></script><script src="js/app/vote/vote-rules.js"></script><script src="js/app/vote/votes.js"></script><script src="js/app/vote/vote-swipe.js"></script><script src="js/app/vote/vote-results.js"></script><script src="js/app/vote/vote-ui.js"></script><script src="js/app/swap-counter-ui.js"></script>
 <script src="js/app/trader.js"></script><script src="js/app/trader-pick.js"></script><script src="js/app/sign-form.js"></script><script src="js/app/sign-shelf.js"></script><script src="js/app/trader-sign.js"></script><script src="js/app/trader-banner.js"></script>
 <script src="js/app/ledger-share.js"></script>
 <script src="js/app/coin-dev.js"></script>
 <script src="js/app/push.js"></script>
+<script src="js/app/bot-decks.js"></script>
 <script src="js/app/autobattle-rules.js"></script>
 <script src="js/app/autobattle-pool.js"></script>
 <script src="js/app/autobattle-play.js"></script>
 <script src="js/app/autobattle.js"></script>
 <script src="js/app/godmode.js"></script><script src="js/app/comets-dev.js"></script>
-<script src="js/app/new-version.js"></script>
+<script src="js/app/new-version.js"></script><script src="js/app/offer-alert.js"></script>
 <script src="js/app/flex-run.js"></script>
 <script src="js/app/level-up.js"></script>
 <script src="js/app/level-rewards.js"></script>

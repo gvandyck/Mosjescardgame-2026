@@ -68,14 +68,14 @@
     b.closest('.rslot').querySelector('.rinfo').hidden = false;
     return true;
   }
-  /* Reveal all: the rest flip one after another (160 ms apart; at once with reduced motion). */
+  /* Reveal all: the rest flip one after another (160 ms apart, with reduced motion too: only the turning itself is instant). */
   let later = [];
   function halt() { later.forEach((t) => global.clearTimeout(t)); later = []; }   // Stop on the Auto button: the rest stay face down
   function all(stage, onEach) {
     const left = Array.prototype.filter.call(stage.querySelectorAll('.rcard'), (b) => !b.classList.contains('up'));
     left.forEach((b, k) => {
       const go = () => { if (b.isConnected && flip(stage, +b.dataset.flip)) onEach(+b.dataset.flip); };
-      if (RM() || k === 0) go(); else later.push(global.setTimeout(go, k * T.allStagger / live()));
+      if (k === 0) go(); else later.push(global.setTimeout(go, k * T.allStagger / live()));
     });
     return left.length;
   }

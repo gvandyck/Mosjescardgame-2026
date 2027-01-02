@@ -96,3 +96,35 @@ test('the slab label of a Traded Slab reads like any slab: the preview says New 
   await expect(page.locator('.tr-prize')).not.toContainText('Traded Slab');
   if (process.env.SHOT_DIR) { await page.setViewportSize({ width: 395, height: 800 }); await page.locator('.tr-prize').scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/youget-phone.png' }); }
 });
+
+// Gandalf, 1 Jan 2027 (screenshot): five slabs with a No. 1 read "Together they sell for 158.123", and Daggoe answered "140185. He wants
+// at least 150000": his own check left out what a low No. adds (js/market/low-no.js, 26 Dec). He counts what the screen counts.
+test('Daggoe counts the No. of a slab too: what the screen adds up is enough for the trade', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.MosjesSave.reset());
+  await page.evaluate(async () => { await window.MarketService.dev.reset(); });
+  await tradeAs(page, 'Gandalf', true);
+  const plain = await page.evaluate(() => {
+    const P = window.MosjesMarketPrices, W = window.MosjesMarketWorld;
+    const all = P.cards().map((c) => ({ id: c.id, v: P.sellFor(W.price(c.id, 10, 'wavey'), 10, 'wavey') })).sort((a, b) => b.v - a.v);
+    const sum = (i) => all.slice(i, i + 5).reduce((t, x) => t + x.v, 0);
+    const at = all.findIndex((_, i) => sum(i) < 145000);   // too little without their No., enough with it (a No. 1 is half as much more)
+    window.MosjesSave.changeMe((p) => { p.slabs = all.slice(at, at + 5).map((x, i) => ({ id: 'low' + i, cardId: x.id, grade: 10, finish: 'wavey', holo: true, at: 1000 + i, cert: 950 + i,
+      topper: { no: 1, of: 1 }, scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } })); });
+    return sum(at);
+  });
+  expect(plain).toBeGreaterThan(100000);
+  expect(plain).toBeLessThan(150000);
+  await page.evaluate(() => window.Shell.go('trader'));
+  await page.locator('[data-pick]').click();
+  for (let i = 0; i < 5; i++) await page.locator('.tr-tick[data-slab="low' + i + '"]').click();
+  expect(+(await page.locator('[data-total]').textContent()).replace(/\./g, '')).toBeGreaterThanOrEqual(150000);
+  await page.locator('[data-next]').click();
+  await page.locator('[data-give]').click();
+  await expect(page.locator('.tr-won, .mk-msg')).toBeVisible();
+  await expect(page.locator('.mk-msg')).toHaveCount(0);
+  await expect(page.locator('.tr-won .mslab')).toBeVisible();
+  if (process.env.SHOT_DIR) { await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT_DIR + '/traded.png' }); }
+  const after = await page.evaluate(() => window.MosjesSave.me().slabs.map((s) => !!s.ruil));
+  expect(after).toEqual([true]);
+});

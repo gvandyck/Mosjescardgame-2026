@@ -48,7 +48,7 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
 
       // Gandoe asks for Ming, a Fuzzy 10, No. 2
       await go(page, 'market-swap');
-      await page.locator('#screen [data-ask-new]').click();
+      await page.locator('#screen [data-mh-ask]').click();
       const pop = page.locator('.ask-pop');
       await expect(pop.locator('[data-c=yes]')).toBeDisabled();
       await pop.locator('[data-ask-q]').fill('ming');
@@ -72,8 +72,8 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await expect(pop.locator('[data-ask-no]')).toHaveValue('');
       await shot(page, '2-details');
       await pop.locator('[data-c=yes]').click();
-      const own = page.locator('#screen .mk-banner.ask');
-      await expect(own).toContainText('You are looking for Ming · The Natural');
+      const own = page.locator('#screen .mh-ln:has([data-ask-drop])');
+      await expect(own).toContainText('Ming · The Natural');
       await expect(own).toContainText('Grade 10 · Holo or Fuzzy · No. 2');
       await shot(page, '3-own');
 
@@ -85,41 +85,36 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await expect(bar).toContainText('You have it');
       await shot(page, '4-home');
       await bar.click();
-      await expect(page.locator('body')).toHaveAttribute('data-route', 'swap-pick');
-      await expect(page.locator('#screen .sw-target')).toContainText('Gandoe is looking for');
-      await expect(page.locator('#screen [data-slab]')).toHaveCount(2);
-      await expect(page.locator('#screen [data-slab]').first()).toHaveAttribute('data-slab', 'c2');
-      await expect(page.locator('#screen [data-slab=c2]')).toContainText('Grade 10 · ✦ Fuzzy · No. 2');
-      await page.locator('#screen [data-slab=c1]').click();
-      await page.locator('#screen [data-slab=c2]').click();
-      await expect(page.locator('#screen [data-go-swap]')).toHaveText('Offer these 2 to Gandoe');
+      await expect(page.locator('.tp header')).toContainText('Gandoe wants Ming · The Natural');
+      await expect(page.locator('.tp [data-slab=c2]')).toHaveAttribute('aria-pressed', 'true');   // the one Gandoe asks for is in
+      await expect(page.locator('.tp [data-slab=c2]')).toContainText('Grade 10 · ✦ Fuzzy · No. 2');
+      await page.locator('.tp [data-slab=c1]').click();
+      await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Let Gandoe make an offer');
       await shot(page, '5-offer');
-      await page.locator('#screen [data-go-swap]').click();
-      await yes(page);
-      await expect(page.locator('.mk-msg')).toContainText('Gandoe');
+      await page.locator('.tp .tp-acts .primary').click();
+      await expect(page.locator('#toast:visible')).toContainText('Gandoe');
 
       // Gandoe finds it under "Found for you", offers a slab, Coert says yes: the ask goes away by itself
       await as(page, 'Gandoe');
       expect(await page.evaluate(() => window.MarketService.getNews(0).then((n) => n.newSwaps))).toBe(2);
       await go(page, 'market-swap');
-      const found = page.locator('#screen section[aria-label="Found for you"]');
-      await expect(found.locator('.sw-tile')).toHaveCount(2);
-      await expect(found).toContainText('from Coert');
-      await expect(found).toContainText('No. 2');
+      const found = page.locator('#screen .mh-ln', { hasText: 'you asked for it' });
+      await expect(found).toHaveCount(2);
+      await expect(found.first()).toContainText('Coert trades this');
       await shot(page, '6-found');
-      await found.locator('.sw-tile', { hasText: 'No. 2' }).locator('[data-offer]').click();
-      await page.locator('#screen [data-slab=g]').click();
-      await page.locator('#screen [data-go-swap]').click();
-      await yes(page);
+      await found.filter({ hasText: 'No. 2' }).locator('[data-offer]').click();
+      await page.locator('.tp [data-slab=g]').click();
+      await page.locator('.tp .tp-acts .primary').click();
+      await expect(page.locator('#toast:visible')).toContainText('Offer sent');
       await as(page, 'Coert');
       await go(page, 'market-swap');
       await page.locator('#screen .sw-offer [data-yes]').click();
       await yes(page);
-      await expect(page.locator('#screen .sw-news')).toContainText('Swapped with Gandoe');
+      await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('Traded with Gandoe');
       await as(page, 'Gandoe');
       await go(page, 'market-swap');
-      await expect(page.locator('#screen .sw-news')).toContainText('Swapped with Coert');
-      await expect(page.locator('#screen .mk-banner.ask')).toHaveCount(0);
+      await expect(page.locator('#screen .mh-tile[aria-label="What happened"]')).toContainText('Traded with Coert');
+      await expect(page.locator('#screen [data-ask-drop]')).toHaveCount(0);
       expect(errors).toEqual([]);
     });
   });
@@ -139,14 +134,12 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       });
       expect(r).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'You already ask for this.']);
       await go(page, 'market-swap');
-      const own = page.locator('#screen section.mk-banner.ask');
+      const own = page.locator('#screen .mh-ln:has([data-ask-drop])');
       await expect(own).toHaveCount(5);
-      await page.locator('#screen [data-ask-new]').click();
+      await page.locator('#screen [data-mh-ask]').click();
       await page.locator('.ask-pop [data-ask-card="ming-natural"]').click();
       await page.locator('.ask-pop [data-c=yes]').click();
       await expect(own).toHaveCount(6);
-      await expect(page.locator('#screen [data-ask-new]')).toBeDisabled();
-      await expect(page.locator('#screen [data-ask-new]')).toHaveText('6 asks up');
       if (SHOTS) await page.screenshot({ path: SHOTS + '/' + size + '-7-six.png' });
 
       // Coert: at most two on Home, the ones he has first; all six on Trades
@@ -160,17 +153,16 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await expect(bars.nth(1)).toContainText('You have it');
       if (SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: SHOTS + '/' + size + '-8-home-six.png' }); }
       await go(page, 'market-swap');
-      await expect(bars).toHaveCount(6);
-      await page.locator('#screen button.mk-banner.ask', { hasText: 'Destroyer' }).click();
-      await expect(page.locator('#screen .sw-target')).toContainText('Destroyer');
-      await expect(page.locator('#screen [data-slab]')).toHaveCount(1);
+      await expect(page.locator('#screen .mh-ln', { hasText: 'Gandoe wants this' })).toHaveCount(6);
+      await page.locator('#screen .mh-ln', { hasText: 'Destroyer' }).locator('[data-ask]').click();
+      await expect(page.locator('.tp header')).toContainText('Destroyer');
+      await expect(page.locator('.tp [data-slab=c3]')).toHaveAttribute('aria-pressed', 'true');
 
       await as(page, 'Gandoe');
       await go(page, 'market-swap');
       await own.filter({ hasText: 'Ming' }).locator('[data-ask-drop]').click();
       await expect(own).toHaveCount(5);
       await expect(own.filter({ hasText: 'Ming' })).toHaveCount(0);
-      await expect(page.locator('#screen [data-ask-new]')).toBeEnabled();
     });
   });
 }
@@ -180,12 +172,14 @@ test('without the card you are told so; the one who asked can take it down', asy
   await page.evaluate(() => window.MosjesAsks.put({ cardId: 'ming-natural', grade: 'raw', finish: [], no: 0 }));
   await as(page, 'Michelle');
   await page.locator('#screen .mk-banner.ask').click();
-  await expect(page.locator('#screen .sw-none')).toHaveText('You have no Ming · The Natural to offer.');
+  await expect(page.locator('.tp .tp-acts .primary')).toHaveText('Add Ming');
+  await expect(page.locator('.tp .tp-acts .primary')).toBeDisabled();
+  await page.keyboard.press('Escape');
   await as(page, 'Gandoe');
   await expect(page.locator('#screen .mk-banner.ask')).toHaveCount(0);   // your own stands on Trades only
   await go(page, 'market-swap');
   await page.locator('#screen [data-ask-drop]').click();
-  await expect(page.locator('#screen .mk-banner.ask')).toHaveCount(0);
+  await expect(page.locator('#screen [data-ask-drop]')).toHaveCount(0);
   await as(page, 'Michelle');
   await expect(page.locator('#screen .mk-banner.ask')).toHaveCount(0);
 });

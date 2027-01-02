@@ -176,7 +176,7 @@ describe('New Energy and Places', () => {
     expect(E.attackInfo(s, 0)[1].calc.total).toBe(60 + 20 - 40);
     let f = board({ active: mos('ronald-dr-phill-osoof', ['C']), hand: ['fles-fireman'] }, { active: mos('jeffrey-strongman') });
     f = E.apply(f, { type: 'attach', uid: hand(f, 0, 'fles-fireman'), target: f.players[0].active.uid });
-    expect(E.attackInfo(f, 0)[0].calc.total).toBe(20 + 60 + 20);
+    expect(E.attackInfo(f, 0)[0].calc.total).toBe(30 + 60 + 20);
   });
   it("#Woonkamer / Het Podium +30 by type (18 Dec: was +10); Ronnie's Kitchen +30 healing (18 Dec); Dooie Boel: no Snelle", () => {
     const w = board({ active: mos('coert-tech-savant', ['D', 'D']) }, { active: mos('binti-sharp-tongue') }, { place: { uid: 'w', id: 'woonkamer', owner: 0 } });
@@ -335,13 +335,26 @@ describe('New Piecies', () => {
     s = E.apply(s, { type: 'play', uid: hand(s, 1, 'slecht-gezet'), pay: [] });
     expect(s.place).toBe(null);
   });
-  it('One Place at a time (Gandalf, 24 Dec): nobody can play a Place while one is in play, theirs or your own', () => {
-    [0, 1].forEach((owner) => {
-      const s = board({ active: mos('jeffrey-strongman'), hand: ['gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner } });
-      expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: false, reason: 'Arcade is still in play. Only one Place at a time' });
-      expect(() => E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') })).toThrow('Only one Place at a time');
-      expect(s.place.id).toBe('arcade');
-    });
+  /* Gandalf, 2 Jan 2027: "you may replace your OWN place cards. not an enermys." */
+  const withPlace = (owner: number, more: any = {}) => board({ active: mos('jeffrey-strongman'), hand: ['gym', 'perron'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner }, ...more });
+  it('their Place can’t be replaced', () => {
+    const s = withPlace(1);
+    expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: false, reason: 'Arcade is your opponent’s. You can only replace your own Place' });
+    expect(() => E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') })).toThrow('only replace your own');
+    expect(s.place.id).toBe('arcade');
+  });
+  it('your own Place can: the old one goes to your discard pile, and it is your 1 Place for the turn', () => {
+    let s = withPlace(0);
+    expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: true, kind: 'place', over: 'Arcade' });
+    s = E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') });
+    expect(s.place).toMatchObject({ id: 'gym', owner: 0 });
+    expect(s.players[0].discard.map((c: any) => c.id)).toEqual(['arcade']);
+    expect(s.players[1].discard).toHaveLength(0);
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).reason).toBe('You already played a Place this turn');
+  });
+  it('not while Shhh, popo komt! works', () => {
+    const s = withPlace(0, { lasting: [{ uid: 'x', id: 'shhh-popo', owner: 1, until: 9 }] });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);
   });
   it('Slecht Gezet opens the Place slot again', () => {
     let s = board({ active: mos('jeffrey-strongman'), hand: ['slecht-gezet', 'gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner: 1 } });
@@ -352,7 +365,7 @@ describe('New Piecies', () => {
   });
   it('Tools: Koksmes +20 (a Ronald +40; 18 Dec: was +10 / +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
     const k = board({ active: mos('ronald-dr-phill-osoof', ['C'], 0, ['koksmes']) }, { active: mos('michelle-iron-tuk') });
-    expect(E.attackInfo(k, 0)[0].calc.total).toBe(20 + 40 + 20 - 10);
+    expect(E.attackInfo(k, 0)[0].calc.total).toBe(30 + 40 + 20 - 10);
     const h = board({ active: mos('coert-tech-savant', [], 0, ['hawaiishirt']), bench: [mos('youri-speedrunner')] }, { active: mos('jeffrey-strongman') });
     expect(E.retreatInfo(h, 0).cost).toBe(0);
     expect(E.maxHp(mos('youri-speedrunner', [], 0, ['dumbbells']))).toBe(90);
@@ -488,7 +501,7 @@ describe('New Snelle', () => {
     expect(s.players[1].active.damage).toBe(60 - 10);
     expect(s.players[1].bench[0].damage).toBe(0);
   });
-  it('Aansteker hits back for 20', () => {
+  it('Brander hits back for 20', () => {
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P']), hand: ['aansteker'] });
     s = attack(s, 1);
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged' });

@@ -180,12 +180,13 @@ test('A tap during the fly ends it: the tile is visible and the ghost is gone', 
   expect(errors).toEqual([]);
 });
 
-test('Animations Off: Buy goes straight to Packs and Put in vault straight to the vault, no moment', async ({ page }) => {
+test('Animations Off: Buy still plays in full (the Shop ignores the setting, 30 Dec), Put in vault goes straight to the vault', async ({ page }) => {
   const errors = await toStore(page, { anim: 'off', hold: false });
   await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
   await page.locator('.buy-pop [data-c=yes]').click();
+  expect((await moment(page)).busy).toBe(true);
   await expect.poll(() => route(page)).toBe('packs');
-  expect((await moment(page)).busy).toBe(false);
+  await expect.poll(async () => (await moment(page)).busy).toBe(false);
   expect(await mfxKids(page)).toBe(0);
   await expect(page.locator('#screen .rip-area.tfx-drop')).toHaveCount(0);
 

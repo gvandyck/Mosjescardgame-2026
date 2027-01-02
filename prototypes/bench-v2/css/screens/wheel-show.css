@@ -22,7 +22,7 @@ html.wspin-open { overflow: hidden; }
 
 /* The stage: the camera (cam) holds the two wheels; the zoom to the inner wheel is a transform on it. */
 .wspin-stage { position: relative; width: 100%; height: min(92vw, 64vh, 640px); margin: 6px 0 4px; }
-.wspin-cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 1s cubic-bezier(.3,1.15,.4,1); }
+.wspin-cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform calc(1s * var(--wk, 1)) cubic-bezier(.3,1.15,.4,1); }
 .wspin-cam > * { position: absolute; inset: 0; }
 .wspin-cam svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .wspin-cam .wheel-disc { position: absolute; inset: 0; will-change: transform; }
@@ -37,13 +37,13 @@ html.wspin-open { overflow: hidden; }
 .wspin-inner { visibility: hidden; pointer-events: none; }
 .wspin[data-state^=bonus] .wspin-inner { visibility: visible; }
 .wspin-shutter { pointer-events: none; }
-.wspin-shutter .blade { transition: transform .9s cubic-bezier(.6,0,.2,1); }
+.wspin-shutter .blade { transition: transform calc(.9s * var(--wk, 1)) cubic-bezier(.6,0,.2,1); }
 .wspin[data-state^=bonus] .wspin-shutter .blade { transform: translate(170px, -300px) rotate(58deg); }
 .wspin-shutter .lock { transition: opacity .25s; }
 .wspin[data-state^=bonus] .wspin-shutter .lock { opacity: 0; }
 /* The pointer: at the rim; in BONUS it slides in through the BONUS slice to the inner wheel (--in, in px). */
 .wspin-pinway { pointer-events: none; transform: rotate(var(--p, 0deg)); filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
-.wspin-pin { position: absolute; left: 50%; top: -3%; width: 5.4%; height: 7%; margin-left: -2.7%; transform-origin: 50% 15%; transition: transform .9s cubic-bezier(.6,0,.2,1);
+.wspin-pin { position: absolute; left: 50%; top: -3%; width: 5.4%; height: 7%; margin-left: -2.7%; transform-origin: 50% 15%; transition: transform calc(.9s * var(--wk, 1)) cubic-bezier(.6,0,.2,1);
   background: #ffd36e; clip-path: polygon(12% 0, 88% 0, 100% 12%, 96% 26%, 58% 94%, 50% 100%, 42% 94%, 4% 26%, 0 12%); }
 .wspin[data-state^=bonus] .wspin-pin { transform: translateY(var(--in, 0px)); }
 .wspin-word { position: absolute; z-index: 4; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; white-space: nowrap;
@@ -71,7 +71,7 @@ html.wspin-open { overflow: hidden; }
 .wspin-fan { display: flex; justify-content: center; }
 .wspin-fan > span { flex: none; width: 110px; margin-left: -62px; }
 .wspin-fan > span:first-child { margin-left: 0; }
-.wspin[data-state=won] .wspin-cam { opacity: .42; transition: transform 1s cubic-bezier(.3,1.15,.4,1), opacity .35s; }
+.wspin[data-state=won] .wspin-cam { opacity: .42; transition: transform calc(1s * var(--wk, 1)) cubic-bezier(.3,1.15,.4,1), opacity .35s; }
 
 .wspin-foot { display: flex; justify-content: center; gap: 12px; min-height: 58px; width: 100%; margin-top: 16px; }
 .wspin-foot .btn { min-width: 130px; }
@@ -83,6 +83,10 @@ html.wspin-open { overflow: hidden; }
 .wp-bit { position: absolute; left: 50%; top: 45%; width: 9px; height: 14px; margin: -7px 0 0 -4px; border-radius: 2px; }
 .wp-flash { position: absolute; inset: 0; background: #fff1c4; opacity: 0; }
 
+/* Animations Off (js/app/wheel-show.js): the same calm as reduced motion, and nothing slides. */
+.wspin-still, .wspin-still :is(.wspin-prize.on, .wspin-jack, .wspin-glow, .wspin-word.on), .wspin-still[data-state=ready] .wspin-go::after { animation: none !important; }
+.wspin-still .wspin-word.on { opacity: 0; }
+.wspin-still :is(.wspin-cam, .wspin-dim, .wspin-pin, .wspin-shutter .blade, .wspin-shutter .lock) { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .wspin, .wspin-prize.on, .wspin-jack, .wspin-glow, .wspin-word.on, .wspin[data-state=ready] .wspin-go::after { animation: none; }
   .wspin-word.on { opacity: 0; }

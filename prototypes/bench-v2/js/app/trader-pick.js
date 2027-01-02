@@ -10,6 +10,7 @@
   const FRESH = () => ({ slot: null, step: 'pick', ids: [], r: null, values: {}, made: null, msg: '', busy: false });
   let st = FRESH();
 
+  const TOOLS = () => global.MosjesSlabTools;   // the Vault's search, sort and filters (Gandalf, 30 Dec 2026)
   const total = () => st.ids.reduce((a, id) => a + (st.values[id] || 0), 0);
   const slabsOf = (p, ids) => ids.map((id) => p.slabs.find((s) => s.id === id)).filter(Boolean);
   const these = (n) => (n === 1 ? 'this slab' : 'these ' + esc(n));
@@ -18,7 +19,7 @@
     const r = st.r, sum = total(), short = r.upTo ? (st.ids.length ? 0 : 1) : r.count - st.ids.length;
     const why = short > 0 ? (r.upTo ? 'Pick your slabs' : 'Pick ' + short + (st.ids.length ? ' more' : '')) : sum < r.minValue ? 'Not enough yet' : '';
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
-      '<div class="tr-vault">' + fitting.map((s) => {
+      TOOLS().bar(fitting) + '<div class="tr-vault">' + TOOLS().list(fitting).map((s) => {
         const on = st.ids.indexOf(s.id) >= 0;
         const no = global.MosjesToppers.text(s), name = global.MosjesMarketUI.cardName(s.cardId) + ', grade ' + s.grade + (no ? ', No. ' + no : '');
         return '<div class="tr-pk two' + (on ? ' on' : '') + '" data-tile="' + esc(s.id) + '"><button class="tr-look" data-look-slab="' + esc(s.id) + '" aria-label="' + esc('Look closer: ' + name) + '">' +
@@ -74,6 +75,7 @@
     fitting.sort((a, b) => st.values[a.id] - st.values[b.id]);   // the cheapest first: what you would rather lose
     el.innerHTML = T().page(title(), 'trader', st.step === 'sure' ? sureView(p) : st.step === 'done' ? doneView() : pickView(p, fitting));
     el.onclick = (ev) => click(el, ev);
+    TOOLS().search.listen(el, () => { const back = TOOLS().search.hold(el); render(el).then(back); });
     if (st.step === 'sure') T().arm(el, '[data-give], [data-keep]');
   }
 
@@ -96,6 +98,7 @@
   async function click(el, ev) {
     const b = ev.target.closest('button');
     if (!b || b.disabled || st.busy) return;
+    if (TOOLS().tap(b)) { const y = global.scrollY; await render(el); global.scrollTo(0, y); return; }
     if (b.dataset.lookSlab) return look(el, b.dataset.lookSlab);
     if (b.dataset.slab) return toggle(el, b.dataset.slab);
     /* "Sure?" opens at the top, whole; keeping your slabs goes back to where you were. */
@@ -115,6 +118,6 @@
 
   Shell.route('trader-pick', { render, needsPlayer: true, leave() { if (!st.busy) st = FRESH(); } });
   global.MosjesTraderPick = {
-    open(slot) { st = FRESH(); st.slot = slot; Shell.go('trader-pick'); }
+    open(slot) { TOOLS().reset(); st = FRESH(); st.slot = slot; Shell.go('trader-pick'); }
   };
 })(window, window.Shell, window.MosjesSave);

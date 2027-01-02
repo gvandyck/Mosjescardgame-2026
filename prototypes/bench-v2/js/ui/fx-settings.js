@@ -24,11 +24,20 @@
 
   UI.reducedMotion = () => !!(window.matchMedia && window.matchMedia(RMQ).matches);
 
-  UI.animMode = () => (UI.reducedMotion() ? 'off' : UI.animSetting());
+  /* What the player picked on this device, null when never picked (a test browser's default Off is not a pick). */
+  UI.animPicked = () => { let s = null; try { s = localStorage.getItem(KEY); } catch (e) { /* private mode */ } return VALID.indexOf(s) >= 0 ? s : null; };
+
+  /* The Shop and pack opening always play in full (Gandalf, 30 Dec: "Animations should only be for wheel of fortune and
+     market transitions etc. not the Shop"; Off with the Auto opener felt too strong). The device's own reduced motion still counts. */
+  const FULL = ['store', 'packs'];
+  const full = () => !!document.body && FULL.indexOf(document.body.dataset.route) >= 0 && !!UI.animPicked();
+
+  /* own = true: the player's own pick, also in the Shop (the slide between screens, transitions.js). */
+  UI.animMode = (own) => (UI.reducedMotion() ? 'off' : !own && full() ? 'normal' : UI.animSetting());
 
   /* Speed factor of the Animations setting (shell screen transitions). */
-  UI.fxBaseK = function () {
-    const m = UI.animMode();
+  UI.fxBaseK = function (own) {
+    const m = UI.animMode(own);
     return m === 'normal' ? 1 : m === 'fast' ? 0.5 : 0;
   };
 
@@ -40,12 +49,12 @@
   UI.autoK = 1;
   UI.setAutoK = (m) => { UI.autoK = m > 0 ? m : 1; UI.applyAnim(); };
 
-  /* A --dur-<name> token in milliseconds, scaled. base = true skips the Auto opener's speed. 0 for an unknown token. */
-  UI.fxMs = function (name, base) {
+  /* A --dur-<name> token in milliseconds, scaled. base = true skips the Auto opener's speed, own = the player's own pick, also in the Shop. 0 for an unknown token. */
+  UI.fxMs = function (name, base, own) {
     const raw = getComputedStyle(document.documentElement).getPropertyValue('--dur-' + name);
     const ms = parseFloat(raw);
     if (!isFinite(ms)) return 0;
-    return ms * (base ? UI.fxBaseK() : UI.fxK());
+    return ms * (base ? UI.fxBaseK(own) : UI.fxK());
   };
 
   UI.applyAnim = function () {

@@ -43,7 +43,7 @@ test('a friend’s fights are recorded; only the owner reads them, and sees them
 
 test('a fight is only written once, and a failing write never touches the game', async ({ browser, request }) => {
   const anna = await join(browser, open, 'anna@test.nl', 'Anna');
-  await anna.evaluate(() => { __bench.anim('off'); __bench.start('once', 'watch'); UI.skipToEnd(); });
+  await anna.evaluate(() => { __bench.anim('off'); __bench.start('once', 'watch'); return UI.skipToEnd(); });
   await anna.waitForFunction(() => MosjesSave.cloud.saving() === 0);
   /* the same record again is refused by the rules (create only), quietly */
   const again = await anna.evaluate(async () => {

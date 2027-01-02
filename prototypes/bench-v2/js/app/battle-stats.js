@@ -15,7 +15,7 @@
     if (starters && starters[label]) return starters[label];
     if (label === 'my-deck') return name + '’s deck';
     if (label === 'random') return 'Random deck';
-    if (/^opp:/.test(label)) return name + '’s deck';
+    if (/^opp:/.test(label)) return /^opp:(bot|starter):/.test(label) ? name : name + '’s deck';   // 'Bot · Aad & Tuk'
     return label;
   }
 

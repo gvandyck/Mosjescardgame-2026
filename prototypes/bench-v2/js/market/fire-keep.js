@@ -35,7 +35,7 @@
     if (l.slab) F.removeSlab(c.p, l.slab.id);   // a raw card already left the save when it was listed
     global.MosjesLedger.change(c.p, l.price, 'friend-sell');
     F.ledger(c, l.price, 'listing-sold', listingId);
-    return { coins: l.price, buyerName: l.buyerName, cardId: global.MosjesRawListing.cardIdOf(l) };
+    return { coins: l.price, buyerName: l.buyerName, raw: !l.slab, cardId: global.MosjesRawListing.cardIdOf(l) };
   });
 
   function once(id, run) {

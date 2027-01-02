@@ -27,7 +27,7 @@
   /* What is due for the level you have now (not yet paid, mats not ready included as waiting). */
   function due(p) {
     const level = R().progress((p.xp || {}).total).level, given = givenOf(p || { xp: {} });
-    const out = { level, boosters: [], coins: [], packs: [], mats: [], cases: [] };
+    const out = { level, boosters: [], coins: [], packs: [], mats: [], cases: [], frames: [] };
     for (let L = 2; L <= level; L++) if (L % C().packEvery === 0 && !given['boost:' + L]) out.boosters.push(L);
     track().forEach((e) => {
       if (e.level > level) return;
@@ -35,6 +35,7 @@
       if (e.packs && !given['packs:' + e.level]) out.packs.push({ level: e.level, packs: e.packs });
       if (e.mat && !given['mat:' + e.mat]) out.mats.push({ level: e.level, mat: e.mat, ready: ready(e.mat) });
       if (e.case && !given['case:' + e.case]) out.cases.push({ level: e.level, case: e.case });
+      if (e.frame && !given['frame:' + e.frame]) out.frames.push({ level: e.level, frame: e.frame });
     });
     return out;
   }
@@ -87,6 +88,11 @@
         given['case:' + e.case] = 1;
         paid.cases = (paid.cases || []).concat(e.case);
       }
+      /* A frame around your picture (level 74: Fire). */
+      if (e.frame && !given['frame:' + e.frame] && (owns(p, e.frame) || (G.MosjesFlexShop && G.MosjesFlexShop.grant(p, e.frame)))) {
+        given['frame:' + e.frame] = 1;
+        paid.frames = (paid.frames || []).concat(e.frame);
+      }
     });
     return paid;
   }
@@ -104,6 +110,7 @@
     const parts = [];
     if (e.mat) parts.push((e.name || e.mat) + (e.case ? ' playmat' : ''));
     if (e.case) parts.push(e.caseName + ' display case');
+    if (e.frame) parts.push(e.frameName + ' frame');
     if (e.coins) parts.push(num(e.coins) + ' coins');
     if (e.packs) parts.push(e.packs + (e.packs === 1 ? ' Duure pack' : ' Duure packs'));
     if (e.speed) parts.push('Auto opener ' + e.speed);

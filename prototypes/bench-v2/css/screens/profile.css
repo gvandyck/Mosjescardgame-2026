@@ -12,9 +12,17 @@
   padding: 80px 18px 18px; color: #fff; text-shadow: 0 1px 10px rgba(8,6,16,.7); }
 .pf-ban { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 45% 80% at 12% 15%, #a8402f, transparent), radial-gradient(ellipse 50% 90% at 88% 85%, #3659b8, transparent),
   radial-gradient(ellipse 45% 80% at 55% 40%, #6b3fa0, transparent), #1b1630; background-position: 50% 28%; background-size: cover; }
+/* Manta Sea keeps its top, where the whole ray is; 16%: a phone cuts the sides too (Gandalf, 31 Dec 2026) */
+.pf-ban[style*="mat-manta-sea"] { background-position: 16% 0; }
 .pf-ban::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,18,.05), rgba(12,9,18,.62) 45%, rgba(12,9,18,.9)); transition: opacity var(--dur-fast, 150ms); }
 @media (hover: hover) { a.pf-ban:hover::after { opacity: .85; } }
 .pf-ban:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: -4px; }
+/* The Fire playmat as banner: a glow from below that breathes, and embers (js/app/fire-run.js). */
+.pf-fire, .pf-hero > canvas.fire { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.pf-fire { background: radial-gradient(70% 90% at 55% 112%, #ff7a1ecc, #ff4a0a55 45%, transparent 75%); mix-blend-mode: screen; opacity: .6; animation: pf-fire 5s ease-in-out infinite alternate; }
+@keyframes pf-fire { from { opacity: .4; } to { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .pf-fire { animation: none; } }
+html[data-anim=off] .pf-fire { animation: none; }
 /* The text lets a tap through to the banner behind it. */
 .pf-hero > a, .pf-hero button { pointer-events: auto; }
 .pf-pic { display: block; border-radius: 28%; }
@@ -108,6 +116,7 @@ button.pf-level { cursor: pointer; }
 /* The top 3 slabs (6 Dec 2026): the best one in the middle, a bit bigger; the holo tilt comes from js/holo.js. */
 .pf-show { --pf-sw: min(200px, 27vw); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 2.5vw, 28px); padding: 8px 0 4px; }
 .pf-slab { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--ui-text); }
+.pf-gap { display: block; width: var(--pf-sw); }   /* a place left empty in the row of 3 */
 .pf-slab.first { order: 2; --pf-sw: min(240px, 32vw); }
 .pf-slab:nth-child(2) { order: 1; }
 .pf-slab:nth-child(3) { order: 3; }
@@ -181,3 +190,5 @@ button.pf-level { cursor: pointer; }
   .pf-show .slab-hl { touch-action: pan-x pan-y; }   /* a swipe on a slab scrolls the page */
 }
 
+/* The Fire frame sticks out over the picture: the name keeps its distance. */
+.pf-hero > :is(.pf-pic:has(.fr-fire), .av.fr-fire) { margin-right: 12px; }

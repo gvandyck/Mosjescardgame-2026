@@ -56,4 +56,5 @@
   global.MosjesCollSearch = make();
   global.MosjesVaultSearch = make();
   global.MosjesCaseSearch = make();
+  global.MosjesTradeSearch = make();   // every slab picker of the Market (js/app/slab-tools.js)
 })(window);

@@ -88,7 +88,7 @@ test('two players swap through the screens; the one who offered was away; every 
   await a.evaluate(() => MosjesSlabs.open('a'));
   await a.locator('#screen [data-do=swap]').click();
   await yes(a);
-  await expect(a.locator('.mk-msg')).toHaveText('It is up for trade.', { timeout: 20000 });
+  await expect(a.locator('#toast:visible')).toHaveText('It is up for trade.', { timeout: 20000 });
   await saved(a);
   expect(await certs(request, 'Gandalf')).toEqual([4712, 4713]);
   expect((await docs(request, 'swapPosts')).map((p) => p.slab.cert)).toEqual([4711]);
@@ -99,22 +99,21 @@ test('two players swap through the screens; the one who offered was away; every 
   // Coert offers two through the screens, then closes the game
   await go(b, 'market-swap');
   await b.locator('#screen [data-offer]').click({ timeout: 20000 });
-  await b.locator('#screen [data-slab=a]').click();
-  await b.locator('#screen [data-slab=c1]').click();
-  await b.locator('#screen [data-go-swap]').click();
-  await yes(b);
-  await expect(b.locator('.mk-msg')).toContainText('Offer sent', { timeout: 20000 });
+  await b.locator('.tp [data-slab=a]').click();
+  await b.locator('.tp [data-slab=c1]').click();
+  await b.locator('.tp .tp-acts .primary').click();
+  await expect(b.locator('#toast:visible')).toContainText('Offer sent', { timeout: 20000 });
   await saved(b);
   expect(await certs(request, 'Coert')).toEqual([803, 804, 805, 806]);
   expect(await everywhere(request)).toEqual(all);
   await b.goto('about:blank');
 
   await go(a, 'market-swap');
-  await expect(a.locator('.sw-offer')).toContainText('Coert offers', { timeout: 20000 });
+  await expect(a.locator('.sw-offer')).toContainText('Coert makes you an offer', { timeout: 20000 });
   await shot(a, 'swap-live-offer');
   await a.locator('[data-yes]').click();
   await yes(a);
-  await expect(a.locator('.sw-news')).toContainText('Coert', { timeout: 20000 });
+  await expect(a.locator('.mh-tile[aria-label="What happened"]')).toContainText('Coert', { timeout: 20000 });
   await saved(a);
   expect(await certs(request, 'Gandalf')).toEqual([801, 802, 4712, 4713]);
   expect((await docs(request, 'swapPosts')).map((p) => p.status)).toEqual(['done']);
@@ -129,7 +128,7 @@ test('two players swap through the screens; the one who offered was away; every 
   for (const k of ['cardId', 'grade', 'finish', 'cert', 'studio', 'signedBy', 'sign', 'scores']) expect(got[k]).toEqual(before[k]);
   expect(got.swapped).toBeGreaterThan(0);
   await go(b, 'market-swap');
-  await expect(b.locator('.sw-news')).toContainText('Gandalf', { timeout: 20000 });
+  await expect(b.locator('.mh-tile[aria-label="What happened"]')).toContainText('Gandalf', { timeout: 20000 });
   await shot(b, 'swap-live-told');
   // no coins moved
   expect((await player(request, 'Gandalf')).coins).toBe((await player(request, 'Coert')).coins);
@@ -143,13 +142,11 @@ test('put three slabs up in one go through the picker: three posts, every slab i
   const all = await everywhere(request);
   expect(all).toHaveLength(3);
   await go(a, 'market-swap');
-  await a.locator('#screen [data-up]').click();
-  await expect(route(a)).toHaveAttribute('data-route', 'swap-pick');
-  for (const id of ['a', 'b', 'r']) await a.locator('#screen [data-slab="' + id + '"]').click();
-  await expect(a.locator('#screen [data-go-swap]')).toHaveText('Put 3 slabs up');
-  await a.locator('#screen [data-go-swap]').click();
+  await a.locator('#screen [data-mh-sell]').click();
+  for (const id of ['a', 'b', 'r']) await a.locator('.tp [data-slab="' + id + '"]').click();
+  await a.locator('.tp [data-act="0"]').click();
   await yes(a);
-  await expect(a.locator('.mk-msg')).toHaveText('3 slabs are up for trade.', { timeout: 30000 });
+  await expect(a.locator('#toast:visible')).toHaveText('3 slabs are up for trade.', { timeout: 30000 });
   await saved(a);
   expect(await certs(request, 'Gandalf')).toEqual([]);
   expect((await docs(request, 'swapPosts')).map((p) => p.slab.cert).sort((x, y) => x - y)).toEqual([4711, 4712, 4713]);
@@ -212,8 +209,12 @@ test('no, take back, take down and a second offer that loses: every slab goes ho
   const ruil = (await player(request, 'Coert')).slabs.find((s) => s.cert === 4713);
   expect(ruil).toMatchObject({ topper: { no: 3 }, signedBy: 'obby', ruil: { week: 2971 } });
   await expect.poll(() => b.evaluate(() => MosjesSave.me().slabs.some((s) => s.cert === 4713))).toBe(true);
-  expect((await call(b, 'listForPlayers', ruil.id, 500, 3)).error).toBeTruthy();
   expect((await call(b, 'quickSell', ruil.id)).error).toBeTruthy();
+  const forSale = await call(b, 'listForPlayers', ruil.id, 500, 3);   // players may buy it (Gandalf, 1 Jan 2027)
+  expect(forSale.error).toBeUndefined();
+  await saved(b);
+  expect((await call(b, 'cancelListing', forSale.listing.id)).error).toBeUndefined();
+  await saved(b);
 
   // yes and "take back" at the same moment: exactly one wins, nothing doubles
   post = await up('b');
@@ -292,8 +293,8 @@ test('a hand-made entry with a card that does not exist is left off: the tab kee
   const real = await call(a, 'swapPost', 'a');
   await saved(a);
   await go(b, 'market-swap');
-  await expect(b.locator('.sw-tile')).toHaveCount(1, { timeout: 20000 });
-  await expect(b.locator('.sw-tile [data-offer]')).toHaveAttribute('data-offer', real.post.id);
+  await expect(b.locator('.mh-ln [data-offer]')).toHaveCount(1, { timeout: 20000 });
+  await expect(b.locator('.mh-ln [data-offer]')).toHaveAttribute('data-offer', real.post.id);
   expect(await b.evaluate(() => window.__pwned || 0)).toBe(0);
   expect(b.errors).toEqual([]);
 
@@ -304,7 +305,7 @@ test('a hand-made entry with a card that does not exist is left off: the tab kee
   await plant(request, 'swapOffers/' + real.post.id + '_eve', offered({ centering: junk, corners: 9, surface: 9, print: 9 }));
   expect((await call(b, 'swapOffer', real.post.id, ['a'])).error).toBeUndefined();
   await go(a, 'market-swap');
-  await expect(a.locator('.sw-offer h3')).toHaveText(['Coert offers'], { timeout: 20000 });
+  await expect(a.locator('.sw-offer h2')).toHaveText(['Coert makes you an offer'], { timeout: 20000 });
   expect(a.errors).toEqual([]);
 });
 
@@ -321,7 +322,7 @@ test('coins on top, online: held on the board, moved by the game with the slabs,
   await a.locator('#screen [data-do=swap]').click();
   await a.locator('.mk-confirm [data-swap-coins]').fill('500');
   await yes(a);
-  await expect(a.locator('.mk-msg')).toHaveText('It is up for trade.', { timeout: 20000 });
+  await expect(a.locator('#toast:visible')).toHaveText('It is up for trade.', { timeout: 20000 });
   await saved(a);
   expect(await coins('Gandalf')).toBe(2500);
   const [post] = await docs(request, 'swapPosts');
@@ -369,7 +370,7 @@ test('coins on top, online: held on the board, moved by the game with the slabs,
   await a.locator('[data-yes]').click({ timeout: 20000 });
   await expect(a.locator('.mk-confirm')).toContainText('900 coins');
   await yes(a);
-  await expect(a.locator('.sw-news')).toContainText('900 coins', { timeout: 20000 });
+  await expect(a.locator('.mh-tile[aria-label="What happened"]')).toContainText('900 coins', { timeout: 20000 });
   await saved(a);
   expect(await coins('Gandalf')).toBe(3400);
   await b.goto(URL);
@@ -410,27 +411,25 @@ test('raw cards: one up, a raw card and a slab offered for it, swapped; the rule
   const mine = ((await player(request, 'Gandalf')).copies['ming-natural'] || []).find((c) => c.uid === 'g-holo');
 
   await go(a, 'market-swap');
-  await a.locator('#screen [data-up]').click();
-  await a.locator('#screen [data-tab=raw]').click();
-  await a.locator('#screen [data-raw="ming-natural_holo"]').click();
-  await expect(a.locator('#screen [data-go-swap]')).toHaveText('Put it up');
-  await a.locator('#screen [data-go-swap]').click();
+  await a.locator('#screen [data-mh-sell]').click();
+  await a.locator('.tp [data-israw="1"]').click();
+  await a.locator('.tp [data-raw="ming-natural_holo"]').click();
+  await a.locator('.tp [data-act="0"]').click();
   await yes(a);
-  await expect(a.locator('.mk-msg')).toHaveText('It is up for trade.', { timeout: 20000 });
+  await expect(a.locator('#toast:visible')).toHaveText('It is up for trade.', { timeout: 20000 });
   await saved(a);
   expect(await copies(request, 'Gandalf', 'ming-natural')).not.toContain('g-holo');   // a starting Ming of his own stays
   expect((await docs(request, 'swapPosts')).map((p) => p.card && p.card.copy.uid)).toEqual(['g-holo']);
 
   await go(b, 'market-swap');
-  await expect(b.locator('#screen section[aria-label="Up for trade"] .sw-tile')).toContainText('Raw card', { timeout: 20000 });
+  await expect(b.locator('#screen .mh-ln:has([data-offer])')).toContainText('raw card', { timeout: 20000 });
   await b.locator('#screen [data-offer]').click();
-  await b.locator('#screen [data-tab=raw]').click();
-  await b.locator('#screen [data-raw="binti-sharp-tongue_wavey"]').click();
-  await b.locator('#screen [data-tab=slabs]').click();
-  await b.locator('#screen [data-slab=c1]').click();
-  await b.locator('#screen [data-go-swap]').click();
-  await yes(b);
-  await expect(b.locator('.mk-msg')).toContainText('Offer sent', { timeout: 20000 });
+  await b.locator('.tp [data-israw="1"]').click();
+  await b.locator('.tp [data-raw="binti-sharp-tongue_wavey"]').click();
+  await b.locator('.tp [data-israw=""]').click();
+  await b.locator('.tp [data-slab=c1]').click();
+  await b.locator('.tp .tp-acts .primary').click();
+  await expect(b.locator('#toast:visible')).toContainText('Offer sent', { timeout: 20000 });
   await saved(b);
   expect(await copies(request, 'Coert', 'binti-sharp-tongue')).not.toContain('c-wavey');
   await b.goto('about:blank');
@@ -439,7 +438,7 @@ test('raw cards: one up, a raw card and a slab offered for it, swapped; the rule
   await expect(a.locator('.sw-offer')).toContainText('Raw card', { timeout: 20000 });
   await a.locator('[data-yes]').click();
   await yes(a);
-  await expect(a.locator('.sw-news')).toContainText('Coert', { timeout: 20000 });
+  await expect(a.locator('.mh-tile[aria-label="What happened"]')).toContainText('Coert', { timeout: 20000 });
   await saved(a);
   expect(await copies(request, 'Gandalf', 'binti-sharp-tongue')).toContain('c-wavey');
   expect(await certs(request, 'Gandalf')).toEqual([802, 4711, 4712, 4713]);
@@ -476,10 +475,10 @@ test('a slab that is up goes into an offer: on the yes its own post closes, its 
 
   // Gandalf says yes through the screen
   await go(a, 'market-swap');
-  await expect(a.locator('.sw-offer')).toContainText('Coert offers', { timeout: 20000 });
+  await expect(a.locator('.sw-offer')).toContainText('Coert makes you an offer', { timeout: 20000 });
   await a.locator('[data-yes]').click();
   await yes(a);
-  await expect(a.locator('.sw-news')).toContainText('Coert', { timeout: 20000 });
+  await expect(a.locator('.mh-tile[aria-label="What happened"]')).toContainText('Coert', { timeout: 20000 });
   await saved(a);
   expect(await certs(request, 'Gandalf')).toEqual([802, 803, 4711, 4713]);   // c1 from Coert's own post, c2 from the offer
   const left = (await docs(request, 'swapPosts')).find((p) => p._id === own);   // closed by this offer, or already cleared by Coert's open tab

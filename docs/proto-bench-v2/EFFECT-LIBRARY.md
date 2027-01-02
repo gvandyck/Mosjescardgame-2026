@@ -23,7 +23,7 @@
 | `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade | 14 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
 | `PREVENT` | [who] takes no damage from [source]. | **Card:** The Protector, Zo is Natuur, Toploader, Afblijven!, Nog Niet Klaar (and it heals 60)<br>**Ability:** Over Alle Daken (your Active), Ronald, Dr. Phil-osoof (your Bank) | 7 |  | attack.js, core.js, damage.js, piecies-2.js, piecies-4.js, piecies.js, react.js, sets.js |  |
 | `REDIRECT` | … takes that damage instead. | **Snelle:** The Protector, Bodyguard | 2 |  | attack.js, react.js |  |
-| `THORNS` | Put X damage on the attacking Mosje. | **Snelle:** Aansteker | 1 |  | react.js |  |
+| `THORNS` | Put X damage on the attacking Mosje. | **Snelle:** Brander | 1 |  | react.js |  |
 | `PUT_DAMAGE` | Put X damage on [target]. | **Piecie:** Kleine Taks, Dikke Taks, Warm Kannetje Melk, Straffoe<br>**Ability:** Headshot, Binti Brandt<br>**Attack:** Flank<br>**Tool:** Rugbybal | 8 |  | attack.js, damage.js, legal.js, piecies-2.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets.js | Not an attack: no Weakness, no reductions. |
 | `SELF_DAMAGE` | Put X damage on [your own Mosje]. (a price) | **Piecie:** Te Hard Gaan, Sloepoe, Blikje Monsteros, Stripje Bennies<br>**Attack:** Charge!, Tot De Ochtend | 6 |  | attack.js, damage.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, substance-ticks.js | Always written after the reward on Bench cards. |
 | `KO` | Target 1 opponent Mosje with X HP or less left. It is Knocked Out. | **Piecie:** Harde Didde | 1 |  | piecies.js |  |
@@ -90,7 +90,7 @@
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
 | `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |
-| `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
+| `PLACE_REPLACE` | You may play a Place while their Place is in play (over your own you always may). Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
 
 ## One word per action
 

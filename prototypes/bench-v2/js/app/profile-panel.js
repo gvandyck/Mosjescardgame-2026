@@ -14,14 +14,18 @@
   const record = (r) => stat('record', 'Wins · losses', int(r.wins) + ' · ' + int(r.losses));
 
   /* The banner: a playmat behind the name. Yours is a link to Looks, where you choose it. */
+  const fire = (mat) => (mat === 'mat-fire' ? global.MosjesEmbers.BANNER : '');   // embers over the Fire playmat (Gandalf, 30 Dec)
   const art = (mat, own) => {
     const src = global.MosjesPics.banner(mat), css = src ? ' style="background-image:' + esc(src) + '"' : '';
-    return own ? '<a class="pf-ban" href="#looks" aria-label="Change your banner"' + css + '></a>' : '<span class="pf-ban" aria-hidden="true"' + css + '></span>';
+    return (own ? '<a class="pf-ban" href="#looks" aria-label="Change your banner"' + css + '></a>' : '<span class="pf-ban" aria-hidden="true"' + css + '></span>') + fire(mat);
   };
   /* A friend's banner comes in after their profile. */
   function setBanner(root, mat) {
     const el = root.querySelector('.pf-ban');
-    if (el) el.style.backgroundImage = global.MosjesPics.banner(mat);
+    if (!el) return;
+    el.style.backgroundImage = global.MosjesPics.banner(mat);
+    el.parentNode.querySelectorAll('.pf-fire, canvas[data-fire=banner]').forEach((x) => x.remove());
+    el.insertAdjacentHTML('afterend', fire(mat));
   }
 
   /* o = { pic: html, name, level, under: html, mat, own, label, total, stats: [html] }. No total: no worth (a friend who hides

@@ -7,7 +7,7 @@
 
   function prizes(price) {
     const box = K.el('rules');
-    [['Win', 2], ['Zwarte Jaap: an ace and a 10 or picture', 2.5], ['The same as Jeffrey', 1]].forEach(([t, x]) => { const r = K.el('rule'); r.append(K.el('', t, 'span'), K.el('', K.num(x * price), 'b')); box.append(r); });
+    [['Win', 2], ['Zwarte Jaap: an ace and a 10 or picture', 2.75], ['The same as Jeffrey', 1]].forEach(([t, x]) => { const r = K.el('rule'); r.append(K.el('', t, 'span'), K.el('', K.num(x * price), 'b')); box.append(r); });
     return box;
   }
   /* The hands you play: one, or two after a split. */
@@ -81,6 +81,6 @@
     } else { [13, 1].forEach((r) => you[0].h.append(C.make(r))); [11, 1].forEach((r, i) => dealer.h.append(C.make(r, i === 1))); say(you[0], [13, 1]); say(dealer, [11]); }
     buttons();
   }
-  G.MG.add({ id: 'blackjack', table: true, name: 'Zwarte Jaap', line: 'Get closer to 21 than Jeffrey, but not over it.', scene: 'temminks', back: 'temminks', returns: 'Gives back about 99 of every 100 coins if you play well.', prizes, mount,
+  G.MG.add({ id: 'blackjack', table: true, name: 'Zwarte Jaap', line: 'Get closer to 21 than Jeffrey, but not over it.', scene: 'temminks', back: 'temminks', returns: 'Gives back about 100 of every 100 coins if you play well.', prizes, mount,
     how: 'Pictures count 10, an ace counts 1 or 11. Jeffrey (The Silent Gambler) takes cards until he has 17 or more. Double puts in the same again for exactly one more card. With two equal cards you can split: the same bet again, and you play two hands. Split aces get one card each.' });
 })(window);

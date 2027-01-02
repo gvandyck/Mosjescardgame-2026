@@ -92,16 +92,16 @@
 .tr-pk > span { max-width: var(--tr-pk); overflow-wrap: anywhere; }
 @media (max-width: 1099px) { .tr-shelf .coll-sort { gap: 6px; } .tr-shelf .coll-sort > span { flex: 0 0 100%; } .tr-shelf .coll-sort .chip { padding: 0 11px; } }
 
-/* Size: a glass bar with a round knob, filled up to the knob (--at = 0..1) */
+/* Size: a glass bar with a round knob, filled up to the knob (--at = 0..1). The Volume slider in your menu (me-vol) has the same bar. */
 .tr-size { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 300px; margin: 0 auto; box-sizing: border-box; padding: 0 16px; min-height: 52px; border-radius: 18px; background: var(--ui-panel);
   box-shadow: var(--ui-gloss-edge); color: var(--ui-muted); }
 .tr-size span { flex: none; font: 800 13px/1 var(--font-head); }
 .tr-size span:last-child { font-size: 22px; }
-.tr-size input { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
-.tr-size input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ui-text) calc(var(--at) * 100%), var(--ui-panel-strong) 0); }
-.tr-size input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ui-text) calc(var(--at) * 100%), var(--ui-panel-strong) 0); }
-.tr-size input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border: 0; border-radius: 50%; background: linear-gradient(180deg, #fff, #d9d5e6); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
-.tr-size input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: linear-gradient(180deg, #fff, #d9d5e6); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+:is(.tr-size, .me-vol) input { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+:is(.tr-size, .me-vol) input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ui-text) calc(var(--at) * 100%), var(--ui-panel-strong) 0); }
+:is(.tr-size, .me-vol) input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ui-text) calc(var(--at) * 100%), var(--ui-panel-strong) 0); }
+:is(.tr-size, .me-vol) input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border: 0; border-radius: 50%; background: linear-gradient(180deg, #fff, #d9d5e6); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+:is(.tr-size, .me-vol) input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: linear-gradient(180deg, #fff, #d9d5e6); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
 .tr-size input:focus-visible { outline: 0; }   /* no ring: the bar gets lighter */
 .tr-size:has(input:focus-visible) { background: var(--ui-panel-strong); }
 .tr-grab { all: unset; position: absolute; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: grab; border-radius: 16px; transition: background-color .15s ease; }

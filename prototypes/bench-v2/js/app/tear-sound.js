@@ -1,6 +1,6 @@
 /* Bench v2: the pack rip sound (Gandalf, 8 Dec 2026), made live with Web Audio because a rip can go fast, slow or stop,
    which no sound file can follow. Thin foil: soft cracks spaced by how far the tear gets, over a steady tearing bed.
-   Follows the Sound switch on the Profile page (js/app/sfx.js). js/app/rip.js drives it:
+   Follows the Volume slider in your menu (js/app/sfx.js). js/app/rip.js drives it:
    window.MosjesTear: grab(p, packWidthPx), move(p), release() (silence), snap() (the strip comes off), debug().
    p is the rip's own 0–1 progress. Loudness follows the screen pixels torn per second. */
 (function (global) {
@@ -17,6 +17,7 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const noise = () => Math.random() * 2 - 1;
   const allowed = () => !global.MosjesSfx || global.MosjesSfx.on();
+  const loud = () => VOL * (global.MosjesSfx ? global.MosjesSfx.level() : 1);
   const running = () => !!ctx && ctx.state === 'running';
 
   function toBuffer(data) {
@@ -66,7 +67,7 @@
       const x = i / 512 - 1, a = Math.abs(x);
       return Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28));
     });
-    out = ctx.createGain(); out.gain.value = VOL;
+    out = ctx.createGain(); out.gain.value = loud();
     meter = ctx.createAnalyser(); meter.fftSize = 2048;
     comp.connect(trim); trim.connect(soft); soft.connect(out); out.connect(meter); meter.connect(ctx.destination);
     bus = comp;
@@ -130,6 +131,7 @@
 
   function grab(at, packWidth) {
     if (!allowed() || (!ctx && !build())) return;
+    out.gain.value = loud();
     global.clearTimeout(sleeper);
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     held = true; p = seen = at; width = packWidth || width; speed = 0; nextAt = 0;
@@ -170,7 +172,7 @@
       meter.getFloatTimeDomainData(d);
       level = Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length);
     }
-    return { state: ctx ? ctx.state : 'none', held, grains: count, level };
+    return { state: ctx ? ctx.state : 'none', held, grains: count, level, gain: out ? out.gain.value : 0 };
   }
 
   global.MosjesTear = { grab, move, release, snap, debug };

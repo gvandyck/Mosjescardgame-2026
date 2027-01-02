@@ -64,13 +64,14 @@ test('an old save with a Vissa slab on the Market opens as Wavey, with nothing l
 
   // Your own listing is still yours.
   await go(page, 'market');
-  const listing = page.locator('#screen .mk-from [data-from="l:l1"]');   // From players, yours first (21 Dec)
-  await expect(listing).toContainText('Your slab');
+  const listing = page.locator('#screen .mh-it[data-new="l:l1"]');   // New on the market (30 Dec)
+  await expect(listing).toHaveAttribute('data-d', '0');
   expect(await page.locator('#screen .mk-shelf, #screen .mk-deals').allInnerTexts().then((t) => t.join(' '))).not.toMatch(/vissa/i);
   expect(await words(page)).not.toMatch(/vissa/i);
   await listing.click();
   await expect(page.locator('.mk-look')).toContainText('Wavey');
-  await page.locator('.mk-look [data-look=go]', { hasText: 'Take down' }).click();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-new-down]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
   await expect.poll(() => page.evaluate(() => window.MosjesSave.me().slabs.map((s) => [s.id, s.finish, s.listing || '']))).toEqual([['s1', 'wavey', ''], ['s2', 'wavey', '']]);
 

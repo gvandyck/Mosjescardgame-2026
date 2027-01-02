@@ -2,7 +2,9 @@
    as a sub menu 'admin', same for the new changelist"): Card index and Battles (they were in the top bar) and the Changelist,
    every change with its time and what is different, in plain English. The list is changelist.json, made from the commits at
    every build (tools/changelist/make.cjs), and is only fetched when you open it. Looks: css/me-menu.css.
-   MosjesMeAdmin: canSee(), html(arrow), load(), changes(). */
+   The counter at the bottom of the menu (Gandalf, 31 Dec 2026: "a small counter of firebase reads/writes ... plain simple
+   texts"): today's counts from our own usage check, about every 5 minutes, handed over by js/app/usage-watch.js. No extra reads.
+   MosjesMeAdmin: canSee(), html(arrow), load(), changes(), setUsage(site/usage), usage(). */
 (function (global) {
   'use strict';
   const esc = (s) => global.Shell.esc(s);
@@ -30,5 +32,19 @@
     return '<ol>' + list.map((c) => '<li><time datetime="' + esc(c.at) + '">' + esc(stamp(c.at)) + '</time><p>' + esc(c.text) + '</p></li>').join('') + '</ol>';
   }
 
-  global.MosjesMeAdmin = { canSee, html, load, changes };
+  let used = null;   // the last site/usage { at, today, free }
+  const num = (n) => Math.round(+n || 0).toLocaleString('nl-NL');
+  const clock = (at) => new Date(at).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+  function usage() {
+    if (!used || !used.today || !used.free || !canSee()) return '';
+    const row = (name, k) => '<p>' + name + ' <span>' + num(used.today[k]) + ' of ' + num(used.free[k]) + ' free</span></p>';
+    return '<p>Firebase today <span>' + clock(used.at) + '</span></p>' + row('Reads', 'reads') + row('Writes', 'writes');
+  }
+  function setUsage(u) {
+    used = u;
+    const box = global.document.getElementById('me-usage');
+    if (box) box.innerHTML = usage();
+  }
+
+  global.MosjesMeAdmin = { canSee, html, load, changes, setUsage, usage };
 })(window);

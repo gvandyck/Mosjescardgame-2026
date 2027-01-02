@@ -43,19 +43,18 @@
       '<div class="hm-chal-bot">' + steps + '<p class="hm-support"><b>' + (done ? R.CHALLENGE_WINS + ' of ' + R.CHALLENGE_WINS : wins + ' of ' + R.CHALLENGE_WINS) + '</b> wins</p></div></' + tag + '>';
   }
 
-  /* Account worth: the total, the change and the timeline (no split here; the split stays in the Profile). */
+  /* Account worth: the total, and the change and the timeline of the last 7 days (no split here; the split stays in the Profile). */
   const Log = () => global.MosjesWorthLog;
   const sig = (w) => [global.MosjesWorth.ready(), global.MosjesWorth.complete(), w.total, w.slabs.coins, w.cards.coins, w.coins, JSON.stringify(Log().list())].join('|');
-  const daysAgo = (day) => Math.max(1, Math.round((Date.parse(new Date().toLocaleDateString('en-CA')) - Date.parse(day)) / 86400000));
   function worth(me) {
     const w = global.MosjesWorth.of(me), ready = global.MosjesWorth.ready(), complete = global.MosjesWorth.complete();
     if (complete) Log().record(w.total);
-    const log = Log().list();
-    const diff = complete && log.length > 1 ? w.total - log[0][1] : 0, ago = diff ? daysAgo(log[0][0]) : 0;
+    const log = Log().week();
+    const diff = complete && log.length > 1 ? w.total - log[0][1] : 0;
     const price = (n) => (ready ? num(n) : '…');
     return '<a class="hm-card hm-worth" href="#profile" data-sig="' + esc(sig(w)) + '"><h2 class="hm-card-title">Account worth</h2>' +
       '<p class="hm-big">' + price(w.total) + '</p>' +
-      (diff ? '<p class="hm-support ' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲ ' : '▼ ') + num(Math.abs(diff)) + ' in ' + ago + (ago === 1 ? ' day' : ' days') + '</p>' : '') +
+      (diff ? '<p class="hm-support ' + (diff > 0 ? 'up' : 'down') + '">Last 7 days ' + (diff > 0 ? '+' : '−') + num(Math.abs(diff)) + '</p>' : '') +
       '<div class="hm-worth-line">' + global.MosjesWorthChart.html(log) + '</div></a>';
   }
 

@@ -180,6 +180,36 @@ for (const vp of [{ name: 'Phone 390', size: { width: 390, height: 844 } }, { na
   });
 }
 
+/* Gandalf, 30 Dec: "why doesnt it show any Fuzzy filters if he has a 8-10 fuzzy lying in his collection?" */
+for (const size of [{ width: 390, height: 844 }, { width: 1920, height: 1080 }]) {
+  test('a foil with nothing spare has no chip, and the popup says why (' + size.width + ')', async ({ page }) => {
+    await page.setViewportSize(size);
+    const ids = await setup(page);
+    const add = (list) => page.evaluate((list) => window.MosjesSave.changeMe((p) => list.forEach(([id, f]) => window.MosjesCopies.add(p, id, f))), list);
+    const line = (box) => box.locator('.bulk-stay');
+    // setup: the only Confetti is the best copy of its card; Holo has a spare one
+    let box = await open(page);
+    await expect(chip(box, 'data-finish', 'confetti')).toHaveCount(0);
+    await expect(line(box)).toHaveText('Your Confetti card stays: it is your best copy or in your deck.');
+    await box.locator('[data-c=no]').click();
+    // one Fuzzy and one Wavey, each the best copy: the Confetti is spare now and gets its chip
+    await add([[ids.MOS, 'dubbel'], [ids.PLACE, 'wavey']]);
+    box = await open(page);
+    await expect(chip(box, 'data-finish', 'confetti')).toBeVisible();
+    await expect(chip(box, 'data-finish', 'dubbel')).toHaveCount(0);
+    await expect(line(box)).toHaveText('Your Fuzzy and Wavey cards stay: each is your best copy or in your deck.');
+    await expect(line(box)).toBeInViewport({ ratio: 1 });
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-stay-' + size.width + '.png' });
+    await box.locator('[data-c=no]').click();
+    // a second Fuzzy and Wavey of the same cards: spare copies, so chips and no line
+    await add([[ids.MOS, 'dubbel'], [ids.PLACE, 'wavey']]);
+    box = await open(page);
+    await expect(chip(box, 'data-finish', 'dubbel')).toBeVisible();
+    await expect(chip(box, 'data-finish', 'wavey')).toBeVisible();
+    await expect(line(box)).toHaveCount(0);
+  });
+}
+
 test('nothing spare at all: no popup, the old message', async ({ page }) => {
   await page.goto(URL);
   await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Seller'); window.MosjesCollection.giveStarter('sterke-jongens'); });

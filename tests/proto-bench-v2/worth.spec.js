@@ -124,8 +124,7 @@ test('With an earlier day in the history, Home draws the line and says how much 
   await go(page, '#dashboard');
   await expect(home(page)).not.toHaveText('…', { timeout: 15000 });
   await expect(page.locator('#screen .hm-worth-line path')).toHaveCount(1);
-  await expect(page.locator('#screen .hm-worth .hm-support')).toContainText('in 1 day');
-  await expect(page.locator('#screen .hm-worth .hm-support')).not.toContainText('days');
+  await expect(page.locator('#screen .hm-worth .hm-support')).toContainText('Last 7 days +');
   expect(await page.evaluate(() => window.MosjesSave.me().worthLog.map((x) => x[0])[0])).toBe(yesterday);
   expect(errors).toEqual([]);
 });

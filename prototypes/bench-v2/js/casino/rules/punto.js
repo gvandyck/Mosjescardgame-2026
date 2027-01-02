@@ -1,9 +1,10 @@
 /* Punto Banco, by the usual rules: closest to 9 wins, only the last digit counts, 10 and pictures are 0. Nobody chooses a card.
-   pays = what comes back, times your bet. */
+   pays = what comes back, times your bet. A real casino pays 2, 9 or 10, and 1.95.
+   Gandalf, 1 Jan 2027: real rules and honest draws, hard to win, but a win pays more. */
 (function (G) {
   'use strict';
   const R = G.MGR, worth = (r) => (r > 9 ? 0 : r), total = (cards) => cards.reduce((n, r) => n + worth(r), 0) % 10;
-  const PAYS = { punto: 2, tie: 10, banco: 1.95 };
+  const PAYS = { punto: 2.03, tie: 10.4, banco: 1.97 };
   /* Does Banco take a third card? third = what Punto's third card is worth, or null when Punto stood. */
   function bancoDraws(b, third) {
     if (third === null) return b <= 5;

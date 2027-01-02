@@ -54,10 +54,10 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
         R.create = () => ({ t: 0, front: R.BACK, drops: 0, bodies: [thing('card', 30, R.D + 1), thing('big', 55, R.D + 1), thing('coin', 75, R.D + 1), thing('card', 100.5, 100)] });
         tile.click();
       });
-      await expect(f.locator('.fell')).toHaveText(['+150', '+120', '+20', 'Off the side']);
+      await expect(f.locator('.fell')).toHaveText(['+170', '+130', '+20', 'Off the side']);
       if (process.env.SHOT) { await page.waitForTimeout(250); await page.screenshot({ path: process.env.SHOT + '-fell-' + name + '.png' }); }
       expect(await f.locator('.fell').evaluateAll((all) => all.every((n) => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top > 0 && r.bottom < innerHeight; }))).toBe(true);
-      expect(await page.evaluate(() => MosjesCasino.wallet.coins())).toBe(was + 290); await expect(f.locator('.fell')).toHaveCount(0); expect(page.errors).toEqual([]);
+      expect(await page.evaluate(() => MosjesCasino.wallet.coins())).toBe(was + 320); await expect(f.locator('.fell')).toHaveCount(0); expect(page.errors).toEqual([]);
     });
     test('Caribbean Stud: fold or raise, and it says why you win', async ({ page }) => {
       await start(page); await page.evaluate(() => Shell.go('casino/stud')); const f = inside(page), coins = () => page.evaluate(() => MosjesCasino.wallet.coins()), go = f.locator('#go');

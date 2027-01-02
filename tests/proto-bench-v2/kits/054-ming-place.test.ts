@@ -26,7 +26,7 @@ describe('Ming, The Natural: a Place over the Place in play', () => {
     expect(info(s, 'gym').reason).toBe('You already played a Place this turn');
   });
   it('not from de Bank, and not during Shhh, popo komt!', () => {
-    expect(info(start({}, { active: mos('dj-8020'), bench: [mos('ming-natural')] })).reason).toBe('Perron is still in play. Only one Place at a time');
+    expect(info(start({}, { active: mos('dj-8020'), bench: [mos('ming-natural')] })).reason).toBe('Perron is your opponent’s. You can only replace your own Place');
     expect(info(start({ lasting: [{ uid: 'x', id: 'shhh-popo', owner: 1, until: 9 }] })).ok).toBe(false);
   });
   it('heals Alyssa, Fissa Fissa! like any Place you play', () => {

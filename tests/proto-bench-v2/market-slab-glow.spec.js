@@ -1,5 +1,5 @@
 // Market slabs: no coloured glow behind them (Gandalf, 24 Dec 2026: "remove the back glow of these cards, or make it white /
-// very small so it dont clips and makes everything so busy"). Reads every slab's outer shadow in Today and From players:
+// very small so it dont clips and makes everything so busy"). Reads every slab's outer shadow on New and Deals:
 // no colour, and it reaches at most MAX px past the slab, so it can't be cut off by the row or the panel.
 // Run: BENCH_PORT=5733 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs market-slab-glow
 // Screenshots: SHOT_DIR=<folder>
@@ -31,7 +31,7 @@ async function seeded(page, theme) {
     if (th === 'light') document.documentElement.dataset.theme = 'light';
   }, theme);
   await page.evaluate(() => { location.hash = 'market'; });
-  await expect(page.locator('#screen .mk-from .mslab')).toHaveCount(7);
+  await expect(page.locator('#screen .mh-stage .mslab')).toHaveCount(7);
   if (theme === 'light') await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
 }
 
@@ -44,7 +44,7 @@ const shadows = (page) => page.evaluate(() => {
     const [x, y, blur, spread] = s.replace(m[0], '').match(/-?[\d.]+px/g).map(parseFloat);
     out.push({ what, rgb: c.slice(0, 3), reach: Math.max(Math.abs(x), Math.abs(y)) + blur + spread });
   });
-  document.querySelectorAll('#screen :is(.mk-today, .mk-from) .mslab').forEach((el) => {
+  document.querySelectorAll('#screen :is(.mk-today, .mh-stage) .mslab').forEach((el) => {
     const was = el.className;
     read(el, was);
     ['frost', 'midnight', 'red', 'gold'].forEach((k) => { el.className = was + ' cs cs-' + k; read(el, el.className); });
@@ -57,13 +57,16 @@ for (const [label, use] of [['phone', {}], ['desktop', DESK]]) {
   test.describe(label, () => {
     test.use(use);
     for (const theme of ['dark', 'light']) {
-      test(`${theme}: no slab in Today or From players has a coloured or wide glow`, async ({ page }) => {
+      test(`${theme}: no slab on New or Deals has a coloured or wide glow`, async ({ page }) => {
         await seeded(page, theme);
         if (SHOTS) {
           await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1200);
           await page.screenshot({ path: `${SHOTS}/${label}-${theme}.png`, fullPage: label === 'phone' });
         }
         const all = await shadows(page);
+        await page.locator('.mh-tab[href="#market-deals"]').click();
+        await expect(page.locator('#screen .mk-t-prime .mslab')).toHaveCount(1);
+        all.push(...await shadows(page));
         expect(all.length).toBeGreaterThan(0);
         const wide = all.filter((s) => s.reach > MAX);
         // the 1px edge light of the clear case is the plastic itself, not a glow

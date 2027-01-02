@@ -11,7 +11,7 @@
     'case-table': ['oak', 'felt green'], 'case-club': ['walnut', 'leather cognac'], 'case-jeweller': ['silver', 'felt blue'],
     'case-champion': ['gold', 'velvet'], 'case-museum': ['marble', 'linen'], 'case-carbon': ['carbon', 'leather dark'],
     'case-grass': ['vine', 'grass', 1], 'case-land': ['moss', 'land', 1], 'case-air': ['cloud', 'air', 1],
-    'case-water': ['water', 'water', 1], 'case-fire': ['lava', 'fire', 1], 'case-space': ['ring', 'galaxy', 1]
+    'case-water': ['water', 'water', 1], 'case-fire': ['lava', 'coal', 1], 'case-space': ['ring', 'galaxy', 1]
   };
   const BARS = ['t', 'r', 'b', 'l'].map((s) => '<i class="cs-bar cs-' + s + '" aria-hidden="true"></i>').join('');
   const STAMP = (((doc.currentScript || {}).src || '').match(/\?v=\w+$/) || [''])[0];   // the build's stamp (tools/hosting/stamp-version.cjs)
@@ -55,6 +55,21 @@
 
   const still = () => !g.UI || !g.UI.animMode || g.UI.animMode() === 'off';
 
+  /* The Fire case (Gandalf, 30 Dec 2026): dark red charcoal whose deep cracks breathe, embers behind and in front of the slabs, sparks off
+     the edge, and a glow that creeps along the cracks of the edge. The moving parts are js/app/fire-run.js. */
+  function burn(vf, put, o) {
+    const mat = vf.querySelector('.vf-mat'), fire = (kind, cls, box, first) => {
+      const c = put(doc.createElement('canvas'), cls + ' fire', box, first);
+      if (g.MosjesEmbers) g.MosjesEmbers.lay(c, kind, { unit: o.unit, out: o.m, w: o.W, h: o.H, cracks: kind === 'case-glow' && drawing('f-lava', o.w, o.h, o.u, { box: o.box, glow: 2 }, 'cracks') });
+      return c;
+    };
+    const hot = put(drawing('coal', o.back.width, o.back.height, o.u, { glow: 1 }, 'hot'), 'cs-in cs-breath', mat, o.back);
+    fire('behind', 'cs-in', mat, hot);
+    fire('case-glow', 'cs-heat', vf);
+    fire('edge', '', vf);
+    fire('front', 'cs-in', vf);
+  }
+
   function draw(vf) {
     const [frame, inside] = LOOKS[vf.dataset.case], mat = vf.querySelector('.vf-mat'), hole = vf.querySelector('.vf-hole');
     const r = Math.min(2, g.devicePixelRatio || 1), W = vf.offsetWidth, H = vf.offsetHeight, unit = hole.offsetWidth / 1.07;
@@ -70,7 +85,7 @@
     const more = { box, back: frame === 'water' ? back : null, mat: [mat.clientWidth / 2 / unit, mat.clientHeight / 2 / unit] };
     /* The space cloud lies under the slabs, the others are a real edge. */
     const edge = put(drawing('f-' + frame, w, h, u, more, ''), 'cs-edge', frame === 'ring' ? mat : vf, frame === 'ring' ? back : null);
-    if (frame === 'lava') put(drawing('f-lava', w, h, u, { box, glow: 1 }, 'glow'), 'cs-heat', vf);
+    if (frame === 'lava') { burn(vf, put, { back, edge, unit, u, w, h, m, W, H, box }); return; }
     const q = Math.min(1.5, r) / r, a = hole.getBoundingClientRect(), b = vf.getBoundingClientRect();   // the moving layer needs fewer pixels
     g.MosjesCaseMotion.run(put(doc.createElement('canvas'), 'cs-life', vf), frame, { w: Math.round(w * q), h: Math.round(h * q), u: u * q, m: m * r * q, frame: edge,
       room: [(a.left - b.left) / unit, (a.top - b.top) / unit] }, still());

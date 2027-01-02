@@ -169,7 +169,8 @@
     const out = await M().unsignSlab(st.id, G().signedAt(picked(Save.me())));
     st.busy = false;
     st.step = 'try';
-    st.msg = out.error || 'Signature removed.';
+    st.msg = out.error || '';
+    if (!out.error) global.UI.toast('Signature removed.', 5000);
     if (Shell.current() === 'trader-sign') { draw(el); global.scrollTo(0, 0); }
   }
 

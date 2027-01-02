@@ -1,4 +1,4 @@
-// Bench v2 Auto battle (Gandalf, 3 Dec 2026): your deck vs a friend's deck or a starter deck, the bot plays both, coins for the result.
+// Bench v2 Auto battle (Gandalf, 3 Dec 2026): your deck vs a friend's deck or a bot deck, the bot plays both, coins for the result.
 // ?local: the friends are the other players on this device. Desktop 1920x1080.
 // Run: BENCH_PORT=5531 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs autobattle
 import { test, expect } from '@playwright/test';
@@ -31,10 +31,11 @@ test('From the lobby: the opponent list, a fight against a friend, Skip, coins a
   const errors = await setup(page);
   await page.locator('#screen [data-do=auto]').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('autobattle');
-  await expect(opps(page)).toHaveCount(3);
+  await expect(opps(page)).toHaveCount(1 + await page.evaluate(() => window.MosjesBotDecks.length));
   await expect(opps(page).nth(0)).toContainText('Sander’s deck');
   await expect(opps(page).nth(0)).toContainText('Gamekamer · 30 cards · No fights yet');
-  await expect(opps(page).nth(1)).toContainText('Sterke Jongens');
+  await expect(opps(page).nth(1)).toContainText('Gandoe & Michelle');
+  await expect(opps(page).nth(1)).toContainText('Bot · 30 cards');
   await expect(page.locator('#screen [data-k=left]')).toContainText('10 of 10');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/autobattle-list.png' });
 

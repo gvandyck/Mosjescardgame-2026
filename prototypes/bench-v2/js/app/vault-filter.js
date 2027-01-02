@@ -69,4 +69,5 @@
 
   global.MosjesVaultFilter = make(KEY, () => global.MosjesVaultSearch);
   global.MosjesCaseFilter = make('', () => global.MosjesCaseSearch);
+  global.MosjesTradeFilter = make('', () => global.MosjesTradeSearch);   // every slab picker of the Market (js/app/slab-tools.js)
 })(window);

@@ -17,7 +17,7 @@
     const h = Object.assign({ close: away }, handlers);
     UI.bind(layer, h);
     const scrim = layer.firstChild;
-    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) away(); });
+    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) h.close(); });
     if (card && !opts.quiet) Z.open({ card, from: start, backdrop: scrim });
   };
   UI.closeSheet = function () {
@@ -143,7 +143,7 @@
     if (info.ok && !UI.watching()) {
       let label = PLAY_LABEL[info.kind];
       if (info.kind === 'piecie' && info.cost) label += ' · pay ' + info.cost + ' Energy';
-      if (info.over) label = 'Replace ' + info.over;   // Ming, The Natural
+      if (info.over) label = 'Replace ' + info.over;   // your own Place, or theirs with Ming, The Natural
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';

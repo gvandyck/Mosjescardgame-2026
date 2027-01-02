@@ -6,7 +6,7 @@
      It follows your deck (24 Dec): every change goes online after a few seconds, and a deck that can't be played goes
      online as cards {} (the rules want a size of at least 1), so nobody fights the one you had before.
    - ?local (one device, the Playwright specs): the other players on this device are the friends; records in localStorage.
-   Plus the two starter decks, played by the bot, so there is always someone to fight. */
+   Plus the bot decks (bot-decks.js; the two starter decks until 31 Dec), so there is always someone to fight. */
 (function (global, Save) {
   'use strict';
   const R = global.MosjesAutoRules;
@@ -17,7 +17,6 @@
   let sending = false, again = false;   // a write is on its way; your deck may have changed meanwhile
 
   const D = () => global.MosjesDeck;
-  const starters = () => (global.MOSJES_DECK.decks || []).filter((d) => d.starter);
   const cloud = () => Save.mode === 'cloud' && Save.cloud && Save.cloud.api() && Save.cloud.uid();
   const myKey = () => (Save.mode === 'cloud' ? Save.cloud && Save.cloud.uid() : Save.current() && Save.current().id);
   const deckNameOf = (p) => (p.starterDeck && p.starterDeck.name) || 'Own deck';
@@ -83,13 +82,13 @@
   }
 
   const Pool = {
-    /* { opponents: [{ key, kind: 'friend' | 'starter', name, deckName, cards, size, wins, losses }] (friends first),
+    /* { opponents: [{ key, kind: 'friend' | 'bot', name, deckName, cards, size, wins, losses }] (friends first),
          mine: your deck's { wins, losses } }. A friend with off = why they can't be fought now. Never rejects. */
     async list() {
       let friends = [];
       try { friends = cloud() ? await cloudFriends() : localFriends(); } catch (e) { console.warn('[autobattle] friends\' decks did not load', e); }
       const k = myKey(), me = friends.find((d) => d.key === k) || (cloud() ? null : readLocal()[k]);
-      return { opponents: R.pool(friends, starters(), k), mine: { wins: (me && me.wins) || 0, losses: (me && me.losses) || 0 } };
+      return { opponents: R.pool(friends, global.MosjesBotDecks, k), mine: { wins: (me && me.wins) || 0, losses: (me && me.losses) || 0 } };
     },
     /* The friend's deck as it is right now (the list may have been open for a while). null = gone or broken.
        No connection: the one from the list. */
@@ -118,7 +117,7 @@
     soon() { if (!timer) timer = global.setTimeout(() => { timer = null; Pool.publish(); }, DELAY); },
     /* Leaving the tab: what waits goes now. */
     leave() { if (timer) { global.clearTimeout(timer); timer = null; Pool.publish(); } },
-    /* After a fight: your own deck's record and (a friend's deck) theirs. result is from your side. Starter decks keep none. */
+    /* After a fight: your own deck's record and (a friend's deck) theirs. result is from your side. Bot decks keep none. */
     async record(opp, result) {
       if (result === 'draw') return;
       const jobs = [[myKey(), result]];

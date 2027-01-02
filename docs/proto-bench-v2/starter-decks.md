@@ -43,7 +43,7 @@ Weakness (+20) follows Physical > Digital > Creative > Physical. Counted over al
 
 **Snelle (2)**
 - 1× Bodyguard
-- 1× Aansteker
+- 1× Brander
 
 **Places (2)**
 - 1× Gym

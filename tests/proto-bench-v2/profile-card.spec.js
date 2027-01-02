@@ -128,6 +128,25 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       expect(await banner(page)).toContain('mat-dragon-waves.webp');
     });
 
+    // Gandalf, 31 Dec: "top-aligning will better fit the manta rays, you cant see them now". On a phone the picture is cut left and right too.
+    test('Manta Sea: the whole upper ray is on the banner, yours and a friend\'s', async ({ page }) => {
+      await seed(page, Object.assign({}, FLEX, { own: { 'mat-manta-sea': 1 }, wear: { mat: 'mat-manta-sea' } }), 61);
+      const RAY = { left: .12, right: .445, top: 0, bottom: .235 };   // where it is in the picture
+      const seen = () => page.locator('#screen .pf-ban').evaluate(async (e, ray) => {
+        const css = getComputedStyle(e), img = new Image();
+        if (!css.backgroundImage.includes('mat-manta-sea')) return css.backgroundImage;
+        img.src = css.backgroundImage.slice(5, -2); await img.decode();
+        const k = Math.max(e.clientWidth / img.width, e.clientHeight / img.height), [px, py] = css.backgroundPosition.split(' ').map((v) => parseFloat(v) / 100);
+        const w = img.width * k, h = img.height * k, x = (e.clientWidth - w) * px, y = (e.clientHeight - h) * py;
+        return x + w * ray.left >= 0 && x + w * ray.right <= e.clientWidth && y + h * ray.top >= -1 && y + h * ray.bottom <= e.clientHeight;
+      }, RAY);
+      await shot(page, 'manta-' + size);
+      expect(await seen()).toBe(true);
+      await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Coert').id); window.Shell.go('friends'); });
+      await page.locator('#screen .pf-friend', { hasText: 'Gandalf' }).click();
+      await expect.poll(seen).toBe(true);
+    });
+
     test('no "Profile" text above the card on desktop; a phone keeps its bar', async ({ page }) => {
       await seed(page, FLEX);
       const title = () => page.locator('#screen .app-title').evaluate((e) => { const r = e.getBoundingClientRect(), h = e.closest('.app-head').getBoundingClientRect(); return Math.min(r.width, h.width) > 1; });

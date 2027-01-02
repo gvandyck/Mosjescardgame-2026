@@ -1,5 +1,5 @@
 /* Knock Out: three reels are your fists. Beat a Mosje and the pot grows; take it, or fight the next one with the HP you have left.
-   Knocked out = pot gone. All amounts are times your bet. */
+   Knocked out = pot gone. Gandalf, 1 Jan 2027: real rules and honest draws, hard to win, but a win pays more. All amounts are times your bet. */
 (function (G) {
   'use strict';
   const R = G.MGR;
@@ -14,9 +14,9 @@
   const FOES = [
     { id: 'binti', hp: 140, hits: [[20, 1], [30, 2], [50, 1]], pot: 1 },
     { id: 'youri', hp: 150, hits: [[20, 1], [40, 2], [50, 1]], pot: 2 },
-    { id: 'alyssa', hp: 160, hits: [[30, 1], [40, 1], [50, 1]], pot: 5 },
-    { id: 'cless', hp: 180, hits: [[30, 1], [40, 1], [50, 2]], pot: 15 },
-    { id: 'saiyan', hp: 200, hits: [[40, 1], [50, 2], [60, 1]], pot: 60 }
+    { id: 'alyssa', hp: 160, hits: [[30, 1], [40, 1], [50, 1]], pot: 6 },
+    { id: 'cless', hp: 180, hits: [[30, 1], [40, 1], [50, 2]], pot: 20 },
+    { id: 'saiyan', hp: 200, hits: [[40, 1], [50, 2], [60, 1]], pot: 80 }
   ];
   const potOf = (fighter, i) => Math.round(FOES[i].pot * FIGHTERS[fighter].pay * 20) / 20;
 

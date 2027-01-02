@@ -86,12 +86,12 @@
   UI.hpLeft = (m) => E.hpLeft(m);
 
   let toastTimer = null;
-  UI.toast = (msg) => {
+  UI.toast = (msg, ms) => {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+    toastTimer = setTimeout(() => { el.hidden = true; }, ms || 2600);
   };
 
   /* Click delegation: data-do="name" calls handlers[name](el, event); a tile (data-mos) calls handlers.mos(uid, el). */

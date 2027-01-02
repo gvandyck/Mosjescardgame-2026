@@ -1,0 +1,111 @@
+/* Bench v2 Market, the hero (Gandalf, 30 Dec 2026, option F): one glass card, a scene and five tabs under it. No borders, no
+   coloured glow behind slabs; the VS glow of the panel only. js/app/market-hero.js and the five scenes. */
+.mh-page { --new-w: clamp(170px, 50vw, 270px); --prime-w: clamp(150px, 42vw, 280px); --deal-w: clamp(104px, 27vw, 150px); --pod-w: clamp(84px, 25vw, 200px); }
+.mh-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.mh-hero { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 26px; border-radius: 32px; box-shadow: var(--ui-panel-shadow); overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 15% 0%, rgba(255, 70, 90, .2), transparent 70%), radial-gradient(ellipse 70% 60% at 85% 100%, rgba(70, 130, 255, .24), transparent 70%), var(--ui-panel); }
+.mh-scene { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 600px; }
+.mh-page h2, .mh-page h3 { margin: 0; }
+
+/* the tabs */
+.mh-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.mh-tab { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px; border-radius: 20px; background: rgba(0, 0, 0, .24); color: var(--ui-text); text-decoration: none; }
+.mh-tab.on { background: rgba(255, 255, 255, .2); }
+.mh-tab:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 2px; }
+.mh-thumb { flex: none; width: 60px; height: 72px; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, .06); }
+.mh-thumb > * { margin: -16px 0 0 -12px; pointer-events: none; }
+.mh-thumb > img { width: 72px; height: 72px; margin: 0 0 0 -6px; object-fit: cover; display: block; }
+.mh-tab-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mh-tab-t b { font: 800 17px/1.2 var(--font-head); }
+.mh-tab-t small { color: var(--ui-muted); font: 500 13px/1.35 var(--font-body); overflow-wrap: anywhere; }
+@media (hover: hover) { .mh-tab:not(.on):hover { background: rgba(255, 255, 255, .1); } }
+
+/* New on the market */
+.mh-stage { position: relative; height: calc(var(--new-w) * 1.66); touch-action: pan-y; }
+.mh-it { all: unset; box-sizing: border-box; position: absolute; left: 50%; top: 6px; width: var(--new-w); margin-left: calc(var(--new-w) / -2); cursor: pointer; border-radius: 16px;
+  transform: translateX(calc(var(--dir, 0) * var(--x, 0%))) scale(var(--k, 1)); filter: brightness(var(--lit, 1)); transition: transform .35s ease-out, filter .35s ease-out, opacity .35s; z-index: 9; }
+.mh-it[data-d="1"] { --x: 92%; --k: .78; --lit: .72; z-index: 8; }
+.mh-it[data-d="2"] { --x: 160%; --k: .6; --lit: .5; z-index: 7; }
+.mh-it:is([data-d="3"], [data-d="far"]) { --x: 190%; --k: .5; --lit: .3; z-index: 6; opacity: 0; pointer-events: none; }
+.mh-it[data-d="far"] { visibility: hidden; }
+.mh-it:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 4px; }
+.mh-cap { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.mh-page .mh-k { color: var(--ui-accent); font: 800 15px/1.2 var(--font-head); }
+.mh-name { font: 800 clamp(22px, 2.2vw, 30px)/1.15 var(--font-head); overflow-wrap: anywhere; text-wrap: balance; }
+.mh-price .mk-price { font-size: 24px; } .mh-price .mk-coin { width: 24px; height: 24px; }
+.mh-cap small { color: var(--ui-muted); font: 500 14px/1.4 var(--font-body); }
+.mh-cap .btn { margin-top: 6px; min-width: 150px; }
+
+/* Trades and Sales: the big thing left, the lists right */
+.mh-trades, .mh-sales { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 30px 60px; align-items: center; }
+.mh-lists { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mh-tile { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 22px; background: rgba(0, 0, 0, .24); min-width: 0; }
+.mh-tile h3 { font: 800 16px/1.2 var(--font-head); }
+.mh-tile p { margin: 0; color: var(--ui-muted); font: 500 14px/1.4 var(--font-body); }
+.mh-tile :is(ul, ol) { display: flex; flex-direction: column; gap: 8px; margin: 0 -8px; padding: 0 8px; list-style: none; max-height: 250px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+.mh-ln { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mh-pic { flex: none; width: 44px; line-height: 0; }
+.mh-lt { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mh-lt b { font: 800 14px/1.25 var(--font-head); overflow-wrap: anywhere; }
+.mh-lt small { color: var(--ui-muted); font: 500 13px/1.35 var(--font-body); }
+.mh-ln.is-new .mh-lt b { color: var(--ui-accent); }
+.mh-ln .btn, .mh-ln > .mk-price { flex: none; }
+.mh-rank { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); font: 800 15px/1 var(--font-head); }
+
+.mh-offer { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.mh-page .mh-offer.sw-offer { padding: 0; box-shadow: none; background: none; }
+.mh-offer h2 { font: 800 24px/1.2 var(--font-head); overflow-wrap: anywhere; }
+.mh-two { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: start; width: 100%; max-width: 640px; }
+.mh-two > .mh-swap { align-self: center; }
+.mh-swap { font: 800 34px/1 var(--font-head); }
+.mh-side { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+.mh-side > small, .mh-and small { color: var(--ui-muted); font: 500 14px/1.3 var(--font-body); }
+.mh-things { --th-w: clamp(96px, 30vw, 200px); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 12px 10px; }
+.mh-things.two { --th-w: clamp(66px, 18vw, 124px); } .mh-things.more { --th-w: clamp(60px, 17vw, 84px); }
+.mh-thing { all: unset; display: flex; flex-direction: column; align-items: center; gap: 5px; width: var(--th-w); text-align: center; }
+button.mh-thing { cursor: zoom-in; } button.mh-thing:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 4px; border-radius: 12px; }
+.mh-thing .sw-n { color: var(--ui-text); font: 800 13px/1.25 var(--font-head); overflow-wrap: break-word; max-width: 100%; }
+.mh-thing .sw-g { color: var(--ui-muted); font: 500 12px/1.3 var(--font-body); }
+.mh-and { display: inline-flex; align-items: center; gap: 8px; } .mh-and .mk-price { font-size: 20px; } .mh-and .mk-coin { width: 20px; height: 20px; }
+.mh-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.mh-next { all: unset; cursor: pointer; padding: 10px 14px; color: var(--ui-muted); font: 700 14px/1.2 var(--font-body); border-radius: 12px; }
+.mh-next:focus-visible { outline: 3px solid var(--btn-focus); } .mh-next:hover { color: var(--ui-text); }
+
+.mh-podium { display: flex; justify-content: center; align-items: flex-end; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.mh-podium li { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; width: var(--pod-w); text-align: center; }
+.mh-podium .p1 { --pod-w: clamp(104px, 31vw, 250px); }
+.mh-podium li > small { color: var(--ui-muted); font: 500 14px/1.3 var(--font-body); }
+.tp-n { font: 800 14px/1.25 var(--font-head); overflow-wrap: break-word; max-width: 100%; }
+.mh-podium .tp-n { font-size: 16px; }
+.mh-all { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* Deals: the Today card without its own panel */
+.mh-hero .mk-today { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; overflow: visible; }
+.mh-hero .mk-today::before, .mh-hero .mk-today::after { content: none; }
+.mh-hero .mk-t-deals .mk-hd h2 { font: 800 22px/1.2 var(--font-head); }
+
+/* Daggoe */
+.mh-dag.trader-page { padding: 0; max-width: 1100px; margin: 0 auto; width: 100%; }
+.mh-dag img.tr-ava { object-fit: cover; }
+.mh-hero .mh-dag .tr-panel { background: rgba(0, 0, 0, .24); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+@media (max-width: 1099px) {
+  .mh-trades, .mh-sales { grid-template-columns: minmax(0, 1fr); }
+  .mh-tile :is(ul, ol) { max-height: none; }
+}
+@media (max-width: 900px) {
+  .mh-hero { padding: 18px 14px 14px; border-radius: 26px; }
+  .mh-scene { min-height: 0; }
+  .mh-tabs { gap: 6px; }
+  .mh-tab { flex-direction: column; gap: 7px; padding: 8px 2px; text-align: center; border-radius: 16px; }
+  .mh-tab-t small { display: none; } .mh-tab-t b { font-size: 12px; }
+  .mh-thumb { width: 46px; height: 50px; } .mh-thumb > img { width: 58px; height: 58px; }
+  .mh-acts .btn { flex: 1; }
+  .mh-two { gap: 8px; } .mh-swap { font-size: 22px; }
+  .mh-podium { gap: 10px; } .mh-podium .tp-n { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .mh-it { transition: none; } }
+@media (min-width: 901px) { .mh-acts { margin-top: -62px; position: relative; z-index: 1; } }   /* on the title's own line */
+@media (max-width: 900px) { .mh-tab { position: relative; } .mh-tab :is(.mk-count, .count, b > i, b > span) { position: absolute; top: 2px; right: 2px; margin: 0; } }
+.mh-hero .tr-cols.one { justify-content: center; }
+.mh-all .mk-history { padding: 8px 16px; }

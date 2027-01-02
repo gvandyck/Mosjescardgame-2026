@@ -50,10 +50,11 @@ test('sell, see, buy: the real copy moves once', async ({ browser }) => {
   await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 100000; }));
   await bob.waitForFunction(() => MosjesSave.cloud.saving() === 0);
   await bob.goto(URL + '#market');
+  await bob.evaluate((ID) => MosjesMarketScreens.open(ID), ID);   // loose cards stand on the card's own page
   await expect(bob.locator('.mk-loose li')).toHaveCount(2);
   await bob.locator('.mk-loose [data-loosebuy="' + ID + '|holo"]').click();
   await bob.locator('.mk-confirm [data-c=yes]').click();
-  await expect(bob.locator('.mk-msg')).toContainText('Bought');
+  await expect(bob.locator('#toast:visible')).toContainText('Bought');
   const sold = before.copies[ID].find((c) => c.finish === 'holo');
   const got = (await me(bob)).copies[ID].find((c) => c.finish === 'holo');
   expect([got.uid, got.scores]).toEqual([sold.uid, sold.scores]);

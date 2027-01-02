@@ -501,7 +501,7 @@
     const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
     if (p.slabs.every(secret)) return '';
     const list = onShelf(p);   // the Show row (js/app/vault-filter.js, 20 Dec)
-    return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
+    return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Slabs: <span class="vs-count">' + list.length + '</span></h2>') +
       (p.slabs.length > 1 ? CS.bar(CS.VAULT_SORTS, now.key, now.turned) : '') + (VF() ? VF().bar(p.slabs) : '') +
       (list.length ? '<div class="slab-grid">' + list.map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>'
         : '<p class="slab-hint vf-none">' + (VS().now() ? 'No slabs found for “' + esc(VS().now()) + '”.' : 'No slabs match these filters.') + '</p>') + (Pk() ? Pk().bar(p) : '') + '</section>';
@@ -516,7 +516,7 @@
   function searched(el) {
     const p = Save.me(), t = document.createElement('template');
     t.innerHTML = shelf(p);
-    ['h2 small', '.slab-grid, .vf-none'].forEach((q) => el.querySelector('.slab-shelf').querySelector(q).replaceWith(t.content.querySelector(q)));
+    ['.vs-count', '.slab-grid, .vf-none'].forEach((q) => el.querySelector('.slab-shelf').querySelector(q).replaceWith(t.content.querySelector(q)));
     const bar = el.querySelector('.vs-bar');
     if (bar) bar.innerHTML = Pk().barIn(p);
   }
@@ -748,6 +748,7 @@
      one. A claim that fails says so, and the slab asks again next time. */
   const asked = new Set();
   async function numberOld(p) {
+    if (global.MosjesLook && global.MosjesLook.on()) return;
     const waiting = (p.slabs || []).filter((s) => needsNumber(s) && !asked.has(s.id)).sort((a, b) => (a.at || 0) - (b.at || 0));
     waiting.forEach((s) => asked.add(s.id));
     for (const s of waiting) {
@@ -804,10 +805,10 @@
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
       (global.MosjesPopUI ? global.MosjesPopUI.box(s) : '') +   // how many exist, like PSA (js/app/pop-ui.js)
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
-      (s.ruil ? '<p class="slab-listed">A Traded Slab from Daggoe Van Obby. It can never be sold. You can only swap it.</p>' : '') +
+      (s.ruil ? '<p class="slab-listed">From Daggoe Van Obby. Only players buy it, the Market doesn’t.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
-      (global.MosjesMarketSell && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
-      (global.MosjesMarketSell && !s.listing && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
+      (global.MosjesMarketSell && (!s.ruil || s.listing) ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
+      (global.MosjesMarketSell && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
       (s.listing && global.MarketService ? '<button class="btn big" data-do="unlist">Cancel listing</button>' : '') +   // Gandalf, 18 Dec: cancel right here
       (global.MosjesSwapUI && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="swap"', 'Put up for trade') : '') +
       global.MosjesBuyUI.undo(s, 'big') +

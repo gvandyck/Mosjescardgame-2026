@@ -1,5 +1,5 @@
 /* Bench v2 Daily spin sounds, made in code with Web Audio like the pack rip (js/app/tear-sound.js): a wooden tick per
-   peg, a whoosh on the throw, and a win tune that grows with the prize. Follows the Sound switch (js/app/sfx.js);
+   peg, a whoosh on the throw, and a win tune that grows with the prize. Follows the Volume slider (js/app/sfx.js);
    with sound off the phone doesn't buzz either. window.MosjesWheelSound: unlock(), whoosh(), tick(k), win(tier), debug(). */
 (function (global) {
   'use strict';
@@ -7,6 +7,7 @@
   let ctx = null, out = null, noise = null, sleeper = 0;
   const count = { ticks: 0, wins: [] };
   const allowed = () => !global.MosjesSfx || global.MosjesSfx.on();
+  const loud = () => VOL * (global.MosjesSfx ? global.MosjesSfx.level() : 1);
   const buzz = (p) => { try { if (allowed() && global.navigator.vibrate) global.navigator.vibrate(p); } catch (e) { /* not on this device */ } };
 
   /* Call from the tap on SPIN: browsers only start audio from a tap. */
@@ -17,7 +18,7 @@
     if (!ctx) {
       ctx = new AC({ latencyHint: 'interactive' });
       const comp = ctx.createDynamicsCompressor();
-      out = ctx.createGain(); out.gain.value = VOL;
+      out = ctx.createGain(); out.gain.value = loud();
       out.connect(comp); comp.connect(ctx.destination);
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
@@ -27,7 +28,12 @@
     global.clearTimeout(sleeper);
     sleeper = global.setTimeout(() => { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }, 20000);   // battery
   }
-  const ready = () => !!ctx && allowed();
+  /* Every sound asks this first, so the slider counts at once. */
+  function ready() {
+    if (!ctx || !allowed()) return false;
+    out.gain.value = loud();
+    return true;
+  }
 
   /* A tone that starts at once and dies away. */
   function tone(at, freq, len, gain, type, slideTo) {
@@ -84,5 +90,5 @@
     }
   }
 
-  global.MosjesWheelSound = { unlock, whoosh, tick, win, debug: () => ({ state: ctx ? ctx.state : 'none', ticks: count.ticks, wins: count.wins.slice() }) };
+  global.MosjesWheelSound = { unlock, whoosh, tick, win, debug: () => ({ state: ctx ? ctx.state : 'none', ticks: count.ticks, wins: count.wins.slice(), gain: out ? out.gain.value : 0 }) };
 })(window);

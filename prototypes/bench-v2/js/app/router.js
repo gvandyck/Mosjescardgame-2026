@@ -13,6 +13,7 @@
     current: () => currentName,
     /* Go to a route (adds a history entry). */
     go(name) {
+      if (global.MosjesLook && global.MosjesLook.blocked(name)) return;   // looking around while the game is closed
       if (location.hash === '#' + name) show(name);
       else location.hash = name;
     },
@@ -39,7 +40,7 @@
 
   function resolve(name) {
     /* "Take a break" (js/app/closed.js): while the game is closed, players get that page whatever they ask for. */
-    if (Save.mode === 'cloud' && Save.cloud.shut()) return 'closed';
+    if (Save.mode === 'cloud' && Save.cloud.shut()) return !Save.cloud.looking() ? 'closed' : global.MosjesLook.may(name) ? name : 'profile';   // or look around (look-only.js)
     if (name === 'closed') return Shell.home();
     const r = routes[name];
     if (!r) return Shell.home();
@@ -69,6 +70,7 @@
       screen.hidden = !!r.game;
       app.hidden = !r.game;
       document.body.dataset.route = name;
+      if (global.UI && global.UI.applyAnim) global.UI.applyAnim();   // the Shop and packs ignore the Animations setting (fx-settings.js)
       if (global.MosjesTheme) global.MosjesTheme.apply(name);   // battle and pack opening stay dark (theme.js)
       if (r.game) { if (global.MosjesLevelUp) global.MosjesLevelUp.check(name); screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
       screen.innerHTML = '';
@@ -92,6 +94,7 @@
     if (me && V && V.pending(Save.me())) Save.changeMe((p) => { V.settle(p); });
   }
 
+  Shell.upgradeSave = upgradeSave;
   global.addEventListener('hashchange', () => show(location.hash.slice(1)));
   Shell.boot = () => show(location.hash.slice(1));
 })(window, window.MosjesSave);

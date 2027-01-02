@@ -1,14 +1,15 @@
 /* Bench v2: #auto-open, the auto opener (Gandalf, 14 Dec 2026), for his admin account ONLY (the same check as the Card index:
    on the admin list, switched on or off). Pick a booster and tap the one big button: it is Start or Stop, always in the same
    place. It buys and opens (js/app/auto-run.js) with no animations until you stop it, the coins run out or the save is full,
-   and stops by itself on the foils picked under "Stop on" (js/app/auto-foils.js); Start goes on counting. Nobody else gets the Shop button, the address
+   and stops by itself on what is picked under "Stop on": any card in these foils (js/app/auto-foils.js) or chosen cards (auto-cards.js); Start goes on counting. Nobody else gets the Shop button, the address
    goes back to the Shop, and there are no keyboard shortcuts. Leaving the screen stops it. Looks: css/screens/auto-open.css. */
-(function (global, Shell, Save, Store, Run, Foils) {
+(function (global, Shell, Save, Store, Run, Foils, Cards) {
   'use strict';
   const esc = Shell.esc;
   const PACE = 900, SHOWN = 24;
   const GUARD = 700;   // after it stops by itself the button waits, so a tap meant for Stop does not start it again
-  const STOPPED = { you: 'Stopped', coins: 'Not enough coins', full: Store.FULL, unsaved: 'Not saved: reload the game', error: 'Something went wrong' };
+  const STOPPED = { you: 'Stopped', coins: 'Not enough coins', full: Store.FULL, unsaved: 'Not saved: reload the game', error: 'Something went wrong',
+    nocard: 'Pick a card first', nofoil: 'Pick a foil first', elsewhere: 'Not in this booster' };
   const canSee = () => !!(global.MosjesCardIndex && global.MosjesCardIndex.canSee());
   const boosters = () => Store.data.packs.filter((p) => !p.free);
   const coin = () => global.MosjesCoin.icon('coin-s');
@@ -60,9 +61,14 @@
     const foils = Foils.LIST.map((f) => '<button type="button" class="chip" data-foil="' + f + '">' + esc(global.MosjesCopies.NAMES[f]) + '</button>').join('');
     root.innerHTML = '<div class="shell-page ao-page">' + head() +
       '<section class="glass ao-panel"><div class="pick" role="group" aria-label="Which booster">' + chips + '</div>' +
-      '<div class="ao-foils"><span id="ao-stop-on">Stop on</span><div class="pick" role="group" aria-labelledby="ao-stop-on">' + foils + '</div></div>' +
+      '<div class="ao-foils"><span id="ao-stop-on">Stop on</span><div class="seg ao-seg" role="group" aria-labelledby="ao-stop-on">' +
+      '<button type="button" data-stop="any">Any card</button><button type="button" data-stop="cards">Chosen cards</button></div>' +
+      '<div class="pick ao-any" role="group" aria-label="Which foils">' + foils + '</div>' +
+      '<div class="ao-cards"><label class="mk-search"><span aria-hidden="true">⌕</span><input type="search" data-ao-q placeholder="Add a card" aria-label="Add a card" autocomplete="off"></label>' +
+      '<div class="pick ao-found"></div><ul class="ao-wants"></ul></div></div>' +
       '<button type="button" class="btn ao-go" data-do="toggle"></button>' +
       '<p class="ao-count" role="status"></p><p class="ao-note"></p><div class="ao-hit"></div></section><div class="ao-shelf"></div></div>';
+    wants();
     paint();
   }
   /* Why Start would do nothing now, or ''. */
@@ -70,8 +76,12 @@
     const me = Save.me(), pk = Store.pack(pick);
     if (Save.mode === 'cloud' && Save.cloud.failed()) return 'unsaved';
     if (!Store.room(pk)) return 'full';
-    return me.packs[pk.id] || Store.maxBuy(pk, me.coins) ? '' : 'coins';
+    if (!me.packs[pk.id] && !Store.maxBuy(pk, me.coins)) return 'coins';
+    return Cards.stuck(pk);
   }
+  /* The chosen cards. Drawn again only when a card comes, goes, or the booster changes. */
+  const wants = () => { $('.ao-wants').innerHTML = Cards.list(Store.pack(pick)); };
+  const search = () => { $('.ao-found').innerHTML = Cards.found($('[data-ao-q]').value); };
   /* Before the first pack: what a tap on Start uses and costs. After that: what this visit has done. */
   function note() {
     if (run.done) return [run.spent ? run.spent + ' coins spent' : '', run.fresh ? run.fresh + ' new' : '', run.shiny ? run.shiny + ' shiny' : ''].filter(Boolean).join(' · ');
@@ -94,6 +104,10 @@
       const on = Foils.has(c.dataset.foil);
       c.classList.toggle('on', on); c.setAttribute('aria-pressed', on);
     });
+    root.querySelectorAll('[data-stop]').forEach((c) => c.setAttribute('aria-pressed', (c.dataset.stop === 'cards') === Cards.on()));
+    $('.ao-any').hidden = Cards.on();
+    $('.ao-cards').hidden = !Cards.on();
+    root.querySelectorAll('[data-want-foil]').forEach((c) => c.setAttribute('aria-pressed', Cards.has(c.closest('[data-want]').dataset.want, c.dataset.wantFoil)));
     const reason = why || run.why;
     $('.ao-count').innerHTML = run.done + (run.done === 1 ? ' pack' : ' packs') + (reason ? '<small>' + esc(STOPPED[reason] || global.MosjesCopies.NAMES[reason] + '!') + '</small>' : '');
     $('.ao-note').innerHTML = waiting ? 'Saving…' : note();
@@ -137,6 +151,8 @@
     if (cloud && cloud.failed()) return stop('unsaved');
     /* The last step's write is still going (slow or no connection): wait, never pile them up. */
     if (cloud && cloud.saving()) { paint(true); timer = global.setTimeout(tick, PACE); return; }
+    const never = Cards.stuck(Store.pack(pick));   // the last chosen card was taken away while it ran
+    if (never) return stop(never);
     const r = Run.step(pick, Run.PER_STEP);
     if (r.stop) return stop(r.stop);
     run.done += r.packs;
@@ -144,7 +160,7 @@
     run.fresh += r.cards.filter((c) => c.isNew).length;
     const shiny = r.cards.filter((c) => c.finish !== 'normal');
     if (shiny.length) { run.shiny += shiny.length; run.cards.push(...shiny); shelf(); }
-    const hits = shiny.filter(Foils.stops);
+    const hits = shiny.filter(Cards.on() ? Cards.stops : Foils.stops);
     if (hits.length) return pause(hits);
     paint();
     timer = global.setTimeout(tick, PACE);
@@ -165,18 +181,23 @@
     root = el;
     run = { on: false, why: '', done: 0, spent: 0, fresh: 0, shiny: 0, cards: [], hits: [], gone: {} };   // gone: uid → where that card went
     draw();
+    el.oninput = (ev) => { if (ev.target.matches('[data-ao-q]')) search(); };
     el.onclick = (ev) => {
       const card = ev.target.closest('[data-look]');
       if (card) return look(card);
-      const b = ev.target.closest('[data-pack], [data-foil], [data-do]');
+      const b = ev.target.closest('[data-pack], [data-foil], [data-do], [data-stop], [data-add], [data-drop], [data-want-foil]');
       if (!b || b.disabled) return;
-      if (b.dataset.pack) { pick = b.dataset.pack; run.why = ''; paint(); }
+      if (b.dataset.pack) { pick = b.dataset.pack; run.why = ''; wants(); paint(); }
       else if (b.dataset.foil) { Foils.toggle(b.dataset.foil); paint(); }
+      else if (b.dataset.stop) { Cards.use(b.dataset.stop === 'cards'); paint(); }
+      else if (b.dataset.add) { Cards.add(b.dataset.add); $('[data-ao-q]').value = ''; search(); wants(); paint(); }
+      else if (b.dataset.wantFoil) { Cards.toggle(b.closest('[data-want]').dataset.want, b.dataset.wantFoil); paint(); }
+      else if (b.hasAttribute('data-drop')) { Cards.drop(b.closest('[data-want]').dataset.want); search(); wants(); paint(); }
       else if (b.dataset.do === 'toggle') { if (run.on) stop('you'); else start(); }
     };
   }
-  function leave() { halt(); run = null; }
+  function leave() { halt(); run = null; root.oninput = null; }
 
   global.MosjesAutoOpen = { canSee, door };
   Shell.route('auto-open', { render, leave, needsPlayer: true, instead: () => (canSee() ? null : 'store') });
-})(window, window.Shell, window.MosjesSave, window.MosjesStore, window.MosjesAutoRun, window.MosjesAutoFoils);
+})(window, window.Shell, window.MosjesSave, window.MosjesStore, window.MosjesAutoRun, window.MosjesAutoFoils, window.MosjesAutoCards);

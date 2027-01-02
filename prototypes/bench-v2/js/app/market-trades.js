@@ -1,52 +1,19 @@
-/* Bench v2 Slab Market screens, part 3:
-   #market-trades   today's Trade offers: give (a slab from your vault) / get (another slab + coins), what each sells for,
-                    time left, Accept / Decline. New offers have a dashed outline.
-   #market-history  sales history: every sale on the Market, or only yours. */
+/* Bench v2 Slab Market: today's Trade offers from the Market (they stand on Trades, js/app/swap-screen.js): Accept and Decline,
+   and the count of what waits for you on the menu's Market item. The sales history: js/app/market-sales.js. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
   const U = () => global.MosjesMarketUI;
   const M = () => global.MarketService;
   const X = () => global.MosjesMarketScreens;
-  const S = () => global.MosjesSlabs;
-  let mineOnly = false;
 
-  const noOf = (s) => (s.topper && s.topper.no ? '<b>No. ' + (+s.topper.no) + '</b> · ' : '');   // people hunt for the No. 1 (Gandalf, 26 Dec)
-  function offer(o, p, now) {
-    const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
-    const why = o.gone ? 'That slab is no longer in your vault.' : o.locked ? 'That slab is listed for players: cancel the listing to trade it.' : '';
-    return '<article class="glass mk-trade' + (o.isNew ? ' is-new' : '') + '"><div class="mk-trade-row">' +
-      '<div class="mk-side"><p class="eyebrow">You give</p><button class="mk-look-btn" data-lookgive="' + esc(o.id) + '" aria-label="Look closer at the slab you give">' + S().slab(U().asSlab(give), { width: 'var(--trade-w)' }) + '</button>' +
-      global.MosjesTopTier.tag(o.askCard) + '<b>' + esc(U().cardName(o.askCard)) + '</b><small>' + noOf(give) + esc(U().gradeText(o.askGrade, o.askFinish)) + ' · sells for ' + U().num(o.askNow) + '</small></div>' +
-      '<span class="mk-arrow" aria-hidden="true">⇄</span>' +
-      '<div class="mk-side"><p class="eyebrow">You get</p><button class="mk-look-btn" data-lookget="' + esc(o.id) + '" aria-label="Look closer at the slab you get">' + S().slab(U().asSlab(o.get, 'Trade offer'), { width: 'var(--trade-w)' }) + '</button>' +
-      global.MosjesTopTier.tag(o.get.cardId) + '<b>' + esc(U().cardName(o.get.cardId)) + '</b><small>' + noOf(o.get) + esc(U().gradeText(o.get.grade, o.get.finish)) + ' · sells for ' + U().num(o.getNow) + '</small>' +
-      (o.coins ? '<p class="mk-plus">+ ' + U().coins(o.coins) + '</p>' : '') + '</div></div>' +
-      '<p class="mk-sub">' + U().left(o.ends - now) + ' left</p>' +
-      (why ? '<p class="mk-warn">' + esc(why) + '</p>' : '') +
-      '<div class="row"><button class="btn link big" data-decline="' + esc(o.id) + '">Decline</button><button class="btn big" data-accept="' + esc(o.id) + '"' + (why ? ' disabled' : '') + '>Accept</button></div></article>';
-  }
-  /* Gandalf, 22 Dec: Swap and Trade offers are one tab, "Trades". The Trade offers are a block on that page (js/app/swap-screen.js):
-     block() draws them, act() answers a tap (Accept / Decline / Look closer) and returns true when it was one of theirs. */
-  function block(r, p, now) {
-    if (!r || !r.offers || !r.offers.length) return '';
-    return '<h2 class="mk-trades-h">Trade offers <small>' + r.offers.length + '</small></h2><div class="mk-trades">' + r.offers.map((o) => offer(o, p, now)).join('') + '</div>';
-  }
+  /* Gandalf, 22 Dec: Swap and Trade offers are one tab, "Trades" (js/app/swap-screen.js draws them). act() answers a tap
+     (Accept / Decline) and returns true when it was one of these. */
   async function act(ev, r, redraw) {
-    const b = ev.target.closest('[data-accept],[data-decline],[data-lookgive],[data-lookget]');
+    const b = ev.target.closest('[data-accept],[data-decline]');
     if (!b) return false;
-    const p = Save.me();
-    const o = r.offers.find((x) => x.id === (b.dataset.accept || b.dataset.decline || b.dataset.lookgive || b.dataset.lookget));
+    const o = r.offers.find((x) => x.id === (b.dataset.accept || b.dataset.decline));
     if (!o) return true;
-    if (b.dataset.lookgive) {
-      const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
-      global.MosjesMarketLook.open(give, { title: 'You give', who: 'from your vault', price: o.askNow, priceLabel: 'Sells for' });
-      return true;
-    }
-    if (b.dataset.lookget) {
-      global.MosjesMarketLook.open(o.get, { title: 'You get', who: 'from the Market', price: o.getNow, priceLabel: 'Sells for', note: o.coins ? 'Plus ' + U().num(o.coins) + ' coins.' : '' });
-      return true;
-    }
     if (b.dataset.decline) {
       const yes = await global.MosjesConfirm.open({ title: 'Decline this offer?', html: '<p>It goes away for good.</p>', ok: 'Decline', cancel: 'Keep it' });
       if (!yes) return true;
@@ -80,31 +47,8 @@
   }
   /* The Lobby's news (js/app/dashboard.js): the same things counted since the last visit, for the menu before any Market screen. */
   function lobby(n) { PARTS.mine = n.newSwaps || 0; PARTS.trade = n.newOffers || 0; PARTS.deals = n.newDeals || 0; PARTS.back = 0; paint(); }
-  global.MosjesTradeOffers = { block, act, offer, badge, lobby, seen: (r) => { const f = r.offers.filter((o) => o.isNew).map((o) => o.id); if (f.length) M().markSeen(f); } };
-
-  const KIND = { quick: 'Sold to the Market', market: 'Bought from the Market', deal: 'Daily Deal', listing: 'Player sale', trade: 'Trade' };
-  async function renderHistory(el, quiet) {
-    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + X().bar('Sales', 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
-    const r = await M().getHistory();
-    if (Shell.current() !== 'market-history') return;
-    X().live('market-history', () => renderHistory(el, true));
-    const p = Save.me(), list = r.sales.filter((x) => !mineOnly || x.buyer === p.id || x.seller === p.id);
-    const who = (x) => (x.seller === p.id || x.buyer === p.id ? 'You' : esc(x.buyerName || x.sellerName || ''));
-    el.innerHTML = '<div class="shell-page market-page">' + X().bar('Sales', 'market', 'Back to the Market board') + X().tabs('market-history', 0) +
-      '<div class="mk-tabs sub" role="group" aria-label="Show"><button class="chip' + (!mineOnly ? ' on' : '') + '" data-mine="0" aria-pressed="' + !mineOnly + '">All sales</button>' +
-      '<button class="chip' + (mineOnly ? ' on' : '') + '" data-mine="1" aria-pressed="' + mineOnly + '">Only mine</button></div>' +
-      (list.length ? '<ul class="glass mk-history">' + list.map((x) => '<li><time>' + esc(new Date(x.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</time>' +
-        '<span class="mk-li-n"><b>' + esc(U().cardName(x.cardId)) + '</b><small>' + esc(x.raw ? 'Raw card' + (U().FIN[x.finish] ? ' · ' + U().FIN[x.finish] : '') : U().gradeText(x.grade, x.finish)) + ' · ' + KIND[x.kind] + (who(x) ? ' · ' + who(x) : '') + '</small></span>' + U().coins(x.price) + '</li>').join('') + '</ul>'
-        : '<section class="glass mk-empty-box"><h2>No sales yet</h2><p>Every sale on the Market shows up here.</p></section>') + '</div>';
-    el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-mine]');
-      if (!b) return;
-      if (b.dataset.go) return Shell.go(b.dataset.go);
-      mineOnly = b.dataset.mine === '1'; renderHistory(el);
-    };
-  }
+  global.MosjesTradeOffers = { act, badge, lobby, seen: (r) => { const f = r.offers.filter((o) => o.isNew).map((o) => o.id); if (f.length) M().markSeen(f); } };
 
   /* The old tab's address lands on Trades (Gandalf, 22 Dec: keep old links working). */
-  Shell.route('market-trades', { render: () => Shell.go('market-swap'), needsPlayer: true });
-  Shell.route('market-history', { render: renderHistory, needsPlayer: true });
+  Shell.route('market-trades', { render: () => Shell.showNow('market-swap'), needsPlayer: true });
 })(window, window.Shell, window.MosjesSave);

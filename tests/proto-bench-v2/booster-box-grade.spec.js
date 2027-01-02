@@ -152,6 +152,8 @@ for (const [w, h] of [[1920, 1080], [412, 780], [360, 640]]) {
     test.use({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     test('Later, Open packs, Grade in one row of equal buttons; sending moves nothing and cuts no text', async ({ page }) => {
       await opened(page, 5000);
+      await expect(page.locator('.boxm')).toHaveAttribute('data-stage', 'end');   // the Shop always plays in full (30 Dec)
+      await page.waitForTimeout(700);
       const r = (s) => page.locator(s).first().boundingBox();
       let first;
       for (const step of ['before', 'sent']) {

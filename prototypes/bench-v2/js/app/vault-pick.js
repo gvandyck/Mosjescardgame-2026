@@ -2,7 +2,7 @@
    Select turns the "Your slabs" tiles into ticks; a bar at the bottom shows how many and what they are worth, with
    "Sell to the shop" and "List on the Market" (js/app/vault-sell-ui.js), "Select all" and "Clear". The sorts keep working.
    No guarding (Gandalf): the showcase slab, 10s and special finishes can all be ticked. Only a slab the Market itself can't
-   take is not tickable: one already listed, a Traded Slab (never for sale), or one bought minutes ago (its resale wait).
+   take is not tickable: one already listed, a Traded Slab (the Market doesn't buy it; its own page lists it for players), or one bought minutes ago (its resale wait).
    MosjesVaultPick: on() / toggle() / off(), ticked(p) the picked slabs, tile(s) the attributes of a tile, head(p), bar(p). */
 (function (global) {
   'use strict';
@@ -14,7 +14,7 @@
   /* Why this slab can't be ticked ('' = it can). */
   function why(s) {
     if (s.listing) return 'Already for sale';
-    if (s.ruil) return 'Traded Slab: swap only';
+    if (s.ruil) return 'From Daggoe: sell it on its own page';
     const B = global.MosjesBuyHold, now = global.MarketService && global.MarketService.now ? global.MarketService.now() : Date.now();
     return B && B.waitLeft(s, now) ? 'Bought just now' : '';
   }
@@ -42,9 +42,9 @@
   }
   const mark = (s) => (why(s) ? '<span class="vs-no">' + esc(why(s)) + '</span>' : '<span class="vs-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');
 
-  /* "Your slabs 92" with the search bar (Gandalf, 26 Dec) and the Select button beside it. */
+  /* "Slabs: 92", how many you see with the filters and the search on (Gandalf, 31 Dec), with the search bar (Gandalf, 26 Dec) and the Select button beside it. */
   const search = (p) => (p.slabs.length > 1 || global.MosjesVaultSearch.now() ? global.MosjesVaultSearch.bar() : '');
-  const head = (p, n) => '<div class="vs-head"><h2>Your slabs <small>' + (n != null && n !== p.slabs.length ? n + ' of ' + p.slabs.length : p.slabs.length) + '</small></h2>' + search(p) +
+  const head = (p, n) => '<div class="vs-head"><h2>Slabs: <span class="vs-count">' + n + '</span></h2>' + search(p) +
     '<button class="btn' + (st.on ? ' on' : '') + '" data-do="select" aria-pressed="' + st.on + '">' + (st.on ? 'Done' : 'Select') + '</button></div>';
   function barIn(p) {
     const list = ticked(p), n = list.length, free = visible(p).filter((s) => !why(s)).length;

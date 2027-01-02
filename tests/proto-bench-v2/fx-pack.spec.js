@@ -183,13 +183,14 @@ test('Leaving with the ‹ arrow during a build-up cancels it; back on #packs th
   expect(errors).toEqual([]);
 });
 
-test('Animations Off: a Confetti tap flips at once', async ({ page }) => {
+test('Animations Off does not count for packs (Gandalf, 30 Dec): a Confetti still builds up', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'confetti');
   await ripTo(page, { anim: 'off' });
   await last(page).click();
+  expect((await moment(page)).kind).toBe('tease');
+  await page.evaluate(() => window.MomentFx.skip());
   await expect(last(page)).toHaveClass(/up/);
-  expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -205,7 +206,7 @@ test('Reduced motion with animations Normal: a Confetti tap flips at once', asyn
   expect(errors).toEqual([]);
 });
 
-test('Haptics: a Holo flip buzzes [30,40,60] with animations on, nothing with Off', async ({ page }) => {
+test('Haptics: a Holo flip buzzes [30,40,60] with animations on, nothing with reduced motion', async ({ page }) => {
   await buzzLog(page);
   await player(page, { 'obby-crew': 2 });
   await force(page, 'holo');
@@ -214,13 +215,14 @@ test('Haptics: a Holo flip buzzes [30,40,60] with animations on, nothing with Of
   await page.evaluate(() => window.MomentFx.skip());
   await expect(last(page)).toHaveClass(/up/);
   expect(await page.evaluate(() => window.__buzz)).toEqual([[30, 40, 60], [30, 40, 60]]);   // the build-up, then the glow
-  // Off: the next pack's Holo flips without a buzz.
+  // Reduced motion: the next pack's Holo flips without a buzz.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => { window.__buzz = []; });
   await page.locator('#screen [data-do=all]').click();
   await page.locator('#screen [data-do=again]').click();
   await expect.poll(() => step(page)).toBe('sealed');
   await force(page, 'holo');
-  await ripTo(page, { anim: 'off' });
+  await ripTo(page);
   await last(page).click();
   await expect(last(page)).toHaveClass(/up/);
   expect(await page.evaluate(() => window.__buzz)).toEqual([]);

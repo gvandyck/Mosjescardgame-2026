@@ -74,12 +74,18 @@
     // Gandalf, 26 Dec: "add 300k to my account" (his own account, named Gandalf). Added on top, once.
     { id: 'gandalf-300000-26dec', coins: 300000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +300000 coins!' },
+    // Gandalf, 1 Jan: "give me around 8mill" (his own account, named Gandalf). Added on top, once.
+    { id: 'gandalf-8000000-1jan', coins: 8000000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
+      text: 'Your present: +8000000 coins!' },
     // Gandalf, 27 Dec: "Give wastum 100k". `before` = that evening: Wastum may have joined after 6 Dec. Added on top, once.
     { id: 'wastum-100000-27dec', coins: 100000, before: Date.UTC(2026, 11, 27, 20, 17), match: (p) => /^wastum/i.test(String(p.name || '').trim()),
       text: 'A present from Gandalf: +100000 coins!' },
     // Gandalf, 27 Dec: "Give Chris another 50k"; Chris plays as Wastum. Added on top, once.
     { id: 'wastum-50000-27dec', coins: 50000, before: Date.UTC(2026, 11, 27, 21, 13), match: (p) => /^wastum/i.test(String(p.name || '').trim()),
       text: 'A present from Gandalf: +50000 coins!' },
+    // Gandalf, 2 Jan: "give her the 500k" (Michelle, who plays as Tuk). The exact name only, accounts from before that night. Added on top, once.
+    { id: 'tuk-500000-2jan', coins: 500000, before: Date.UTC(2027, 0, 2, 0, 6), match: (p) => /^tuk$/i.test(String(p.name || '').trim()),
+      text: 'A present from Gandalf: +500000 coins!' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
     { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, text: 'Free gift from Gandoe!' },
     // Gandalf, 16 Dec: "give users 1 free fortune spin for the issues" (lost cards). Every account from before it, once.

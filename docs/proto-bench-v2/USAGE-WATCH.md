@@ -14,6 +14,14 @@ playing and get a pop-up **"Pay as you go?"**:
 - **Yes**: written to `site/brake`; the next run (within about 5 minutes) opens the game again. It allows one more step today
   (`EXTRA` in `limits.cjs`: 300.000 reads / 100.000 writes / 100.000 deletes: at most about 40 cents when all three are used up, at the Europe multi-region price); past that it closes and asks again.
 - **Not now**: nothing changes; it stays closed until 09:00 and asks again on your next visit.
+- The question comes to every account in `allowlist`, admin switch on or off (31 Dec 2026: the switch was off, so nobody was
+  asked). It lies on top of every pop-up, and the red bar keeps an **Open the game** button for as long as the brake is on.
+
+**Players can look around meanwhile** (31 Dec 2026): "Look at my cards" on the break page opens their own Profile, Collection and
+Slab Vault, look only (`js/app/look-only.js`). It writes nothing: `Save.changeMe` drops every change and
+`js/app/cloud/read-only.js` refuses writes. One look costs about 25 reads, also when reads are the limit that was passed:
+100 looks are about 2.500 reads, a fraction of a cent. Only for the brake: a break you set by hand has no way in.
+
 A new free day opens the game by itself. A break you set yourself (shut, or closed with a time that is running) is never touched.
 
 | Wrong when (his pick: "only near the free limit") | Free per day |
@@ -33,7 +41,7 @@ Each new event (near the limit, the brake, or the check failing: at most once pe
 |---|---|
 | The check | `tools/usage/watch.cjs` (Monitoring: `monitoring.cjs`, rules: `limits.cjs`) |
 | Schedule | `.github/workflows/bench-usage-watch.yml`, **only on `main`**; it runs the code on `bench-live` |
-| Last verdict | `site/usage { at, day, alert, title, lines, ask }`: admin reads, no browser writes |
+| Last verdict | `site/usage { at, day, alert, title, lines, today, free, ask }` (today + free: the counter at the bottom of the admin's menu, `js/app/me-admin.js`): admin reads, no browser writes |
 | Your Yes | `site/brake { day, allow, level, at }`: only the admin reads and writes |
 | Tests | `tests/proto-bench-v2/usage-watch.test.ts`, `usage-watch.spec.js` |
 

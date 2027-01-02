@@ -1,13 +1,14 @@
 /* Mini games: every sound, made in code (same idea as Bench v2's js/app/wheel-sound.js). */
 (function (G) {
   'use strict';
+  const VOL = 0.13;   // times your Volume (js/app/sfx.js)
   let ctx = null, out = null, noise = null;
   function unlock() {
     const AC = G.AudioContext || G.webkitAudioContext;
     if (!AC || !G.MGWallet.sound) return;
     if (!ctx) {
       ctx = new AC({ latencyHint: 'interactive' });
-      out = ctx.createGain(); out.gain.value = 0.13;
+      out = ctx.createGain(); out.gain.value = VOL * G.MGWallet.level;
       const comp = ctx.createDynamicsCompressor();
       out.connect(comp); comp.connect(ctx.destination);
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -49,5 +50,5 @@
       if (tier >= 4) tone(t, 130, 0.9, 0.9, 'sine', 40);
     }
   };
-  G.MGSound = { unlock, play(name, k) { if (ready()) S[name](ctx.currentTime + 0.01, k); } };
+  G.MGSound = { unlock, gain: () => (out ? out.gain.value : 0), play(name, k) { if (!ready()) return; out.gain.value = VOL * G.MGWallet.level; S[name](ctx.currentTime + 0.01, k); } };
 })(window);

@@ -40,14 +40,11 @@
       trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() });
   }
 
-  /* Showcase slabs 4 and on, 3 per page, drawn by the profile's own summary so both always have the same shape. */
+  /* Showcase slabs 4 and on, 3 per page, shaped like the profile's own so both always have the same shape. */
   function pages(p) {
     const worth = (s) => global.MosjesWorth.slab(s);
-    const ids = global.MosjesVitrine.list(p, worth).slice(PAGE).map((s) => s.id);
-    return Array.from({ length: PAGES }, (_, i) => {
-      const page = ids.slice(i * PAGE, (i + 1) * PAGE);
-      return page.length ? global.MosjesShare.summary(Object.assign({}, p, { slabVault: { profile: page } })).showcase : [];
-    });
+    const rest = global.MosjesVitrine.list(p, worth).slice(PAGE);
+    return Array.from({ length: PAGES }, (_, i) => rest.slice(i * PAGE, (i + 1) * PAGE).map(global.MosjesShare.shape));
   }
 
   /* Write a document that carries your look (also js/app/autobattle-pool.js). The online database can be behind the game: when it
