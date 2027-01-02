@@ -11,7 +11,7 @@
 
   E.toolLimit = (m) => (m.id === 'jeffrey-strongman' ? 3 : 2);
   /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
-  E.toolFits = (m, tool) => tool.id !== 'call-of-the-welloes' && m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet))
+  E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet))
     && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType) && E.friendFits(m, tool);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 

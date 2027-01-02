@@ -5,7 +5,7 @@
   const esc = UI.esc;
   const show = (x) => (x.total === null ? x.range[0] + (x.either ? '/' : '–') + x.range[1] : x.total);
   const findCard = (s, uid) => {
-    for (const pl of s.players) for (const z of [pl.hand, pl.deck, pl.discard, E.mosjesOf(pl), pl.ko]) { const c = z.find((x) => x.uid === uid); if (c) return c; }
+    for (const pl of s.players) for (const z of [pl.hand, pl.deck, pl.discard, E.mosjesOf(pl)]) { const c = z.find((x) => x.uid === uid); if (c) return c; }
     return null;
   };
 
@@ -80,7 +80,6 @@
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
     'place-from-deck': ['Gandoe, The Cloude Wizard', 'Pick a Place from your deck to play. A Place in play is destroyed.'],
     'night-vision': ['Night Vision', 'Their hand.'],
-    'call-of-the-welloes': ['Call of the Welloes', 'Pick one of your Knocked Out Mosjes. It comes back onto de Bank.'],
     teacher: ['Cless, The Teacher', 'You may discard 1 card from your hand. If you do, draw 1.'],
     punto: ['Punto Banco', 'You may discard 1 card from your hand. If you do, draw 1.'],
     homeschool: ['Homeschool', 'The top card of your deck. Pick it to put it on the bottom, or leave it.']
