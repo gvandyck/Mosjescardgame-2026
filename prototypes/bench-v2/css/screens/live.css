@@ -16,6 +16,8 @@
 .live-who b { display: block; font: 800 16px/1.2 var(--font-head); overflow-wrap: anywhere; }
 .live-who small { display: block; margin-top: 3px; color: var(--ui-muted); font-size: 13px; }
 .live-btns { display: flex; gap: 8px; }
+.live-btns .live-leave { padding-inline: 10px; background: none; box-shadow: none; color: var(--ui-muted); }   /* quiet, next to Play */
+.live-btns .live-leave:hover, .live-btns .live-leave:focus-visible { color: var(--ui-text); }
 .live-friend .live-who small::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
 .live-friend[data-online] .live-who small { color: var(--ui-accent); }
 .live-friend[data-online] .live-who small::before { background: var(--ui-accent); box-shadow: 0 0 8px var(--ui-accent); }
@@ -25,3 +27,11 @@
 .live-share input { flex: 1 1 100%; min-width: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(0, 0, 0, .28); color: inherit; font: 13px/1.3 var(--font-body, inherit); }
 /* In a friend match the debug report would show your friend's hand: no "Copy for Claude" then. */
 body[data-live] [data-do="copyDebug"] { display: none; }
+/* Phone: room for Leave and Play next to the name, on one line. */
+@media (max-width: 480px) {
+  .live-box { padding: 16px 12px; }
+  .live-row { padding: 12px 10px; }
+  .live-line { gap: 10px; }
+  .live-who { min-width: 96px; }
+  .live-btns { gap: 2px; }
+}

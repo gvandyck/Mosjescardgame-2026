@@ -4,7 +4,7 @@ Gandalf: "PLAY should be versus another player", both on their own phones at the
 
 ## Decided (14 Dec)
 - Start: an invite link (WhatsApp) **and** a friend list with a pop-up (stage 2).
-- No clock: a game waits and is finished later. A Give up button counts as a loss.
+- No clock: a game waits and is finished later. A Give up button counts as a loss; Leave in "Your games" does the same without opening the game.
 - Peeking is fine between friends: no referee server, no paid plan.
 - Rewards (stage 3): a friend match pays **more** than Vs bot and Auto battle ("takes the longest time and is the
   hardest"). Ask him the numbers and the limit against farming before building it.

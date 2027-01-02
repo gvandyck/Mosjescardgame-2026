@@ -23,11 +23,11 @@ const BOARDS: Record<string, { s: () => any; good: (t: any) => boolean }> = {
     good: (t) => t.s.players[0].ko.length === 1   // (60 + 40 - 20) x 2 = 160 for 140 HP; boosting after the first hit gives 120
   },
   'Jisca’s Crescendo: every free Piecie in the turn she Knocks Out': {
-    s: () => board({ active: mos('jisca-maestro', ['C', 'C', 'C']), bench: [mos('dj-8020', ['C'])], hand: ['shhh-popo', 'afblijven', 'hawaiishirt', 'laat-me-chillen'] }, { active: mos('ronald-dr-phill-osoof', ['C', 'C'], 70), bench: [mos('tuk-healing-spirit')] }),
-    good: (t) => t.s.players[0].ko.length === 1   // 30 + 4 x 10 = 70
+    s: () => board({ active: mos('jisca-maestro', ['C', 'C', 'C']), bench: [mos('dj-8020', ['C'])], hand: ['shhh-popo', 'afblijven', 'hawaiishirt', 'laat-me-chillen'] }, { active: mos('ronald-dr-phill-osoof', ['C', 'C'], 10), bench: [mos('tuk-healing-spirit')] }),
+    good: (t) => t.s.players[0].ko.length === 1   // 50 + 4 x 20 = 130
   },
   'spread and finish: Dikke Taks, then Harde Didde': {
-    s: () => { const s = board({ active: mos('fps-west', ['D', 'D']), bench: [mos('fps-coert', ['D'])], hand: ['harde-didde', 'dikke-taks'] }, { active: strong(0, ['dumbbells']), bench: [mos('alyssa-bulldozer', [], 30)] }); s.players[0].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; return s; },
+    s: () => { const s = board({ active: mos('fps-west', ['D', 'D']), bench: [mos('cless-grinder', ['D'])], hand: ['harde-didde', 'dikke-taks'] }, { active: strong(0, ['dumbbells']), bench: [mos('alyssa-bulldozer', [], 50)] }); s.players[0].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; return s; },
     good: (t) => t.s.winner === 0   // Alyssa 70 - 50 = 20 left: the third Knock Out
   },
   'looks ahead: gets a Mosje out of the Knock Out that loses the game': {

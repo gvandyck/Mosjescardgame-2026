@@ -4,10 +4,10 @@
 
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
-    'Hocus Pocus': { n: 3, need: 4, per: 30 }, 'Stepchart': { n: 4, need: 4, per: 20 },
+    'Hocus Pocus': { n: 3, need: 4, per: 40 }, 'Stepchart': { n: 4, need: 4, per: 20 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Dubbel of Niks': { n: 1, need: 4, double: 2 }, 'Scroll Gokken': { n: 1, need: 4 },
     'Wild Card': { n: 3, need: 4, per: 30 },
-    'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
+    'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 120, small: 40 }   // DJ 80/20 (30 Dec 2026, was 90 / 10): 2+ hits = 120, otherwise 40
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
@@ -31,11 +31,11 @@
     const o = (isTuk(m) || isGandoe(m)) && E.findMos(s, m.uid), side = o ? E.mosjesOf(s.players[o.p]) : [];
     return side.some(isTuk) && side.some(isGandoe);
   };
-  /* FPS Coert's Headshot (bank-abilities.js): 30 on their Active, 50 while player p has a West in play (19 Dec 2026). */
-  E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 50 : 30);
+  /* FPS Coert's Headshot (bank-abilities.js): 50 on their Active, 70 while player p has a West in play (30 Dec 2026, was 30 / 50). */
+  E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 70 : 50);
   /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
   E.BENCH_HIT = {
-    'Flank': () => 20
+    'Flank': () => 30
   };
   /* Attacks that do more for each Energy above their cost (Tech Savant, 26 Dec 2026). The bot reads it too (energyValue). */
   E.EXTRA_ENERGY = { 'Aloha Tech Support': 20 };
@@ -57,7 +57,7 @@
       const six = E.sixes(s, att, dice);
       if (six >= dice.n) return calc(s, att, def, atkIndex, dice.n, opts);   // nothing left to chance
       const lo = calc(s, att, def, atkIndex, six, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
-      /* either: one of two numbers, not a range (Drop de Beat shows "10/90"). */
+      /* either: one of two numbers, not a range (Drop de Beat shows "40/120"). */
       return Object.assign(lo, { total: null, range: [lo.total, hi.total], either: !!dice.atLeast, ko: lo.ko, canKo: hi.ko });
     }
     return calc(s, att, def, atkIndex, opts.hits || 0, opts);
@@ -79,7 +79,7 @@
     const extra = E.extraEnergy(atk, att.energy);
     if (extra) add('extra Energy', extra);
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
-    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 40);
+    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 30) add('Alyssa', 40);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 40);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
@@ -92,7 +92,7 @@
     if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
     if (dice && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
-    if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
+    if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(80, 20 * pl.piecesPlayed));
     if (atk.name === 'Proefwerk' && pl && pl.hand.length) add('cards in hand', Math.min(40, 10 * pl.hand.length));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
     if (tukPair(s, def)) sub('Iron Tuk', 10);   // once, however many of them
