@@ -18,8 +18,9 @@
     const last = f.dice.length - 1, can = (i) => !f.combo || i === last;
     const several = f.dice.filter((d, i) => can(i)).length > 1;   // one die: nothing to pick, Roll again rolls it
     let pick = suggest(f, help, can);
+    const says = f.dice.length === 1 ? UI.diceSays(E.rollOf(f, 0), 0) : null;
     const dice = f.dice.map((d, i) => '<button class="die' + (E.dieHits(f, i) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' +
-      (can(i) ? '' : ' disabled') + ' aria-label="' + d + (E.dieHits(f, i) ? ', a hit' : ', a miss') + '">' + d + '</button>').join('');
+      (can(i) ? '' : ' disabled') + ' aria-label="' + d + (says ? ', ' + says.word : E.dieHits(f, i) ? ', a hit' : ', a miss') + '">' + d + '</button>').join('');
     const h = '<h2 class="rr-title">' + esc(help.name || 'Your roll') + '</h2>' + (several ? '<p class="rr-ask">Pick 1 die to roll again</p>' : '') + '<div class="dice rr-dice">' + dice + '</div>' +
       (help.text ? '<p class="rr-src">' + esc(help.text) + '</p>' : '') +
       '<div class="row rr-btns"><button class="btn" data-do="keep">Cancel</button><button class="btn primary" data-do="roll">Roll again</button></div>';

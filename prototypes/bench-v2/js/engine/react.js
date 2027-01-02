@@ -121,7 +121,8 @@
   E.hits = (f) => (f.dice || []).filter((d, i) => E.dieHits(f, i)).length;
 
   /* What lies on the table after a throw, kept with its log line: who threw, every die, which ones hit, and which were just thrown (from, to). */
-  E.rollOf = (f, from, to) => ({ p: f.roller, dice: f.dice.slice(), hits: f.dice.map((d, i) => E.dieHits(f, i)), need: f.need, from, to: to === undefined ? f.dice.length : to });
+  /* card + shady: what a card does for each number, so the throw can say that (UI.diceSays, dice-help.js). Attacks count hits. */
+  E.rollOf = (f, from, to) => ({ p: f.roller, card: f.kind !== 'attack' && f.card ? f.card.id : null, shady: !!f.shady, dice: f.dice.slice(), hits: f.dice.map((d, i) => E.dieHits(f, i)), need: f.need, from, to: to === undefined ? f.dice.length : to });
 
   /* Who rolls 1 die again: DJ 80/20 or Lucky Cóin (q.src). */
   E.rerollName = (q) => (q.src ? E.def(q.src).name : 'DJ 80/20');
