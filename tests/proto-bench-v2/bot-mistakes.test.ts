@@ -29,7 +29,7 @@ describe('The bot finishes its turn before it attacks', () => {
   });
   it('uses Harde Didde on de Bank when its attack already Knocks Out the Active', () => {
     const t = turn(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['harde-didde'] },
-      { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant', [], 90), mos('youri-speedrunner')] }));
+      { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant', [], 120), mos('youri-speedrunner')] }));   // 20 HP left
     expect(t.s.players[0].ko).toHaveLength(2);
   });
 });

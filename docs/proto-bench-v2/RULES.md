@@ -83,6 +83,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Laat me chillen! stacks (15 Dec 2026):** every copy played in the same turn takes off another 20 (2 copies = 40 less damage per
   attack during the opponent's next turn). It doesn't carry over to later turns.
+- **Harde Didde:** Knocks Out 1 of their Mosjes with 20 HP or less left (2 Jan 2027, Gandalf; was 60).
 - **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!). Dubbele Dosis: every die of the next attack roll counts as a 6, so nobody can roll again.
 
 ## 10. Abilities

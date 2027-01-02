@@ -27,8 +27,8 @@ const BOARDS: Record<string, { s: () => any; good: (t: any) => boolean }> = {
     good: (t) => t.s.players[0].ko.length === 1   // 30 + 4 x 10 = 70
   },
   'spread and finish: Kleine Taks, then Harde Didde': {
-    s: () => { const s = board({ active: mos('fps-west', ['D', 'D']), bench: [mos('fps-coert', ['D'])], hand: ['harde-didde', 'kleine-taks'] }, { active: strong(0, ['dumbbells']), bench: [mos('alyssa-bulldozer')] }); s.players[0].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; return s; },
-    good: (t) => t.s.winner === 0   // Alyssa 100 - 60 = 40 left: the third Knock Out
+    s: () => { const s = board({ active: mos('fps-west', ['D', 'D']), bench: [mos('fps-coert', ['D'])], hand: ['harde-didde', 'kleine-taks'] }, { active: strong(0, ['dumbbells']), bench: [mos('alyssa-bulldozer', [], 20)] }); s.players[0].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; return s; },
+    good: (t) => t.s.winner === 0   // Alyssa 80 - 60 = 20 left: the third Knock Out
   },
   'looks ahead: gets a Mosje out of the Knock Out that loses the game': {
     s: () => { const s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 60), bench: [mos('ronald-dr-phill-osoof')], hand: [] }, { active: strong(), bench: [mos('alyssa-bulldozer', ['P', 'P'])] }); s.players[1].ko = [{ uid: 'k1', id: 'gym' }, { uid: 'k2', id: 'gym' }]; s.players[1].active.energy.push({ uid: 'e9', id: 'energy-physical' }); return s; },
