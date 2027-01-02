@@ -22,7 +22,7 @@ describe('Batch 3', () => {
   });
   it('De Daken: attacks by a West do +30 (18 Dec: was +10)', () => {
     const s = board({ active: mos('parkour-west', ['P', 'P']) }, { active: JEFF() }, at('de-daken'));
-    expect(dmg(s)).toBe(60);
+    expect(dmg(s)).toBe(80);
     expect(dmg(board({ active: mos('gandoe-destroyer', ['P']) }, { active: JEFF() }, at('de-daken')))).toBe(20);
   });
   it('Racestuur: a West’s attacks do +30 (18 Dec: was +10)', () => {

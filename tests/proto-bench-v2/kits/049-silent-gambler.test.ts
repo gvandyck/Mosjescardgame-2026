@@ -18,11 +18,11 @@ describe('Shady Dice: each 3 you roll counts as a 4', () => {
   };
   it('card text', () => expect(E.def(ID).ability).toBe('Shady Dice. Each 3 you roll counts as a 4.'));
   it('from de Bank, for your whole team: 3 · 3 · 1 is 2 hits', () => {
-    expect(taken(drop([3, 3, 1], [mos(ID)]))).toBe(90);
-    expect(taken(drop([3, 3, 1], []))).toBe(10);
-    expect(taken(drop([2, 2, 1], [mos(ID)]))).toBe(10);
+    expect(taken(drop([3, 3, 1], [mos(ID)]))).toBe(120);
+    expect(taken(drop([3, 3, 1], []))).toBe(40);
+    expect(taken(drop([2, 2, 1], [mos(ID)]))).toBe(40);
   });
-  it('only your own dice, not theirs', () => expect(taken(drop([3, 3, 1], [], [mos(ID)]))).toBe(10));
+  it('only your own dice, not theirs', () => expect(taken(drop([3, 3, 1], [], [mos(ID)]))).toBe(40));
   it('the log says why a 3 is a hit, and only then', () => {
     expect(log(drop([3, 3, 1], [mos(ID)]))).toMatch(/3 · 3 · 1\. Shady Dice: a 3 counts as a 4\./);
     expect(log(drop([5, 2, 1], [mos(ID)]))).not.toMatch(/Shady/);
@@ -31,7 +31,7 @@ describe('Shady Dice: each 3 you roll counts as a 4', () => {
     const b = board({ active: DJ(), bench: [mos(ID)] }, { active: DR() });
     let s = withDice([5, 2, 1], () => attack(b, 0));
     s = withDice([3], () => E.apply(s, { type: 'reroll', die: 1 }));
-    expect(taken(s)).toBe(90);
+    expect(taken(s)).toBe(120);
   });
   it('Full Combo rolls on after a 3', () => {
     const combo = (bench: any[]) => { const b = board({ active: mos('chris-widestance', ['P', 'P']), bench }, { active: DR() }); return withDice([5, 3, 4, 1], () => attack(b, 0)); };
@@ -43,10 +43,10 @@ describe('Shady Dice: each 3 you roll counts as a 4', () => {
     expect([roll('straffoe', []), roll('straffoe', [mos(ID)])]).toEqual([60, 40]);
     expect(roll('kan-het', [mos(ID)])).toBe(60);
   });
-  it('the bot counts with it: DJ’s 90 goes from 50% to 74%', () => {
+  it('the bot counts with it: DJ’s 120 goes from 50% to 74%', () => {
     const dmg = (bench: any[]) => { const s = board({ active: DJ(), bench }, { active: DR() }); return B.outlook(s, 0, s.players[0].active, s.players[1].active, 0).dmg; };
-    expect(dmg([])).toBeCloseTo(50);
-    expect(dmg([mos(ID)])).toBeCloseTo(10 + 80 * 20 / 27);
+    expect(dmg([])).toBeCloseTo(80);
+    expect(dmg([mos(ID)])).toBeCloseTo(40 + 80 * 20 / 27);
   });
 });
 

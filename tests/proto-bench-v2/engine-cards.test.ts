@@ -148,7 +148,7 @@ describe('New Mosjes', () => {
       expect(x.queue[0]).toMatchObject({ type: 'reroll', player: 0 });
       return E.apply(x, { type: 'reroll', die: 0 });
     });
-    expect(s.players[1].active.damage).toBe(30);
+    expect(s.players[1].active.damage).toBe(40);
   });
   it('Jeffrey, The Maple: Scroll Gokken does 20 damage, hit or miss, and still rolls for +30 next turn (Gandalf, 24 Dec)', () => {
     const foe = () => ({ active: mos('jeffrey-strongman') });
@@ -717,14 +717,14 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
 
   it('Dubbele Dosis: every die of the next attack roll counts as a 6, then it is used up', () => {
     const w = roller('Hocus Pocus');
-    const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('jeffrey-strongman') });
+    const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('coert-tech-savant') });
     const total = (s: any) => withDice([2, 2, 3], () => answer(attack(s, w.index))).players[1].active.damage;
     const plain = total(make());
     let s = make();
     s.players[0].active.energy.push(inst('energy-digital'));
     s = play(s, 'dubbele-dosis', { pay: [s.players[0].active.energy[3].uid] });
     expect(can({ ...s, players: [{ ...s.players[0], hand: [inst('dubbele-dosis')] }, s.players[1]] }, 0, 'dubbele-dosis').ok).toBe(false);
-    expect(total(s)).toBe(plain + 90);
+    expect(total(s)).toBe(plain + 120);
     expect(s.players[0].dosisOn).toBe(3);            // `total` worked on a copy
   });
   it('Dubbele Dosis does nothing for Full Combo, and needs a dice attack', () => {

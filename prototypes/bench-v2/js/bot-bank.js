@@ -21,11 +21,12 @@
     'checklist': (s, p) => cards(s, p, 35),
     'headshot': (s, p, att) => hit(s, p, foe(s, p), E.headshotN(s, p), att),
     'binti-brandt': (s, p, att, t) => hit(s, p, t, E.BINTI_N, att),
-    'alle-daken': (s, p, att) => (att && att.calc.ko ? 0.25 : 0.5) * danger(s, p),
+    'alle-daken': (s, p, att) => (att && att.calc.ko ? 0.5 : 1) * danger(s, p),
     'ole': (s, p, att) => ((att && att.calc.ko) || danger(s, p) < KO + 30 ? 0 : B.lockSaves(s, p, s.players[p].active))
   };
   /* A Mosje on de Bank with such an ability and no Energy to pay for it. */
-  B.wantsPay = (s, p, m) => !!KEY[m.id] && m !== s.players[p].active && !m.energy.length && m.restOn !== s.turn + 2;
+  B.wantsPay = (s, p, m) => !!KEY[m.id] && m !== s.players[p].active && !m.energy.length && m.restOn !== s.turn + 2
+    && !(m.id === 'parkour-west' && s.players[p].dakenRest === s.turn + 2);
 
   B.bankMove = function (s, p, ab, att) {
     const t = ab.targets && B.top(ab.targets.map((u) => E.findMos(s, u).mos), (m) => hit(s, p, m, E.BINTI_N, att) + (m === foe(s, p) ? 5 : 0) - hpLeft(m) / 100);
