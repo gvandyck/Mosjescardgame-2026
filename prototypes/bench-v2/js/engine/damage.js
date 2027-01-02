@@ -85,7 +85,7 @@
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
     att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
-    att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 90 : 60); });   // 6 Dec 2026
+    att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 60 : 40); });   // 2 Jan 2027, was 60 / 90
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
     const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
     if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), E.placeBoost(s));

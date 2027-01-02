@@ -32,7 +32,7 @@
       how: 'Fles Fireman and Koksmes in one turn: Koekenpan Klap for 160. Ronnie’s Kitchen first when he needs the heal.',
       lines: [['card:koksmes', 'card:fles-fireman', 'attack'], ['card:ronnies-kitchen', 'ability:even-prepjes?', 'card:ronald-kip|kannetje-melk', 'attack?'], ['ability:even-prepjes', 'card:ronald-kip|kannetje-melk', 'attack?']] },
     { id: 'jeffrey-tools', name: 'Jeffrey’s tools', cards: ['jeffrey-strongman', 'jeffreys-plates', 'boxing-gloves', 'koksmes'],
-      how: 'The Strongman holds 3 tools for free. Load him on de Bank, then bring him up.',
+      how: 'The Strongman gets his 2 tools for free. Load him on de Bank, then bring him up.',
       lines: [['card:jeffreys-plates', 'card:boxing-gloves?', 'card:koksmes?', 'endTurn'], ['card:jeffreys-plates|boxing-gloves|koksmes', 'retreat:any', 'attack']] },
     { id: 'ming-places', name: 'Ming and his Places', cards: ['ming-natural', 'zwoele-ming-power', 'het-podium', 'perron'],
       how: 'His big attack does +40 in a turn you played a Place. Play one Place a turn and keep the next in hand.',

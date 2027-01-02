@@ -9,8 +9,8 @@
   E.notMain = (s, p) => (s.phase !== 'main' || s.current !== p ? 'Not your turn'
     : s.queue[0] && s.queue[0].player !== p ? 'Waiting for ' + s.players[s.queue[0].player].name : 'Finish the pop-up first');
 
-  E.toolLimit = (m) => (m.id === 'jeffrey-strongman' ? 3 : 2);
-  /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
+  E.toolLimit = () => 2;   // Jeffrey, The Strongman held 3 until 2 Jan 2027
+  /* Can this tool go onto this Mosje? Max 2 tools, max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
   E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet))
     && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType) && E.friendFits(m, tool);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
@@ -105,12 +105,13 @@
     return { ok: true, cost, arcade, targets: pl.bench.map((b) => b.uid), free, circuit: free.length > 0 };
   };
 
+  E.YOURI_HAND = 4;   // Youri draws only with this many cards in hand, or fewer (Gandalf, 2 Jan 2027)
   /* Abilities you can press: Youri (on your Bench, draw 1, once per turn) and Tuk (roll to heal one of your Mosjes, once per turn per Tuk, also from de Bank). */
   E.abilities = function (s, p) {
     const pl = s.players[p], out = [];
     const main = E.inMain(s, p);
     pl.bench.filter((m) => m.id === 'youri-speedrunner').slice(0, 1).forEach((m) => {
-      const reason = !main ? E.notMain(s, p) : pl.abilityUsed ? 'Already used this turn' : '';
+      const reason = !main ? E.notMain(s, p) : pl.abilityUsed ? 'Already used this turn' : pl.hand.length > E.YOURI_HAND ? 'Only with ' + E.YOURI_HAND + ' or fewer cards in your hand' : '';
       out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: draw 1' });
     });
     E.mosjesOf(pl).filter((m) => m.id === 'tuk-healing-spirit').forEach((m) => {

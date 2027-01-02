@@ -34,7 +34,7 @@ test('finds a name, a second name and a card text; the name comes first; empty s
   await expect(box(page)).toBeFocused();   // typing goes on
   await box(page).fill('STRONGMAN jeffrey');   // any order, any case
   await expect.poll(() => shown(page)).toEqual(['jeffrey-strongman']);
-  await box(page).fill('can hold 3 tools');   // a Mosje's ability
+  await box(page).fill('tools you attach to jeffrey');   // a Mosje's ability
   await expect.poll(() => shown(page)).toContain('jeffrey-strongman');
   await box(page).fill('deadlift');   // an attack
   await expect.poll(() => shown(page)).toContain('jeffrey-strongman');
@@ -100,7 +100,7 @@ test('a redraw while you type keeps the cursor in the box', async ({ page }) => 
 test('the Market search finds a Mosje by its ability too', async ({ page }) => {
   await start(page, DESK);
   const w = await page.evaluate(() => window.MosjesMarketKinds.words(window.MosjesEngine.def('jeffrey-strongman')));
-  expect(w).toContain('can hold 3 tools');
+  expect(w).toContain('tools you attach to jeffrey');
 });
 
 for (const [name, size] of [['desktop', DESK], ['laptop', { width: 1366, height: 768 }], ['phone-412', { width: 412, height: 915 }], ['phone-360', { width: 360, height: 780 }]]) {

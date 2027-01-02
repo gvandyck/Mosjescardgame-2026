@@ -44,7 +44,7 @@ test('finds names and texts, names first, with the count, Sort and Show; nothing
   await page.locator('#screen .vault-show [data-fin=holo]').click();
   expect(await shown(page)).toEqual(['h8']);
   await page.locator('#screen .vault-show [data-fin=""]').click();
-  await box(page).fill('can hold 3 tools');   // an ability
+  await box(page).fill('tools you attach to jeffrey');   // an ability
   await expect.poll(() => shown(page)).toEqual(['n9', 'h8']);
   await box(page).fill('michelle');   // the name before a text that names her, whatever the sort says
   await expect.poll(async () => (await shown(page))[0]).toBe('n7');

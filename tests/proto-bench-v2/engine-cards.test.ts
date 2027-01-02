@@ -209,21 +209,21 @@ describe('New Piecies', () => {
     t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
     expect(t.players[0].hand.map((c: any) => c.id)).toEqual(['harde-didde']);
   });
-  it('Yoke & Pedals (6 Dec): only on a Digital Mosje; +60, a Coert +90 (18 Dec: was +20 / +30)', () => {
+  it('Yoke & Pedals (6 Dec): only on a Digital Mosje; +40, a Coert +60 (2 Jan 2027: was +60 / +90)', () => {
     let s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['yoke-pedals'] }, { active: mos('jeffrey-strongman') });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);   // Jeffrey is Physical: no Digital Mosje to attach to
     let d = board({ active: mos('cless-grinder', ['D', 'D', 'D', 'D']), bench: [mos('coert-tech-savant', ['D', 'D', 'D'])], hand: ['yoke-pedals', 'yoke-pedals'] }, { active: mos('jeffrey-strongman') });
     const base = E.attackInfo(d, 0)[0].calc.total;
     d = play(d, 'yoke-pedals', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
-    expect(E.attackInfo(d, 0)[0].calc.total).toBe(base + 60);
+    expect(E.attackInfo(d, 0)[0].calc.total).toBe(base + 40);
     const coert = d.players[0].bench[0];
     expect(E.toolFits(coert, d.players[0].hand[0])).toBe(true);
     d.players[0].active = coert; d.players[0].bench = [];
     const without = E.attackInfo(d, 0)[0].calc.total;
     coert.tools.push(d.players[0].hand.pop());
     const info = E.attackInfo(d, 0)[0].calc;
-    expect(info.total).toBe(without + 90);   // a Coert: +90
-    expect(info.parts.some((x: any) => x[0] === 'Yoke & Pedals' && x[1] === 90)).toBe(true);
+    expect(info.total).toBe(without + 60);   // a Coert: +60
+    expect(info.parts.some((x: any) => x[0] === 'Yoke & Pedals' && x[1] === 60)).toBe(true);
   });
   it('Boxing Gloves (30 Dec: protection, was +30 / +60): only on a Physical Mosje; after it attacks, it takes 30 less damage in the next turn only', () => {
     expect(E.def('boxing-gloves')).toMatchObject({ kind: 'piecie', subtype: 'Tool · Gear', cost: 1, onlyType: 'Physical', number: 8 });
