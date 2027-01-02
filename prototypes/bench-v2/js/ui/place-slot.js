@@ -5,11 +5,14 @@
   'use strict';
   UI.placeOwner = (s) => (s.place ? (s.place.owner === 0 || s.place.owner === 1 ? s.place.owner : UI.st.viewer) : null);
 
+  /* A boost that drops (Eendjes Voeren) shows what it gives now. */
+  const now = (s) => ((E.FRIEND_PLACE[s.place.id] || {}).less ? 'Now +' + E.placeBoost(s) : 'Both players');
+
   UI.placeSlot = function (s, p, cls) {
     const open = '<div class="pslot ' + cls + '" data-place="' + p + '">';
     if (UI.placeOwner(s) !== p) return open + '<div class="tile empty" style="--tw:var(--bw)">Place</div></div>';
     const who = p === UI.st.viewer ? 'Your' : 'Their';
     return open + '<button class="dplacecard" style="' + UI.tiltStyle(s.place.uid, 'place') + '" data-do="inspectPlace" aria-label="' + who + ' Place, works for both players: ' + UI.esc(E.def(s.place).name) + '">' +
-      UI.card(s.place, 'var(--bw)') + '</button><p class="plab two" aria-hidden="true"><span>Place</span><small>Both players</small></p></div>';
+      UI.card(s.place, 'var(--bw)') + '</button><p class="plab two" aria-hidden="true"><span>Place</span><small>' + now(s) + '</small></p></div>';
   };
 })(window.UI, window.MosjesEngine);

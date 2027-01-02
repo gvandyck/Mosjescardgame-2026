@@ -94,7 +94,7 @@ describe('Damage maths (RULES.md §7)', () => {
     const s = board({ active: mos('jeffrey-strongman', [EN.P]) }, { active: mos('gandoe-cloude-wizard') }, { place: { uid: 'x', id: 'gym', owner: 0 } });
     const c = E.calcAttack(s, s.players[0].active, s.players[1].active, 0);
     expect(c.total).toBe(20 + 30 + 20);
-    const s2 = board({ active: mos('ronald-dr-phill-osoof', [EN.C]) }, { active: mos('michelle-iron-tuk') });
+    const s2 = board({ active: mos('ronald-dr-phill-osoof', [EN.C]) }, { active: mos('michelle-iron-tuk'), bench: [mos('gandoe-cloude-wizard')] });
     expect(E.calcAttack(s2, s2.players[0].active, s2.players[1].active, 0).total).toBe(30 + 20 - 10);
   });
   it('The Protector: your Mosje takes nothing and the attacker takes that damage instead', () => {

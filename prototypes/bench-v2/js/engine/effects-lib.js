@@ -134,7 +134,7 @@
   FX.putPlace = function (s, p, c) {
     const pl = s.players[p];
     if (s.place) FX.destroyPlace(s, p);
-    s.place = { uid: c.uid, id: c.id, owner: p };
+    s.place = { uid: c.uid, id: c.id, owner: p, since: s.turn };
     pl.placed = true;
     log(s, p, pl.name + ' plays the Place ' + E.nm(c) + '.');
     E.mosjesOf(pl).filter((m) => m.id === 'alyssa-fissa-fissa').forEach((m) => {   // Alyssa, Fissa Fissa! (9 Dec)

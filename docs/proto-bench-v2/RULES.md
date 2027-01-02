@@ -90,7 +90,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 10. Abilities
 - **Jeffrey, The Strongman:** can hold 3 tools, and tools his player attaches to him cost 0 (24 Dec 2026).
-- **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman is a plain 50 since the kits of 24 Dec 2026.
+- **Michelle, Iron Tuk:** while she and a Gandoe (DJ 80/20 too) are both in play on your side, Active or on de Bank, she and your Gandoes take 10 less damage from attacks; without a Gandoe she takes full damage, and two Iron Tuks still give 10, not 20 (2 Jan 2027). Grote mond is 20 for 1 Physical and, like Grinden, attaches 1 Basic Energy from your discard pile to her. Her Ironman is a plain 50 since the kits of 24 Dec 2026.
 - **Alyssa:** while she has 50+ damage, Charge! does +40 (always on).
 - **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.
@@ -116,6 +116,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
 - **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
+- **Eendjes Voeren (2 Jan 2027, Gandalf):** attacks by a Michelle do +60 in the turn it is played, and 10 less after each turn (yours and theirs): 50, 40, 30, and +20 from then on. A new copy over your own starts at +60 again.
 
 ## 12. Why these rules (fixes from the first Bench playtest)
 | Problem seen | Fix in v2 |
