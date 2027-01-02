@@ -15,28 +15,15 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-e
     s = swap(s, s.match(/const WORDS = \[[^\n]*\];/)[0], 'const WORDS = ' + JSON.stringify(WORDS) + ';');
     /* on a big 1337 card the words also light up by themselves, one after the other, so a phone without a mouse shows them too */
     s = swap(s, 'on = w[2] >= 0 && o.h > .4 && d < (b[i] > .02 ? .2 : .15);', 'on = w[2] >= 0 && (o.h > .4 && d < (b[i] > .02 ? .2 : .15) || o.big && Math.floor(o.clk / 3) % 6 === i * 2);');
-    /* the prize's code is a slow rainbow, one round in 20 seconds (Gandalf, 2 Jan 2027). Its bands bend like the Wavey foil, and waves of light
-       (wv) roll up over the card with bright spots drifting through them: "like wavey, across the screen or have it change opacity on spots
-       etc so also the bottom lights up sometimes" */
+    /* the prize's code slowly changes colour (Gandalf, 2 Jan 2027): a calm rainbow, one round in 24 seconds, and the colour runs on over the
+       card. Rolling waves of light and the three type colours were tried and dropped ("this is too much haha", "keep the rain we had") */
     const i = s.indexOf('coderegen: `') + 12, j = s.indexOf('`', i), main = 'void main(){vec2 u=v;bool own=uX>.5;';
-    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + `kC=uC;float wv=0.;if(own){
-      float bend=.11*sin(u.x*5.5+uT*.55)+.07*sin(u.x*11.-uT*.8+u.y*4.),w=uT/20.+u.x*.25+u.y*.8+bend;
-      vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);
-      float roll=.5+.5*sin(6.2832*(u.y*.95+bend*1.5+uT/9.)),spot=smoothstep(.4,.68,ns(u*vec2(2.6,3.2)+vec2(uT*.11,-uT*.07)));
-      wv=clamp(roll*roll*roll*(.45+.55*spot)+.5*spot*smoothstep(.3,.9,sin(uT*.5+u.x*3.)*.5+.5),0.,1.);}`);
+    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + 'kC=uC;if(own){float w=uT/24.+u.x*.3+u.y*.8;vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);}');
     /* lit signs keep their colour instead of turning white, and the rain is a little stronger, or you would not see the colours change */
-    const vivid = [['base*=1.-.42*away;', 'base*=1.-.42*away;m=max(m,mix(kC,vec3(1.),.12)*gl*wv*.85);base=mix(base,base*.8+kC*.1,wv*.55);'], ['max(hot,near*.85)*smooth', 'max(max(hot,wv*.8),near*.85)*smooth'], ['mix(kC,vec3(1.),.62)*gl*hot', 'mix(kC,vec3(1.),.14)*gl*hot'], ['mix(kC,vec3(1.),.3)', 'mix(kC,vec3(1.),.1)'], ['(own?.48:.58)', '(own?.72:.58)']].reduce((b, [x, y]) => swap(b, x, y), body);
+    /* it runs on behind the name: the pack foil leaves a gap there (Gandalf, 2 Jan 2027: "the coded rain is completely gone behind, weird") */
+    const vivid = [['float gl=(1.-inNm)*', 'float gl=(own?1.:1.-inNm)*'], ['mix(kC,vec3(1.),.62)*gl*hot', 'mix(kC,vec3(1.),.14)*gl*hot'], ['mix(kC,vec3(1.),.3)', 'mix(kC,vec3(1.),.1)'], ['(own?.48:.58)', '(own?.72:.58)']].reduce((b, [x, y]) => swap(b, x, y), body);
     s = s.slice(0, i) + 'vec3 kC;' + vivid + s.slice(j);
-  } else {
-    /* the code in the name fills every letter, all the time (Gandalf, 2 Jan 2027, pictures of names with code in only some letters): it has the
-       rainbow's own colour at that spot of the card, and gets stronger when the same wave of light passes */
-    s = swap(s, "const size = fs * .145,", `const W = mc.clientWidth || 1, H = mc.clientHeight || 1, X0 = .07, Y0 = .07;   // the name starts at about 7% of the card
-    const spot = (px, py) => { const ux = X0 + px / W, uy = Y0 + py / H, bend = .11 * Math.sin(ux * 5.5 + t * .55) + .07 * Math.sin(ux * 11 - t * .8 + uy * 4);
-      const roll = .5 + .5 * Math.sin(6.2832 * (uy * .95 + bend * 1.5 + t / 9)); return [((t / 20 + ux * .25 + uy * .8 + bend) % 1 + 1) % 1 * 360, roll * roll]; };
-    const size = fs * .145,`);
-    s = swap(s, "g.globalAlpha = lit ? 1 - d * .09 : .1; g.fillStyle = lit && d < 1 ? '#7a3d00' : '#d98200';",
-      "const [hue, glow] = spot(x * size, i * step); g.globalAlpha = Math.min(1, .5 + .3 * glow + (lit ? .4 * (1 - d / 9) : 0)); g.fillStyle = 'hsl(' + hue.toFixed(0) + ' 95% ' + (hue > 40 && hue < 200 ? 36 : 50) + '%)';");
-  }
+  } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "'hsl(' + (((t / 24 + x * size / 400) % 1) * 360).toFixed(0) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
   fs.writeFileSync(path.join(OUT, 'foil', f), s);
 });
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));
