@@ -49,7 +49,8 @@ for (const [w, h] of [[360, 760], [390, 844], [430, 932]]) {
       expect(await page.evaluate(() => Array.from(document.querySelector('#app .mid').children).map((el) => el.className.split(' ')[0]))).toEqual(['banner', 'notes']);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(w);
       /* the small line at the top: only the hand */
-      await expect(page.locator('#app .bar.top small')).toHaveText(/^Hand \d+$/);
+      await expect(page.locator('#app .bar.top small')).toHaveCount(0);
+      await expect(page.locator('#app .bar.top .foehand')).toHaveAttribute('aria-label', /^Their hand: \d+ cards?$/);   // a small fan (foe-hand.spec.js)
       expect(await page.evaluate(() => Array.from(document.querySelectorAll('#app .plab, #app .tile.empty, #app .bar small')).map((el) => el.textContent).join(' | '))).not.toMatch(/Discard|Shared/i);
     });
 

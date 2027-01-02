@@ -140,7 +140,7 @@
     const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const html =
       '<header class="bar glass top"><div class="who">' + window.MosjesPics.seat(opp, them.name, 'av-bar them') + '<div><b>' + esc(them.name) + '</b>' +
-      '<small>Hand ' + them.hand.length + '</small></div></div>' +
+      UI.foeHand(s, opp) + '</div></div>' +
       '<div class="ko" aria-label="Their Knock Outs: ' + them.ko.length + ' of 3">' + koTrack(them.ko.length) +
       window.MosjesMeMenu.chip({ cls: 'me-pic', pic: 'av-bar' }) + '</div></header>' +   // your menu (js/app/me-menu.js)
       '<section class="zone them" aria-label="Opponent"' + window.MosjesPics.mat(opp) + '><div class="bench">' + benchRow(s, opp) + '</div>' + fieldRow(s, opp) + '</section>' +
