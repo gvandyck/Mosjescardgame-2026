@@ -47,7 +47,7 @@
   };
   /* Lucky Cóin: pick 1 die to roll again (the same question as DJ 80/20). */
   S['lucky-coin'] = (s, p) => { s.queue.unshift({ type: 'reroll', player: p, src: 'lucky-coin' }); };
-  S['dubbele-temminks'] = (s) => { s.flow.twice = true; };
+  S['dubbele-temminks'] = (s) => { (s.flow.more = s.flow.more || []).push('Dubbele Temmings'); };
   S['gevalletje-klakkeloos'] = (s, p) => draws(s, p, s.flow.drew || 0, 'Gevalletje Klakkeloos');
   /* The cancelling ones never run on their own: resolveChain cancels the Snelle below them. */
   const CANCELS = { 'those-eyelashes-tho': 1, 'frenssen': 1, 'blensen': 1 };
@@ -71,15 +71,15 @@
     E.offerReact(s, p, 'ownDice', {});
   };
 
-  /* Dubbele Temmings: the Piecie works a second time, if it still can (its check, the same target). */
-  E.again = function (s, f) {
+  /* Dubbele Temmings, Dubbele Dosis (from): the Piecie works once more, if it still can (its check, the same target). */
+  E.again = function (s, f, from) {
     const card = E.PIECIES[f.card.id], res = { targets: null };
     const why = card.check(s, f.p, res, f.card);
     if (why || (res.targets && f.a.target && res.targets.indexOf(f.a.target) < 0)) {
-      E.log(s, 'Dubbele Temmings: ' + E.nm(f.card) + ' can’t work a second time' + (why ? ' (' + why + ').' : '.'), { p: f.p });
+      E.log(s, from + ': ' + E.nm(f.card) + ' can’t work a second time' + (why ? ' (' + why + ').' : '.'), { p: f.p });
       return false;
     }
-    E.log(s, 'Dubbele Temmings: ' + E.nm(f.card) + ' works again!', { p: f.p, big: true });
+    E.log(s, from + ': ' + E.nm(f.card) + ' works again!', { p: f.p, big: true });
     f.stage = 'done'; f.choice = null; f.dice = null;
     card.run(s, f);
     return true;

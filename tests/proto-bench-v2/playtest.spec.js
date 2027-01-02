@@ -134,12 +134,12 @@ async function playGame(page, { seed, mode, forceReact, shotDir }) {
   return { s, errors, steps };
 }
 
-test('vs Bot: a full game by taps, to the end screen (Play again + Home only)', async ({ page }) => {
+test('vs Bot: a full game by taps, to the end screen (Play again, Home, Battle log)', async ({ page }) => {
   const { s, errors } = await playGame(page, { seed: 'phone-1', mode: 'bot', shotDir: process.env.SHOT_DIR });
   expect(errors).toEqual([]);
   expect(s.phase).toBe('over');
   expect(s.winner === 0 || s.winner === 1).toBe(true);
-  await expect(page.locator('#layer .panel button')).toHaveText(['Play again', 'Home']);
+  await expect(page.locator('#layer .panel button')).toHaveText(['Play again', 'Home', 'Battle log']);
   const summary = await page.evaluate(() => window.UI.summaryText());
   expect(summary).toContain('Seed: phone-1');
 });
@@ -150,7 +150,7 @@ test('Hot-seat: pass cover, Snelle reactions and Knock Outs + promote, by taps',
   expect(s.phase).toBe('over');
   expect(s.log.some((t) => / is Knocked Out!/.test(t))).toBe(true);
   expect(s.log.some((t) => / moves .* up to Active\./.test(t))).toBe(true);
-  expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen|Bodyguard|Aansteker|Jensen|Nog Niet Klaar|Je Weet Niet|Jammertje Gepakt)!/.test(t))).toBe(true);
+  expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen|Bodyguard|Brander|Jensen|Nog Niet Klaar|Je Weet Niet|Jammertje Gepakt)!/.test(t))).toBe(true);
 });
 
 test('Pop-ups set to "Close by themselves": a bot move shows for about 2.5 s, then goes by itself', async ({ page }) => {

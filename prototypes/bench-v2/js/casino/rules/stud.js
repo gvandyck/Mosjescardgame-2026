@@ -4,8 +4,9 @@
 (function (G) {
   'use strict';
   const HANDS = 5, MOST = 9;                                                     // cards in a hand; players one deck is enough for
-  /* The hands from low to high, and what they pay on the raise. */
-  const KINDS = [['High card', 1], ['Pair', 1], ['Two pair', 2], ['Three of a kind', 3], ['Straight', 4], ['Flush', 5], ['Full house', 7], ['Four of a kind', 20], ['Straight flush', 50], ['Royal flush', 100]];
+  /* The hands from low to high, and what they pay on the raise. A real casino pays 1, 1, 2, 3, 4, 5, 7, 20, 50, 100.
+     Gandalf, 1 Jan 2027: real rules and honest draws, hard to win, but a win pays more. */
+  const KINDS = [['High card', 1], ['Pair', 1], ['Two pair', 2], ['Three of a kind', 4], ['Straight', 6], ['Flush', 8], ['Full house', 12], ['Four of a kind', 40], ['Straight flush', 100], ['Royal flush', 500]];
   const rank = (c) => c % 13 + 1, suit = (c) => Math.floor(c / 13), high = (r) => (r === 1 ? 14 : r);
   const WORD = { 11: 'jack', 12: 'queen', 13: 'king', 14: 'ace' }, name = (v) => WORD[v] || String(v), Name = (v) => name(v)[0].toUpperCase() + name(v).slice(1);
 

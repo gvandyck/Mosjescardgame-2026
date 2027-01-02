@@ -9,12 +9,30 @@
   const Tp = () => global.MosjesToppers;
   const UNREACHABLE = 'The grader could not be reached. Try again in a moment.';
 
+  /* The Traded Slabs' old numbers count on the card's Wavey list (js/market/toppers.js): copy what is missing, one entry
+     per write, each in a transaction of its own. Once per list per visit; 1 read when there is nothing to copy. */
+  const joined = new Set();
+  const listIn = (d) => Tp().listOf(d.exists() && d.data());
+  F.joinNos = async function (key) {
+    const from = Tp().oldKey(key);
+    if (!from || joined.has(key)) return;
+    const old = listIn(await F.fs().getDoc(F.ref('toppers/' + from)));
+    for (let more = old.length > 0; more;) {
+      more = await F.fs().runTransaction(F.api().db, async (tx) => {
+        const ref = F.ref('toppers/' + key), list = Tp().fill(listIn(await tx.get(ref)), old);
+        if (list) tx.set(ref, { finish: 'vissa', list });
+        return !!list;
+      });
+    }
+    joined.add(key);
+  };
+
   /* Read a 10's list now (all reads of a transaction come before its writes); the answer writes it:
      number(slab, holder) puts the No. on the slab. holder = what stands in the list (default: the slab's id). */
   async function readNumber(tx, kind) {
     if (!Tp().numbered(kind)) return () => null;
-    const ref = F.ref('toppers/' + Tp().key(kind)), doc = await tx.get(ref);
-    const had = Tp().listOf(doc.exists() && doc.data());
+    await F.joinNos(Tp().key(kind));
+    const ref = F.ref('toppers/' + Tp().key(kind)), had = listIn(await tx.get(ref));
     return (slab, holder) => {
       const r = Tp().claim(had, holder || slab.id);
       if (r.ids.length > had.length) tx.set(ref, { finish: Tp().stored(Tp().finishOf(kind)), list: r.ids });
@@ -68,8 +86,9 @@
       if (!Tp().numbered(slab)) return {};
       try {
         await F.start();
-        const d = await F.fs().getDoc(F.ref('toppers/' + Tp().key(slab)));
-        return { no: Tp().listOf(d.exists() && d.data()).length + 1 };
+        const key = Tp().key(slab), from = Tp().oldKey(key), read = (k) => F.fs().getDoc(F.ref('toppers/' + k)).then(listIn);
+        const [list, old] = await Promise.all([read(key), from && !joined.has(key) ? read(from) : []]);
+        return { no: Tp().next(list, old) };
       } catch (e) { return {}; }
     },
     /* The No. for a 10 you reveal, or one in your vault without it. Asking twice gives the same number. */

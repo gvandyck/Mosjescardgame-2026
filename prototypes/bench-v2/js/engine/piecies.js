@@ -22,6 +22,7 @@
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
     run(s, f) { const a = s.players[f.p].active; const on = s.turn + 1; a.chillN = a.chillOn === on ? (a.chillN || 1) + 1 : 1; a.chillOn = on; log(s, f, E.nm(a) + ' takes ' + E.chillCut(a) + ' less damage from attacks next turn.'); }
   };
+  E.KLEINE_TAKS_N = 30;   // Gandalf, 2 Jan 2027: free and half the damage (was 60 for 1 Energy); the bot reads it
   P['kleine-taks'] = {
     check(s, p, res) {
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
@@ -30,12 +31,16 @@
     },
     run(s, f) {
       const t = tgt(s, f);
-      if (E.putDamage(s, t, 60, f.p)) log(s, f, E.nm(t) + (E.onBench(s, t) ? ' (de Bank)' : '') + ' takes 60 damage.');
+      if (E.putDamage(s, t, E.KLEINE_TAKS_N, f.p)) log(s, f, E.nm(t) + (E.onBench(s, t) ? ' (de Bank)' : '') + ' takes ' + E.KLEINE_TAKS_N + ' damage.');
     }
   };
   /* Rebouleh (Gandalf 5 Dec 2026, "hyper" like a Red Bull): your Active may attack twice this turn; sugar crash: it can't attack
      during your next turn. Any attack, the same one twice too. */
+  /* ownX2: after Dubbele Dosis it does its own doubling (one more attack), instead of running a second time. */
+  E.drinkUp = (m, s, f) => { m.hyperOn = s.turn; m.extraAttack = true; m.extraMore = f.card.x2 ? 1 : 0; };
+  E.hyperN = (m) => (m.extraMore ? '3 times' : 'twice');
   P['rebouleh'] = {
+    ownX2: true,
     check(s, p) {
       const m = s.players[p].active;
       if (!m) return 'Needs an Active Mosje';
@@ -47,8 +52,8 @@
     },
     run(s, f) {
       const m = s.players[f.p].active;
-      m.hyperOn = s.turn; m.extraAttack = true; m.crashOn = s.turn + 2;
-      log(s, f, E.nm(m) + ' is hyper: it may attack twice this turn, then can’t attack during your next turn.');
+      E.drinkUp(m, s, f); m.crashOn = s.turn + 2;
+      log(s, f, E.nm(m) + ' is hyper: it may attack ' + E.hyperN(m) + ' this turn, then can’t attack during your next turn.');
     }
   };
 
@@ -82,7 +87,7 @@
       t.pizzaOn = s.turn;
     }
   };
-  E.HARDE_DIDDE_N = 60;   // 24 Dec 2026: was 30
+  E.HARDE_DIDDE_N = 20;   // Gandalf, 2 Jan 2027: was 60 (24 Dec 2026), before that 30
   P['harde-didde'] = {
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => E.hpLeft(m) <= E.HARDE_DIDDE_N);
@@ -93,8 +98,8 @@
     run(s, f) { const t = tgt(s, f); if (t && E.hpLeft(t) <= E.HARDE_DIDDE_N) { t.damage = E.maxHp(t); log(s, f, 'Harde Didde: ' + E.nm(t) + ' is done.'); } }
   };
   P['slecht-gezet'] = {
-    check: (s) => (!s.place ? 'There is no Place in play' : E.placeLocked(s) ? 'Shhh, popo komt!: the Place can’t be destroyed now' : ''),
-    run: (s, f) => E.FX.destroyPlace(s, f.p)
+    check: (s, p) => (!E.placeOf(s, E.other(p)) ? 'Your opponent has no Place in play' : E.placeLocked(s) ? 'Shhh, popo komt!: the Place can’t be destroyed now' : ''),
+    run: (s, f) => E.FX.destroyPlace(s, f.p, E.other(f.p))
   };
   P['shhh-popo'] = {
     check: () => '',

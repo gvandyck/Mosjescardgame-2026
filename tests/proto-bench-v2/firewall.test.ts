@@ -8,9 +8,9 @@ const hit = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active
 const weak = (c: any) => { const p = c.parts.find(([l]: any) => l === 'weak'); return p ? p[1] : undefined; };
 
 describe('Firewall', () => {
-  it('card data: Digital-only Tool · Gear, 1 Energy, the approved text', () => {
+  it('card data: Digital-only Tool · Gear, free (2 Jan 2027), the approved text', () => {
     const c = deck.cards.find((x: any) => x.id === 'firewall');
-    expect([c.kind, c.subtype, c.cost, c.onlyType, c.text]).toEqual(['piecie', 'Tool · Gear', 1, 'Digital', 'Attach to a Digital Mosje: it has no Weakness.']);
+    expect([c.kind, c.subtype, c.cost, c.onlyType, c.text]).toEqual(['piecie', 'Tool · Gear', 0, 'Digital', 'Attach to a Digital Mosje: it has no Weakness.']);
   });
   it('a Physical attack on a Digital Mosje gets +20 without it', () => {
     expect(weak(hit(board({ active: mos('alyssa-bulldozer', ['P', 'P']) }, { active: mos('coert-tech-savant') })))).toBe(20);

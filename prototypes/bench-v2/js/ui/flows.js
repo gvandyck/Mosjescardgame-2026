@@ -19,10 +19,18 @@
     UI.paySheet(title, n, scope, done, cancel);
   };
 
+  /* The cards from your hand that card c costs (DISCARD_COST, costs.js): none → [], else you pick, also when there is only 1 left. */
+  F.toss = function (c, done, cancel) {
+    const pl = UI.st.g.players[E.actor(UI.st.g)], n = E.discardCost(c, pl), picked = [];
+    const next = () => (picked.length >= n ? done(picked) : UI.pickCards(E.nm(c) + ': discard ' + (n > 1 ? 'card ' + (picked.length + 1) + ' of ' + n : '1 card'), E.tossOptions(pl, c).filter((x) => picked.indexOf(x.uid) < 0),
+      (u) => { picked.push(u); next(); }, cancel));
+    next();
+  };
+
   /* The banner prompt for a Piecie's target. */
   const PROMPT = {
-    'kleine-taks': 'Kleine Taks: pick their Mosje (60 damage)',
-    'harde-didde': 'Harde Didde: pick their Mosje (60 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool or Energy',
+    'kleine-taks': 'Kleine Taks: pick their Mosje (30 damage)',
+    'harde-didde': 'Harde Didde: pick their Mosje (20 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool or Energy',
     'de-belt': 'De Belt: pick their Mosje with a tool', 'stripje-bennies': 'Stripje Bennies: on which Mosje (10 damage a turn, 3 turns)?', 'larry-zegeltje': 'Larry: on which Mosje (3 turns)?', 'grammetje-pieter': 'Grammetje Pieter: on which Mosje (3 turns)?', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats (and can’t attack this turn)?', 'broodje-doner': 'Broodje Döner: who eats?', 'chefs-special': 'Chef’s Special: who eats?'
   };
   const toolPrompt = (c) => (E.isPet(c) ? E.nm(c) + ' move in with…' : E.nm(c) + ' goes onto…');
@@ -36,7 +44,8 @@
     if (info.kind === 'place') return UI.dispatch({ type: 'place', uid });
     if (info.kind === 'attach') return F.pick('Attach ' + name + ' to…', info.targets, (t) => UI.dispatch({ type: 'attach', uid, target: t }));
     const a = { type: 'play', uid };
-    const finish = () => F.pay('Pay for ' + name, info.costs && a.target ? info.costs[a.target] : info.cost, 'all', (pay) => UI.dispatch(Object.assign(a, { pay })));
+    const finish = () => F.pay('Pay for ' + name, info.costs && a.target ? info.costs[a.target] : info.cost, 'all',
+      (pay) => F.toss(c, (toss) => UI.dispatch(Object.assign(a, { pay }, toss.length ? { toss } : {}))));
     /* De Belt: which of your Mosjes gets the tool. */
     const dest = () => {
       if (!info.pickDest) return finish();

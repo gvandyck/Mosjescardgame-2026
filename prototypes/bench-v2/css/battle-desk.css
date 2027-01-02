@@ -33,7 +33,7 @@
 .dlast-more:first-child::before { content: none; }
 
 /* ---------- Board: every slot on its own fixed spot of the 1920 x 1080 stage ----------
-   Both sides, left to right: de Bank (3) · Place · deck above Welloe pile · Active · attacks panel (your side only).
+   Both sides, left to right: de Bank (3) · Place · deck above Welloe pile · Active · attacks panel (theirs is small).
    Nothing may move (Gandalf, 24 Dec): a slot keeps its spot filled or empty, labels hang under it and take no room.
    The board is a 1920 px wide box in the middle of the stage; every left and top below is a px of that stage. */
 .dboard { position: absolute; top: 0; left: 50%; width: 1920px; height: 0; margin-left: -960px; z-index: 1; }
@@ -73,6 +73,20 @@
 .btn:disabled .dat-t small { font-size: 13px; color: var(--ui-support); opacity: 1; }   /* why it is off */
 .dat-d { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 800 22px/1 var(--font-head); flex: none; }
 .dat-d em { font: 800 10px/1 var(--font-head); font-style: normal; letter-spacing: .1em; padding: 4px 6px; border-radius: 6px; background: var(--ui-danger); color: var(--ui-text); }
+
+/* Their attacks: your panel, small, level with the middle of their Active (y 255). Only to read. */
+.dside.them { top: 100px; width: 300px; height: 310px; }
+.dfoe { padding: 12px 14px; border: 0; border-radius: 18px; }
+.dfoe header { font: 800 14px/1.2 var(--font-head); color: var(--ui-them); }
+.dfoe ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dfoe-a { display: flex; align-items: center; gap: 10px; }
+.dfoe-a .pips { display: inline-flex; gap: 2px; font-size: 13px; flex: none; }
+.dfoe-t { flex: 1; min-width: 0; }
+.dfoe-t b { display: block; font: 700 14px/1.2 var(--font-head); }
+.dfoe-t small { display: block; margin-top: 3px; font: 600 12px/1.25 var(--font-body); color: var(--ui-support); }
+.dfoe-d { display: inline-flex; align-items: center; gap: 6px; flex: none; font: 800 17px/1 var(--font-head); }
+.dfoe-d em { font: 800 10px/1 var(--font-head); font-style: normal; letter-spacing: .1em; padding: 3px 5px; border-radius: 5px; background: var(--ui-danger); color: var(--ui-text); }
+.dfoe-a.off :is(.pips, b, .dfoe-d) { opacity: .5; }
 
 /* ---------- Bottom corners ---------- */
 #app.desk .dbl { position: absolute; left: 32px; bottom: 28px; max-width: 320px; padding: 0; border-radius: 0; background: none; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -185,6 +199,7 @@ html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
    the one under the pointer swells a little. Transform and opacity only; still with reduced motion or Animations off. */
 #app.desk .tile.attach { box-shadow: var(--light-you); transition: transform var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); }
 #app.desk .tile.attach.over { transform: scale(1.04); }
+#app.desk .stage .dplace.you .dplacecard.attach .mc { box-shadow: var(--light-you); }   /* your Place, while you hold the one that replaces it */
 @media (prefers-reduced-motion: reduce) { #app.desk .tile.attach, #app.desk .tile.attach.over { transition: none; transform: none; } }
 html[data-anim=off] #app.desk .tile.attach, html[data-anim=off] #app.desk .tile.attach.over { transition: none; transform: none; }
 

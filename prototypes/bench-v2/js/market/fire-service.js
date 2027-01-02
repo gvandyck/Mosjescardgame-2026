@@ -97,7 +97,7 @@
       return read(() => {
         const s = F.slabOf(me(), slabId);
         if (!s) return { error: 'That slab is not in your vault.' };
-        if (s.ruil) return { error: 'A Traded Slab is not for sale.' };
+        if (s.ruil) return { error: 'The Market does not buy Daggoe’s slabs. Players do.' };
         const live = slabPrice(s);
         const lim = C().dailySellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
         const l = line(s.cardId, s.grade, s.finish || 'normal');

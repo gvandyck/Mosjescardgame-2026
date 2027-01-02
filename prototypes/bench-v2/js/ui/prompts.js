@@ -30,23 +30,24 @@
     if (r.kind === 'piecie') return att.name + ' plays ' + E.nm(f.card) + ': ' + E.def(f.card).text;
     if (r.kind === 'dice') return att.name + ' rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + f.need + '+' + '). Je Weet Niet makes them roll all again.';
     if (r.kind === 'lethal') return 'This attack Knocks Out ' + E.nm(me.active) + '. With Nog Niet Klaar it takes no damage and heals 60.';
-    if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage.' + (r.options.some((o) => o.id === 'aansteker') ? ' Aansteker puts 20 damage on ' + E.nm(att.active) + '.' : '') + (r.options.some((o) => o.id === 'ginyu-scam') ? ginyu(me.active, att.active) : '');
+    if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage.' + (r.options.some((o) => o.id === 'aansteker') ? ' Brander puts 20 damage on ' + E.nm(att.active) + '.' : '') + (r.options.some((o) => o.id === 'ginyu-scam') ? ginyu(me.active, att.active) : '');
     if (r.kind === 'snelle') { const top = s.queue[0].chain.slice(-1)[0]; return s.players[top.p].name + ' plays ' + E.def(top.id).name + ': ' + E.def(top.id).text; }
     if (r.kind === 'ownDice') return 'You rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + f.need + '+). Lucky Cóin lets you roll 1 of them again.';
     if (r.kind === 'ownPiecie') return 'You play ' + E.nm(f.card) + ': ' + E.def(f.card).text + ' Dubbele Temmings makes it happen twice.';
     if (r.kind === 'drew') return att.name + ' drew ' + (f.drew || 0) + ' with ' + E.nm(f.card) + '. Gevalletje Klakkeloos lets you draw the same number.';
-    return 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 1.';
+    return 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 2.';
   }
 
   UI.reactSheet = function () {
     const s = UI.st.g, r = E.reactInfo(s), me = s.players[r.player];
     const shown = r.kind === 'piecie' || r.kind === 'drew' ? '<div class="cardwrap">' + UI.holoCard(s.flow.card) + '</div>' : '';
     const opts = r.options.map((o) => '<button class="pickbtn" data-do="use" data-id="' + o.id + '">' + UI.card(o.card, '120px') +
-      '<span class="btn primary small">Play' + (o.cost ? ' · pay ' + o.cost : '') + '</span></button>').join('');
+      '<span class="btn primary small">Play' + (o.cost ? ' · pay ' + o.cost : '') + (o.discard ? ' · discard ' + o.discard : '') + '</span></button>').join('');
     const h = '<h2>Respond?</h2><p>' + esc(context(s, r)) + '</p>' + shown + '<p class="label">Your Snelle</p><div class="picks">' + opts + '</div>' +
       '<div class="row"><button class="btn ghost" data-do="pass">Pass</button></div>';
     const play = (id, target) => UI.flow.pay('Pay for ' + E.nm(id), E.def(id).cost || 0, 'all',
-      (pay) => UI.dispatch({ type: 'respond', use: id, pay, target }), () => UI.reactSheet());
+      (pay) => UI.flow.toss(me.hand.find((c) => c.id === id), (toss) => UI.dispatch(Object.assign({ type: 'respond', use: id, pay, target }, toss.length ? { toss } : {})), () => UI.reactSheet()),
+      () => UI.reactSheet());
     UI.openSheet(h, {
       use: (el) => {
         const id = el.dataset.id;

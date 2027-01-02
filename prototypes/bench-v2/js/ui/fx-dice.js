@@ -75,25 +75,26 @@
     const thrown = (i) => i >= r.from && i < r.to;
     let k = -1;
     const show = [];
+    const says = n === 1 ? UI.diceSays(r, 0) : null, lit = (i) => (says ? !says.bad : r.hits[i]);   // a low roll of Tuk still heals: no "Miss"
     const html = r.dice.map((v, i) => {
       if (thrown(i)) k++;
-      const at = k * step, lit = at + roll;
-      if (thrown(i)) show.push(lit);
-      return '<div class="die3 ' + (thrown(i) ? 'go ' : '') + (r.hits[i] ? 'hit' : 'miss') + '" style="--at:' + at.toFixed(2) + ';--roll:' + roll.toFixed(2) + ';--lit:' + (thrown(i) ? lit.toFixed(2) : 0) +
+      const at = k * step, still = at + roll;
+      if (thrown(i)) show.push(still);
+      return '<div class="die3 ' + (thrown(i) ? 'go ' : '') + (lit(i) ? 'hit' : 'miss') + '" style="--at:' + at.toFixed(2) + ';--roll:' + roll.toFixed(2) + ';--lit:' + (thrown(i) ? still.toFixed(2) : 0) +
         '" data-n="' + v + '">' +
         '<b class="shade"></b><div class="fly"><b class="pic"><img class="under" src="' + src(v) + '" alt=""><img src="' + src(v) + '" alt=""></b></div></div>';
     }).join('');
     const end = Math.max.apply(null, show);
     /* The words: the rule while they roll, then the hits so far. */
     let hits = r.hits.filter((h, i) => h && !thrown(i)).length;
-    const word = (c) => (n === 1 ? (c ? 'Hit' : 'Miss') : c + (c === 1 ? ' hit' : ' hits'));
-    const steps = [{ at: 0, t: r.need + '+ hits' }];
+    const word = (c) => (says ? says.word : n === 1 ? (c ? 'Hit' : 'Miss') : c + (c === 1 ? ' hit' : ' hits'));
+    const steps = [{ at: 0, t: says ? says.rule : r.need + '+ hits' }];
     show.forEach((at, j) => { if (r.hits[r.from + j]) hits++; steps.push({ at, t: word(hits) }); });
     const words = steps.map((s, i) => '<span class="' + (i === 0 ? 'rule' : 'n') + '" style="--in:' + s.at.toFixed(2) + ';--out:' + (steps[i + 1] ? steps[i + 1].at.toFixed(2) : 99) + '">' + s.t + '</span>').join('');
     const el = fx.add('fx-dice ' + (mine ? 'you' : 'them') + (n > 3 ? ' many' : '') + (UI.isDesk && UI.isDesk() ? ' side' : ''), '<div class="dtable">' + html + '</div><div class="dwords">' + words + '</div>');
     fx.vars(el, { '--speed': K[speed], '--end': (end + .85).toFixed(2) });
     fx.block(true);
-    show.forEach((at, j) => { if (r.hits[r.from + j]) fx.after(at * T, () => fx.buzz([20])); });
+    show.forEach((at, j) => { if (lit(r.from + j)) fx.after(at * T, () => fx.buzz([20])); });
     fx.after((end + .95) * T, fx.done);
   });
 
@@ -101,7 +102,8 @@
   UI.diceLine = function (text, roll, words) {
     const m = /^(.*: )(\d(?: · \d)*)(\..*)$/.exec(text);
     if (!m) return words(text);
-    const dice = roll.dice.map((v, i) => (i >= roll.from && i < roll.to ? '<i class="die2 ' + (roll.hits[i] ? 'hit' : '') + '">' + pips(v) + '</i>' : '')).join('');
+    const says = roll.dice.length === 1 ? UI.diceSays(roll, 0) : null;
+    const dice = roll.dice.map((v, i) => (i >= roll.from && i < roll.to ? '<i class="die2 ' + ((says ? !says.bad : roll.hits[i]) ? 'hit' : '') + '">' + pips(v) + '</i>' : '')).join('');
     return words(m[1]) + '<i class="die2s" aria-hidden="true">' + dice + '</i><i class="sr">' + m[2] + m[3].slice(0, 1) + '</i>' + words(m[3].slice(1));
   };
 })(window.UI);

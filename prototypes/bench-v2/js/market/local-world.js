@@ -61,7 +61,9 @@
   W.number = function (slab, holder) {
     const Tp = global.MosjesToppers;
     if (!Tp || !Tp.numbered(slab)) return null;
-    const s = W.load(), key = Tp.key(slab), r = Tp.claim(s.toppers[key], holder || slab.id);
+    const s = W.load(), key = Tp.key(slab), old = s.toppers[Tp.oldKey(key)];
+    for (let l = Tp.fill(s.toppers[key], old); l; l = Tp.fill(l, old)) s.toppers[key] = l;   // the Traded Slabs' old numbers are taken
+    const r = Tp.claim(s.toppers[key], holder || slab.id);
     s.toppers[key] = r.ids;
     slab.topper = Tp.stamp(r.no);
     return r.no;

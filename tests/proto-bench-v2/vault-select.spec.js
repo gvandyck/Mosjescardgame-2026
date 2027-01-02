@@ -35,7 +35,7 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone'
     await expect(page.locator('#screen [data-do=select]')).toHaveText('Done');
     await expect(page.locator('#screen .slab-tile[data-open]')).toHaveCount(0);   // a tap ticks now, it does not open
     await expect(page.locator('#screen .slab-tile[data-tick-no]')).toHaveCount(1);   // the Traded Slab
-    await expect(page.locator('#screen .slab-tile[data-tick-no] .vs-no')).toHaveText('Traded Slab: swap only');
+    await expect(page.locator('#screen .slab-tile[data-tick-no] .vs-no')).toHaveText('From Daggoe: sell it on its own page');
     for (const id of ['c', 'b', 'e']) await tick(page, id);   // the showcase 10, a Wavey: no guarding
     await expect(page.locator('.vs-bar .vs-n')).toHaveText('3 slabs');
     const worth = await page.evaluate(() => ['c', 'b', 'e'].reduce((a, id) => a + MosjesWorth.slabNow(MosjesSave.me().slabs.find((s) => s.id === id)), 0));

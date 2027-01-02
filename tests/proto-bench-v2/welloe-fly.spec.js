@@ -173,9 +173,9 @@ for (const [name, use] of [['desktop 1920 x 1080', { viewport: { width: 1920, he
         return { owner: UI.fxNow && UI.fxNow.target.owner, slot: el && el.closest('[data-place]').dataset.place, rz: document.querySelector('#fx .fx-flycard').style.getPropertyValue('--rz').trim(), tilt: el && el.style.rotate };
       });
       expect(mine).toEqual({ owner: 0, slot: '0', rz: mine.tilt, tilt: mine.tilt });
-      /* their Place: their slot. Only one Place at a time (24 Dec), so yours has to be gone first (as after Slecht Gezet). */
+      /* their Place: their slot, next to yours (both players can have one, 2 Jan 2027) */
       const theirs = await page.evaluate(() => {
-        const UI = window.UI, s = UI.st.g; UI.clearFx(); s.place = null; s.current = 1; s.players[1].placed = false; UI.render();
+        const UI = window.UI, s = UI.st.g; UI.clearFx(); s.current = 1; s.players[1].placed = false; UI.render();
         const ok = UI.dispatch({ type: 'place', uid: 'q0' }); UI.clearPopups(); UI.closeSheet();
         while (UI.fxNow && UI.fxNow.kind !== 'card') UI.fxSkip();
         const el = document.querySelector('#app .dplacecard.fx-slam');

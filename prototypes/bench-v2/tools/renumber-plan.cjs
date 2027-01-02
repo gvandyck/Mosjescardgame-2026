@@ -10,7 +10,7 @@
 
 const FROM = Date.parse('2026-01-01'), TO = Date.parse('2028-01-01');
 const finishOf = (s) => { const f = s.finish || (s.holo ? 'holo' : 'normal'); return f === 'vissa' ? 'wavey' : f; };
-const listKey = (s) => s.cardId + (s.ruil ? '_ruil' : '') + '_' + (finishOf(s) === 'wavey' ? 'vissa' : finishOf(s));   // a Traded Slab: its own list (js/market/toppers.js)
+const listKey = (s) => s.cardId + '_' + (finishOf(s) === 'wavey' ? 'vissa' : finishOf(s));   // a Traded Slab: on the Wavey list (js/market/toppers.js)
 const scores = (s) => { const c = s.scores || {}; return [c.centering, c.corners, c.surface, c.print].join('/'); };
 const like = (s) => [s.cardId, +s.grade, finishOf(s), scores(s)].join('|');
 const same = (o) => o.sid + '|' + like(o.slab);

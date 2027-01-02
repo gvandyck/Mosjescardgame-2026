@@ -243,8 +243,8 @@ test('a request with a script in it is never run, and autographs still work', as
 });
 
 // Gandalf, 9 Dec 2026: the Traded Slab is a 10, so it gets a "No." like any 10: the first of a card No. 1, the second No. 2, kept on
-// its own list (toppers/{card}_ruil_vissa), claimed in the same write as the trade, with the real rules.
-test('the Traded Slab gets a No. online: No. 1, then No. 2, on its own list, both in the saves', async ({ browser, request }) => {
+// the card's Wavey list (toppers/{card}_vissa, 2 Jan 2027), claimed in the same write as the trade, with the real rules.
+test('the Traded Slab gets a No. online: No. 1, then No. 2, on the Wavey list, both in the saves', async ({ browser, request }) => {
   const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
   const b = await join(browser, 'coert@test.nl', 'Coert');
   await a.evaluate(() => MarketService.getWeeklyDeals());
@@ -269,8 +269,79 @@ test('the Traded Slab gets a No. online: No. 1, then No. 2, on its own list, bot
   expect((await mine(request, 'Gandalf')).slabs.find((s) => s.ruil).topper.no).toBe(1);
   expect((await mine(request, 'Coert')).slabs.find((s) => s.ruil).topper.no).toBe(2);
   const lists = await docs(request, 'toppers');
-  expect(lists.find((d) => d._id === r.prize + '_ruil_vissa').list).toEqual([first.id, second.id]);
-  expect(lists.find((d) => d._id === r.prize + '_vissa')).toBeUndefined();   // the plain card's list is untouched
+  expect(lists.find((d) => d._id === r.prize + '_vissa').list).toEqual([first.id, second.id]);
+  expect(lists.find((d) => d._id === r.prize + '_ruil_vissa')).toBeUndefined();   // no list of its own any more
   expect(a.refused).toEqual([]);
   expect(b.refused).toEqual([]);
+});
+
+// Gandalf, 2 Jan 2027: a Traded Slab No. 1 from before is THE Wavey No. 1, so a pack gives No. 2. The old list is copied
+// over one entry per write, as the rules ask; a broken old number goes on the shared list too.
+test('numbers given to Traded Slabs before the lists were joined are taken', async ({ browser, request }) => {
+  await plant(request, 'toppers/fps-coert_ruil_vissa', { finish: 'vissa', list: ['old1', 'old2'] });
+  await plant(request, 'toppers/gym_ruil_vissa', { finish: 'vissa', list: ['old3'] });
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
+  const wavey = { id: 'mine1', cardId: 'fps-coert', grade: 10, finish: 'wavey' };
+  expect(await a.evaluate((s) => MarketService.nextNo(s), wavey)).toEqual({ no: 3 });
+  expect(await a.evaluate((s) => MarketService.claimTopper(s), wavey)).toEqual({ no: 3 });
+  expect(await a.evaluate((s) => MarketService.claimTopper(s), wavey)).toEqual({ no: 3 });   // asked twice: the same
+  await a.evaluate(() => MarketService.breakNo({ cardId: 'gym', grade: 9.5, finish: 'wavey', ruil: { week: 1, at: 1 } }, 1));
+  const lists = await docs(request, 'toppers'), of = (id) => lists.find((d) => d._id === id).list;
+  expect(of('fps-coert_vissa')).toEqual(['old1', 'old2', 'mine1']);
+  expect(of('gym_vissa')).toEqual(['old3']);
+  expect((await docs(request, 'market')).find((d) => d._id === 'broken').nos).toEqual({ gym_vissa: [1] });
+  expect(a.refused).toEqual([]);
+});
+
+// Gandalf, 1 Jan 2027: five slabs with a No. 1 came to 158.123 on the screen and the trade was refused for 140.185 (local: trader-no.spec.js).
+test('Daggoe counts the No. of a slab online too: what quote() adds up is enough for the trade', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
+  await a.evaluate(() => MarketService.getWeeklyDeals());
+  await clock(a, 'friday');
+  await a.evaluate(() => MarketService.ruilVisit());
+  const plain = await a.evaluate(() => {
+    const F = MosjesFire, all = MosjesMarketPrices.cards().map((c) => ({ id: c.id, v: F.sellOf(F.view(), c.id, 10, 'wavey', F.now()) })).sort((x, y) => y.v - x.v);
+    const sum = (i) => all.slice(i, i + 5).reduce((t, x) => t + x.v, 0), at = all.findIndex((_, i) => sum(i) < 145000);
+    MosjesSave.changeMe((p) => { p.slabs = all.slice(at, at + 5).map((x, i) => ({ id: 'low' + i, cardId: x.id, grade: 10, finish: 'wavey', holo: true, at: 1000 + i, cert: 950 + i,
+      topper: { no: 1, of: 1 }, scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } })); });
+    return sum(at);
+  });
+  await saved(a);
+  expect(plain).toBeLessThan(150000);
+  const ids = [0, 1, 2, 3, 4].map((i) => 'low' + i);
+  const shown = await a.evaluate(async (l) => (await Promise.all(l.map((id) => MarketService.quote(id)))).reduce((t, q) => t + q.sell, 0), ids);
+  expect(shown).toBeGreaterThanOrEqual(150000);
+  const got = await a.evaluate((l) => MarketService.ruilTrade(0, l), ids);
+  expect(got.error).toBeUndefined();
+  await saved(a);
+  expect((await mine(request, 'Gandalf')).slabs.map((s) => !!s.ruil)).toEqual([true]);
+  expect(a.refused).toEqual([]);
+});
+
+// Gandalf, 1 Jan 2027: "players should be able to swap/trade/sell daggoe cards. the market doesnt want it". With the real rules:
+// Gandalf lists his Traded Slab, Coert buys it, the coins go across and the slab keeps its No., autograph and mark.
+test('a player sells his Traded Slab to another player, never to the Market', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf'), b = await join(browser, 'coert@test.nl', 'Coert');
+  await a.evaluate(() => { MosjesSave.changeMe((p) => { p.coins = 1000; p.slabs = [{ id: 'dag', cardId: 'fps-coert', grade: 10, finish: 'wavey', holo: true, at: 1, cert: 77, topper: { no: 1, of: 1 },
+    scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 }, ruil: { week: 2974, at: 1 }, signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 1 } }]; }); });
+  await b.evaluate(() => { MosjesSave.changeMe((p) => { p.coins = 900000; }); });
+  await saved(a); await saved(b);
+  expect((await a.evaluate(() => MarketService.quickSell('dag'))).error).toContain('does not buy');
+  const l = await a.evaluate(() => MarketService.listForPlayers('dag', 750000));
+  expect(l.error).toBeUndefined();
+  await saved(a);
+  await expect.poll(() => b.evaluate(async () => (await MarketService.getBoard({})).players.length), { timeout: 20000 }).toBe(1);
+  const got = await b.evaluate((id) => MarketService.buyListing(id), l.listing.id);
+  expect(got.error).toBeUndefined();
+  await saved(b);
+  const his = await mine(request, 'Coert');
+  expect(his.coins).toBe(150000);
+  expect(his.slabs.find((s) => s.cardId === 'fps-coert')).toMatchObject({ cert: 77, topper: { no: 1 }, signedBy: 'obby', ruil: { week: 2974 } });
+  const paid = await a.evaluate((id) => MosjesFire.collect(id), l.listing.id);   // his game does this by itself after the 2 minutes of undo
+  expect(paid.coins).toBe(750000);
+  await saved(a);
+  const me = await mine(request, 'Gandalf');
+  expect(me.coins).toBe(751000);
+  expect(me.slabs).toEqual([]);
+  expect(a.refused.concat(b.refused)).toEqual([]);
 });

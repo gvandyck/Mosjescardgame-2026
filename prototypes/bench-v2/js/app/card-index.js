@@ -6,7 +6,8 @@
    17 Dec: a "Needs changes" tick per card (js/app/card-ticks.js). 20 Dec: a note per card, also from the zoom, a "With notes"
    filter, and "Copy notes" under the list: every ticked or noted card as text for a Claude chat (js/app/card-notes.js).
    20 Dec: a "Needs changes" filter too (both on = either), and "Marked first": ticked or noted cards on top, each part by number.
-   20 Dec: reference pictures in a note; the note pop-up is js/app/card-note-pop.js. */
+   20 Dec: reference pictures in a note; the note pop-up is js/app/card-note-pop.js.
+   2 Jan 2027: with a filter on, "Copy notes" counts and copies only that filter's cards. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -73,8 +74,13 @@
     const body = el.querySelector('.ci-list tbody');
     const copy = el.querySelector('.ci-copy'), clear = el.querySelector('.ci-clear');
     const only = el.querySelector('.ci-only'), ticked = el.querySelector('.ci-ticked'), first = el.querySelector('.ci-first'), byId = (id) => list.find((r) => r.id === id);
-    const count = () => {   // every ticked or noted card counts, also the ones the search hides
-      const n = Notes.of(list).length, notes = list.filter((r) => Notes.has(r.id)).length;
+    const on = (b) => b.getAttribute('aria-pressed') === 'true';
+    const anyOn = () => on(only) || on(ticked);
+    const inFilter = (id) => (on(only) && Notes.has(id)) || (on(ticked) && Ticks.has(id));   // both on: either
+    /* What Copy notes copies: the cards of the filter that is on, else every ticked or noted card. The search doesn't matter. */
+    const toCopy = () => (anyOn() ? list.filter((r) => inFilter(r.id)) : Notes.of(list));
+    const count = () => {
+      const n = toCopy().length, notes = list.filter((r) => Notes.has(r.id)).length;
       copy.textContent = 'Copy notes (' + n + ')';
       copy.disabled = !n;
       clear.disabled = !Ticks.of(list).length;
@@ -96,9 +102,8 @@
       else if (n) editNote(byId(n.dataset.note), noted(byId(n.dataset.note)));
       else if (b) zoom(byId(b.dataset.card), noted(byId(b.dataset.card)));
     };
-    copy.onclick = () => global.UI.copyText(Notes.text(Notes.of(list)));   // says "Copied", or shows the text to copy by hand
-    const on = (b) => b.getAttribute('aria-pressed') === 'true';
-    const flip = (b) => () => { b.setAttribute('aria-pressed', !on(b)); filter(); };
+    copy.onclick = () => global.UI.copyText(Notes.text(toCopy()));   // says "Copied", or shows the text to copy by hand
+    const flip = (b) => () => { b.setAttribute('aria-pressed', !on(b)); count(); filter(); };
     only.onclick = flip(only); ticked.onclick = flip(ticked); first.onclick = flip(first);
     const marked = (id) => Ticks.has(id) || Notes.has(id);
     clear.onclick = async () => {
@@ -125,8 +130,7 @@
       const q = box.value.toLowerCase().match(/\b(?:no|has) art\b|\S+/g) || [];   // "no art" is one term: "no" alone is in card names too
       let shown = 0;
       el.querySelectorAll('.ci-list tbody tr').forEach((tr) => {
-        const id = tr.dataset.id, any = on(only) || on(ticked);
-        tr.hidden = !q.every((w) => tr.dataset.words.includes(w)) || (any && !((on(only) && Notes.has(id)) || (on(ticked) && Ticks.has(id))));
+        tr.hidden = !q.every((w) => tr.dataset.words.includes(w)) || (anyOn() && !inFilter(tr.dataset.id));
         if (!tr.hidden) shown++;
       });
       el.querySelector('.ci-empty').hidden = shown > 0;

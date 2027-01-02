@@ -10,6 +10,9 @@
     W.save();
   };
   /* The No. a 10 the Market is about to make gets. */
-  W.nextNo = (slab) => (global.MosjesToppers.numbered(slab) ? (W.load().toppers[global.MosjesToppers.key(slab)] || []).length + 1 : 0);
+  W.nextNo = function (slab) {
+    const Tp = global.MosjesToppers, lists = W.load().toppers || {}, key = Tp.key(slab);
+    return Tp.numbered(slab) ? Tp.next(lists[key], lists[Tp.oldKey(key)]) : 0;
+  };
   global.LocalMarketService.breakNo = (slab, no) => { W.breakNo(slab, no); return Promise.resolve({}); };
 })(window);

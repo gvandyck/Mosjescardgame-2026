@@ -7,19 +7,19 @@ import path from 'node:path';
 // @ts-ignore: plain .mjs helper
 import { E, mos, board, play, choose, withDice, log, ROOT } from './sets-load.mjs';
 
-const MING = () => mos('ming-natural', ['C', 'C']);
+const MING = () => mos('ming-natural', ['C']);
 const ids = (zone: any[]) => zone.map((c: any) => c.id);
 const payAll = (s: any) => s.players[0].active.energy.map((e: any) => e.uid);
 
 describe('Doorroken: the cards', () => {
   const c = (id: string) => E.def(id);
-  it('three Substance Piecies, deck limit 2, costs 2 / 1 / 0, no friend rule', () => {
+  it('three Substance Piecies, deck limit 2, costs 1 (and a card from your hand) / 1 / 0, no friend rule', () => {
     expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => [c(id).kind, c(id).subtype, c(id).cost, c(id).limit, c(id).substance]))
-      .toEqual([['piecie', 'Substance', 2, 2, true], ['piecie', 'Substance', 1, 2, true], ['piecie', 'Substance', 0, 2, true]]);
+      .toEqual([['piecie', 'Substance', 1, 2, true], ['piecie', 'Substance', 1, 2, true], ['piecie', 'Substance', 0, 2, true]]);
     ['dikke-jonko', 'affoe', 'straffoe'].forEach((id) => { expect(c(id).fans).toBeUndefined(); expect(c(id).onlyFriend).toBeUndefined(); });
   });
   it('the texts', () => {
-    expect(c('dikke-jonko').text).toBe('Remove 80 damage from one of your Mosjes. Search your deck for an Affoe, show it and put it into your hand. Shuffle your deck.');
+    expect(c('dikke-jonko').text).toBe('Discard 1 card from your hand to play this. Remove 60 damage from one of your Mosjes. Search your deck for an Affoe, show it and put it into your hand. Shuffle your deck.');
     expect(c('affoe').text).toBe('Remove 40 damage from one of your Mosjes. Search your deck for a Baffoe, show it and put it into your hand. Shuffle your deck.');
     expect(c('straffoe').text).toBe('Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.');
   });
@@ -32,10 +32,10 @@ describe('Doorroken: the cards', () => {
   });
 });
 
-describe('Dikke Jonko: remove 80 from one of your Mosjes, fetch an Affoe', () => {
+describe('Dikke Jonko: remove 60 from one of your Mosjes, fetch an Affoe', () => {
   it('heals the Mosje you pick (a non-fan on de Bank too), then you pick an Affoe from the deck', () => {
-    const bank = mos('jeffrey-strongman'); bank.damage = 100;
-    let s = board({ active: MING(), bench: [bank], hand: ['dikke-jonko'], deck: ['energy-physical', 'affoe', 'straffoe', 'affoe'] }, { active: MING() });
+    const bank = mos('jeffrey-strongman'); bank.damage = 80;
+    let s = board({ active: MING(), bench: [bank], hand: ['dikke-jonko', 'gym'], deck: ['energy-physical', 'affoe', 'straffoe', 'affoe'] }, { active: MING() });
     s = play(s, 'dikke-jonko', { target: bank.uid, pay: payAll(s) });
     expect(s.players[0].bench[0].damage).toBe(20);
     expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'dikke-jonko' });
@@ -48,7 +48,7 @@ describe('Dikke Jonko: remove 80 from one of your Mosjes, fetch an Affoe', () =>
   });
   it('no Affoe in the deck: it still heals, and the deck is shuffled', () => {
     const m = MING(); m.damage = 30;
-    let s = board({ active: m, hand: ['dikke-jonko'] }, { active: MING() });
+    let s = board({ active: m, hand: ['dikke-jonko', 'gym'] }, { active: MING() });
     s = play(s, 'dikke-jonko', { target: m.uid, pay: payAll(s) });
     expect(s.players[0].active.damage).toBe(0);
     expect(s.queue.length).toBe(0);
@@ -90,15 +90,15 @@ describe('Straffoe: roll 1 die', () => {
 });
 
 describe('the whole chain in one turn', () => {
-  it('Dikke Jonko → Affoe → Straffoe: 80 + 40 + 40 removed (more since 29 Dec: was 40 + 20 + 10)', () => {
-    const m = mos('ming-natural', ['C', 'C', 'C']); m.damage = 160;
-    let s = board({ active: m, hand: ['dikke-jonko'], deck: ['affoe', 'straffoe', 'energy-creative', 'energy-creative'] }, { active: MING() });
+  it('Dikke Jonko → Affoe → Straffoe: 60 + 40 + 40 removed', () => {
+    const m = mos('ming-natural', ['C', 'C', 'C']); m.damage = 140;
+    let s = board({ active: m, hand: ['dikke-jonko', 'gym'], deck: ['affoe', 'straffoe', 'energy-creative', 'energy-creative'] }, { active: MING() });
     const e = s.players[0].active.energy.map((x: any) => x.uid);
-    s = play(s, 'dikke-jonko', { target: m.uid, pay: [e[0], e[1]] }); s = choose(s, s.queue[0].options[0]);
-    s = play(s, 'affoe', { target: m.uid, pay: [e[2]] }); s = choose(s, s.queue[0].options[0]);
+    s = play(s, 'dikke-jonko', { target: m.uid, pay: [e[0]] }); s = choose(s, s.queue[0].options[0]);
+    s = play(s, 'affoe', { target: m.uid, pay: [e[1]] }); s = choose(s, s.queue[0].options[0]);
     s = withDice([6], () => play(s, 'straffoe', { target: m.uid }));
     expect(s.players[0].active.damage).toBe(0);
-    expect(ids(s.players[0].discard).filter((id: string) => !id.startsWith('energy-')).sort()).toEqual(['affoe', 'dikke-jonko', 'straffoe']);
+    expect(ids(s.players[0].discard).filter((id: string) => !id.startsWith('energy-')).sort()).toEqual(['affoe', 'dikke-jonko', 'gym', 'straffoe']);
   });
 });
 

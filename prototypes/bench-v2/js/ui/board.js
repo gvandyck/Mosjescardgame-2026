@@ -56,11 +56,11 @@
       return '<div class="banner pick" role="status"><span class="bmain">' + esc(st.pick.prompt) + '</span>' +
         '<button class="cancel" data-do="cancelPick">Cancel</button></div>';
     }
+    if (s.phase === 'over' || st.ended) return '<div class="banner you over">Game over' + UI.endBackBtn('cancel') + '</div>';
     if (s.phase === 'setup') return '<div class="banner you">Setup <small>Choosing Actives</small></div>';
-    if (s.phase === 'over') return '<div class="banner you">Game over</div>';
     const actor = E.actor(s), side = actor === v ? 'you' : 'them';   // blue is you, red is them, also when the bot plays your side
     if (UI.st.auto) return '<div class="banner ' + side + ' auto">' + esc(s.players[actor].name) + '’s turn <small>Turn ' + s.turn + ' of ' + s.turnLimit * 2 + ' · Auto battle</small>' +
-      '<button class="cancel" data-do="skip">Skip to the result</button></div>';
+      UI.skipBtn('cancel') + '</div>';
     if (UI.watching()) return '<div class="banner ' + side + '">' + esc(s.players[actor].name) + '’s turn <small>Turn ' + s.turn + ' · Bot vs Bot</small></div>';
     if (s.current === v && actor === v) {
       const pl = s.players[v];
@@ -144,7 +144,7 @@
     const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const html =
       '<header class="bar glass top"><div class="who">' + window.MosjesPics.seat(opp, them.name, 'av-bar them') + '<div><b>' + esc(them.name) + '</b>' +
-      '<small>Hand ' + them.hand.length + '</small></div></div>' +
+      '<small>Hand <strong>' + them.hand.length + '</strong></small></div></div>' + UI.foeHand(s, opp) +
       '<div class="ko" aria-label="Their Knock Outs: ' + them.ko.length + ' of 3">' + koTrack(them.ko.length) +
       window.MosjesMeMenu.chip({ cls: 'me-pic', pic: 'av-bar' }) + '</div></header>' +   // your menu (js/app/me-menu.js)
       '<section class="zone them" aria-label="Opponent"' + window.MosjesPics.mat(opp) + '><div class="bench">' + benchRow(s, opp) + '</div>' + fieldRow(s, opp) + '</section>' +
@@ -154,7 +154,7 @@
       '<footer class="bar glass bottom"><div class="you-side">' + window.MosjesPics.seat(v, me.name, 'av-bar you') +
       '<div class="ko mine" aria-label="Your Knock Outs: ' + me.ko.length + ' of 3">' + koTrack(me.ko.length, true) + '</div></div>' +
       '<button class="btn" data-do="log">Log</button>' +
-      '<button class="btn' + (myTurn && E.attackInfo(s, v).some((x) => x.ok) ? '' : ' primary') + '" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button></footer>';   // one main button: the best attack while you can attack (19 Dec)
+      (UI.st.ended ? '' : '<button class="btn' + (myTurn && E.attackInfo(s, v).some((x) => x.ok) ? '' : ' primary') + '" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button>') + '</footer>';   // one main button: the best attack while you can attack (19 Dec)
     const app = document.getElementById('app');
     const scroll = app.querySelector('.hand') ? app.querySelector('.hand').scrollLeft : 0;
     app.innerHTML = html;

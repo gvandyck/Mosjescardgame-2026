@@ -11,7 +11,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
 - **Active:** 1 Mosje. Only the Active attacks and gets attacked (unless a card says Bench).
 - **Bench:** up to **3** Mosjes.
 - **Deck**, **discard pile**, **hand**, and a **Knock Out row** with 3 slots. Knocked Out Mosjes go into the **attacker's** Knock Out row.
-- **Place:** one shared Place in the middle. It affects both players.
+- **Place:** each player has one Place slot on their own side. A Place works only for the player whose side it lies on.
 
 ## 3. Setup
 1. Both players shuffle their 30-card deck (a copy of the same deck, a mirror match) and draw **7**.
@@ -25,7 +25,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
    - **Attach 1 Energy** from your hand to one of your Mosjes (Active or Bench). Once per turn.
    - **Bench Mosjes** from your hand (free), as long as there's room.
    - **Play Piecies**: pay the cost (section 6), do the effect, discard the card. Tools stay attached.
-   - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own, unless an effect says you may (Gandalf, 24 Dec 2026): Ming, The Natural while he is your Active, and Gandoe, The Cloude Wizard with a Place from your deck. That is still your 1 Place for the turn, and the old Place is destroyed first. A Place stays until a card destroys it (Slecht Gezet, or such an effect); it then goes to its owner's discard pile. While Shhh, popo komt! works, no effect can do this.
+   - **Play 1 Place** (free), on your own side. Both players can have one Place in play, and each works only for its owner ("Own side only", Gandalf, 2 Jan 2027). Playing a new one over your own destroys your old one. Your opponent's Place stays, unless an effect destroys it: Slecht Gezet, a Place you play while Ming, The Natural is your Active, or the Place that Gandoe, The Cloude Wizard fetches. A destroyed Place goes to its owner's discard pile. While Shhh, popo komt! works, no Place can be played or destroyed.
    - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then switch it with one of your Mosjes on de Bank. Damage and tools stay on both.
    - Use **Abilities**.
 3. **Attack** with your Active (optional). **Attacking ends your turn.**
@@ -44,13 +44,14 @@ The **first player can't attack on their first turn** (they can still attach Ene
 ## 6. Paying costs (new in this prototype)
 - A **Piecie or Snelle cost N** is paid by discarding **N attached Energy from any of your Mosjes** (Active or Bench, any kind). Cost 0 is free.
 - The player picks which Energy to discard when more than one choice exists. If there's only one way to pay, pay it automatically.
+- **Discard cost** (Gandalf, 2 Jan 2027): some cards also, or only, cost a card from your hand: "Discard 1 card from your hand to play this." You choose any other card in your hand. With no other card you can't play it. The cost stays paid when the card is cancelled. Dikke Jonko: 1 Energy and 1 card, removes 60 (was 2 Energy, 40). Bodyguard and Thuiszorg: 1 card, no Energy (were 1 Energy).
 - You can't play a card you can't pay for: don't offer it.
 
 ## 7. Damage
 - Damage goes on as counters in steps of 10. A Mosje is **Knocked Out** when its damage ≥ its HP.
 - **Order of maths for an attack:** printed damage → + attacker boosts (Te Hard Gaan, Gym, Alyssa) → + Weakness → − defender reductions (Michelle, Bowie & Stormey, The Protector) → minimum 0.
 - **Weakness:** Physical beats Digital, Digital beats Creative, Creative beats Physical. If the attacker's type beats the defender's type: **+20**.
-- **Dubbel of Niks** (Jeffrey, The Silent Gambler, 25 Dec 2026): only the printed 30 doubles (60, then 120); boosts and Weakness are added after. A miss does 0, boosts included. Dubbele Dosis makes the first of its rolls a sure hit.
+- **Dubbel of Niks** (Jeffrey, The Silent Gambler, 25 Dec 2026): only the printed 30 doubles (60, then 120); boosts and Weakness are added after. A miss does 0, boosts included.
 - **Shady Dice** (the same Jeffrey, Active or on de Bank): a 3 counts as a 4 on every die that player rolls.
 - Damage that a card **puts on** a Mosje (Kleine Taks, Binti Brandt, Headshot, Te Hard Gaan's self-damage) is not an attack: no Weakness, no reductions.
 - **Knock Out:** the Mosje goes to the attacker's Knock Out row; its Energy and tools go to its owner's discard pile. The owner moves a benched Mosje up to Active right away (their choice). No Mosje to move up = they lose.
@@ -66,7 +67,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - The Mosje is Knocked Out: all of them go to the discard pile with its Energy and tools. Retreat: they stay.
 
 ## 8c. Doorroken: one joint in three stages (20 Dec 2026)
-- **Dikke Jonko** (cost 2): Remove 80 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
+- **Dikke Jonko** (cost 1): Discard 1 card from your hand to play this. Remove 60 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
 - **Affoe** (cost 1): Remove 40 damage from one of your Mosjes. Search your deck for a Baffoe and put it in your hand. Shuffle your deck.
 - **Baffoe** (cost 0; was Straffoe until 29 Dec 2026): Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.
 - Anyone can play them (no friend rule). Each is a one-off Piecie · Substance, max 2 per deck. The deck search shows only the named card; none left = nothing found, the deck is still shuffled.
@@ -85,13 +86,19 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Laat me chillen! stacks (15 Dec 2026):** every copy played in the same turn takes off another 20 (2 copies = 40 less damage per
   attack during the opponent's next turn). It doesn't carry over to later turns.
-- **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!). Dubbele Dosis: every die of the next attack roll counts as a 6, so nobody can roll again.
+- **Harde Didde:** Knocks Out 1 of their Mosjes with 20 HP or less left (2 Jan 2027, Gandalf; was 60).
+- **Dubbele Dosis (2 Jan 2027, Gandalf; it was about dice before):** your next Substance works twice and you pay its full cost twice: Energy
+  and cards from your hand. It waits until you play one, on the opponent's turn too (Ff Haaltje Nemen), one Dosis at a time. Any card tagged
+  Substance counts, also Energy (Fles Fireman +120, Coert's Bong 80, Turblow 4 Energy). Redbouleh and Blikje Monsteros: 3 attacks. Cards that
+  stay for 3 turns: one die, every number doubled, each turn. "Can't attack next turn" does not get longer. When it can't work a second time
+  (Tikker healed everything), it just doesn't. A cancelled Substance uses the Dosis up.
+- **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!).
 
 ## 10. Abilities
-- **Jeffrey, The Strongman:** can hold 3 tools, and tools his player attaches to him cost 0 (24 Dec 2026).
-- **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman is a plain 50 since the kits of 24 Dec 2026.
+- **Jeffrey, The Strongman:** tools his player attaches to him cost 0 (24 Dec 2026). He holds 2 tools like everyone (2 Jan 2027, was 3).
+- **Michelle, Iron Tuk:** while she and a Gandoe (DJ 80/20 too) are both in play on your side, Active or on de Bank, she and your Gandoes take 10 less damage from attacks; without a Gandoe she takes full damage, and two Iron Tuks still give 10, not 20 (2 Jan 2027). Grote mond is 20 for 1 Physical and, like Grinden, attaches 1 Basic Energy from your discard pile to her. Her Ironman is a plain 50 since the kits of 24 Dec 2026.
 - **Alyssa:** while she has 30+ damage (29 Dec 2026, was 50+), Charge! does +40 (always on).
-- **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
+- **Youri:** once during your turn, while he's on your Bench and you have 4 or fewer cards in hand (2 Jan 2027): draw 1 (a button on his tile).
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.
 - **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 70 instead of 50 while you have a West in play.
 - **Abilities from de Bank (Gandalf, 25 Dec 2026):** Mosjes with weak attacks work from de Bank. Each of these is once during your turn, only while that Mosje is on de Bank, and costs 1 Energy of any kind from that Mosje (a Turblow pays it whole):
@@ -99,22 +106,26 @@ The **first player can't attack on their first turn** (they can still attach Ene
   - Flightsim Coert, Checklist: draw 2. FPS Coert, Headshot: 50 damage on their Active, 70 with a West in play. Binti, Binti Brandt: 40 damage on any of their Mosjes.
   - Parkour West, Over Alle Daken: your Active takes no damage from attacks during their next turn. Not again during your next turn, also not with a second Parkour West (30 Dec 2026).
   - Martin, Señor West, ¡Olé!: costs nothing, but once during the game for the player, also with two Martins. Their Active can't attack during their next turn; leaving the Active spot ends it.
-- **Tanks (25 Dec 2026):** Coert, The Hawaiian Tech Savant and Ronald, Dr. Phil-osoof have 140 HP and retreat 2. Coert's Aloha Tech Support does 20, +20 for each Energy on him above the 2 it costs, with no maximum; Turblow counts as 2 (Gandalf, 26 Dec 2026). While Ronald is the Active, the opponent can't put damage on his Bank with an attack, ability or Piecie. A Knock Out by Harde Didde is not damage and still works, and your own cards still hurt your own Bank.
+- **Tanks (25 Dec 2026):** Coert, The Hawaiian Tech Savant and Ronald, Dr. Phil-osoof have 140 HP and retreat 2. Coert's Aloha Tech Support does 20, +20 for each Energy on him above the 2 it costs, with no maximum; Turblow counts as 2 (Gandalf, 26 Dec 2026). Ronald's Nog Eén Shotje and Ongevraagd Advies do 30 each (2 Jan 2027, Gandalf; were 20). While Ronald is the Active, the opponent can't put damage on his Bank with an attack, ability or Piecie. A Knock Out by Harde Didde is not damage and still works, and your own cards still hurt your own Bank.
 - **Coert's kit (25 Dec 2026):** Boosterpekkie shows the top 3: +30 for each Mosje or Special Energy, this turn, for the Mosje that is Active when it is played. Tezloezoe gives up to 2 Basic Energy back, once, when it goes on; the Energy that paid for it counts. Señor West's Sombrero also removes 20 damage at the end of your turn.
 
 - **Aad, The Master Key (24 Dec 2026):** Sleuteltje Bijmaken, once during your turn, Active or on de Bank: search your deck for a tool and attach it to one of your Mosjes.
-- **Chris, The Beatmaker (24 Dec 2026):** Dikke Beat Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1.
+- **Chris, The Beatmaker (24 Dec 2026):** Dikke Beat Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1. Stepchart rolls 4 dice, 20 for each 4+ (2 Jan 2027, Gandalf; was 3 dice, 30 each).
 - **Chris, Widestance (24 Dec 2026):** Stepchart, once during your turn, Active or on de Bank: look at the top 3 cards of your deck and put them back in any order.
 - **Texas Pizza (24 Dec 2026):** the Mosje that eats can't attack this turn, also when it eats on de Bank and moves up later in the turn.
 - **Ronald, The Master Chef (24 Dec 2026):** Even Prepjes, once during your turn, Active or on de Bank: search your deck for a Ronald Kip or Kannetje Melk, show it and put it into your hand.
 
 ## 11. Places in this deck
-- **Gym:** attacks by Physical Mosjes do +30.
-- **Arcade:** once during each player's turn, a Digital Mosje's retreat costs 0.
-- **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
+A Place works only for its owner. Two that say the opposite still lower each other: your Gym (+30) against their Obby keuken (30 less) is 0.
+- **Gym:** attacks by your Physical Mosjes do +30.
+- **Arcade:** once during your turn, a Digital Mosje's retreat costs 0.
+- **Bank Chilling:** at the end of each turn, remove 30 damage from each of your Mosjes on de Bank.
+- **Dooie Boel:** your opponent can't play Snelle. You still can.
+- **Zo is Natuur:** your opponent can't put damage on your Mosjes on de Bank. Your own cards still can.
 
 - **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
-- **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
+- **Terras Aad (24 Dec 2026):** attacks by your Aad do +20 for each tool attached to him.
+- **Eendjes Voeren (2 Jan 2027, Gandalf):** attacks by your Michelle do +60 in the turn it is played, and 10 less after each turn (yours and theirs): 50, 40, 30, and +20 from then on. A new copy over your own starts at +60 again.
 
 ## 12. Why these rules (fixes from the first Bench playtest)
 | Problem seen | Fix in v2 |

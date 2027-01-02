@@ -54,7 +54,7 @@
     run: steps, after: steps
   });
 
-  /* Gandoe, The Cloude Wizard: a Place from your deck, played over the one in play (TUTOR, PLACE_REPLACE; Gandalf, 24 Dec 2026).
+  /* Gandoe, The Cloude Wizard: a Place from your deck, played on your side; it destroys theirs (TUTOR, PLACE_CLEAR; 24 Dec 2026, 2 Jan 2027).
      It is your Place for this turn. The Energy is the price, also when the deck has no Place left. */
   E.mosjeAbility('gandoe-cloude-wizard', {
     key: 'place-from-deck', name: 'Place from your deck', pay: 1,
@@ -63,7 +63,7 @@
     run: (s, p) => E.FX.search(s, p, { from: 'Gandoe', what: 'Place', kind: 'place-from-deck', test: (c) => E.def(c).kind === 'place' }),
     after(s, p, m, f) {
       const deck = s.players[p].deck, c = deck.splice(deck.findIndex((x) => x.uid === f.choice), 1)[0];
-      E.FX.putPlace(s, p, c);
+      E.FX.putPlace(s, p, c, true);
       E.shuffleDeck(s, p);
     }
   });

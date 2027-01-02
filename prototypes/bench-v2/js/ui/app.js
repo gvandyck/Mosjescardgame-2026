@@ -8,6 +8,9 @@
      speed: how long Bot vs Bot pop-ups stay (UI.SPEEDS). reward: what this game added to the save (set by js/app/boot.js). */
   UI.st = { mode: 'bot', limit: 0, speed: 'regular', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [], reward: null };
   const BOT = 1, BOT_DELAY = 650;
+  /* The bot thinks ahead (js/bot-think.js) while it waits for its move: bites of BITE ms, so nothing on the screen stands still, and
+     never longer than THINK_MAX after the start of the wait. */
+  const BITE = 12, THINK_MAX = 1400;
   /* Bot vs Bot speeds: how long a card's pop-up stays, times the normal time. Only that (Gandalf, 24 Dec): card pulls,
      placements and the wait before a bot move keep their normal time at every speed. */
   UI.SPEEDS = { vslow: 2.5, slow: 1.6, regular: 1, fast: 0.3 };
@@ -81,13 +84,19 @@
   };
   UI.toDashboard = function () { if (window.Shell) window.Shell.go(window.Shell.home()); };
 
-  UI.dispatch = function (action) {
+  /* result: the board after this move as your friend's game has it (only js/app/live/live-game.js, when the two run different
+     versions of the game). It counts; this game's own sum only says where the turn switches. */
+  UI.dispatch = function (action, result) {
     const st = UI.st, prev = st.g, actor = E.actor(prev);
+    if (st.ended) return false;   // the result is in: the board is only there to look at
     let next, before = null; // before: the board just before an attack ended the turn
     try { next = E.apply(prev, action, (s) => { before = s; }); } catch (e) {
-      st.errors.push('Turn ' + prev.turn + ' P' + actor + ' ' + JSON.stringify(action) + ' refused: ' + e.message);
-      UI.toast(e.message); return false;
+      if (!result) {
+        st.errors.push('Turn ' + prev.turn + ' P' + actor + ' ' + JSON.stringify(action) + ' refused: ' + e.message);
+        UI.toast(e.message); return false;
+      }
     }
+    if (result) { next = result; if (result.turn === prev.turn) before = null; }
     st.actions.push(action); // with the seed, this replays the game exactly (UI.debugReport)
     if (window.MosjesWear) window.MosjesWear.track(prev, next, action, actor);   // which of your cards were played (wear, 2 Dec)
     if (window.MosjesBattleRecord) window.MosjesBattleRecord.track(prev, next, action, actor);   // cards played, for the battle record (9 Dec)
@@ -101,6 +110,12 @@
     UI.playFx(); // played on the new DOM; the engine already moved on (D-08)
     UI.tick();
     return true;
+  };
+
+  /* The Skip to the result button (phone and desktop): busy while the rest of the fight is played (js/app/autobattle-play.js). */
+  UI.skipBtn = function (cls) {
+    const busy = UI.st.skipping && UI.st.skipping === UI.st.g;
+    return '<button class="' + cls + '" data-do="skip"' + (busy ? ' disabled>Playing the fight…' : '>Skip to the result') + '</button>';
   };
 
   UI.render = function () {
@@ -124,7 +139,7 @@
     const actor = E.actor(s);
     if (UI.isBot(actor)) {
       if (st.sheetOpen && st.sheetOpen !== 'sheet') UI.closeSheet();
-      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY * (UI.animMode() === 'fast' ? 0.5 : 1));
+      if (!st.botTimer) botWait(s, actor, BOT_DELAY * (UI.animMode() === 'fast' ? 0.5 : 1));
       return;
     }
     if (st.mode === 'hot' && actor !== st.viewer) {
@@ -144,13 +159,24 @@
     }
   };
 
-  function botStep() {
+  /* Wait `delay`, thinking meanwhile; then the move. Every wait is st.botTimer, so leaving the game stops it. */
+  function botWait(s, actor, delay) {
+    const st = UI.st, t0 = Date.now(), job = B.thinker(s, actor);
+    const bite = () => {
+      const done = job.more(BITE), t = Date.now() - t0;
+      if ((done && t >= delay) || t >= Math.max(delay, THINK_MAX)) { botStep(s, job); return; }
+      st.botTimer = setTimeout(bite, done ? delay - t : 4);
+    };
+    st.botTimer = setTimeout(bite, 4);
+  }
+
+  function botStep(seen, job) {
     const st = UI.st;
     st.botTimer = null;
     const s = st.g;
     if (!s || s.phase === 'over' || !UI.isBot(E.actor(s)) || UI.popupsBusy() || UI.fxBusy() || st.ended) { UI.tick(); return; }
-    if (st.sheetOpen === 'sheet') { st.botTimer = setTimeout(botStep, 400); return; } // let the player finish reading
-    let a = B.next(s, E.actor(s));
+    if (st.sheetOpen === 'sheet') { st.botTimer = setTimeout(() => botStep(seen, job), 400); return; } // let the player finish reading
+    let a = s === seen ? job.move() : B.next(s, E.actor(s));   // another board than the one it thought about: the quick bot
     if (!a) a = { type: 'endTurn' };
     if (!UI.dispatch(a) && a.type !== 'endTurn') UI.dispatch({ type: 'endTurn' });
   }
@@ -177,7 +203,7 @@
     copyLog: (el) => UI.copyLog(el),
     logFilter: (el) => UI.deskLogFilter(el.dataset.v),
     lastTurn: (el) => UI.deskLogOpen(+el.dataset.t),
-    inspectPlace: () => { if (UI.st.g.place) UI.readCard(E.faceId(UI.st.g.place)); },
+    inspectPlace: (el) => { const c = E.placeOf(UI.st.g, +el.dataset.p); if (c) UI.readCard(E.faceId(c), null, () => document.querySelector('#app [data-place="' + el.dataset.p + '"] .dplacecard')); },
     welloe: (el) => UI.welloeSheet(+el.dataset.p),
     deck: () => UI.deckSheet(),
     attack: (el) => UI.flow.attack(+el.dataset.i),
@@ -185,6 +211,7 @@
     ability: (el) => UI.flow.ability(el.dataset.uid, el.dataset.key),
     endTurn: () => { if (UI.watching()) return; UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
+    result: () => UI.endBack(),
     copyDebug: () => UI.copyDebug(),
     skip: () => { if (UI.skipToEnd) UI.skipToEnd(); }
   });

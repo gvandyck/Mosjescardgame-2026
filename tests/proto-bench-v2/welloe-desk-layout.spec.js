@@ -53,7 +53,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
 
     test('the attacks panel: 1232 to 1652, centred on your Active, never lower than y 800', async ({ page }) => {
       await board(page, { place: 0, hand: 10 });
-      for (const [id, buttons] of [['michelle-iron-tuk', 2], ['jeffrey-strongman', 3], ['cless-teacher', 4]]) {
+      for (const [id, buttons] of [['alyssa-bulldozer', 2], ['michelle-iron-tuk', 3], ['jeffrey-strongman', 3], ['cless-teacher', 4]]) {
         await change(page, (s, UI, id) => { s.players[0].active = window.__bench.E.toPlay({ uid: 'a0', id }); }, id);
         await expect(page.locator('#app .dattacks button')).toHaveCount(buttons);
         const p = await page.evaluate(() => {
@@ -111,7 +111,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
         ['your Place', (s) => { s.place = { uid: 'pl', id: 'arcade', owner: 0 }; }],
         ['their Place', (s) => { s.place = { uid: 'pl', id: 'arcade', owner: 1 }; }],
         ['full Welloe piles', (s) => { s.players.forEach((pl) => { pl.discard = pl.deck.splice(0, 12); }); }],
-        ['no Place again', (s) => { s.place = null; }],
+        ['no Place again', (s) => { s.place = null; s.places = [null, null]; }],
         ['empty decks', (s) => { s.players.forEach((pl) => { pl.discard = pl.discard.concat(pl.deck.splice(0)); }); }],
         ['lasting notes', (s) => { s.players[1].noSnelleUntil = s.turn + 1; s.lasting = [{ id: 'shhh-popo' }]; }]
       ];
@@ -128,11 +128,11 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
       /* the words of the board itself: the labels and what a screen reader hears (not the texts printed on the cards) */
       const text = await page.evaluate(() => ({ top: document.querySelector('.dtop').innerText, corner: document.querySelector('.dbl').innerText,
         board: Array.from(document.querySelectorAll('.dboard .plab, .dboard .tile.empty')).map((el) => el.textContent).concat(Array.from(document.querySelectorAll('.dboard [aria-label]')).map((el) => el.getAttribute('aria-label'))).join(' | ') }));
-      expect(text.top).toMatch(/Hand \d+/);
+      await expect(page.locator('.dtop .foehand')).toHaveAttribute('aria-label', /^Their hand: \d+ cards?$/);   // theirs is a small fan (foe-hand.spec.js)
       expect(text.corner).toMatch(/Hand 5/);
       for (const t of [text.top, text.corner]) expect(t).not.toMatch(/Deck|Discard/i);
       expect(text.board).not.toMatch(/Discard|Shared/i);
-      expect(text.board).toContain('PlaceBoth players');
+      expect(text.board).toContain('Place');
       const n = await page.evaluate(() => window.UI.st.g.players.map((pl) => [pl.deck.length, pl.discard.length]));
       await expect(page.locator('.dpiles.you [data-pile=deck] .plab')).toHaveText('Deck ' + n[0][0]);
       await expect(page.locator('.dpiles.you [data-pile=wel] .plab')).toHaveText('Welloe ' + n[0][1]);

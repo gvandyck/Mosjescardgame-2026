@@ -9,10 +9,10 @@
 
   /* ---- What an attack is worth ---- */
   /* On top of its damage: a guess for attacks that draw, search or do something else. */
-  const EXTRA = { 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
+  const EXTRA = { 'Scroll Gokken': 15, 'Grinden': 10, 'Grote mond': 10, 'Bluf': 5,
     'Op Slot': 10, 'Overhoren': 12, 'Aloha Tech Support': 15 };
   const SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
-  const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
+  const COSTLY = ['Vol Gas', 'Gekke highkick', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
   /* The chance that 1 die is a hit, with Shady Dice (a 3 counts as a 4). */
   const hitChance = (s, p, need) => Math.min(1, (7 - need + (need === 4 && E.shadyDice(s, p) ? 1 : 0)) / 6);
@@ -21,7 +21,7 @@
     const d = E.diceOf(m, atk);
     if (d.combo) { const g = hitChance(s, p, 4); return [0, 1, 2, 3, 4, 5].map((h) => Math.pow(g, h) * (h < 5 ? 1 - g : 1)); }
     const q = hitChance(s, p, d.need);
-    const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels, Dubbele Dosis)
+    const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels)
     out.forEach((_, h) => { out[Math.min(d.n, h + six)] += FACT[d.n] / FACT[h] / FACT[d.n - h] * Math.pow(q, h) * Math.pow(1 - q, d.n - h); });
     return out;
   }
@@ -37,7 +37,7 @@
   }
   B.outlook = outlook;
   /* Dubbel of Niks after `done` hits: { stop, roll, best }, each { dmg, ko }. roll is null when there is nothing left to roll.
-     The next roll counts Dubbele Dosis, and the second chance of DJ 80/20 or your own Lucky Cóin. */
+     It counts the second chance of DJ 80/20 or your own Lucky Cóin. */
   function gamble(s, p, att, def, index, done, later) {
     const d = E.diceOf(att, E.def(att).attacks[index]), left = hpLeft(def), pl = s.players[p], f = s.flow || {};
     const c = E.calcAttack(s, att, def, index, { doubled: done, minus: f.minus, protector: f.protector }), stop = { dmg: Math.min(left, c.total), ko: c.ko ? 1 : 0 };

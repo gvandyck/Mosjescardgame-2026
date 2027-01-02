@@ -7,49 +7,49 @@ import path from 'node:path';
 import { E, deck, ROOT, mos, board, mosjesOf, otherMosjes, inst } from './sets-load.mjs';
 
 const card = (id: string) => deck.cards.find((c: any) => c.id === id);
-/* id: [kind, subtype or energy, cost, onlyFriend / playWith, text]. Texts word for word from the plan. */
+/* id: [kind, subtype or energy, cost, onlyFriend / playWith, text]. Texts word for word from the plan; the Places say "your" since 2 Jan 2027 (own side only). */
 const T = 'Tool · Gear';
 const CARDS: Record<string, any[]> = {
   'draaitafels': ['piecie', T, 1, 'Gandoe', 'Attach to a Gandoe. When his attack rolls dice: 1 of those dice counts as a 6.'],
   'magicprompt': ['piecie', 'Gear', 1, 'Gandoe', 'Play only with a Gandoe in play. Search your deck for a card and put it into your hand. Shuffle your deck.'],
   'shadowboxen': ['energy', 'special', undefined, 'Gandoe', 'Attach only to a Gandoe. While this is attached to him: his attacks cost 1 Energy less and do 10 less damage.'],
   'knijpkat': ['piecie', T, 1, 'Michelle', 'Attach to a Michelle. At the end of your turn, remove 30 damage from her.'],
-  'thuiszorg': ['snelle', undefined, 1, null, "Your opponent's turn, after one of your Michelles takes damage from an attack: remove 60 damage from her."],
+  'thuiszorg': ['snelle', undefined, 0, null, "Discard 1 card from your hand to play this. Your opponent's turn, after one of your Michelles takes damage from an attack: remove 60 damage from her."],
   'turblow': ['energy', 'special', undefined, 'Aad', 'Attach only to an Aad. This counts as 2 Energy.'],
-  'terras-aad': ['place', undefined, undefined, null, 'Attacks by an Aad do +20 for each tool attached to him.'],
+  'terras-aad': ['place', undefined, undefined, null, "Attacks by your Aad do +20 for each tool attached to him."],
   'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 30 damage on one of your opponent's Mosjes on de Bank."],
-  'rugby-training': ['place', undefined, undefined, null, 'An Alyssa takes 30 less damage from attacks.'],
+  'rugby-training': ['place', undefined, undefined, null, "Your Alyssa takes 30 less damage from attacks."],
   'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 2 random cards from their hand.'],
   'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.'],
   'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
   'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: attach 1 Basic Energy from your discard pile to him.'],
   'night-vision': ['piecie', 'Gear', 0, 'West', "Play only with FPS West in play. Look at your opponent's hand. If FPS Coert is in play too: draw 1."],
-  'de-cockpit': ['place', undefined, undefined, null, 'A Coert takes 30 less damage from attacks.'],
+  'de-cockpit': ['place', undefined, undefined, null, "Your Coert takes 30 less damage from attacks."],
   'jeffreys-plates': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks do +60. He can't attack during the turn you attach this."],
-  'punto-banco': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Jeffrey in play may discard 1 card. If they do, they draw 1."],
+  'punto-banco': ['place', undefined, undefined, null, "Once during your turn, if you have a Jeffrey in play, you may discard 1 card. If you do, draw 1."],
   'lucky-coin': ['snelle', undefined, 0, null, 'When one of your Jeffreys rolls dice for an attack: roll 1 of those dice again.'],
   'autoclicker': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks don't discard Energy from him."],
-  'silverstone': ['place', undefined, undefined, null, 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.'],
+  'silverstone': ['place', undefined, undefined, null, "Attacks by your Chris, Cless, West, Gandoe or Ronald do +30."],
   'zwoele-ming-power': ['piecie', 'Trick', 0, 'Ming', 'Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck.'],
-  'obby-keuken': ['place', undefined, undefined, null, 'A Ronald takes 30 less damage from attacks.'],
-  'grip-schoenen': ['piecie', T, 1, 'West', 'Attach to a West. His retreat costs 0.'],
-  'de-daken': ['place', undefined, undefined, null, 'Attacks by a West do +30.'],
+  'obby-keuken': ['place', undefined, undefined, null, "Your Ronald takes 30 less damage from attacks."],
+  'grip-schoenen': ['piecie', T, 0, 'West', 'Attach to a West. His retreat costs 0.'],
+  'de-daken': ['place', undefined, undefined, null, "Attacks by your West do +30."],
   'racestuur': ['piecie', T, 1, 'West', 'Attach to a West. His attacks do +30.'],
   'track-highscore': ['piecie', 'Trick', 0, 'West', 'Play only with a West in play. Draw 1.'],
-  'circuit-zandvoort': ['place', undefined, undefined, null, "During each player's turn, they may switch their Active with one of their Mosjes on de Bank for free, as often as they like, if one of the two is a West."],
+  'circuit-zandvoort': ['place', undefined, undefined, null, "During your turn, you may switch your Active with one of your Mosjes on de Bank for free, as often as you like, if one of the two is a West."],
   'youris-beta': ['piecie', T, 1, 'Youri', 'Attach to a Youri. When he moves from de Bank to Active: draw 1 (once per turn).'],
-  'youris-woonkamer': ['place', undefined, undefined, null, 'A Youri that moved from de Bank to Active this turn: his attacks do +30.'],
-  'perron': ['place', undefined, undefined, null, "At the start of each player's turn, remove 30 damage from their Active."],
+  'youris-woonkamer': ['place', undefined, undefined, null, "When your Youri moved from de Bank to Active this turn: his attacks do +30."],
+  'perron': ['place', undefined, undefined, null, "At the start of your turn, remove 30 damage from your Active."],
   'glute-day': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
   'kanji-flashcards': ['snelle', undefined, 0, null, 'When your opponent plays a Piecie: if you have a Cless in play, draw 1.'],
-  'homeschool': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom."],
+  'homeschool': ['place', undefined, undefined, null, "Once during your turn, if you have a Cless in play, you may look at the top card of your deck. You may put it on the bottom."],
   'tezloezoe': ['piecie', T, 1, 'Coert', 'Attach to a Coert. When you attach this: attach up to 2 Basic Energy from your discard pile to him.'],
   'toploader': ['piecie', T, 1, 'Coert', "Attach to a Coert. Your opponent's Piecies can't put damage on him."],
-  'pre-order-market': ['place', undefined, undefined, null, 'When a player attaches a tool to a Coert: they draw 1.'],
+  'pre-order-market': ['place', undefined, undefined, null, "When you attach a tool to a Coert: draw 1."],
   'boosterpackkie': ['piecie', 'Trick', 1, 'Coert', 'Play only with a Coert in play. Show the top 3 cards of your deck. Your Active\'s attacks do +30 this turn for each Mosje or Special Energy among them. Put them on the bottom of your deck.'],
   'senor-wests-sombrero': ['piecie', T, 1, 'West', 'Attach to a West. He takes 30 less damage from attacks. At the end of your turn: remove 20 damage from him.'],
   'those-eyelashes-tho': ['snelle', undefined, 1, null, 'When your opponent plays a Snelle: if you have a West in play, cancel it.'],
-  'gekke-vogels': ['piecie', 'Tool · Pet', 1, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
+  'gekke-vogels': ['piecie', 'Tool · Pet', 0, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
   'a-mili': ['piecie', 'Trick', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +60 this turn.'],
   'straffoe': ['piecie', 'Substance', 0, null, 'Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 40 damage from one of your Mosjes.'],   // 20 Dec: Doorroken
   'frenssen': ['snelle', undefined, 1, null, 'When your opponent plays Jensen!: cancel it.'],
@@ -57,10 +57,10 @@ const CARDS: Record<string, any[]> = {
   'bijna-welloe': ['snelle', undefined, 0, null, "Your opponent's turn, after an attack leaves one of your Mosjes with 30 HP or less: remove 60 damage from it."],
   'dubbele-temminks': ['snelle', undefined, 2, null, 'When you play a Piecie that is not a tool: its effect happens twice.'],
   'gevalletje-klakkeloos': ['snelle', undefined, 1, null, 'When your opponent plays a Piecie that makes them draw cards: you draw the same number.'],
-  'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
-  'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
+  'obby-1': ['place', undefined, undefined, null, "Attacks by your West, Ronald or Gandoe do +30."],
+  'obby-2': ['place', undefined, undefined, null, "Your Chris or Gandoe takes 30 less damage from attacks."],
   'minimap': ['piecie', 'Tool · Gear', 0, ['Coert', 'West'], "Attach to FPS Coert or FPS West. Once during your turn: look at the top card of your deck. You may put it on the bottom."],
-  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks one of your Digital Mosjes: it takes 60 less damage from that attack."]
+  'blaze-grenade': ['snelle', undefined, 0, null, "When an opponent's Mosje attacks one of your Digital Mosjes: it takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
 const MOSJES: Record<string, any[]> = {
@@ -68,7 +68,7 @@ const MOSJES: Record<string, any[]> = {
   'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '30×']]],
   'cless-teacher': ['Creative', 90, 1, 'Cless', true, [['Overhoren', 'C', 10], ['Proefwerk', 'C**', '50+']]],
   'martin-senor-west': ['Physical', 100, 1, 'West', true, [['¡Arriba!', 'P*', 40]]],
-  'fps-west': ['Digital', 110, 1, 'West', true, [['Flank', 'D*', 40], ['Rush A', 'D**', 60]]],
+  'fps-west': ['Digital', 120, 1, 'West', true, [['Flank', 'D*', 40], ['Rush A', 'D**', 60]]],
   'jisca-maestro': ['Creative', 110, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '50+']]],
   'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Lucky Pull', 'P*', 60]]]
 };
@@ -120,7 +120,7 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('every new card has a price group: Mosjes rare, cost 0 Common, cost 1 Uncommon, Places and Special Energy Uncommon', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     Object.keys(MOSJES).forEach((id) => expect(packs.rarity[id]).toBe('rare'));
-    const KEPT = ['magicprompt', 'boosterpackkie'];   // their cost changed (24 and 25 Dec), not their price group
+    const KEPT = ['magicprompt', 'boosterpackkie', 'thuiszorg', 'grip-schoenen', 'gekke-vogels', 'blaze-grenade'];   // their cost changed (24 and 25 Dec, 2 Jan), not their price group
     Object.keys(CARDS).filter((id) => !KEPT.includes(id)).forEach((id) => {
       const c = card(id), want = c.kind === 'place' || c.kind === 'energy' ? 'uncommon' : ['common', 'uncommon', 'rare'][c.cost];
       expect(packs.rarity[id], id).toBe(want);

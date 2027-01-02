@@ -50,6 +50,7 @@ for (const [w, h] of [[360, 760], [390, 844], [430, 932]]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(w);
       /* the small line at the top: only the hand */
       await expect(page.locator('#app .bar.top small')).toHaveText(/^Hand \d+$/);
+      await expect(page.locator('#app .bar.top .foehand')).toHaveAttribute('aria-label', /^Their hand: \d+ cards?$/);   // a small fan (foe-hand.spec.js)
       expect(await page.evaluate(() => Array.from(document.querySelectorAll('#app .plab, #app .tile.empty, #app .bar small')).map((el) => el.textContent).join(' | '))).not.toMatch(/Discard|Shared/i);
     });
 
@@ -60,7 +61,7 @@ for (const [w, h] of [[360, 760], [390, 844], [430, 932]]) {
         ['your Place', (s) => { s.place = { uid: 'pl', id: 'arcade', owner: 0 }; }],
         ['their Place', (s) => { s.place = { uid: 'pl', id: 'arcade', owner: 1 }; }],
         ['full Welloe piles', (s) => { s.players.forEach((pl) => { pl.discard = pl.deck.splice(0, 12); }); }],
-        ['no Place again', (s) => { s.place = null; }],
+        ['no Place again', (s) => { s.place = null; s.places = [null, null]; }],
         ['empty decks', (s) => { s.players.forEach((pl) => { pl.discard = pl.discard.concat(pl.deck.splice(0)); }); }],
         ['lasting notes', (s) => { s.players[1].noSnelleUntil = s.turn + 1; s.lasting = [{ id: 'shhh-popo' }]; }]
       ];

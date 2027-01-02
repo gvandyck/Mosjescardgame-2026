@@ -24,8 +24,8 @@
     const map = E.mosjesOf(pl).find((m) => hasTool(m, 'minimap'));
     if (map) add(map, 'minimap', 'Minimap: look at the top card of your deck', 'Minimap', pl.mapOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
     const jef = friends(pl, ['Jeffrey'])[0], cless = friends(pl, ['Cless'])[0];
-    if (E.placeIs(s, 'punto-banco') && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
-    if (E.placeIs(s, 'homeschool') && cless) add(cless, 'homeschool', 'Homeschool: look at the top card of your deck', 'Homeschool', pl.homeOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
+    if (E.placeIs(s, 'punto-banco', p) && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
+    if (E.placeIs(s, 'homeschool', p) && cless) add(cless, 'homeschool', 'Homeschool: look at the top card of your deck', 'Homeschool', pl.homeOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
     return out;
   };
 
@@ -47,8 +47,8 @@
       topCard(s, p, 'minimap', mosOf(s, info).tools.find((t) => t.id === 'minimap'));
     },
     'cless-teacher'(s, p, info) { mosOf(s, info).abilityOn = s.turn; ask(s, p, 'cless-teacher', mosOf(s, info), 'teacher', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
-    'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', s.place, 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
-    homeschool(s, p) { s.players[p].homeOn = s.turn; topCard(s, p, 'homeschool', s.place); }
+    'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', E.placeOf(s, p), 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
+    homeschool(s, p) { s.players[p].homeOn = s.turn; topCard(s, p, 'homeschool', E.placeOf(s, p)); }
   };
   function discardDraw(s, f, from) {
     if (!f.choice) { E.log(s, from + ': ' + s.players[f.p].name + ' keeps the hand.', { p: f.p }); return; }
@@ -101,7 +101,7 @@
 
   /* Hart van Goud (1 Jan 2027, Gandalf: only Michelle): 40 off her, and she takes 20 less damage while it is attached (damage.js). */
   E.HART_N = 40; E.HART_CUT = 20;
-  const hart = (s, p, m) => { const n = E.heal(m, E.HART_N + (E.placeIs(s, 'ronnies-kitchen') ? 30 : 0)); if (n) E.log(s, 'Hart van Goud: ' + E.nm(m) + ' heals ' + n + '.', { p }); };
+  const hart = (s, p, m) => { const n = E.heal(m, E.HART_N + (E.placeIs(s, 'ronnies-kitchen', p) ? 30 : 0)); if (n) E.log(s, 'Hart van Goud: ' + E.nm(m) + ' heals ' + n + '.', { p }); };
 
   /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {

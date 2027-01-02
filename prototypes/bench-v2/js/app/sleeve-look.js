@@ -18,8 +18,10 @@
     ['r-huisvolkarton', 'Huis Vol Karton', 75], ['r-geenlevenmeer', 'Geen Leven Meer', 75]];
   const SETS = [['basic', 'Basic', BACKS], ['patterns', 'Patterns', PATTERNS], ['logos', 'Obby', LOGOS], ['ranks', 'Ranks', RANKS]];
   const ALL = [].concat(BACKS, PATTERNS, LOGOS, RANKS);
+  /* A whole address: in a CSS variable a short one would count from the stylesheet, not from the page. */
+  const ROOT = G.document ? G.document.baseURI.replace(/[?#].*$/, '').replace(/[^/]*$/, '') : '';
   const fill = ' 50% 50% / 100% 100% no-repeat';
-  const print = (l) => (BACKS.some((b) => b[0] === l.back) ? '' : ";--print:url('../img/card/sleeves/" + l.back + ".svg')" + fill +
+  const print = (l) => (BACKS.some((b) => b[0] === l.back) ? '' : ";--print:url('" + ROOT + "img/card/sleeves/" + l.back + ".svg')" + fill +
     (l.back === 'r-level' ? ",url('" + G.MosjesSleeveNumber(l.level) + "')" + fill : ''));
   /* 24 colours, in rows of 6 (phone) and 12 (desktop). First every card type (Gandalf, 31 Dec 2026): the first seven are the
      game's own type colours (--t-... in css/mosjes-ui.css), the Piecie kinds after that got theirs here. Then colours that

@@ -53,5 +53,6 @@ export const bank = (page, who) => page.evaluate((who) =>
 /* What the game itself holds for player p. */
 export const game = (page, p) => page.evaluate((p) => {
   const s = window.UI.st.g, pl = s.players[p || 0];
-  return { hand: pl.hand.map((c) => c.uid), bench: pl.bench.map((m) => m.uid), active: pl.active && pl.active.uid, welloe: pl.discard.map((c) => c.uid), place: s.place && [s.place.uid, s.place.owner] };
+  const mine = window.MosjesEngine.placeOf(s, 0);
+  return { hand: pl.hand.map((c) => c.uid), bench: pl.bench.map((m) => m.uid), active: pl.active && pl.active.uid, welloe: pl.discard.map((c) => c.uid), place: mine ? [mine.uid, mine.owner] : null }   // your own Place;
 }, p);

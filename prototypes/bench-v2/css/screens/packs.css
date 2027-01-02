@@ -1,6 +1,8 @@
 /* Bench v2: styles for screen 6 (Pack opening), the Eclipse booster rip (Gandalf's brief, 29 Nov 2026). In the style guide as component "PackOpening".
    Uses the pack face (css/eclipse.css), coins and rarity tags (store.css) and the holo effect (css/holo.css). */
 .packs-page { gap: 14px; min-height: 100vh; min-height: 100dvh; }
+/* The torn strip flies past the edge of a phone. Cut it there: otherwise the page grows wider and the phone zooms the whole screen out. */
+#screen:has(.packs-page) { overflow-x: clip; }
 
 .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; position: relative; text-align: center; }
 .stage .hint b { display: block; font: 700 16px/1.3 var(--font-head); }

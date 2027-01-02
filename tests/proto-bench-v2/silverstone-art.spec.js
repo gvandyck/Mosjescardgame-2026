@@ -19,7 +19,7 @@ test('Silverstone shows its new arcade art in the pop-up and as the Place', asyn
   page.on('response', (r) => { if (r.status() >= 400 && /assets\//.test(r.url())) bad.push(r.url()); });
   await page.goto(URL);
   expect(await page.evaluate(() => window.MOSJES_DECK.cards.find((c) => c.id === 'silverstone'))).toMatchObject(
-    { name: 'Silverstone', number: 145, art: ART, text: 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.' });
+    { name: 'Silverstone', number: 145, art: ART, text: 'Attacks by your Chris, Cless, West, Gandoe or Ronald do +30.' });
   await page.evaluate(() => {
     const UI = window.UI, E = window.__bench.E, B = window.MosjesBot;
     window.__bench.start('silverstone', 'bot');
@@ -39,7 +39,7 @@ test('Silverstone shows its new arcade art in the pop-up and as the Place', asyn
     await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(30);
   }
-  await loaded(page.locator('#app .place, #app .dplacecard').first());
+  await loaded(page.locator('#app [data-place="0"] .dplacecard'));
   await page.locator('#app .handbtn[data-uid="h-ss"]').click();
   await loaded(page.locator('#layer .panel').first());
   if (SHOTS) await page.screenshot({ path: SHOTS + '/silverstone-card.png' });

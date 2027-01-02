@@ -53,13 +53,13 @@
     const facts = [['Turns', String(s.turn)], ['Time', mins + ' min'], ['KOs', s.players[0].ko.length + '–' + s.players[1].ko.length]];
     if (w && w.auto) facts.push(['Paid fights left', isFinite(w.left) ? String(w.left) : 'No limit']);
     else if (w) facts.push(['Record', w.wins + '–' + w.losses]);
-    /* Two choices only: Play again, Home (Gandalf, 6 Dec: KISS). */
-    UI.openSheet(UI.endPanel({
+    /* Play again, Home (Gandalf, 6 Dec: KISS) and, from UI.openEnd, Battle log (1 Jan 2027). */
+    UI.openEnd({
       eyebrow: 'Game over', title: esc(title), why: esc(why), got: got(), mood: look.mood, art: look.art, stats: facts,
       buttons: '<button class="btn primary" data-do="again">Play again</button><button class="btn" data-do="home">Home</button>'
-    }), {
+    }, {
       again: () => { UI.closeSheet(); UI.startGame(''); },
       home: () => { UI.closeSheet(); UI.toDashboard(); }
-    }, { dismiss: false, center: true, cls: 'end ' + look.mood, kind: 'end' });
+    });
   };
 })(window.UI, window.MosjesEngine);

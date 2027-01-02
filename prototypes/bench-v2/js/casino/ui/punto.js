@@ -38,6 +38,6 @@
     [[9, 12], [7, 1]].forEach((cards, i) => { const k = ['punto', 'banco'][i]; cards.forEach((r) => P[k].h.append(C.make(r))); say(k, cards); });
     c.bar({ label: 'Deal', get cost() { return c.price; }, run: () => c.round(deal) });
   }
-  G.MG.add({ id: 'punto', table: true, name: 'Punto Banco', line: 'Pick a side. Closest to nine wins.', scene: 'punto', back: 'punto', returns: 'Punto and Banco give back about 99 of every 100 coins, Tie about 95.', prizes, mount,
+  G.MG.add({ id: 'punto', table: true, name: 'Punto Banco', line: 'Pick a side. Closest to nine wins.', scene: 'punto', back: 'punto', returns: 'Gives back about 99 of every 100 coins.', prizes, mount,
     how: 'Only the last digit counts: 7 and 8 make 5. Tens and pictures are 0, an ace is 1. A third card comes by itself, following fixed rules.' });
 })(window);

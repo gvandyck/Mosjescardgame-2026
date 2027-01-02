@@ -4,19 +4,17 @@
 
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
-    'Hocus Pocus': { n: 3, need: 4, per: 40 }, 'Stepchart': { n: 3, need: 4, per: 30 },
+    'Hocus Pocus': { n: 3, need: 4, per: 40 }, 'Stepchart': { n: 4, need: 4, per: 20 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Dubbel of Niks': { n: 1, need: 4, double: 2 }, 'Scroll Gokken': { n: 1, need: 4 },
     'Wild Card': { n: 3, need: 4, per: 30 },
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 120, small: 40 }   // DJ 80/20 (30 Dec 2026, was 90 / 10): 2+ hits = 120, otherwise 40
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
-  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Dubbele Dosis: all of them. Draaitafels on a Gandoe: 1.
+  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Draaitafels on a Gandoe: 1.
      Full Combo stops at a miss, so not there. */
   E.sixes = function (s, att, dice) {
     if (!dice || dice.combo) return 0;
-    const owner = E.findMos(s, att.uid);
-    if (owner && s.players[owner.p].dosisOn === s.turn) return dice.n;
     return att.tools.some((t) => t.id === 'draaitafels') && E.isFriend(att, ['Gandoe']) ? 1 : 0;
   };
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
@@ -25,8 +23,14 @@
   E.TYPE_PLACE_N = 30;   // Gym, Woonkamer, Het Podium: +30 (18 Dec 2026, was +10)
   E.PET_CUT = { base: 20, fan: 30 };   // 18 Dec 2026: was 10 / 20 (not 3×: the sim made Sterke Jongens too strong)
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? E.PET_CUT.fan : E.PET_CUT.base);
-  /* Is a Michelle, Iron Tuk in play on the same side as Mosje m? */
-  const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
+  /* Michelle, Iron Tuk and a Gandoe in play on the same side: both take 10 less (Gandalf, 2 Jan 2027). Is Mosje m one of such a pair? */
+  const isTuk = (m) => m.id === 'michelle-iron-tuk', isGandoe = (m) => E.isFriend(m, ['Gandoe']);
+  const tukPair = (s, m) => {
+    const o = (isTuk(m) || isGandoe(m)) && E.findMos(s, m.uid), side = o ? E.mosjesOf(s.players[o.p]) : [];
+    return side.some(isTuk) && side.some(isGandoe);
+  };
+  /* Coert's Bong: 40 less on a Coert, 80 after Dubbele Dosis. Two Bongs do the same as the better one. */
+  E.bongCut = (m) => (E.isFriend(m, ['Coert']) ? m.energy.reduce((n, e) => (e.id === 'coerts-bong' ? Math.max(n, 40 * E.x2(e)) : n), 0) : 0);
   /* FPS Coert's Headshot (bank-abilities.js): 50 on their Active, 70 while player p has a West in play (30 Dec 2026, was 30 / 50). */
   E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 70 : 50);
   /* Attacks that also put damage on one of their Mosjes on de Bank: how much, for player p (m = the attacker, p's Active when left out).
@@ -81,20 +85,21 @@
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 40);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
-    att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
-    att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 90 : 60); });   // 6 Dec 2026
-    if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
-    const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
-    if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), fp.n);
-    if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
+    att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30 * E.x2(t)); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
+    att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 60 : 40); });   // 2 Jan 2027, was 60 / 90
+    const place = owner && E.placeOf(s, owner.p);   // only the attacker's own Place
+    if (place && TYPE_PLACE[place.id] === ad.type) add(E.nm(place), E.TYPE_PLACE_N);
+    const fp = place && E.FRIEND_PLACE[place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
+    if (fp && E.isFriend(att, fp.who)) add(E.nm(place), E.placeBoost(s, place));
+    if (place && place.id === 'terras-aad' && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
     if (dice && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(80, 20 * pl.piecesPlayed));
     if (atk.name === 'Proefwerk' && pl && pl.hand.length) add('cards in hand', Math.min(40, 10 * pl.hand.length));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
-    if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once
+    if (tukPair(s, def)) sub('Iron Tuk', 10);   // once, however many of them
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
-    if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 40);
+    if (E.bongCut(def)) sub("Coert's Bong", E.bongCut(def));
     if (def.energy.some((e) => e.id === 'hart-van-goud') && E.isFriend(def, ['Michelle'])) sub('Hart van Goud', E.HART_CUT);
     if (def.chillOn === s.turn) sub('Laat me chillen!' + (def.chillN > 1 ? ' ×' + def.chillN : ''), E.chillCut(def));
     E.setGuards(s, def, sub);

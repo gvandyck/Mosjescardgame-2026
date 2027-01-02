@@ -13,13 +13,14 @@
   /* Blikje Monsteros: the other energy drink (Gandalf: "a variant of Redbouleh"). Same rules for who can drink;
      no sugar crash, you pay 20 damage at the end of the turn instead. */
   P['blikje-monsteros'] = {
+    ownX2: true,
     check: (s, p, res) => P['rebouleh'].check(s, p, res),
     run(s, f) {
       const m = s.players[f.p].active;
-      m.hyperOn = s.turn; m.extraAttack = true;
-      E.laterDamage(m, 20, 'Blikje Monsteros');
-      log(s, f, E.nm(m) + ' may attack twice this turn; it takes ' + m.endDamage + ' damage at the end of the turn.');
-      if (E.isFriend(m, ['Youri'])) draws(s, f, 1);
+      E.drinkUp(m, s, f);
+      E.laterDamage(m, 20 * E.x2(f.card), 'Blikje Monsteros');
+      log(s, f, E.nm(m) + ' may attack ' + E.hyperN(m) + ' this turn; it takes ' + m.endDamage + ' damage at the end of the turn.');
+      if (E.isFriend(m, ['Youri'])) draws(s, f, E.x2(f.card));
     }
   };
 
@@ -52,16 +53,11 @@
     }
   };
 
-  /* Dubbele Dosis: every die of the next attack roll of this turn counts as a 6 (E.sixes, damage.js; not Full Combo). */
-  const helped = (m) => E.def(m).attacks.some((a) => { const d = E.diceOf(m, a); return d && !d.combo; });
+  /* Dubbele Dosis (Gandalf, 2 Jan 2027; before that it made dice count as a 6): your next Substance works twice and costs twice
+     (E.doseN and E.useDose, costs.js). It waits as long as it takes, one at a time. */
   P['dubbele-dosis'] = {
-    check(s, p) {
-      if (s.turn === 1) return 'The first player can’t attack on turn 1';
-      if (!own(s, p).some(helped)) return 'None of your Mosjes has a dice attack it helps';
-      if (s.players[p].dosisOn === s.turn) return 'Dubbele Dosis is already working';
-      return '';
-    },
-    run(s, f) { s.players[f.p].dosisOn = s.turn; log(s, f, 'Dubbele Dosis: every die of the next attack roll this turn counts as a 6.'); }
+    check: (s, p) => (s.players[p].dose ? 'Dubbele Dosis is already waiting for a Substance' : ''),
+    run(s, f) { s.players[f.p].dose = true; log(s, f, 'Dubbele Dosis: ' + s.players[f.p].name + '’s next Substance works twice and costs twice.'); }
   };
 
   /* Warm Kannetje Melk, the sour twin of Kannetje Melk (Gandalf, 7 Dec 2026). Since 24 Dec the whole Mosje can't attack (LOCK, as

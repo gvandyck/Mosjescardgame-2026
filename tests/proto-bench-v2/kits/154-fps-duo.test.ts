@@ -75,9 +75,9 @@ describe('Perfect Shot', () => {
 });
 
 describe('Tarkovia: Factory', () => {
-  const field = (active: any, id = 'tarkovia') => board({ active, bench: [mos('fps-coert')] }, { active: tank() }, { place: { uid: 'pl', id, owner: 1 } });
+  const field = (active: any, id = 'tarkovia') => board({ active, bench: [mos('fps-coert')] }, { active: tank() }, { place: { uid: 'pl', id, owner: 0 } });
   const round = (s: any) => { s = E.apply(s, { type: 'endTurn' }); return E.apply(s, { type: 'endTurn' }); };
-  it('10 damage and +20 for your Active FPS Mosje at the end of your turn, whoever played the Place', () => {
+  it('10 damage and +20 for your Active FPS Mosje at the end of your turn', () => {
     const s0 = field(mos('fps-west', ['D', 'D'])), before = total(s0, s0.players[0].active, s0.players[1].active), s = round(s0);
     expect(s.players[0].active.damage).toBe(10);
     expect(s.players[0].bench[0].damage).toBe(0);
@@ -100,7 +100,7 @@ describe('Tarkovia: Factory', () => {
 });
 
 describe('Tarkovia: Woods', () => {
-  const field = (active: any, id = 'tarkovia-woods') => board({ active, bench: [mos('fps-west')] }, { active: mos('fps-west', ['D', 'D']) }, { place: { uid: 'pl', id, owner: 1 } });
+  const field = (active: any, id = 'tarkovia-woods') => board({ active, bench: [mos('fps-west')] }, { active: mos('fps-west', ['D', 'D']) }, { place: { uid: 'pl', id, owner: 0 } });
   const round = (s: any) => { s = E.apply(s, { type: 'endTurn' }); return E.apply(s, { type: 'endTurn' }); };
   const taken = (s: any) => total(s, mos('gandoe-destroyer', ['P', 'P', 'P']), s.players[0].active);
   it('10 damage and 10 less from attacks for your Active FPS Mosje at the end of your turn', () => {

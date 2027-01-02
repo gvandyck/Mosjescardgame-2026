@@ -5,8 +5,9 @@
   const H = {};
 
   /* onSwitch (optional): called with the board just before an attack ends the turn. */
-  E.apply = function (state, action, onSwitch) {
-    const s = E.clone(state);
+  E.apply = (state, action, onSwitch) => E.applyTo(E.clone(state), action, onSwitch);
+  /* The same on the board itself, no copy. Only for a board nobody else holds: the bot's try-outs (js/bot-think.js). */
+  E.applyTo = function (s, action, onSwitch) {
     if (s.phase === 'over') throw new Error('The game is over');
     const fn = H[action.type];
     if (!fn) throw new Error('Unknown action ' + action.type);
@@ -74,6 +75,7 @@
     f.mos.energy.push(E.takeFromHand(pl, a.uid));
     f.mos.energyAttached = true;
     E.log(s, pl.name + ' attaches ' + E.nm(inst) + ' to ' + E.nm(f.mos) + '.', { p });
+    E.useDose(s, p, inst);
     E.specialOnAttach(s, p, inst, f.mos);
   };
 
@@ -91,7 +93,7 @@
     const inst = E.handCard(pl, a.uid);
     const info = inst && E.playInfo(s, p, inst);
     if (!info || !info.ok || info.kind !== 'place') throw new Error(info ? info.reason : 'No such card');
-    E.FX.putPlace(s, p, E.takeFromHand(pl, a.uid));
+    E.FX.putPlace(s, p, E.takeFromHand(pl, a.uid), !!info.clears);
   };
 
   H.play = function (s, a) {
@@ -101,10 +103,13 @@
     if (!info || !info.ok || info.kind !== 'piecie') throw new Error(info ? info.reason : 'No such card');
     if (info.targets && info.targets.indexOf(a.target) < 0) throw new Error('Pick a legal target');
     if (info.energyFromHand && info.energyFromHand.indexOf(a.energyUid) < 0) throw new Error('Pick a Basic Energy from your hand');
+    const toss = E.tossPick(pl, inst, a.toss);
     E.pay(s, p, a.pay, info.costs ? info.costs[a.target] : info.cost, 'all');
+    E.toss(s, p, inst, toss);
     pl.piecesPlayed = (pl.piecesPlayed || 0) + 1;   // Jisca's Crescendo
     const card = E.takeFromHand(pl, a.uid);
     E.log(s, pl.name + ' plays ' + E.nm(card) + '.', { p });
+    E.useDose(s, p, card);
     E.startPiecie(s, p, card, a);
   };
 

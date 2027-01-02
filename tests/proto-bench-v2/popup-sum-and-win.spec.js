@@ -40,7 +40,7 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
 
   test('the damage sum is in colour: ' + name, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    const lines = ['Gandoe attacks with Lichten Uit!', 'Lichten Uit 90 + Boxing Gloves 60 − Iron Tuk 10 = 140 damage to Ronald.', 'Lichten Uit: Gandoe discards Creative Energy.'];
+    const lines = ['Gandoe attacks with Gekke highkick!', 'Gekke highkick 90 + Boxing Gloves 60 − Iron Tuk 10 = 140 damage to Ronald.', 'Gekke highkick: Gandoe discards Creative Energy.'];
     await show(page, { id: 'gandoe-destroyer', lines, who: 0 });
     expect(await bits(page)).toEqual([['+ Boxing Gloves 60', BLUE], ['− Iron Tuk 10', RED], ['= 140 damage', GOLD]]);
     await expect(page.locator('#popup .ptext > span').first()).toHaveText(lines[1]);
@@ -55,9 +55,9 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
 test('every kind of sum, and a line that is not one', async ({ page }) => {
   await page.goto(URL);
   const of = (t) => page.evaluate((t) => window.UI.mathBits(t, 'you'), t);
-  expect(await of('Prikje 20 = 20 damage to Ronald.')).toBe('Prikje 20 <i class="mb hit"><i class="mb-s">=</i> 20 damage</i> to Ronald.');
+  expect(await of('Jab 20 = 20 damage to Ronald.')).toBe('Jab 20 <i class="mb hit"><i class="mb-s">=</i> 20 damage</i> to Ronald.');
   expect(await of('Dobbel 20× + weak 20 = 20–120')).toBe('Dobbel 20× <i class="mb you"><i class="mb-s">+</i> weak 20</i> <i class="mb hit"><i class="mb-s">=</i> 20–120</i>');
-  expect(await of('Gandoe <b>attacks</b> with Prikje!')).toBe('Gandoe &lt;b&gt;attacks&lt;/b&gt; with Prikje!');
+  expect(await of('Gandoe <b>attacks</b> with Jab!')).toBe('Gandoe &lt;b&gt;attacks&lt;/b&gt; with Jab!');
   expect(await of('Attacks do +30 this turn.')).toBe('Attacks do +30 this turn.');
 });
 
@@ -66,7 +66,7 @@ test('a Snelle against an attack: the sum keeps the attacker’s colours', async
   const by = await page.evaluate(() => {
     const UI = window.UI;
     window.__bench.start('popup-sum-2', 'hot'); UI.clearPopups();
-    const s = UI.st.g, next = Object.assign({}, s, { log: s.log.concat([{ text: 'Prikje 20 = 20 damage to Ronald.', p: 1 }]) });
+    const s = UI.st.g, next = Object.assign({}, s, { log: s.log.concat([{ text: 'Jab 20 = 20 damage to Ronald.', p: 1 }]) });
     s.phase = 'main'; s.turn = 3; s.current = 1; s.queue = [];
     s.players[1].active = window.__bench.E.toPlay({ uid: 'z1', id: 'gandoe-destroyer' });
     UI.queuePopups(s, next, { type: 'respond', use: false }, 0);
@@ -84,7 +84,7 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['phone', 390, 844
       const b = window.__bench, E = b.E, UI = window.UI;
       b.start('sum-signs', 'hot');
       const s = b.st.g, mk = (id, n) => ({ uid: 'x' + n, id });
-      s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0; s.place = null;
+      s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0; s.place = null; s.places = [null, null];
       const m = E.toPlay(mk('gandoe-destroyer', 1));
       m.energy = ['energy-physical', 'energy-physical', 'kannetje-melk'].map((id, i) => mk(id, 10 + i));
       m.boosts = [['Fles Fireman', 60]];

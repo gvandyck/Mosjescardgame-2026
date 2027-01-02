@@ -10,8 +10,10 @@
   // Gandalf, 20 Dec (later): "too confusing, let's just keep amount of 10's per foil". Only the 10s, per finish.
   const FIN = [['normal', 'Common'], ['holo', 'Holo'], ['woozy', 'Trippy'], ['grinna', 'Grinna'], ['confetti', 'Confetti'], ['wavey', 'Wavey'], ['dubbel', 'Fuzzy'], ['coderegen', 'Elite'], ['wavey_ruil', 'Traded Slab']];
   const num = (n) => Number(n || 0).toLocaleString('nl-NL');
-  /* [{ v, name, n }] the 10s of this card per finish; a Traded Slab only when there is one. */
-  const tensOf = (cards, id) => FIN.map(([v, name]) => ({ v, name, n: Pop().of(cards, id, v).tens })).filter((x) => ['wavey_ruil', 'woozy', 'grinna', 'coderegen'].indexOf(x.v) < 0 || x.n);
+  /* [{ v, name, n }] the 10s of this card per finish; a Traded Slab only when there is one. It is a
+     Wavey too, so it also counts there (Gandalf, 2 Jan 2027); the tally itself keeps them apart. */
+  const tens = (cards, id, v) => Pop().of(cards, id, v).tens;
+  const tensOf = (cards, id) => FIN.map(([v, name]) => ({ v, name, n: tens(cards, id, v) + (v === 'wavey' ? tens(cards, id, 'wavey_ruil') : 0) })).filter((x) => ['wavey_ruil', 'woozy', 'grinna', 'coderegen'].indexOf(x.v) < 0 || x.n);
 
   const box = (s) => '<section class="glass report pop-box" data-pop-card="' + esc(s.cardId) + '" data-pop-ver="' + esc(Pop().version(s)) +
     '"><div class="rp-head"><h3>Grade 10s</h3><small>every player’s slabs</small></div><p class="pop-wait">Counting…</p></section>';

@@ -37,8 +37,8 @@ describe('Parkour West', () => {
 
 describe('Gandoe, The Cloude Wizard', () => {
   const s = () => board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']) }, { active: JEFF() });
-  it('110 HP, Vibe Coded 50, Hocus Pocus 40 for each 4+', () => {
-    expect(E.def('gandoe-cloude-wizard').hp).toBe(110);
+  it('120 HP (2 Jan: 30 more than before), Vibe Coded 50, Hocus Pocus 40 for each 4+', () => {
+    expect(E.def('gandoe-cloude-wizard').hp).toBe(120);
     expect(attack(s(), 0).players[1].active.damage).toBe(50);
     expect(withDice([4, 6, 1], () => attack(s(), 1)).players[1].active.damage).toBe(80);
   });

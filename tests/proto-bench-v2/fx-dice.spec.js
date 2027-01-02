@@ -122,16 +122,16 @@ function suite(name) {
     expect(kinds.indexOf('turn')).toBeGreaterThanOrEqual(0);
     expect(kinds.indexOf('dice')).toBeGreaterThan(kinds.indexOf('turn'));
     expect(kinds.indexOf('heal')).toBeGreaterThan(kinds.indexOf('dice'));
-    expect(await hp(page)).toBe('40');
+    expect(await hp(page)).toBe('60');
     await page.evaluate(() => { while (window.UI.fxNow.kind !== 'dice') window.UI.fxSkip(); });
     await expect(page.locator('#fx .fx-dice.them')).toHaveCount(1);
-    expect(await words(page)).toEqual(['3+ hits', 'Hit']);
+    expect(await words(page)).toEqual(['3+: heals 30', 'Heals 50']);
     const c = await count(page);
     expect(c.same).toBe(true);
     expect(c.rgb[0]).toBeGreaterThan(c.rgb[2]);   // red
-    expect(await hp(page)).toBe('40');
+    expect(await hp(page)).toBe('60');
     await page.evaluate(() => window.UI.fxSkip());
-    expect(await hp(page)).toBe('90');
+    expect(await hp(page)).toBe('110');
   });
 
   test('Dice speed (Settings, Battle): Slow, Normal, Fast; Animations Fast halves it; a reload keeps it', async ({ page }) => {

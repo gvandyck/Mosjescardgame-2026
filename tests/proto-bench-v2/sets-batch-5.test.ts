@@ -1,10 +1,10 @@
 // Bench v2: the sets plan, batch 5 (Gandalf, 9 Dec 2026): Substances, the Frenssen!/Blensen!/Jensen! chain, Snelle on your own turn.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
-import { E, B, mos, board, play, attack, respond, choose, withDice, pass, log } from './sets-load.mjs';
+import { E, B, mos, board, play, attack, respond, choose, withDice, pass, handUid, log } from './sets-load.mjs';
 
 const JEFF = () => mos('jeffrey-strongman');
-const at = (id: string) => ({ place: { uid: 'pl', id, owner: 1 } });
+const at = (id: string, owner = 0) => ({ place: { uid: 'pl', id, owner } });   // whose Place: it works only for them
 const dmg = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total;
 const en = (n: number) => Array.from({ length: n }, () => 'P');
 
@@ -57,19 +57,19 @@ describe('Batch 5: the Jensen! chain', () => {
 describe('Batch 5: Snelle', () => {
   it('Bijna Welloe: an attack leaves your Mosje with 30 HP or less: remove 60 damage (18 Dec)', () => {
     const go = (damage: number) => attack(board({ active: mos('ming-natural', [], damage), hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
-    let s = go(50);   // 90 HP, 50 + 20 = 70: 20 left
+    let s = go(70);   // 110 HP, 70 + 20 = 90: 20 left
     expect(s.queue[0]).toMatchObject({ kind: 'damaged', options: ['bijna-welloe'] });
     s = respond(s, 'bijna-welloe');
-    expect(s.players[0].active.damage).toBe(10);
-    expect(go(10).queue).toHaveLength(0);   // 60 HP left: not offered
+    expect(s.players[0].active.damage).toBe(30);
+    expect(go(10).queue).toHaveLength(0);   // 80 HP left: not offered
   });
   it('Bijna Welloe can’t save a Mosje the attack Knocked Out', () => {
-    const s = attack(board({ active: mos('ming-natural', [], 80), bench: [JEFF()], hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
+    const s = attack(board({ active: mos('ming-natural', [], 100), bench: [JEFF()], hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
     expect(s.queue.some((q: any) => q.kind === 'damaged')).toBe(false);
   });
   it('Dubbele Temmings: your Piecie (not a tool) works twice', () => {
-    let s = board({ active: mos('ming-natural', en(3)), hand: ['pot-of-weed', 'dubbele-temminks'], deck: en(6).map(() => 'energy-creative') }, { active: JEFF() });
-    s = play(s, 'pot-of-weed', { pay: [s.players[0].active.energy[0].uid] });
+    let s = board({ active: mos('ming-natural', en(2)), hand: ['pot-of-weed', 'dubbele-temminks', 'gym'], deck: en(6).map(() => 'energy-creative') }, { active: JEFF() });
+    s = play(s, 'pot-of-weed', { toss: [handUid(s, 0, 'gym')] });
     expect(s.queue[0]).toMatchObject({ kind: 'ownPiecie', player: 0, options: ['dubbele-temminks'] });
     s = respond(s, 'dubbele-temminks');
     expect(s.players[0].hand).toHaveLength(6);
@@ -86,7 +86,7 @@ describe('Batch 5: Snelle', () => {
     expect(log(s)).toMatch(/can’t work a second time/);
   });
   it('Gevalletje Klakkeloos: their Piecie made them draw 3: you draw 3', () => {
-    let s = board({ active: mos('ming-natural', ['C']), hand: ['pot-of-weed'] }, { active: mos('ming-natural', ['C']), hand: ['gevalletje-klakkeloos'] });
+    let s = board({ active: mos('ming-natural', ['C']), hand: ['pot-of-weed', 'gym'] }, { active: mos('ming-natural', ['C']), hand: ['gevalletje-klakkeloos'] });
     s = play(s, 'pot-of-weed');
     expect(s.queue[0]).toMatchObject({ kind: 'drew', player: 1 });
     s = respond(s, 'gevalletje-klakkeloos');
@@ -109,16 +109,16 @@ describe('Batch 5: Snelle', () => {
 
 describe('Batch 5: Places', () => {
   it('Obby #1: a West, Ronald or Gandoe does +30 (18 Dec: was +10)', () => {
-    expect(E.calcAttack(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')), mos('ronald-master-chef'), JEFF(), 0).total).toBe(90);
+    expect(dmg(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')))).toBe(90);
     const dj = board({ active: mos('dj-8020', ['C', 'C', 'C']) }, { active: mos('ming-natural') }, at('obby-1'));   // Drop de Beat 40/120 (30 Dec)
     expect(E.calcAttack(dj, dj.players[0].active, dj.players[1].active, 0).range).toEqual([70, 150]);
     expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: JEFF() }, at('obby-1')))).toBe(20);
   });
   it('Obby #2: a Chris or Gandoe takes 30 less (18 Dec: was 10)', () => {
     const big = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total;   // Deadlift 60
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('chris-widestance') }, at('obby-2')))).toBe(30);
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, at('obby-2')))).toBe(30);
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-2')))).toBe(60);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('chris-widestance') }, at('obby-2', 1)))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, at('obby-2', 1)))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-2', 1)))).toBe(60);
   });
 });
 

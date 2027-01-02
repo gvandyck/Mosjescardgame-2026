@@ -10,8 +10,8 @@
   const EXTRA_EVERY = 16;                                    // every so many coins something extra drops in
   const EXTRAS = [['card', 55], ['big', 45]];
   /* Gandalf, 27 Dec 2026: cards and big coins pay 50% more (were 5 and 4). Something extra comes every 16 coins instead of 11, or the
-     machine would give back more than it takes. */
-  const VALUE = { coin: 1, big: 6, card: 7.5 };
+     machine would give back more than it takes. 1 Jan 2027: "boost payout for rewards on all games", so 8.5 and 6.5 (were 7.5 and 6). */
+  const VALUE = { coin: 1, big: 6.5, card: 8.5 };
   const CARDS = ['gambler', 'kasteluck', 'wizard', 'ming', 'binti', 'jeffrey', 'tuk', 'youri', 'cless', 'alyssa'];
   const radius = (b) => (b.kind === 'big' ? COIN * 1.35 : COIN);
 

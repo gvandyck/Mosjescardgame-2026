@@ -36,7 +36,8 @@
   const V = () => global.MosjesSwapWorth;
 
   /* ---------- the trades that wait, one shape for all of them ----------
-     { id, cls, title, giveL, getL, give: [things], giveC, get: [things], getC, note, btns, isNew, mine: waits for the other } */
+     { id, cls, title, giveL, getL, give: [things], giveC, get: [things], getC, note, btns, isNew, mine: waits for the other }
+     From a player and for you to answer also { key: its seen-mark, who, about: the thing it is about, say: a few words } (js/app/offer-alert.js). */
   const btn = (attr, label, cls, off) => '<button class="btn' + (cls ? ' ' + cls : '') + '" ' + attr + (off ? ' disabled' : '') + '>' + label + '</button>';
   const pick = (ids, from) => ids.map((id) => from.find((s) => s && s.id === id)).filter(Boolean);
   const vault = () => (Save.me() && Save.me().slabs) || [];
@@ -47,7 +48,7 @@
     const id = esc(o.id), who = esc(o.fromName), a = K().askOf(o);
     if (a) return { id, cls: 'waits', mine: true, when: a.at || o.at || 0, title: 'Your counter is with ' + who, giveL: 'You give', getL: 'You get', give: [W().thing(post)].concat(pick(a.more, vault())), giveC: coinsOf(post) + a.topUp,
       get: K().askSlabs(o, a).concat(kept(o, a)), getC: a.coins, btns: btn('data-no="' + id + '"', 'Say no') };
-    return { id, isNew: o.isNew, title: who + ' makes you an offer', giveL: who + ' wants your', getL: 'You get', give: [W().thing(post)].concat(pick(K().moreOf(o), vault())), giveC: coinsOf(post) + K().topUpOf(o), get: W().things(o), getC: coinsOf(o),
+    return { id, key: W().seenKey(o), who: o.fromName, about: W().thing(post), say: 'For your ' + named(W().thing(post)), isNew: o.isNew, title: who + ' makes you an offer', giveL: who + ' wants your', getL: 'You get', give: [W().thing(post)].concat(pick(K().moreOf(o), vault())), giveC: coinsOf(post) + K().topUpOf(o), get: W().things(o), getC: coinsOf(o),
       btns: btn('data-yes="' + id + '"', 'Accept', 'primary') + btn('data-counter="' + id + '"', 'Counter') + btn('data-no="' + id + '"', 'Decline') };
   }
   function yours(o) {
@@ -55,7 +56,7 @@
     const more = (ids) => pick(ids, K().ownerVault(o, o.target));
     if (a && !o.agreed) {
       const extra = more(a.more), unseen = a.more.length - extra.length;   // an old slab of theirs that was not sent along: say so, never drop it
-      return { id, isNew: o.askNew, title: who + ' sends a counter offer', giveL: 'You give', getL: 'You get', give: askMine(o, a).concat(kept(o, a)), giveC: a.coins, get: [top].concat(extra), getC: coinsOf(o.target) + a.topUp,
+      return { id, key: K().askKey(o), who: o.ownerName, about: top, say: 'For ' + named(top), isNew: o.askNew, title: who + ' sends a counter offer', giveL: 'You give', getL: 'You get', give: askMine(o, a).concat(kept(o, a)), giveC: a.coins, get: [top].concat(extra), getC: coinsOf(o.target) + a.topUp,
         note: unseen > 0 ? '+ ' + unseen + ' more of ' + who + '’s slabs, not shown yet. They show up as soon as ' + who + ' opens the game.' : '',
         btns: btn('data-ask-yes="' + id + '"', 'Accept', 'primary', unseen > 0) + btn('data-recounter="' + id + '"', 'Counter') + btn('data-ask-no="' + id + '"', 'Decline') };
     }
@@ -70,7 +71,7 @@
     const w = K().wishOf(p, (Save.me() || {}).id), a = w && myAsk(d, p);
     if (!a || p.offered || A().saidNo(a, p.id)) return null;
     const id = esc(p.id), who = esc(p.ownerName), give = pick(w.want, upsAnd(d)), gone = w.want.length - give.length;
-    return { id, isNew: p.isNew, title: who + ' has ' + esc(U().cardName(a.cardId)) + ' for you', giveL: who + ' wants your', getL: 'You get', give, giveC: w.coins, get: [W().thing(p)].concat(pick(w.give, p.vault || [])), getC: coinsOf(p) + w.topUp,
+    return { id, key: A().seenKey(p), who: p.ownerName, about: W().thing(p), say: 'You asked for it', isNew: p.isNew, title: who + ' has ' + esc(U().cardName(a.cardId)) + ' for you', giveL: who + ' wants your', getL: 'You get', give, giveC: w.coins, get: [W().thing(p)].concat(pick(w.give, p.vault || [])), getC: coinsOf(p) + w.topUp,
       note: gone ? 'You no longer have ' + (gone === 1 ? 'one of the slabs' : gone + ' of the slabs') + ' they ask for.' : '',
       btns: btn('data-wish-yes="' + id + '"', 'Accept', 'primary', gone > 0) + btn('data-wish-counter="' + id + '"', 'Counter') + btn('data-wish-no="' + id + '"', 'Decline') };
   }
@@ -96,6 +97,7 @@
   const waiting = (d, tr) => { const list = d.error ? [] : queue(d, tr).filter((q) => !q.mine); return { list, fresh: list.filter((q) => q.isNew).length }; };
 
   /* ---------- drawing ---------- */
+  let asked = null;   // the trade to open on (js/app/offer-alert.js)
   let at = null, seenNow = null, last = false, shown = [];   // at: the trade you went to with Next (else the first one); seenNow: the one in view; last: you just sent one, show it; shown: its things, for Look closer
   function side(label, list, coins, k) {
     const w = list.length === 1 ? 'one' : list.length === 2 ? 'two' : 'more';
@@ -153,7 +155,7 @@
 
   async function render(el, quiet) {
     const T = () => global.MosjesTradeOffers;
-    if (!quiet) { at = null; H().loading(el, 'market-swap'); }
+    if (!quiet) { at = asked; asked = null; H().loading(el, 'market-swap'); }
     const [d, tr] = await Promise.all([M().getSwaps(), M().getTradeOffers()]);
     const waits = d.mine.map((p) => [p, K().wishOf(p)]).filter((x) => x[1]);   // what you asked for, as slabs
     await Promise.all(waits.map(async ([p, w]) => { p.theirs = await M().swapVault(w.to); }));
@@ -298,5 +300,5 @@
   }
 
   Shell.route('market-swap', { render, needsPlayer: true });
-  global.MosjesSwapUI = { sent: () => { last = true; }, waiting, putUp, fillVault, slab, grade, no, named, rawFor };
+  global.MosjesSwapUI = { sent: () => { last = true; }, show: (id) => { asked = id; Shell.go('market-swap'); }, waiting, putUp, fillVault, slab, grade, no, named, rawFor };
 })(window, window.Shell, window.MosjesSave);

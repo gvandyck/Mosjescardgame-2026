@@ -20,18 +20,24 @@
   };
   E.aFriend = (f) => (/^[AEIOU]/.test(f) ? 'an ' : 'a ') + f;
 
-  /* What a tool costs on Mosje m (COST_DOWN): 0 on Jeffrey, The Strongman. */
-  E.toolCost = (s, inst, m) => (m.id === 'jeffrey-strongman' ? 0 : E.def(inst).cost || 0);
+  /* What a tool costs on Mosje m (COST_DOWN): 0 on Jeffrey, The Strongman. Twice for a Substance after Dubbele Dosis. */
+  E.toolCost = (s, inst, m) => (m.id === 'jeffrey-strongman' ? 0 : (E.def(inst).cost || 0) * E.doseN(s.players[E.findMos(s, m.uid).p], inst));
   E.toolMinCost = function (s, p, inst) {
     const fits = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst));
     return fits.length ? Math.min.apply(null, fits.map((m) => E.toolCost(s, inst, m))) : E.def(inst).cost || 0;
   };
 
   /* Places for a friend. Boost: their attacks do +n. Guard: they take 30 less damage from attacks. */
-  E.FRIEND_PLACE = { 'eendjes-voeren': { who: ['Michelle'], n: 60 },
+  E.FRIEND_PLACE = { 'eendjes-voeren': { who: ['Michelle'], n: 60, less: 10, min: 20 },
     'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe', 'Ronald'], n: 30 }, 'de-daken': { who: ['West'], n: 30 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 30 },
     'instant-dining': { who: ['Ronald', 'Ming'], n: 30 }, 'de-box': { who: ['Gandoe', 'Michelle'], n: 30 } };   // 31 Dec 2026
-  E.GLOVES_N = 30;   // Boxing Gloves (30 Dec 2026): less damage in the opponent's turn right after its attack (attack.js sets guardOn)
+  /* What boost Place c gives now. less / min: it drops by `less` after each turn, never under `min` (Eendjes Voeren,
+     Gandalf, 2 Jan 2027: the ducks get full). c.since = the turn it was played; without it (an older battle) the full boost. */
+  E.placeBoost = function (s, c) {
+    const fp = E.FRIEND_PLACE[c.id];
+    return fp.less && c.since !== undefined ? Math.max(fp.min, fp.n - fp.less * (s.turn - c.since)) : fp.n;
+  };
+  E.GLOVES_N = 30;   // Boxing Gloves (live 2 Jan 2027): less damage in the opponent's turn right after its attack (attack.js sets guardOn)
   E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
   E.GUARD_PLACE = { 'rugby-training': ['Alyssa'], 'de-cockpit': ['Coert'], 'obby-keuken': ['Ronald'], 'obby-2': ['Chris', 'Gandoe'] };
   /* Places that only help a player with that friend in play (the bot reads this). */
@@ -51,9 +57,9 @@
   E.RAID = { who: ['fps-west', 'fps-coert'], damage: 10, up: 20, less: 10, hp: 20, max: 3, maps: { 'tarkovia': 'raids', 'tarkovia-woods': 'woods', 'tarkovia-icebreaker': 'ice', 'tarkovia-labs': 'labs' } };
   E.canRaid = (m, map) => !!m && !!E.RAID.maps[map] && E.RAID.who.indexOf(m.id) >= 0 && (m[E.RAID.maps[map]] || 0) < E.RAID.max;
   E.tarkovia = function (s, p) {
-    const m = s.players[p].active, map = s.place && s.place.id, count = E.RAID.maps[map];
+    const m = s.players[p].active, c = E.placeOf(s, p), map = c && c.id, count = E.RAID.maps[map];
     if (!E.canRaid(m, map) || !E.putDamage(s, m, E.RAID.damage, p)) return;
-    const alive = E.hpLeft(m) > 0, name = E.nm(s.place);
+    const alive = E.hpLeft(m) > 0, name = E.nm(c);
     if (alive) m[count] = (m[count] || 0) + 1;
     const gets = count === 'woods' ? ', and attacks do ' + E.RAID.less * m.woods + ' less to him' : count === 'ice' ? ' and now has +' + E.RAID.hp * m.ice + ' HP' : count === 'labs' ? ' and ' + s.players[p].name + ' draws ' + (alive ? E.draw(s, p, 1) : 0) : ' and his attacks do +' + E.RAID.up * m.raids;
     E.log(s, name + ': ' + E.nm(m) + ' takes ' + E.RAID.damage + ' damage' + (alive ? gets : '') + '.', { p });
@@ -69,10 +75,10 @@
       if (t.id === 'jeffreys-plates' && E.isFriend(att, ['Jeffrey'])) add("Jeffrey's Plates", 60);
     });
     if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', -10);   // his attacks also cost 1 less: E.attackCost
-    if (s.place && att.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(att, ['Ming'])) add('Hospitality Awards', 30);   // 31 Dec 2026
+    if (pl && E.placeOf(s, s.players.indexOf(pl)) && att.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(att, ['Ming'])) add('Hospitality Awards', 30);   // 31 Dec 2026
     if (E.def(att).id === 'fps-west' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Coert']))) add('Coert in play', 30);   // 19 Dec 2026: was +10
     if (att.raids) add('Tarkovia: Factory', E.RAID.up * att.raids);
-    if (E.placeIs(s, 'youris-woonkamer') && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
+    if (pl && E.placeIs(s, 'youris-woonkamer', s.players.indexOf(pl)) && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
   };
   E.setGuards = function (s, def, sub) {
     def.tools.forEach((t) => { if (t.id === 'senor-wests-sombrero' && E.isFriend(def, ['West'])) sub("Señor West's Sombrero", 30); });
@@ -80,7 +86,8 @@
     if (sets) sub('Headset', E.HEADSET_N * sets);
     if (def.woods) sub('Tarkovia: Woods', E.RAID.less * def.woods);
     if (def.guardOn === s.turn && has(def, 'boxing-gloves')) sub('Boxing Gloves', E.GLOVES_N);
-    if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
+    const f = E.findMos(s, def.uid), c = f && E.placeOf(s, f.p);   // its own player's Place
+    if (c && E.GUARD_PLACE[c.id] && E.isFriend(def, E.GUARD_PLACE[c.id])) sub(E.nm(c), E.GUARD_N);
   };
 
   /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 0). */
@@ -92,7 +99,7 @@
 
   /* What makes m's attacks keep their Energy, or '' (ENERGY_DROP; the bot reads it too): Autoclicker on a Jeffrey, or De Box
      for a Gandoe (31 Dec 2026). dropsEnergy: does m have an attack that discards Energy? */
-  E.keepsEnergy = (s, m) => (has(m, 'autoclicker') > 0 && E.isFriend(m, ['Jeffrey']) ? 'Autoclicker' : E.placeIs(s, 'de-box') && E.isFriend(m, ['Gandoe']) ? 'De Box' : '');
+  E.keepsEnergy = (s, m) => (has(m, 'autoclicker') > 0 && E.isFriend(m, ['Jeffrey']) ? 'Autoclicker' : (E.findMos(s, m.uid) && E.placeIs(s, 'de-box', E.findMos(s, m.uid).p)) && E.isFriend(m, ['Gandoe']) ? 'De Box' : '');
   E.dropsEnergy = (m) => E.def(m).attacks.some((a) => /Discard 1 Energy from this Mosje/.test(a.text || ''));
 
   /* Toploader: the opponent's Piecies can't put damage on that Coert (core.js putDamage). */
@@ -106,7 +113,7 @@
     if (tool.id === 'jeffreys-plates') m.platesOn = s.turn;
     if (tool.id === 'tezloezoe') for (let i = 0; i < 2 && s.players[p].discard.some(E.FX.isBasic); i++) E.FX.energyBack(s, p, m, 'Tezloezoe');   // 25 Dec 2026: was 1 every turn
     if (tool.id === 'malibu-cola') { tool.left = E.SUB_TURNS; delete tool.onTurn; }   // 19 Dec 2026: works during your next 3 turns
-    if (E.placeIs(s, 'pre-order-market') && E.isFriend(m, ['Coert'])) draws(s, p, 1, 'Pre-order Market');
+    if (E.placeIs(s, 'pre-order-market', p) && E.isFriend(m, ['Coert'])) draws(s, p, 1, 'Pre-order Market');
   };
 
   /* A Mosje moved from de Bank to Active (promote, retreat, Bodyguard, Muurtje Over): Youri's Beta. */
@@ -118,7 +125,7 @@
   /* Start of a turn: Perron. End of your turn: Knijpkat, Señor West's Sombrero. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
-    if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
+    if (E.placeIs(s, 'perron', p) && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
   };
   E.endOfTurnSets = function (s, p) {
     E.mosjesOf(s.players[p]).forEach((m) => {

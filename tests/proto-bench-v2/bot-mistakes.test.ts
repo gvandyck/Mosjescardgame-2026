@@ -29,7 +29,7 @@ describe('The bot finishes its turn before it attacks', () => {
   });
   it('uses Harde Didde on de Bank when its attack already Knocks Out the Active', () => {
     const t = turn(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['harde-didde'] },
-      { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant', [], 90), mos('youri-speedrunner')] }));
+      { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant', [], 120), mos('youri-speedrunner')] }));   // 20 HP left
     expect(t.s.players[0].ko).toHaveLength(2);
   });
 });
@@ -49,13 +49,13 @@ describe('The bot does not waste cards', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P'], 20), hand: ['perron'] }, { active: mos('coert-tech-savant') }, { place: { uid: 'g', id: 'gym', owner: 0 } });
     expect(turn(s).played).not.toContain('perron');
   });
-  /* One Place at a time (24 Dec): Slecht Gezet is the only way to a better Place. */
-  it('destroys its own Place only for a better one in its hand', () => {
+  /* Your own Place can be replaced (Gandalf, 2 Jan 2027), so Slecht Gezet is kept for theirs. */
+  it('replaces its own Place with a better one and keeps Slecht Gezet', () => {
     const own = (hand: string[]) => board({ active: mos('jeffrey-strongman', ['P']), hand }, { active: mos('coert-tech-savant') }, { place: { uid: 'z', id: 'arcade', owner: 0 } });
     expect(turn(own(['slecht-gezet'])).played).not.toContain('slecht-gezet');
     const t = turn(own(['slecht-gezet', 'gym']));
-    expect(t.played).toEqual(['slecht-gezet', 'gym']);
-    expect(t.s.place).toMatchObject({ id: 'gym', owner: 0 });
+    expect(t.played).toEqual(['gym']);
+    expect(E.placeOf(t.s, 0)).toMatchObject({ id: 'gym', owner: 0 });
   });
   it('does not put Jeffrey’s Plates on a Jeffrey that is ready to attack', () => {
     const t = turn(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P', 'P']), hand: ['jeffreys-plates'] }, target()));
@@ -69,12 +69,12 @@ describe('The bot does not waste cards', () => {
 
 /* 24 Dec 2026: 12 cards did worse than a blank card in the bot's hands, all of them cards that cost Energy (tools/bot-lab/styles.cjs). */
 describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', () => {
-  /* Alyssa needs both Energy for Charge!, Gandoe is one short of Lichten Uit: no Energy to spare. */
+  /* Alyssa needs both Energy for Charge!, Gandoe is one short of Gekke highkick: no Energy to spare. */
   const mine = (hand: string[], more: string[] = []) => ({ active: mos('alyssa-bulldozer', ['P', 'P', ...more]), bench: [mos('gandoe-destroyer', ['P', 'P'])], hand });
   const energy = (t: any) => E.energyCount(t.s.players[0]);
 
-  it('keeps the Energy instead of paying for a tool, Kleine Taks or Jantje jantje jantje...', () => {
-    ['koksmes', 'kleine-taks', 'jantje-jantje'].forEach((id) => {
+  it('keeps the Energy instead of paying for a tool or Jantje jantje jantje...', () => {
+    ['koksmes', 'jantje-jantje'].forEach((id) => {
       const s = board(mine([id]), target());
       s.players[1].hand = [{ uid: 'h1', id: 'jensen' }, { uid: 'h2', id: 'gym' }];
       const t = turn(s);
@@ -87,9 +87,14 @@ describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', 
     expect(t.played).toEqual(['koksmes']);
     expect(t.s.players[0].active.energy).toHaveLength(2);
   });
-  it('pays when the card Knocks Out: Kleine Taks on de Bank, or a tool that makes the attack enough', () => {
-    const taks = turn(board(mine(['kleine-taks']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], 80)] }));
-    expect(taks.played).toEqual(['kleine-taks']);
+  it('Kleine Taks is free (2 Jan 2027): it plays it and keeps its Energy', () => {
+    const t = turn(board(mine(['kleine-taks']), target()));
+    expect(t.played).toEqual(['kleine-taks']);
+    expect(energy(t)).toBe(4);
+  });
+  it('pays when the card Knocks Out: Dikke Taks on de Bank, or a tool that makes the attack enough', () => {
+    const taks = turn(board(mine(['dikke-taks', 'protector']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], E.def('coert-tech-savant').hp - 50)] }));
+    expect(taks.played[0]).toBe('dikke-taks');
     expect(taks.s.players[0].ko).toHaveLength(1);
     const mes = turn(board(mine(['koksmes']), { active: mos('jeffrey-strongman', [], 60), bench: [mos('coert-tech-savant')] }));   // Charge! 40 + Koksmes 20 = the 60 HP left
     expect(mes.played).toEqual(['koksmes']);
@@ -151,7 +156,7 @@ describe('The bot pays an Energy for a tool that earns it back', () => {
   it('puts Boxing Gloves on Michelle, Iron Tuk with an Energy from de Bank: 30 less damage after every attack', () => {
     const t = turn(board({ active: mos('michelle-iron-tuk', ['P', 'P']), bench: [mos('alyssa-bulldozer', ['P'])], hand: ['boxing-gloves'] }, target()));
     expect(ids(t.s.players[0].active.tools)).toEqual(['boxing-gloves']);
-    expect(t.s.players[1].active.damage).toBe(50);   // Ironman 50
+    expect(t.s.players[1].active.damage).toBe(50);   // Ironman 50: the Gloves add no damage
   });
   it('puts Jeffrey’s Plates on the Jeffrey on de Bank, who is not attacking this turn anyway, and leaves him his Energy', () => {
     const t = turn(board({ active: mos('alyssa-bulldozer', ['P', 'P']), bench: [mos('jeffrey-strongman', ['P', 'P']), mos('alyssa-bulldozer', ['P'])], hand: ['jeffreys-plates'] }, target()));
@@ -176,7 +181,7 @@ describe('The bot pays an Energy for a tool that earns it back', () => {
 describe('The bot picks the right attack', () => {
   it('takes the attack that keeps its Energy when both Knock Out', () => {
     const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant')] }));
-    expect(t.did.pop().name).toBe('Prikje');
+    expect(t.did.pop().name).toBe('Jab');
   });
   it('does not Knock Out its own Alyssa with Charge!', () => {
     const s = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 90), bench: [mos('jeffrey-strongman')] }, target());

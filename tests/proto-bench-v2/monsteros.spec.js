@@ -29,8 +29,8 @@ async function setUp(page) {
       if (!UI.dispatch(a)) UI.dispatch({ type: 'endTurn' });
     }
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
-    s.place = null;
-    p0.hand = six.map((id) => ({ uid: id, id }));
+    s.place = null; s.places = [null, null];
+    p0.hand = six.map((id) => ({ uid: id, id })).concat([{ uid: 'spare', id: 'energy-digital' }]);
     p0.active = Object.assign(E.toPlay({ uid: 'jef', id: 'jeffrey-maple' }), { damage: 70 });
     p0.active.energy = [1, 2, 3, 4, 5, 6].map((n) => ({ uid: 'e' + n, id: 'energy-digital' }));
     p0.bench = [E.toPlay({ uid: 'ron', id: 'ronald-master-chef' })];
@@ -47,7 +47,7 @@ const state = (page) => page.evaluate(() => {
   const s = window.__bench.st.g, p = s.players[0], o = s.players[1];
   return { damage: p.active.damage, energy: p.active.energy.length, hand: p.hand.length, them: [o.active, ...o.bench].map((m) => m.damage), log: s.log.map((l) => l.text).join('\n') };
 });
-async function playCard(page, id, { target, pay = [] } = {}) {
+async function playCard(page, id, { target, pay = [], toss } = {}) {
   await page.locator('#app .handbtn[data-uid="' + id + '"]').click();
   await page.locator('#layer [data-do=play]').click();
   if (target) await page.locator('#app .tile.target[data-mos="' + target + '"]').click();
@@ -55,6 +55,7 @@ async function playCard(page, id, { target, pay = [] } = {}) {
     for (const uid of pay) await page.locator('#layer .paypip[data-uid="' + uid + '"]').click();
     await page.locator('#layer [data-do=ok]').click();
   }
+  if (toss) await page.locator('#layer .pickbtn[data-uid="' + toss + '"]').click();
   await skipPopups(page);
 }
 
@@ -74,24 +75,23 @@ test('the six new cards can be played by tapping and do what they say', async ({
   await skipPopups(page);
   expect((await state(page)).damage).toBe(10);          // 2 Piecies in their hand: 2 × 30
 
-  await playCard(page, 'dikke-taks', { pay: ['e1', 'e2'] });
+  await playCard(page, 'dikke-taks', { pay: ['e1'], toss: 'spare' });   // 1 Energy and 1 card (2 Jan 2027)
   await expect.poll(async () => (await state(page)).them).toEqual([50, 50]);   // Dikke Taks 50 each since 24 Dec
-  expect((await state(page)).energy).toBe(4);
+  expect((await state(page)).energy).toBe(5);
 
   await playCard(page, 'blikje-monsteros');
   await expect(page.locator('#app')).toContainText('Attacks twice, then 20 dmg');
   await playCard(page, 'dubbele-dosis', { pay: ['e3'] });
-  await expect(page.locator('#app')).toContainText('Dice are 6');
+  await expect(page.locator('#app')).toContainText('Next Substance ×2');
   await page.screenshot({ path: test.info().outputPath('2-monsteros-and-dosis.png') });
   await playCard(page, 'afblijven');
   await expect(page.locator('#app .tile[data-mos="ron"]')).toContainText('Hands off');
   await page.screenshot({ path: test.info().outputPath('3-hands-off.png') });
 
-  await page.evaluate(() => { window.__bench.E.die = () => 2; });
+  await page.evaluate(() => { window.__bench.E.die = () => 4; });
   await page.locator('#app [data-do=attack][data-i="0"]').first().click();
-  await expect.poll(async () => (await state(page)).log).toContain('Dubbele Dosis: every die of Scroll Gokken counts as a 6.');
   await skipPopups(page);
-  await expect.poll(async () => (await state(page)).log).toContain('attacks do +30 next turn');   // a 2 hit
+  await expect.poll(async () => (await state(page)).log).toContain('attacks do +30 next turn');
   expect(errors).toEqual([]);
 });
 

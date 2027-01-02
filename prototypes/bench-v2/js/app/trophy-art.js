@@ -1,6 +1,6 @@
 /* Bench v2: what each trophy looks like and is called (design board 8): one shape per trophy, the tier is the material
    (Brons, Zilver, Goud). Tier 0 = the pale shape of a trophy not placed yet. De Gouden Mos is drawn by css (the Obby
-   mark in gold). MosjesTrophyArt: TIERS, name(id), about(id), shiny(id), step(id, tier), count(id, have, need),
+   mark in gold). MosjesTrophyArt: TIERS, name(id), about(id), cardName(id), ask(id, tier, left), shiny(id), step(id, tier), count(id, have, need),
    toward(id, tier, have, need), svg(id, tier). */
 (function (g) {
   'use strict';
@@ -25,10 +25,21 @@
   const SET = ['Any version', 'All shiny', 'All Confetti or rarer', 'All Wavey or rarer'];
 
   const name = (id) => NAME[id] || friend(id) + ' set';
-  function about(id) {
+  /* listed = the Mosjes of a set stand by name further down in the pop-up, so they are not said twice. */
+  function about(id, listed) {
     if (ABOUT[id]) return ABOUT[id]();
+    if (listed) return 'For grade 10 slabs of ' + friend(id) + '.';
     const l = (g.MosjesSinks.flex.trophies.friends[id.slice(4)] || []).map(cardName);
     return 'For a grade 10 slab of ' + (l.length > 1 ? 'each of these: ' : '') + list(l) + '.';
+  }
+  /* What you still have to get for a tier, as one line (Gandalf, 1 Jan). left = how many more, for a trophy that counts.
+     Ends in ":" when the cards are listed under it. */
+  const SETASK = ['any version', 'any shiny version', 'Confetti or rarer', 'Wavey or rarer'];
+  function ask(id, tier, left) {
+    if (id === 'toptier') return 'You need ' + topCards() + ' ' + ['as a Holo or rarer', 'as a Confetti or rarer', 'as a Wavey'][tier - 1] + '.';
+    if (id === 'collection') return 'Still needed' + ['', ' as a Holo', ' as a Confetti'][tier - 1] + ':';
+    if (!NAME[id]) return 'Each as a grade 10 slab, ' + SETASK[tier - 1] + ':';
+    return num(left) + ' more ' + (left === 1 ? UNIT[id].replace(/s$/, '') : UNIT[id]) + ' to go.';
   }
   /* The words Holo, Confetti and Wavey mean nothing to a new player: one line, only where a tier uses them. */
   const shiny = (id) => (WORDS[id] || !NAME[id] ? 'Shiny versions, rarest last: Holo, Confetti, Wavey' + (NAME[id] ? '' : ', Fuzzy') + '.' : '');
@@ -80,5 +91,5 @@
       (!m ? '<path fill-rule="evenodd" d="' + shape + '"/>' : friend(id) ? medal(m, friend(id)[0]) : solid(shape, m, 6)) + '</svg>';
   }
 
-  g.MosjesTrophyArt = { TIERS, name, about, shiny, step, count, toward, svg };
+  g.MosjesTrophyArt = { TIERS, name, about, cardName, ask, shiny, step, count, toward, svg };
 })(typeof window !== 'undefined' ? window : globalThis);

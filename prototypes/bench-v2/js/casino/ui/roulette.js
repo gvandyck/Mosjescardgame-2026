@@ -43,7 +43,7 @@
       b.onclick = () => put(id, 1); b.oncontextmenu = (e) => { e.preventDefault(); put(id, -1); }; spots[id] = b; return b;
     }
     const kind = (t) => { const s = K.el('', '<b>' + NAME[t] + '</b><i>×3</i>', 'span'); s.style.backgroundImage = 'url(img/casino/' + t + '.webp)'; return s; };
-    const zero = K.el('', '<b>Te Hard Gaan</b><i>×24</i>', 'span'); zero.style.backgroundImage = 'url(img/casino/zero.webp)'; board.append(spotFor(R.ZERO, zero, 'kind zero'));
+    const zero = K.el('', '<b>Te Hard Gaan</b><i>×24.5</i>', 'span'); zero.style.backgroundImage = 'url(img/casino/zero.webp)'; board.append(spotFor(R.ZERO, zero, 'kind zero'));
     R.TYPES.forEach((t) => {
       board.append(spotFor(t, kind(t), 'kind ' + t));
       R.MOSJES[t].forEach((_, i) => board.append(spotFor(t + '-' + i, face(t + '-' + i), 'one')));
@@ -108,6 +108,6 @@
     }
     sit();
   }
-  G.MG.add({ id: 'roulette', table: true, name: 'Dikke Sp*n', line: '24 Mosjes on a big wheel. Pick one, or a whole type.', scene: 'wheel', back: 'boel', returns: 96, prizes, mount,
+  G.MG.add({ id: 'roulette', table: true, name: 'Dikke Sp*n', line: '24 Mosjes on a big wheel. Pick one, or a whole type.', scene: 'wheel', back: 'boel', returns: 'Gives back about 98 of every 100 coins on a Mosje, 96 on a type.', prizes, mount,
     how: 'Every click puts down one chip. Right click takes it off. The wheel stops on one of 24 Mosjes, or on Te Hard Gaan, where only a chip on it wins. Together, everybody puts down chips and presses Ready, and one spin counts for all. The first one who is ready waits 25 seconds at most.' });
 })(window);

@@ -16,7 +16,7 @@ describe('Perfect Shot', () => {
 });
 
 describe('Hart van Goud', () => {
-  const field = (her = 50, place?: string) => { const s = board({ active: mos('michelle-iron-tuk', ['P'], her), bench: [mos('gandoe-destroyer', [], 60)], hand: ['hart-van-goud'] }, { active: tank() }); if (place) s.place = { uid: 'z', id: place, owner: 1 }; return s; };
+  const field = (her = 50, place?: string) => { const s = board({ active: mos('michelle-iron-tuk', ['P'], her), bench: [mos('gandoe-destroyer', [], 60)], hand: ['hart-van-goud'] }, { active: tank() }); if (place) s.place = { uid: 'z', id: place, owner: 0 }; return s; };
   const dmg = (s: any) => [s.players[0].active, ...s.players[0].bench].map((m: any) => m.damage);
   it('goes on a Michelle only and heals 40 off her, not off a Gandoe (1 Jan 2027)', () => {
     let s = field(); expect(targets(s)).toEqual([s.players[0].active.uid]);

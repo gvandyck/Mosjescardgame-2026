@@ -22,7 +22,7 @@
         m.energy.concat(m.tools, m.subs || []).forEach((c) => { at[c.uid] = { zone: 'on', p, mos: m.uid }; });
       });
     });
-    if (s.place) at[s.place.uid] = { zone: 'place', p: UI.placeOwner(s) };
+    [0, 1].forEach((p) => { const c = E.placeOf(s, p); if (c) at[c.uid] = { zone: 'place', p }; });
     if (s.flow && s.flow.card) at[s.flow.card.uid] = { zone: 'flow', p: s.flow.p };
     return at;
   }
@@ -104,7 +104,7 @@
     let dest = null, rz = '0deg', fade = f.to === 'them' || f.to === 'tile';
     if (f.to === 'wel') { dest = fx.rect(q('[data-pile="wel"][data-p="' + f.p + '"]')); rz = '1.5deg'; }
     else if (f.to === 'tile') dest = UI.flatRect(fx.tile(f.tile2));
-    else if (f.to === 'them') dest = fx.rect(q('.bar.top .av'));
+    else if (f.to === 'them') dest = fx.rect(q('.bar.top .foefan i:last-child') || q('.bar.top .av'));
     else {
       const el = q('.hand [data-uid="' + CSS.escape(f.card.uid) + '"]');
       if (el) {

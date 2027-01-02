@@ -23,7 +23,7 @@
 | `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero, Headset (FPS Coert and FPS West)<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade, Boxing Gloves (after its attack) | 15 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
 | `PREVENT` | [who] takes no damage from [source]. | **Card:** The Protector, Zo is Natuur, Toploader, Afblijven!, Nog Niet Klaar (and it heals 60)<br>**Ability:** Over Alle Daken (your Active), Ronald, Dr. Phil-osoof (your Bank) | 7 |  | attack.js, core.js, damage.js, piecies-2.js, piecies-4.js, piecies.js, react.js, sets.js |  |
 | `REDIRECT` | … takes that damage instead. | **Snelle:** The Protector, Bodyguard | 2 |  | attack.js, react.js |  |
-| `THORNS` | Put X damage on the attacking Mosje. | **While attached:** Red Rebel (FPS West)<br>**Snelle:** Aansteker | 1 |  | react.js |  |
+| `THORNS` | Put X damage on the attacking Mosje. | **While attached:** Red Rebel (FPS West)<br>**Snelle:** Brander | 1 |  | react.js |  |
 | `PUT_DAMAGE` | Put X damage on [target]. | **Piecie:** Kleine Taks, Dikke Taks, Warm Kannetje Melk, Baffoe<br>**Ability:** Headshot, Binti Brandt<br>**Attack:** Flank (40 with the tool Sniper)<br>**Tool:** Rugbybal<br>**Special Energy:** Perfect Shot (on de Bank) (their Active)<br>**Place:** Tarkovia (your own Active) | 10 |  | attack.js, damage.js, legal.js, piecies-2.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets.js | Not an attack: no Weakness, no reductions. |
 | `SELF_DAMAGE` | Put X damage on [your own Mosje]. (a price) | **Piecie:** Te Hard Gaan, Sloepoe, Blikje Monsteros, Stripje Bennies<br>**Attack:** Charge!, Tot De Ochtend | 6 |  | attack.js, damage.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, substance-ticks.js | Always written after the reward on Bench cards. |
 | `DAMAGE_SWITCH` | Switch all damage on [your Mosje] with all damage on [their Mosje]. | **Snelle:** Ginyu Scam (your Active and the attacker) | 1 |  | sets-snelle.js (E.ginyu) | New on 2 Jan 2027. Never a Knock Out: 10 HP stays. |
@@ -49,7 +49,7 @@
 | `DICE_ATTACK` | Roll N dice. X damage for each 4+. | **For each 4+:** Hocus Pocus, Wild Card, Stepchart (Chris, The Beatmaker)<br>**All or nothing:** Drop de Beat<br>**Keep rolling:** Full Combo | 5 |  | attack-2.js, damage.js, piecies-4.js, react.js, sets-attacks.js, sets-piecies.js | Hocus Pocus, Wild Card and Stepchart are the same attack on three Mosjes (30 for each 4+ since the kits). |
 | `REROLL` | Roll 1 of those dice again. | **Ability:** DJ 80/20, The Lucky Mixer<br>**Snelle:** Lucky Cóin | 2 |  | piecies-2.js, react.js, sets-snelle.js |  |
 | `REROLL_OPP` | They roll all of them again. | **Snelle:** Je Weet Niet | 1 |  | react.js |  |
-| `DIE_SET` | 1 of those dice counts as a 6. | **Tool:** Draaitafels (1 die)<br>**Piecie:** Dubbele Dosis (every die) | 2 |  | damage.js (E.sixes), react.js | New on 24 Dec. |
+| `DIE_SET` | 1 of those dice counts as a 6. | **Tool:** Draaitafels (1 die) | 1 |  | damage.js (E.sixes), react.js | New on 24 Dec. |
 
 ## Cards
 
@@ -81,14 +81,13 @@
 | `SWITCH` | Switch [a Mosje] with one of [its owner’s] Mosjes on de Bank. | **Their Active:** no card now (FX.switchOpp stays)<br>**Place, yours, free:** Circuit Zandvoort (a West in or out)<br>**Snelle:** Bodyguard | 4 | Kom Dan! (new Piecie, the opponent’s Active) | effects-lib.js (FX.switchOpp), attack.js, react.js | Switching the opponent’s Active is new on 24 Dec. |
 | `LOCK` | [who] can’t [do this] [for how long]. | **Ability:** ¡Olé! (once during the game)<br>**Attack:** Ongevraagd Advies, Op Slot<br>**Piecie:** Warm Kannetje Melk, Texas Pizza, Redbouleh, Shhh, popo komt!, Lichten Aan! (their whole side, 3 turns)<br>**Tool:** Jeffrey's Plates, AS Val (no Snelle while he attacks)<br>**Place:** Dooie Boel | 10 |  | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
 | `EXTRA_ATTACK` | Your Active may attack twice this turn. | **Piecie:** Redbouleh, Blikje Monsteros | 2 |  | piecies-4.js, piecies.js |  |
-| `TOOL_LIMIT` | [Mosje] can hold X tools. | **Ability:** Jeffrey, The Strongman | 1 |  | legal.js |  |
 
 ## Interaction
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `CANCEL` | Cancel it. | **Snelle:** Jensen!, Jammertje Gepakt!, Those Eyelashes Tho..., Frenssen!, Blensen! | 5 |  | react.js, sets-snelle.js |  |
-| `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos | 2 |  | sets-snelle.js |  |
+| `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos<br>**Piecie:** Dubbele Dosis (your next Substance, at twice the cost) | 3 |  | sets-snelle.js, costs.js (E.doseN) |  |
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
 | `TOOL_MOVE` | Move 1 tool attached to it to your Gandoe, The Destroyer. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |

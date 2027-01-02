@@ -78,14 +78,13 @@ describe('Energy (RULES.md §5)', () => {
 
 describe('Paying costs with attached Energy (RULES.md §6)', () => {
   it("can't play a cost-1 Piecie without attached Energy, and pays by discarding one", () => {
-    const s = board({ active: mos('jeffrey-strongman'), hand: ['kleine-taks'] }, { active: mos('gandoe-cloude-wizard'), bench: [mos('youri-speedrunner')] });
+    const s = board({ active: mos('jeffrey-strongman'), hand: ['super-saiyan-mos'] }, { active: mos('gandoe-cloude-wizard') });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);
     s.players[0].active.energy.push(inst(EN.P));
-    const target = s.players[1].bench[0].uid;
-    const s2 = E.apply(s, { type: 'play', uid: s.players[0].hand[0].uid, target, pay: [] });
+    const s2 = E.apply(s, { type: 'play', uid: s.players[0].hand[0].uid, pay: [] });
     expect(s2.players[0].active.energy.length).toBe(0);
-    expect(s2.players[1].bench[0].damage).toBe(60);   // Kleine Taks (18 Dec: was 20)
-    expect(s2.players[0].discard.map((c: any) => c.id).sort()).toEqual([EN.P, 'kleine-taks'].sort());
+    expect(s2.players[0].active.boosts).toContainEqual(['Super Saiyan Mos', 60]);
+    expect(s2.players[0].discard.map((c: any) => c.id).sort()).toEqual([EN.P, 'super-saiyan-mos'].sort());
   });
 });
 
@@ -94,8 +93,8 @@ describe('Damage maths (RULES.md §7)', () => {
     const s = board({ active: mos('jeffrey-strongman', [EN.P]) }, { active: mos('gandoe-cloude-wizard') }, { place: { uid: 'x', id: 'gym', owner: 0 } });
     const c = E.calcAttack(s, s.players[0].active, s.players[1].active, 0);
     expect(c.total).toBe(20 + 30 + 20);
-    const s2 = board({ active: mos('ronald-dr-phill-osoof', [EN.C]) }, { active: mos('michelle-iron-tuk') });
-    expect(E.calcAttack(s2, s2.players[0].active, s2.players[1].active, 0).total).toBe(20 + 20 - 10);
+    const s2 = board({ active: mos('ronald-dr-phill-osoof', [EN.C]) }, { active: mos('michelle-iron-tuk'), bench: [mos('gandoe-cloude-wizard')] });
+    expect(E.calcAttack(s2, s2.players[0].active, s2.players[1].active, 0).total).toBe(30 + 20 - 10);
   });
   it('The Protector: your Mosje takes nothing and the attacker takes that damage instead', () => {
     const s = board({ active: mos('jeffrey-strongman', [EN.P, EN.P, EN.P]) }, { active: mos('gandoe-cloude-wizard', [EN.D]), hand: ['protector'] });

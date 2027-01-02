@@ -1,7 +1,7 @@
 /* Bench v2: autographs on a slab (docs/coin-sinks, Gandalf 8 Dec 2026). Signing happens AT the Weekend Trader only.
    - 'player': you pay and YOUR name is written on your slab (any slab you own), in silver or gold (`sign.ink`, only
      saved for gold). It can still be sold; the name stays.
-   - 'obby': the ObbyHouse autograph on the slab he gives for a trade (js/app/ruil.js). That slab is never for sale.
+   - 'obby': the ObbyHouse autograph on the slab he gives for a trade (js/app/ruil.js). The Market never buys that slab; players may.
    A signed slab can be signed again for the full price; the new autograph replaces the old one (Gandalf, 26 Dec). On a No. 1 it adds 10.000 to the price, on any other slab nothing (Gandalf, 29 Dec; js/market/low-no.js).
    Taking an autograph off is free (Gandalf, 26 Dec), also his; the one you used of the weekend's five stays used.
    Numbers: js/app/sinks-config.js `sign`. The weekend limit for all players together lives in the market:

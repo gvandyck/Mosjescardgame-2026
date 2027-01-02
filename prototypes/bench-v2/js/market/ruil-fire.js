@@ -54,7 +54,7 @@
     const read = async (tx) => {
       const me = await tx.get(F.ref('players/' + F.uid)), did = await tx.get(doc());
       const stored = (me.exists() && me.data().slabs) || [];
-      /* F.mint (js/market/fire-grade.js): the cert, and the "No." of a 10 (9 Dec: the Traded Slab is a 10, on its own list).
+      /* F.mint (js/market/fire-grade.js): the cert, and the "No." of a 10 (the Traded Slab is a 10, on the card's Wavey list).
          Its reads belong here, before any write; the slab is the prize of this request, as R().trade makes it. */
       const prize = (v.requests[slot] || {}).prize;
       return { raw: stored.filter((s) => (slabIds || []).indexOf(s.id) >= 0), did: did.exists(),
@@ -69,7 +69,7 @@
         return c.mint ? c.mint(got) : got;
       };
       const r = R().trade(c.p, { visit: { week: v.week, requests: v.requests }, slot, ids: slabIds, now: c.now, make,
-        sellOf: (s) => F.sellOf(c.w, s.cardId, s.grade, s.finish, c.now) });
+        sellOf: (s) => F.sellSlab(c.w, s, c.now) });   // this very slab, its No. counted: what the screen adds up
       if (r.error) F.stop(r.error);
       c.tx.set(doc(), { uid: c.uid, week: v.week, slot, give: c.raw, got: r.slab, at: c.now });
       c.tx.set(F.ref('weekendHold/' + c.uid + '_' + v.week + '_' + slot),

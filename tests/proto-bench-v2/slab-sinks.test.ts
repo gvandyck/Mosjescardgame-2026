@@ -568,16 +568,17 @@ describe('Weekend Trader', () => {
       if (r.finishes.length === 1) expect(Ruil.fits({ ...s, finish: 'wavey' }, r)).toBe(false);
     }
   });
-  it('no coin printer: a Traded Slab is never sold, listed, traded, counted as worth or as supply', async () => {
+  it('no coin printer: the Market never buys a Traded Slab, trades for it, or counts it as worth or as supply', async () => {
     clock = IN;
     const r = (await M.ruilVisit()).requests[0];
     const got = (await M.ruilTrade(0, handIn(r))).slab, before = me().coins;
-    expect((await M.quickSell(got.id)).error).toMatch(/not for sale/);
-    expect((await M.listForPlayers(got.id, 100, 1)).error).toMatch(/not for sale/);
-    expect((await M.quote(got.id)).error).toMatch(/not for sale/);
+    expect((await M.quickSell(got.id)).error).toMatch(/does not buy/);
+    expect((await M.quote(got.id)).error).toMatch(/does not buy/);
     expect((await M.getTradeOffers()).offers).toEqual([]);
     expect(Worth.slab(got)).toBe(0);
     expect(Supply.countsOfSlabs([got])).toEqual({});
+    expect(me().coins).toBe(before);
+    expect((await M.listForPlayers(got.id, 100)).listing.slab.ruil).toBeTruthy();   // players may buy it (Gandalf, 1 Jan 2027)
     expect(me().coins).toBe(before);
   });
   it('no coin printer: a slab you just bought and handed in can not be undone', async () => {

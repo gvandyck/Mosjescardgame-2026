@@ -26,14 +26,14 @@
   }
 
   /* Both sides have the same slots in the same order, each on a fixed spot of the stage (css/battle-desk.css):
-     de Bank (3) · Place · deck above Welloe pile · Active, and the attacks panel on your side only. */
+     de Bank (3) · Place · deck above Welloe pile · Active · attacks (theirs small, js/ui/desk-foe.js). */
   function board(s) {
     const B = UI.board, v = UI.st.viewer, opp = E.other(v);
     const side = (p, cls, who) =>
       '<div class="dbench ' + cls + '" aria-label="' + who + ' Bank">' + B.benchRow(s, p) + '</div>' + UI.placeSlot(s, p, 'dplace ' + cls) +
       '<div class="dpiles ' + cls + '">' + UI.deckPile(s, p) + UI.welloePile(s, p) + '</div>' +
       '<div class="dact ' + cls + '" aria-label="' + who + ' Active">' + B.activeRow(s, p) + '</div>';
-    return '<section class="dboard" aria-label="Board">' + side(opp, 'them', 'Their') +
+    return '<section class="dboard" aria-label="Board">' + side(opp, 'them', 'Their') + '<div class="dside them">' + UI.deskFoe(s) + '</div>' +
       '<div class="dvs" aria-hidden="true"><span>VS</span></div><div class="dnotes">' + B.lastingNotes(s) + '</div>' +
       side(v, 'you', 'Your') + '<div class="dside">' + UI.deskAttacks(s) + '</div></section>';
   }

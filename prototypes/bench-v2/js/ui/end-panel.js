@@ -49,6 +49,21 @@
       '<div class="row">' + o.buttons + '</div>';
   };
 
+  /* Opens it. Gandalf, 1 Jan 2027: a click next to it, Esc or Battle log puts it away, so you can look at the board and the
+     log; the board's Result button (UI.endBack) brings the same one back. It is kept as it was: nothing is counted twice. */
+  UI.openEnd = function (o, handlers) {
+    UI.st.endView = { html: UI.endPanel(Object.assign({}, o, { buttons: o.buttons + '<button class="btn" data-do="log">Battle log</button>' })), handlers, mood: o.mood };
+    UI.endBack();
+  };
+  UI.endBack = function () {
+    const v = UI.st.endView, away = () => { UI.closeSheet(); UI.render(); };
+    UI.openSheet(v.html, Object.assign({ close: away, log: () => { away(); UI.openLog(); } }, v.handlers), { center: true, cls: 'end ' + v.mood, kind: 'end' });
+    UI.leaveCard = away;   // Esc
+  };
+  /* On the board once the game has ended ('' while it is still going): in the place of End turn on desktop, and in the
+     Game over bar on a phone, which stays in view however far the board is scrolled. */
+  UI.endBackBtn = (cls) => (UI.st.ended && UI.st.endView ? '<button class="' + cls + '" data-do="result">Result</button>' : '');
+
   /* For the callers: the mood class and the winning Mosje's art. seat = the player looking (null: nobody's own game). */
   UI.endLook = function (s, seat) {
     const w = s.phase === 'over' ? s.winner : null;

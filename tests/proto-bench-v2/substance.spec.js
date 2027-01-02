@@ -30,7 +30,7 @@ async function setUp(page) {
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
     opp.hand = opp.hand.filter((c) => E.def(c).kind !== 'snelle');
     E.mosjesOf(opp).forEach((m) => { m.energy = []; });   // a big hit from the bot would end the game here
-    s.place = null;
+    s.place = null; s.places = [null, null];
     p0.hand = six.map((id) => ({ uid: id, id })).concat([{ uid: 'spare', id: 'energy-digital' }]);
     p0.active.damage = 40;
     p0.active.energy = [{ uid: 'e1', id: 'energy-physical' }, { uid: 'e2', id: 'energy-physical' }];
@@ -69,12 +69,8 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
 
   was = await state(page);
   await playCard(page, 'pot-of-weed');
-  if (await page.locator('#layer [data-do]').count()) {      // two Energy attached, 1 to pay: pick it
-    await page.locator('#layer [data-uid="e1"]').first().click();
-    const ok = page.locator('#layer [data-do=ok], #layer [data-do=confirm], #layer [data-do=pay]');
-    if (await ok.count()) await ok.first().click();
-    await skipPopups(page);
-  }
+  await page.locator('#layer .pickbtn[data-uid="spare"]').click();   // it costs 1 card from your hand (2 Jan 2027)
+  await skipPopups(page);
   await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 3);
 
   /* Tikker since 29 Dec 2026: you discard 1, the bot discards 1, you draw 1. */

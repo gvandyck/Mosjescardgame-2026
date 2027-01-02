@@ -28,7 +28,7 @@ Weakness (+20) follows Physical > Digital > Creative > Physical. Counted over al
 - 1× Ming, The Natural (Creative)
 
 **Energy (13)**
-- 8× Physical Energy (Lichten Uit needs P P)
+- 8× Physical Energy (Gekke highkick needs P P)
 - 3× Creative Energy
 - 2× Kannetje Melk (20 Dec 2026: was 1× Kannetje Melk + 1× Dikke Jonko; Jonko is a Piecie now)
 
@@ -43,7 +43,7 @@ Weakness (+20) follows Physical > Digital > Creative > Physical. Counted over al
 
 **Snelle (2)**
 - 1× Bodyguard
-- 1× Aansteker
+- 1× Brander
 
 **Places (2)**
 - 1× Gym

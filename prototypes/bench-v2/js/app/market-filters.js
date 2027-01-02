@@ -69,7 +69,12 @@
     'price-down': (a, b) => b.c.sell - a.c.sell, 'price-up': (a, b) => a.c.sell - b.c.sell,
     up: (a, b) => b.c.change - a.c.change, down: (a, b) => a.c.change - b.c.change
   };
-  const shown = (all, o) => all.filter((r) => passes(r, null, o)).sort(BY[(o || st).sort] || BY.num);
+  /* On Tracked the ones you can get now come first. */
+  const hit = (r) => (global.MosjesTrack.count(r.d.id) ? 1 : 0);
+  function shown(all, o) {
+    const list = all.filter((r) => passes(r, null, o)).sort(BY[(o || st).sort] || BY.num);
+    return (o || st).kind === 'hunt' ? list.sort((a, b) => hit(b) - hit(a)) : list;
+  }
   /* Filters from the sheet that are not at their start value (the number on the Filters button). */
   const sheetOn = (o) => Object.keys(SHEET).filter((k) => k !== 'show' && String((o || st)[k]) !== String(SHEET[k])).length;
   const label = (k, v) => ((OPTS[k] || []).find((x) => String(x[0]) === String(v)) || [])[1] || v;

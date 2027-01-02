@@ -9,8 +9,8 @@
   E.notMain = (s, p) => (s.phase !== 'main' || s.current !== p ? 'Not your turn'
     : s.queue[0] && s.queue[0].player !== p ? 'Waiting for ' + s.players[s.queue[0].player].name : 'Finish the pop-up first');
 
-  E.toolLimit = (m) => (m.id === 'jeffrey-strongman' ? 3 : 2);
-  /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
+  E.toolLimit = () => 2;   // Jeffrey, The Strongman held 3 until 2 Jan 2027
+  /* Can this tool go onto this Mosje? Max 2 tools, max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
   E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet))
     && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType) && E.friendFits(m, tool);
   /* Lichten Aan! (2 Jan 2027): how many of player p's turns without attacks are left, the one going on included. 0 = the lights are off.
@@ -18,11 +18,12 @@
   E.lightsLeft = (s, p) => (s.lasting || []).reduce((n, l) => (l.id === 'lichten-aan' && l.owner !== p && l.until >= s.turn ? Math.max(n, Math.floor((l.until - s.turn) / 2) + 1) : n), 0);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 
-  /* PLACE_REPLACE: no Place replaces another (Gandalf, 24 Dec 2026), unless an effect says so. Ming, The Natural, while he is
-     your Active: 1 Place from your hand over the one in play, as your Place for this turn. */
-  E.mayReplacePlace = (s, p) => !!s.players[p].active && s.players[p].active.id === 'ming-natural';
+  /* PLACE_CLEAR: with Ming, The Natural as your Active, the Place you play also destroys your opponent's. Otherwise you
+     only ever replace your own: "you may replace your OWN place cards. not an enermys." (Gandalf, 2 Jan 2027) */
+  E.clearsPlace = (s, p) => !!s.players[p].active && s.players[p].active.id === 'ming-natural';
 
-  /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand } */
+  /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand,
+     discard + discardFrom: how many cards from your hand it costs too, and the uids that can go (costs.js) } */
   E.playInfo = function (s, p, inst) {
     const pl = s.players[p], d = E.def(inst);
     const no = (reason) => ({ ok: false, reason });
@@ -35,16 +36,20 @@
     }
     if (d.kind === 'place') {
       if (E.placeLocked(s)) return no('Shhh, popo komt!: nobody can play a Place right now');
-      if (!s.place) return { ok: true, kind: 'place' };
-      if (!E.mayReplacePlace(s, p)) return no(E.nm(s.place) + ' is still in play. Only one Place at a time');   // theirs or yours
-      return s.players[p].placed ? no('You already played a Place this turn') : { ok: true, kind: 'place', over: E.nm(s.place) };
+      if (pl.placed) return no('You already played a Place this turn');
+      const own = E.placeOf(s, p), theirs = E.clearsPlace(s, p) && E.placeOf(s, E.other(p)), res = { ok: true, kind: 'place' };
+      if (own) res.over = E.nm(own);
+      if (theirs) res.clears = E.nm(theirs);
+      return res;
     }
     if (d.kind === 'snelle') return no('Snelle are played on your opponent’s turn');
     const missing = E.playWithMissing(pl, inst);
     if (missing) return no(missing);
-    const cost = E.isTool(inst) ? E.toolMinCost(s, p, inst) : d.cost || 0;
+    const cost = E.isTool(inst) ? E.toolMinCost(s, p, inst) : (d.cost || 0) * E.doseN(pl, inst);
     if (E.energyCount(pl) < cost) return no('Needs ' + cost + ' attached Energy to discard');
+    if (!E.canToss(pl, inst)) return no(E.discardCost(inst, pl) > 1 ? 'Needs ' + E.discardCost(inst, pl) + ' other cards in your hand to discard' : 'Needs another card in your hand to discard');
     const res = { ok: true, kind: 'piecie', cost, targetSide: 'own', targets: null };
+    if (E.discardCost(inst)) { res.discard = E.discardCost(inst, pl); res.discardFrom = E.tossOptions(pl, inst).map((c) => c.uid); }
     const card = E.PIECIES[d.id];
     if (!card) return no('Unknown card');
     const why = card.check(s, p, res, inst);
@@ -93,25 +98,26 @@
     if (!E.inMain(s, p)) return no(E.notMain(s, p));
     if (!m) return no('No Active');
     const west = (x) => E.isFriend(x, ['West']);
-    const free = E.placeIs(s, 'circuit-zandvoort') ? pl.bench.filter((b) => west(m) || west(b)).map((b) => b.uid) : [];
+    const free = E.placeIs(s, 'circuit-zandvoort', p) ? pl.bench.filter((b) => west(m) || west(b)).map((b) => b.uid) : [];
     const some = (reason) => (free.length ? { ok: true, cost: 0, targets: free, free, circuit: true } : no(reason));
     if (free.length && free.length === pl.bench.length) return some();
     if (pl.retreated) return some('You already retreated this turn');
     if (!pl.bench.length) return no('Nobody on de Bank');
     if (m.cantRetreatOn === s.turn) return some(E.nm(m) + ' can’t retreat this turn');
     let cost = E.retreatCost(m);
-    const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
+    const arcade = E.placeIs(s, 'arcade', p) && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
     if (arcade) cost = 0;
     if (E.energyOn(m) < cost) return some('Needs ' + cost + ' Energy on ' + E.nm(m));
     return { ok: true, cost, arcade, targets: pl.bench.map((b) => b.uid), free, circuit: free.length > 0 };
   };
 
+  E.YOURI_HAND = 4;   // Youri draws only with this many cards in hand, or fewer (Gandalf, 2 Jan 2027)
   /* Abilities you can press: Youri (on your Bench, draw 1, once per turn) and Tuk (roll to heal one of your Mosjes, once per turn per Tuk, also from de Bank). */
   E.abilities = function (s, p) {
     const pl = s.players[p], out = [];
     const main = E.inMain(s, p);
     pl.bench.filter((m) => m.id === 'youri-speedrunner').slice(0, 1).forEach((m) => {
-      const reason = !main ? E.notMain(s, p) : pl.abilityUsed ? 'Already used this turn' : '';
+      const reason = !main ? E.notMain(s, p) : pl.abilityUsed ? 'Already used this turn' : pl.hand.length > E.YOURI_HAND ? 'Only with ' + E.YOURI_HAND + ' or fewer cards in your hand' : '';
       out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: draw 1' });
     });
     E.mosjesOf(pl).filter((m) => m.id === 'tuk-healing-spirit').forEach((m) => {

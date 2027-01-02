@@ -10,7 +10,7 @@
   const R = () => global.MosjesRuil;
   const P = () => global.MosjesMarketPrices;
   const ok = (v) => Promise.resolve(v);
-  const sellOf = (s) => P().sellFor(W.price(s.cardId, s.grade, s.finish || 'normal'), s.grade, s.finish || 'normal');
+  const sellOf = (s) => P().sellFor(W.slabPrice(s), s.grade, s.finish || 'normal');   // this very slab, its No. counted: what the screen adds up
   const cert = () => { if (W.cert) return W.cert(); W.load().cert += 1; return W.load().cert; };
 
   /* The slabs he has held long enough go on the shelf. */
@@ -34,7 +34,7 @@
     W.tick();
     const now = W.now(), h = R().hours(now);
     if (!h.open) return ok({ error: 'Daggoe Van Obby is not in town.' });
-    /* Cert and, for a 10, the "No." (its own list, js/market/toppers.js): W.mint, like any slab of the local market. */
+    /* Cert and, for a 10, the "No." (the card's Wavey list, js/market/toppers.js): W.mint, like any slab of the local market. */
     const make = (spec) => {
       const s = Object.assign({ id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), at: now }, spec);
       if (W.mint) return W.mint(s);

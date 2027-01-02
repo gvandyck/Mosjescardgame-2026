@@ -399,7 +399,7 @@ service cloud.firestore {
     // in the buyer's save exactly as listed when bought. No undo for a raw card.
     function listedCard(d) { return 'slab' in d ? d.slab.cardId : d.card.cardId; }
     function listingThing(d) {
-      return ('slab' in d && !('card' in d) && validSlab(d.slab) && notRuil(d.slab))   // coin sinks: a Traded Slab is never listed
+      return ('slab' in d && !('card' in d) && validSlab(d.slab))   // a Traded Slab too (Gandalf, 1 Jan 2027): players buy it, the shelf below never takes it
         || ('card' in d && !('slab' in d) && cardLeaves(d.card) && leaves([]));
     }
     match /listings/{id} {
@@ -888,7 +888,7 @@ service cloud.firestore {
     function postArrives(d) { return ('slab' in d && arrives([d.slab])) || ('card' in d && !('slab' in d) && cardArrives(d.card) && arrives([])); }
     // after a yes the offerer collects the post and the owner's extra slabs (offer.moreSlabs) together
     function postArrivesWith(d, extra) { return ('slab' in d && arrives([d.slab].concat(extra))) || ('card' in d && !('slab' in d) && cardArrives(d.card) && arrives(extra)); }
-    // A Traded Slab (ruil) may be swapped; a listing and the shelf still refuse it (notRuil), so it never sells.
+    // A Traded Slab (ruil) may be swapped and listed for players; only the shelf refuses it (notRuil), so the Market never buys it.
     function swappable(s) { return validSlab(s) && !('listing' in s); }
     // Offered slabs are read by the two players only, and the game leaves a broken one unseen (swap-fire.js, drawable): a
     // short check, because five full ones pass the 1000-step limit of a rule. A slab that is up gets the full check.

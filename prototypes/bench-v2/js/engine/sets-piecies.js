@@ -76,7 +76,7 @@
       after: fetch.after
     };
   };
-  P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 80, 'affoe', 'Affoe');
+  P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 60, 'affoe', 'Affoe');
   P['affoe'] = healThenFetch('affoe', 'Affoe', 40, 'straffoe', 'Baffoe');
   P['straffoe'] = {
     check(s, p, res) { if (!s.players[p].active) return 'No Active'; res.targets = own(s, p).map((m) => m.uid); return ''; },

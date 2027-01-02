@@ -3,14 +3,14 @@ import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
 import { E, B, mos, board, play, attack, choose, withDice, handUid, log } from '../sets-load.mjs';
 
-describe('Ming, The Natural: a Place over the Place in play', () => {
+describe('Ming, The Natural: the Place he plays destroys theirs', () => {
   const start = (extra: any = {}, me: any = {}) => board({ active: mos('ming-natural', ['C', 'C', 'C']), hand: ['arcade', 'gym'], ...me }, { active: mos('dj-8020') },
     { place: { uid: 'pl', id: 'perron', owner: 1 }, ...extra });
   const put = (s: any, id: string) => E.apply(s, { type: 'place', uid: handUid(s, 0, id) });
   const info = (s: any, id = 'arcade') => E.playInfo(s, 0, s.players[0].hand.find((c: any) => c.id === id));
-  it('destroys the old Place first: it goes to its owner, and counts as your Place for his attack', () => {
+  it('destroys theirs: it goes to its owner, and counts as your Place for his attack', () => {
     const s = put(start(), 'arcade');
-    expect(s.place).toMatchObject({ id: 'arcade', owner: 0 });
+    expect(E.placeOf(s, 0)).toMatchObject({ id: 'arcade', owner: 0 });
     expect(s.players[1].discard.map((c: any) => c.id)).toEqual(['perron']);
     expect(s.players[0].discard).toHaveLength(0);
     expect(E.attackInfo(s, 0)[1].calc.total).toBe(90);
@@ -26,7 +26,7 @@ describe('Ming, The Natural: a Place over the Place in play', () => {
     expect(info(s, 'gym').reason).toBe('You already played a Place this turn');
   });
   it('not from de Bank, and not during Shhh, popo komt!', () => {
-    expect(info(start({}, { active: mos('dj-8020'), bench: [mos('ming-natural')] })).reason).toBe('Perron is still in play. Only one Place at a time');
+    expect(E.placeOf(put(start({}, { active: mos('dj-8020'), bench: [mos('ming-natural')] }), 'gym'), 1).id).toBe('perron');
     expect(info(start({ lasting: [{ uid: 'x', id: 'shhh-popo', owner: 1, until: 9 }] })).ok).toBe(false);
   });
   it('heals Alyssa, Fissa Fissa! like any Place you play', () => {
@@ -42,5 +42,5 @@ describe('Ming, The Natural: a Place over the Place in play', () => {
     expect(place('gym', 'het-podium')).toBe('place');
     expect(place('het-podium', 'arcade')).not.toBe('place');
   });
-  it('the card says so', () => expect(E.def('ming-natural').ability).toBe('Once during your turn, while Ming is your Active: you may play a Place while a Place is in play. Destroy that Place first.'));
+  it('the card says so', () => expect(E.def('ming-natural').ability).toBe("When you play a Place while Ming is your Active: destroy your opponent's Place."));
 });

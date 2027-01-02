@@ -149,7 +149,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #129 | new | substance | Straffoe |
 | #128 | #080 | snelle | Ff Haaltje Nemen |
 | #129 | #081 | snelle | Jensen! |
-| #130 | #082 | snelle | Aansteker |
+| #130 | #082 | snelle | Brander |
 | #131 | #083 | snelle | Bodyguard |
 | #132 | #084 | snelle | Nog Niet Klaar |
 | #133 | #085 | snelle | Je Weet Niet |

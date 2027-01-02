@@ -10,10 +10,10 @@ const damage = (id: string, place: string | null) => {
 };
 
 describe('Instant Dining', () => {
-  it('a Ronald and a Ming do +30, for both players; nobody else', () => {
+  it('a Ronald and a Ming of yours do +30; nobody else', () => {
     for (const id of ['ming-natural', 'ronald-master-chef', 'ronald-dr-phill-osoof']) expect(damage(id, 'instant-dining') - damage(id, null)).toBe(30);
     expect(damage('cless-grinder', 'instant-dining')).toBe(damage('cless-grinder', null));
-    expect(E.def({ id: 'instant-dining' }).text).toBe('Attacks by a Ronald or Ming do +30.');
+    expect(E.def({ id: 'instant-dining' }).text).toBe('Attacks by your Ronald or Ming do +30.');
   });
   it('the bot plays it for a Ming, not for the other side only', () => {
     const gain = (mine: string, theirs: string) => { const s = board({ active: mos(mine, ['C', 'C']), hand: ['instant-dining'] }, { active: mos(theirs, ['C', 'C']) }); return B.placeGain(s, 0, s.players[0].hand[0]); };

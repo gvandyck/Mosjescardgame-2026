@@ -17,7 +17,7 @@
     const h = Object.assign({ close: away }, handlers);
     UI.bind(layer, h);
     const scrim = layer.firstChild;
-    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) away(); });
+    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) h.close(); });
     if (card && !opts.quiet) Z.open({ card, from: start, backdrop: scrim });
   };
   UI.closeSheet = function () {
@@ -41,27 +41,27 @@
     m.tools.forEach((t) => {
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));
-      else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
+      else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 60 : 40), 'Yoke & Pedals'));
       else if (t.id === 'firewall') out.push(fact('No Weakness: Physical attacks do not get +20', 'Firewall'));   // 19 Dec 2026
       else if (t.id === 'boxing-gloves') out.push(fact(m.guardOn >= s.turn ? 'Takes ' + E.GLOVES_N + ' less damage from attacks ' + (m.guardOn === s.turn ? 'this turn' : 'next turn') : 'After an attack: takes ' + E.GLOVES_N + ' less damage next turn', 'Boxing Gloves'));
       else if (t.id === 'headset') { if (!E.headsets(s, m)) out.push(fact('With FPS West in play: both take ' + E.HEADSET_N + ' less damage from attacks', 'Headset')); }
-      else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +30 this turn' : 'Attacks do +30 this turn once it has damage') : 'Attacks do +30 on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
+      else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +' + 30 * E.x2(t) + ' this turn' : 'Attacks do +' + 30 * E.x2(t) + ' this turn once it has damage') : 'Attacks do +' + 30 * E.x2(t) + ' on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (E.TOOL_HP[t.id]) out.push(fact('+' + E.TOOL_HP[t.id] + ' HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
       else if (t.id === 'grip-schoenen' || t.id === 'gekke-vogels') out.push(fact('Retreat costs ' + E.retreatCost(m), E.nm(t)));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });
     /* 19 Dec 2026: Substances working over 3 turns (substance-ticks.js). */
-    (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left', E.nm(c))));
+    (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left' + (c.x2 ? ' · works twice each turn' : ''), E.nm(c))));
+    if (E.bongCut(m)) out.push(fact('Takes ' + E.bongCut(m) + ' less damage from attacks', "Coert's Bong"));
     if (E.headsets(s, m)) out.push(fact('Takes ' + E.HEADSET_N * E.headsets(s, m) + ' less damage from attacks', 'Headset'));
     if (m.raids) out.push(fact('Attacks do +' + E.RAID.up * m.raids, 'Tarkovia: Factory'));
     if (m.woods) out.push(fact('Takes ' + E.RAID.less * m.woods + ' less damage from attacks', 'Tarkovia: Woods'));
     if (m.ice) out.push(fact('+' + E.RAID.hp * m.ice + ' HP (' + E.maxHp(m) + ' HP)', 'Tarkovia: Icebreaker'));
-    if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'hart-van-goud') && E.isFriend(m, ['Michelle'])) out.push(fact('Takes ' + E.HART_CUT + ' less damage from attacks', 'Hart van Goud'));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks cost 1 Energy less and do 10 less damage', 'Shadowboxen'));
     if (m.energy.some((e) => e.all)) out.push(fact('Can use any of its attacks this turn', '1337'));
-    if (m.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(m, ['Ming'])) out.push(fact(s.place ? 'Attacks do +30' : 'With a Place in play: attacks do +30', 'Hospitality Awards'));
+    if (m.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(m, ['Ming'])) out.push(fact(E.placeOf(s, E.findMos(s, m.uid).p) ? 'Attacks do +30' : 'With a Place in play: attacks do +30', 'Hospitality Awards'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
     if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), m.oleFrom || '¡Olé!'));
     const at = E.findMos(s, m.uid), dark = at ? E.lightsLeft(s, at.p) : 0;
@@ -73,33 +73,33 @@
     if (m.shieldOn >= s.turn) out.push(fact('No damage from attacks ' + (m.shieldOn === s.turn ? 'this turn' : 'during the next turn'), 'Over Alle Daken'));
     if (m.chillOn >= s.turn) out.push(fact('Takes ' + E.chillCut(m) + ' less damage from attacks ' + (m.chillOn === s.turn ? 'this turn' : 'next turn'), 'Laat me chillen!'));
     if (m.restOn > s.turn) out.push(fact('Can’t use Pakje Openen during your next turn'));
-    if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack twice this turn', 'Energy drink'));
+    if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack ' + E.hyperN(m) + ' this turn', 'Energy drink'));
     if (m.crashOn >= s.turn) out.push(fact('Can’t attack ' + (m.crashOn === s.turn ? 'this turn' : 'during its next turn'), 'Redbouleh sugar crash'));
     if (m.tiredOn >= s.turn) out.push(fact('Can’t attack ' + (m.tiredOn === s.turn ? 'this turn' : 'during its next turn'), 'Tikker'));
     if (m.pizzaOn === s.turn) out.push(fact('Can’t attack this turn', 'Texas Pizza'));
     if (m.endDamage) out.push(fact('Takes ' + m.endDamage + ' damage at the end of this turn', m.endFrom));
     const side = E.findMos(s, m.uid), mine = side && s.players[side.p];
     if (mine && E.handsOff(s, mine)) out.push(fact('Only attack damage can touch it', 'Afblijven!'));
-    if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('Every die of its next attack roll counts as a 6', 'Dubbele Dosis'));
+    if (mine && mine.dose && mine.active === m) out.push(fact('The next Substance works twice and costs twice', 'Dubbele Dosis'));
     if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.from || m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
-    const guard = !E.placeIs(s, 'zo-is-natuur') && side && E.bankSafe(s, m, E.other(side.p));
+    const guard = side && E.bankSafe(s, m, E.other(side.p));
     if (guard) out.push(fact('No damage can be put on it by the other player', guard));
-    if (s.place) {
+    const c = E.placeOf(s, p);   // its own player's Place
+    if (c) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
-      if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));
-      if (s.place.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(s.place)));
-      const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
-      if (!onBench && E.canRaid(m, s.place.id)) out.push(fact('Takes 10 damage at the end of its player’s turn, then ' + (s.place.id === 'tarkovia' ? 'its attacks do another +' + E.RAID.up : s.place.id === 'tarkovia-icebreaker' ? 'it has another +' + E.RAID.hp + ' HP' : s.place.id === 'tarkovia-labs' ? 'you draw 1 card' : 'it takes another ' + E.RAID.less + ' less from attacks'), E.nm(s.place)));
+      if (TYPE_PLACE[c.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(c)));
+      if (c.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(c)));
+      const fp = E.FRIEND_PLACE[c.id], guard = E.GUARD_PLACE[c.id];
+      if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + E.placeBoost(s, c), E.nm(c)));
+      if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(c)));
+      if (c.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +30' : 'Attacks do +30 the turn he moves up', E.nm(c)));
+      if (c.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Switches between Active and de Bank for free', 'Circuit Zandvoort'));
+      if (c.id === 'perron' && !onBench) out.push(fact('Heals 30 at the start of its player’s turn', 'Perron'));
+      if (c.id === 'bank-chilling' && onBench) out.push(fact('Heals 30 at the end of each turn', 'Bank Chilling'));
+      if (c.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
+      if (!onBench && E.canRaid(m, c.id)) out.push(fact('Takes 10 damage at the end of its player’s turn, then ' + (c.id === 'tarkovia' ? 'its attacks do another +' + E.RAID.up : c.id === 'tarkovia-icebreaker' ? 'it has another +' + E.RAID.hp + ' HP' : c.id === 'tarkovia-labs' ? 'you draw 1 card' : 'it takes another ' + E.RAID.less + ' less from attacks'), E.nm(c)));
       if (E.dropsEnergy(m) && E.keepsEnergy(s, m) === 'De Box') out.push(fact('Attacks don’t discard Energy', 'De Box'));
-      if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
-      if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));
-      if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +30' : 'Attacks do +30 the turn he moves up', E.nm(s.place)));
-      if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Switches between Active and de Bank for free', 'Circuit Zandvoort'));
-      if (s.place.id === 'perron' && !onBench) out.push(fact('Heals 30 at the start of its player’s turn', 'Perron'));
-      if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 30 at the end of each turn', 'Bank Chilling'));
-      if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
-      if (s.place.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
     }
     return out;
   }
@@ -155,7 +155,9 @@
     if (info.ok && !UI.watching()) {
       let label = PLAY_LABEL[info.kind];
       if (info.kind === 'piecie' && info.cost) label += ' · pay ' + info.cost + ' Energy';
-      if (info.over) label = 'Replace ' + info.over;   // Ming, The Natural
+      if (info.discard) label += (info.cost ? ' + ' : ' · discard ') + info.discard + ' card' + (info.discard > 1 ? 's' : '');
+      if (info.over) label = 'Replace ' + info.over;   // your own Place
+      if (info.clears) label += ' · destroy ' + info.clears;   // theirs, with Ming, The Natural
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
@@ -188,12 +190,13 @@
     draw();
   };
 
-  /* Pick one card from a list of card instances (Rebouleh's Basic Energy, a tool to destroy or move). */
-  UI.pickCards = function (title, cards, done) {
-    const h = '<h2>' + esc(title) + '</h2><div class="picks">' + cards.map((c) =>
+  /* Pick one card from a list of card instances (Rebouleh's Basic Energy, a tool to destroy or move, a card to discard).
+     cancel: where Cancel goes back to (a Snelle: the question stays open). */
+  UI.pickCards = function (title, cards, done, cancel) {
+    const h = '<h2>' + esc(title) + '</h2><div class="picks' + (cards.length > 6 ? ' many' : '') + '">' + cards.map((c) =>
       '<button class="pickbtn" data-do="pick" data-uid="' + c.uid + '">' + UI.card(c, '110px') + '</button>').join('') +
-      '</div><div class="row"><button class="btn ghost" data-do="close">Cancel</button></div>';
-    UI.openSheet(h, { pick: (el) => { UI.closeSheet(); done(el.dataset.uid); } });
+      '</div><div class="row"><button class="btn ghost" data-do="no">Cancel</button></div>';
+    UI.openSheet(h, { pick: (el) => { UI.closeSheet(); done(el.dataset.uid); }, no: () => { UI.closeSheet(); if (cancel) cancel(); } }, cancel ? { dismiss: false, kind: 'queue' } : {});
   };
 
   /* ---------- Queue prompts: choose Active, promote, react ---------- */

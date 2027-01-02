@@ -1,4 +1,5 @@
-/* Blackjack against Jeffrey (The Silent Gambler). He stands on 17. Blackjack pays 3 to 2. You may double on your first two cards.
+/* Blackjack against Jeffrey (The Silent Gambler). He stands on 17. Blackjack pays 7 to 4 (3 to 2 in a real casino.
+   Gandalf, 1 Jan 2027: real rules and honest draws, hard to win, but a win pays more). You may double on your first two cards.
    Two equal cards may be split, once: s.hands = [{ you, doubled, done, result, pay }], s.at = the one you play now. Aces get one card each, and 21 after a split pays as a win. */
 (function (G) {
   'use strict';
@@ -14,7 +15,7 @@
     const y = total(s.you).n, d = total(s.dealer).n, k = s.doubled ? 2 : 1;
     let result = 'lose', pay = 0;
     if (y > 21) result = 'bust';
-    else if (natural(s.you) && !natural(s.dealer)) { result = 'blackjack'; pay = 2.5; }
+    else if (natural(s.you) && !natural(s.dealer)) { result = 'blackjack'; pay = 2.75; }
     else if (natural(s.dealer) && !natural(s.you)) result = 'lose';
     else if (d > 21 || y > d) { result = 'win'; pay = 2 * k; }
     else if (y === d) { result = 'push'; pay = k; }

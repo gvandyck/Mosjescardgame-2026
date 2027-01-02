@@ -126,7 +126,7 @@
   function support(card, artUrl, opts) {
     var tag = card.kind === 'piecie' ? 'Piecie · ' + card.subtype
       : card.kind === 'snelle' ? 'Snelle' + sub(card) + (card.limit ? ' · max ' + card.limit : ' · reaction')
-      : 'Place · shared';
+      : 'Place';
     var left = card.kind === 'piecie' ? 'piecie · ' + card.subtype : card.kind === 'snelle' ? 'snelle' + sub(card).toLowerCase() + ' · reaction' : 'place';
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + costBlock(card.cost) + nameBlock(card) + '</div>' +

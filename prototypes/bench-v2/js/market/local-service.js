@@ -145,7 +145,7 @@
       W.tick(); heal();
       const s = slabOf(me(), slabId);
       if (!s) return fail('That slab is not in your vault.');
-      if (s.ruil) return fail('A Traded Slab is not for sale.');
+      if (s.ruil) return fail('The Market does not buy Daggoe’s slabs. Players do.');
       const lim = C().dailySellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
       const l = line(s.cardId, s.grade, s.finish || 'normal');
       return ok({ live: quote(s), sell: offerSlab(s), full: sellSlab(s), maxList: global.MosjesResale.maxList(quote(s)), change: change(s.cardId), mark: H().mark(l),
@@ -166,7 +166,7 @@
       W.tick();
       const st = W.load(), p = me(), s = p && slabOf(p, slabId);
       if (!s) return fail('That slab is not in your vault.');
-      if (s.ruil) return fail('A Traded Slab is not for sale.');
+      if (s.ruil) return fail('The Market does not buy Daggoe’s slabs. Players do.');
       if (s.listing) return fail('This slab is listed for players. Cancel the listing first.');
       if (holdMsg(s)) return fail(holdMsg(s));
       const day = T().dayKey(W.now()), q = st.quickSells[p.id] = st.quickSells[p.id] && st.quickSells[p.id].day === day ? st.quickSells[p.id] : { day, n: 0 };
@@ -211,7 +211,6 @@
       const st = W.load(), p = me(), s = p && slabOf(p, slabId);
       price = Math.floor(+price);
       if (!s) return fail('That slab is not in your vault.');
-      if (s.ruil) return fail('A Traded Slab is not for sale.');
       if (s.listing) return fail('This slab is already listed.');
       if (holdMsg(s)) return fail(holdMsg(s));
       if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + (C().minListPrice === 1 ? ' coin.' : ' coins.'));
@@ -333,7 +332,7 @@
       if (!o) return fail('That offer is gone.');
       const s = slabOf(p, o.ask);
       if (!s) return fail('The slab it asks for is no longer in your vault.');
-      if (s.ruil) return fail('A Traded Slab is not for sale.');
+      if (s.ruil) return fail('The Market does not buy Daggoe’s slabs. Players do.');
       if (s.listing) return fail('That slab is listed for players. Cancel the listing first.');
       const deal = settle(o);
       if (!deal.ok) return fail('Prices moved: this offer is off.');
@@ -368,8 +367,8 @@
     },
     /* The No. this slab would get next, nothing claimed (the Trader's "You get" preview): { no } or {}. */
     nextNo(slab) {
-      const Tp = global.MosjesToppers;
-      return ok(Tp && Tp.numbered(slab) ? { no: ((W.load().toppers || {})[Tp.key(slab)] || []).length + 1 } : {});
+      const no = W.nextNo(slab);
+      return ok(no ? { no } : {});
     },
     /* The No. for a 10 (js/market/toppers.js): { no }. */
     claimTopper(slab) {

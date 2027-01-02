@@ -50,6 +50,6 @@
     lay(Array.from({ length: R.COLS * R.ROWS }, () => R.symbol(Math.random)), null, true); lit(0);
     c.bar({ label: 'Drop', get cost() { return c.price; }, run: () => c.round(spin) });
   }
-  G.MG.add({ id: 'tumble', name: 'Tumble', line: 'Eight the same vanish. The rest drops, for more each time.', scene: 'hard', at: '50% 4%', back: 'natuur', returns: 95, prizes, mount,
+  G.MG.add({ id: 'tumble', name: 'Tumble', line: 'Eight the same vanish. The rest drops, for more each time.', scene: 'hard', at: '50% 4%', back: 'natuur', returns: 99, prizes, mount,
     how: 'Eight or more of the same card, anywhere, pay and vanish. New cards drop in, and if those match too, that win pays more: the 2nd in a row ×2, then ×3, ×5, and ×10 from the 5th on. The next round starts at ×1 again.' });
 })(window);

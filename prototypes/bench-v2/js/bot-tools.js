@@ -5,7 +5,7 @@
   'use strict';
   const hpLeft = (m) => E.hpLeft(m);
   /* Tools that add damage: [on anyone, on their friend]. */
-  const HIT = { 'koksmes': [20, 40], 'yoke-pedals': [60, 90], 'racestuur': [30, 30], 'jeffreys-plates': [60, 60], 'malibu-cola': [30, 30], 'rugbybal': [20, 20], 'glock-18c': [30, 30], 'as-val': [20, 20] };
+  const HIT = { 'koksmes': [20, 40], 'yoke-pedals': [40, 60], 'racestuur': [30, 30], 'jeffreys-plates': [60, 60], 'malibu-cola': [30, 30], 'rugbybal': [20, 20], 'glock-18c': [30, 30], 'as-val': [20, 20] };
   const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'] };
   const LATER = ['jeffreys-plates', 'malibu-cola'];   // these add nothing the turn they go on
   /* A guess for the rest: a card now and then, a cheaper retreat. */

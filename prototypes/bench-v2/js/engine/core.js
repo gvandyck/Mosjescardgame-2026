@@ -102,8 +102,13 @@
   E.TOOL_HP = { 'dumbbells': 20, 'chestpress': 20, 'glute-day': 40 };
   E.maxHp = (m) => m.tools.reduce((n, t) => n + (E.TOOL_HP[t.id] || 0), E.def(m).hp + E.RAID.hp * (m.ice || 0));   // m.ice: Tarkovia: Icebreaker (sets.js)
   E.hpLeft = (m) => E.maxHp(m) - m.damage;
-  E.placeIs = (s, id) => !!(s.place && s.place.id === id);
-  E.snelleAllowed = (s) => !E.placeIs(s, 'dooie-boel');
+  /* PLACES (Gandalf, 2 Jan 2027): each player has one Place on their own side (s.places[p]), and it works only for that
+     player ("Own side only"). s.place is a board of a friend match from before this rule (or from a friend who has not
+     reloaded yet): its one Place counts for its owner. */
+  const oldPlace = (s, p) => (s.place && (s.place.owner === 1 ? 1 : 0) === p ? s.place : null);
+  E.placeOf = (s, p) => oldPlace(s, p) || (s.places && s.places[p]) || null;
+  E.placeIs = (s, id, p) => { const c = E.placeOf(s, p); return !!c && c.id === id; };   // does player p have Place id?
+  E.snelleAllowed = (s, p) => !E.placeIs(s, 'dooie-boel', E.other(p));   // "Your opponent can't play Snelle."
   E.onBench = (s, m) => s.players.some((pl) => pl.bench.indexOf(m) >= 0);
   /* Afblijven! (7 Dec 2026): until its player's next turn only attack damage can touch their Mosjes: nothing is put on
      them (not by their own cards either) and no tool is destroyed or taken. */
@@ -111,12 +116,12 @@
   E.handsOffMos = (s, m) => s.players.some((pl) => E.handsOff(s, pl) && E.mosjesOf(pl).indexOf(m) >= 0);
   /* Damage that lands at the end of the turn (Sloepoe, Blikje Monsteros). */
   E.laterDamage = (m, n, from) => { m.endFrom = m.endDamage ? m.endFrom + ' + ' + from : from; m.endDamage = (m.endDamage || 0) + n; };
-  /* Can player p put no damage on Mosje m because it is on de Bank? → the card that says so: Zo is Natuur, or its owner's Active is
-     Ronald, Dr. Phil-osoof (25 Dec 2026: only against the opponent; your own cards still hurt your own Bank). */
+  /* Can player p put no damage on Mosje m because it is on de Bank? → the card that says so: its owner has Zo is Natuur, or an Active
+     Ronald, Dr. Phil-osoof (both only against the opponent: your own cards still hurt your own Bank). */
   E.bankSafe = function (s, m, p) {
     if (!E.onBench(s, m)) return '';
-    if (E.placeIs(s, 'zo-is-natuur')) return 'Zo is Natuur';
-    const o = s.players[E.other(p)];
+    const q = E.other(p), o = s.players[q];
+    if (o.bench.indexOf(m) >= 0 && E.placeIs(s, 'zo-is-natuur', q)) return 'Zo is Natuur';
     return o.active && o.active.id === 'ronald-dr-phill-osoof' && o.bench.indexOf(m) >= 0 ? E.full(o.active) : '';
   };
   /* Put damage on a Mosje (not an attack), by a card of player p. Returns the damage put on. */

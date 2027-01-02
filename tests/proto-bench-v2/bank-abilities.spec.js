@@ -21,7 +21,7 @@ async function board(page, me, opp = {}) {
     const side = (pl, x, u) => { pl.active = mos(x.active, u); pl.bench = (x.bench || []).map((b, i) => mos(b, u + 'b' + i)); pl.hand = (x.hand || []).map((id, i) => ({ uid: u + 'h' + i, id })); if (x.deck) pl.deck = x.deck.map((id, i) => ({ uid: u + 'd' + i, id })); pl.ko = []; };
     side(s.players[0], me, 'me');
     side(s.players[1], Object.assign({ active: { id: 'jeffrey-strongman' } }, opp), 'op');
-    s.place = null;
+    s.place = null; s.places = [null, null];
     UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
   }, { me, opp });
 }

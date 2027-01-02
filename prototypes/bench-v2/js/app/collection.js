@@ -352,7 +352,7 @@
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
       if (d && d.dataset.do === 'deck') { if (global.MosjesSellPickUI) global.MosjesSellPickUI.off(); deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }
-      /* Done: back where you were. In the desktop Collection that is the Collection; #deck (Decks, the Lobby) goes to Play. */
+      /* Done: back where you were. In the desktop Collection that is the Collection; #deck (Deck, the Lobby) goes to Play. */
       if (d && d.dataset.do === 'done') { if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); if (Shell.current() === 'deck') { Shell.go('dashboard'); return; } deckMode = false; draw(el); return; }
       if (d && d.dataset.do === 'home') Shell.go('dashboard');
     };
@@ -433,6 +433,6 @@
     if (Shell.current() === 'collection' && !deckMode && !selling() && !document.querySelector('.coll-view')) draw(el);
   });
   Shell.route('collection', { render, needsPlayer: true, leave: () => closeViewer(true) });
-  /* #deck: the Collection, straight in Edit deck (the menu's Decks, the dashboard tile, "Fix my deck"). */
+  /* #deck: the Collection, straight in Edit deck (the menu's Deck, the dashboard tile, "Fix my deck"). */
   Shell.route('deck', { render: (el) => { openDeckNext = true; render(el); }, needsPlayer: true, leave: () => closeViewer(true) });
 })(window, window.Shell, window.MosjesSave);

@@ -18,6 +18,7 @@
     sending = (async () => {
       for (const x of waiting()) {
         const r = await F.grading(async (tx) => {
+          await F.joinNos(x.key);   // the rules only take a number that stands on the list
           const ref = F.ref('market/broken'), d = await tx.get(ref), nos = (d.exists() && d.data().nos) || {};
           const list = global.MosjesLowNo.add(nos, x.key, x.no), now = list ? Object.assign({}, nos, { [x.key]: list }) : nos;
           if (list) tx.set(ref, { nos: now, last: x });
