@@ -15,14 +15,19 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-e
     s = swap(s, s.match(/const WORDS = \[[^\n]*\];/)[0], 'const WORDS = ' + JSON.stringify(WORDS) + ';');
     /* on a big 1337 card the words also light up by themselves, one after the other, so a phone without a mouse shows them too */
     s = swap(s, 'on = w[2] >= 0 && o.h > .4 && d < (b[i] > .02 ? .2 : .15);', 'on = w[2] >= 0 && (o.h > .4 && d < (b[i] > .02 ? .2 : .15) || o.big && Math.floor(o.clk / 3) % 6 === i * 2);');
-    /* the prize's code slowly changes colour (Gandalf, 2 Jan 2027): data-codename="1" a rainbow, "2" the three type colours. One round takes
-       24 seconds, and the colour runs on over the card */
+    /* the prize's code is a slow rainbow, one round in 20 seconds (Gandalf, 2 Jan 2027). Its bands bend like the Wavey foil, and waves of light
+       (wv) roll up over the card with bright spots drifting through them: "like wavey, across the screen or have it change opacity on spots
+       etc so also the bottom lights up sometimes" */
     const i = s.indexOf('coderegen: `') + 12, j = s.indexOf('`', i), main = 'void main(){vec2 u=v;bool own=uX>.5;';
-    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + 'kC=uC;if(own){float w=uT/24.+u.x*.3+u.y*.8;if(uX<1.5){vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);}else{w=fract(w)*3.;vec3 P=vec3(1.,.375,.118),D=vec3(.15,.817,1.),C=vec3(.93,.21,1.);float k=smoothstep(.78,1.,fract(w));kC=w<1.?mix(P,D,k):w<2.?mix(D,C,k):mix(C,P,k);}}');
+    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + `kC=uC;float wv=0.;if(own){
+      float bend=.11*sin(u.x*5.5+uT*.55)+.07*sin(u.x*11.-uT*.8+u.y*4.),w=uT/20.+u.x*.25+u.y*.8+bend;
+      vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);
+      float roll=.5+.5*sin(6.2832*(u.y*.95+bend*1.5+uT/9.)),spot=smoothstep(.4,.68,ns(u*vec2(2.6,3.2)+vec2(uT*.11,-uT*.07)));
+      wv=clamp(roll*roll*roll*(.45+.55*spot)+.5*spot*smoothstep(.3,.9,sin(uT*.5+u.x*3.)*.5+.5),0.,1.);}`);
     /* lit signs keep their colour instead of turning white, and the rain is a little stronger, or you would not see the colours change */
-    const vivid = [['mix(kC,vec3(1.),.62)*gl*hot', 'mix(kC,vec3(1.),.14)*gl*hot'], ['mix(kC,vec3(1.),.3)', 'mix(kC,vec3(1.),.1)'], ['(own?.48:.58)', '(own?.72:.58)']].reduce((b, [x, y]) => swap(b, x, y), body);
-    s = swap(s.slice(0, i) + 'vec3 kC;' + vivid + s.slice(j), 'gl.uniform1f(u.uX, o.own ? 1 : 0)', 'gl.uniform1f(u.uX, o.own ? +o.c.dataset.codename || 1 : 0)');
-  } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "'hsl(' + (mc.querySelector('[data-codename]').dataset.codename === '2' ? [17, 192, 295][Math.floor((t / 24 + x * size / 400) % 1 * 3)] : (((t / 24 + x * size / 400) % 1) * 360).toFixed(0)) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
+    const vivid = [['base*=1.-.42*away;', 'base*=1.-.42*away;m=max(m,mix(kC,vec3(1.),.12)*gl*wv*.85);base=mix(base,base*.8+kC*.1,wv*.55);'], ['max(hot,near*.85)*smooth', 'max(max(hot,wv*.8),near*.85)*smooth'], ['mix(kC,vec3(1.),.62)*gl*hot', 'mix(kC,vec3(1.),.14)*gl*hot'], ['mix(kC,vec3(1.),.3)', 'mix(kC,vec3(1.),.1)'], ['(own?.48:.58)', '(own?.72:.58)']].reduce((b, [x, y]) => swap(b, x, y), body);
+    s = s.slice(0, i) + 'vec3 kC;' + vivid + s.slice(j);
+  } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "'hsl(' + (((t / 20 + x * size / 400) % 1) * 360).toFixed(0) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
   fs.writeFileSync(path.join(OUT, 'foil', f), s);
 });
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));

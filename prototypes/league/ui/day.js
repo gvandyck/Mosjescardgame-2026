@@ -14,7 +14,7 @@
   U.day = (S, pick, style, swaps, season, cards) => {
     const o = L.pair(S), club = L.CLUBS[o], their = club.decks[0], t = L.mosjes(their)[0], m = L.mosjes(pick)[0], place = L.place(S, 0);
     const weak = L.matchUp(pick, their).weak, extra = S.clubs[0].boost.draw;
-    return `<header class="top"><p>Evening ${S.night + 1} of ${L.NIGHTS}</p><button class="goal" data-do="prize" data-s="${season}" data-won="">You play for <b>${U.prizeName(season)}</b> in the 1337 foil</button><p>${S.night ? `You are <b>${U.th(place)}</b>. ` : ''}Your goal: top ${L.GOAL}.</p></header>
+    return `<header class="top"><p>${L.DAYS[S.night]} · evening ${S.night + 1} of ${L.NIGHTS}</p><button class="goal" data-do="prize" data-s="${season}" data-won="">You play for <b>${U.prizeName(season)}</b> in the 1337 foil</button><p>${S.night ? `You are <b>${U.th(place)}</b>. ` : ''}Your goal: top ${L.GOAL}.</p></header>
     <section class="tonight"><div class="half you">${U.art(m.id)}<div><b>You</b><span>${U.esc(L.deck(pick).name)}</span></div></div>
       <div class="vs"><small>Tonight</small><strong>20:00</strong></div>
       <div class="half them">${U.art(t.id)}<div><b>${U.esc(club.name)}</b><span>${S.night ? U.th(L.place(S, o)) + ' in the table' : ''}</span></div></div></section>

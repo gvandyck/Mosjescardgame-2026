@@ -1,15 +1,14 @@
-/* League try-out: a season of 28 evenings (four weeks: everybody meets four times) for 8 clubs. Pure state (plain JSON), no DOM.
+/* League try-out: a season of one week (Gandalf, 2 Jan 2027: "lets make the season weekly"): 7 evenings, everybody meets once, for 8 clubs. Pure state (plain JSON), no DOM.
    start(seed, played) → state · pair(S) → tonight · playNight(S, deckId) → all four fights · table(S) · offers(S, fight) · take(S, offer) */
 (function (G) {
   'use strict';
-  const L = G.League, NIGHTS = 28;
+  const L = G.League, NIGHTS = 7;
   /* A small random number that is the same every time for the same words. */
   const roll = (words, n) => { let h = 2166136261; for (const c of String(words)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) % n; };
   const ROUNDS = (() => {
     const a = L.CLUBS.map((c, i) => i), out = [];
     for (let r = 0; r < 7; r++) { out.push([0, 1, 2, 3].map((i) => [a[i], a[7 - i]])); a.splice(1, 0, a.pop()); }
-    const two = out.concat(out.map((r) => r.map(([x, y]) => [y, x])));
-    return two.concat(two);
+    return out;
   })();
   const empty = () => ({ w: 0, d: 0, l: 0, kf: 0, ka: 0, form: [], boost: { hp: {}, dmg: {}, draw: 0 }, career: {} });
   const points = (c) => c.w * 3 + c.d;
@@ -71,12 +70,12 @@
   }
   /* A new season; `played` evenings are already behind you, so the table is alive when you come in. */
   function start(seed, played) {
-    const S = { v: 1, seed, night: 0, clubs: L.CLUBS.map(empty) };
+    const S = { v: 2, seed, night: 0, clubs: L.CLUBS.map(empty) };
     for (let n = 0; n < (played || 0); n++) {
       const d = L.YOURS[roll(seed + 'deck' + n, 3)], r = playNight(S, d);
       take(S, 0, r.gifts[roll(seed + 'gift' + n, r.gifts.length)]);
     }
     return S;
   }
-  Object.assign(L, { NIGHTS, GOAL: 4, start, pair, playNight, table, place, offers, take, hero, roll, points });
+  Object.assign(L, { NIGHTS, DAYS: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], GOAL: 4, start, pair, playNight, table, place, offers, take, hero, roll, points });
 })(typeof window !== 'undefined' ? window : globalThis);

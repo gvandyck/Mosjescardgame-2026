@@ -13,7 +13,7 @@
   const wait = (html) => (matchMedia('(prefers-reduced-motion: reduce)').matches ? html : html.replace('class="fxc"', 'class="fxw"'));
   const flip = (html) => `<div class="flip"><div class="rear"><img src="img/card-back.svg" alt=""></div><div class="front detail-stage">${wait(html)}</div></div>`;
   U.intro = (season) => `<section class="reveal gold huge"><i class="rays" aria-hidden="true"></i>
-      <div class="say"><p>Season ${season} · ${L.NIGHTS} evenings</p><h1>This season you play for ${U.prizeName(season)}</h1></div>${flip(U.prize(season))}
+      <div class="say"><p>Season ${season} · Monday to Sunday</p><h1>This season you play for ${U.prizeName(season)}</h1></div>${flip(U.prize(season))}
       <div class="say"><p>In the 1337 foil. Only the champion gets it.</p><button class="btn primary" data-do="begin">Start the season</button></div></section>`;
   U.reveal = (c, step) => {
     const prize = step === 1, last = step + 1 >= U.reveals(c), gold = c.place === 1;

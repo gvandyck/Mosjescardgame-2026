@@ -107,5 +107,3 @@ dialog:has(.swap){max-width:min(1180px,calc(100vw - 32px));width:100%;overflow:h
 @keyframes say{from{opacity:0;transform:translateY(12px)}}@keyframes rays{to{transform:rotate(360deg)}}
 body:has(.reveal){overflow-x:hidden}
 /* the prize in two colours, side by side */
-dialog:has(.pair){max-width:calc(100vw - 16px)}.bigcard.pair{grid-template-columns:auto auto;gap:28px}.pair>div{display:grid;gap:18px;justify-items:center}.bigcard.pair .scard{width:min(480px,calc(50vw - 42px),calc((100dvh - 150px)*5/7))}
-@media(max-width:760px){.bigcard.pair{gap:10px;padding:8px}.bigcard.pair .scard{width:calc(50vw - 22px)}}

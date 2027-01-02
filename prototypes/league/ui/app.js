@@ -4,7 +4,9 @@
   const fresh = (seed, played) => ({ S: L.start(seed, played), screen: 'day', pick: L.YOURS[0], style: {}, V: null });
   let X = null, stop = null, night = null;
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(X)); } catch (e) { /* no storage: the season lasts as long as the page */ } };
-  const load = () => { try { const x = JSON.parse(localStorage.getItem(KEY)); return x && x.S && x.S.v === 1 ? x : null; } catch (e) { return null; } };
+  const load = () => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (!x || !x.S) return null;
+    /* saved when a season was four weeks: keep the cards and your choices, start a new week */
+    return x.S.v === 2 ? x : Object.assign(fresh('first', 2), { pick: x.pick, style: x.style, swaps: x.swaps, cards: x.cards, season: x.cards && x.cards.length ? Math.max(...x.cards.map((c) => c.season)) + 1 : 1 }); } catch (e) { return null; } };
 
   const style = () => (X.style || (X.style = {}))[X.pick] || L.PLAYS[X.pick];   // kept per deck
 
@@ -45,12 +47,11 @@
     take: (b) => { L.take(X.S, 0, X.V.gifts[+b.dataset.i]); X.screen = 'day'; keep(); draw(); },
     finish: () => { L.crown(X.S); X.screen = 'reveal'; X.step = 0; keep(); draw(); },
     next: () => { X.step += 1; if (X.step >= U.reveals(cards()[cards().length - 1])) X.screen = 'end'; keep(); draw(); },
-    new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; X.colour = U.colour; X.screen = 'intro'; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
+    new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; X.screen = 'intro'; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
     begin: () => { X.screen = 'day'; keep(); draw(); },
     zoom: (b) => { zoom.innerHTML = U.zoom(X.S, b.dataset.id, +b.dataset.club); zoom.showModal(); },
     card: (b) => { const c = +b.dataset.i < 0 ? L.card(X.S, season()) : X.cards[+b.dataset.i]; zoom.innerHTML = `<div class="bigcard detail-stage">${U.card(c)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
-    prize: (b) => { zoom.innerHTML = U.pair(+b.dataset.s, b.dataset.won); zoom.showModal(); },
-    colour: (b) => { U.colour = X.colour = b.dataset.k; keep(); zoom.close(); const y = window.scrollY; draw(); window.scrollTo(0, y); },
+    prize: (b) => { zoom.innerHTML = `<div class="bigcard detail-stage">${U.prize(+b.dataset.s, b.dataset.won)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
     /* Only for trying out: play everything up to the last evening with this deck, and take the first reward each time. */
     jump: () => { while (X.S.night < L.NIGHTS - 1) L.take(X.S, 0, L.playNight(X.S, X.pick, style(), swaps()).gifts[0]); keep(); draw(); },
     /* Only for trying out (Gandalf, 2 Jan 2027: "make me a champ final night pls"): the last evening, with you so far ahead that nobody can catch you, and a deck that wins tonight. */
@@ -73,7 +74,6 @@
     const b = ev.target.closest('[data-do]'); if (b) DO[b.dataset.do](b);
   });
   zoom.addEventListener('close', () => { if (zoom.querySelector('.swap')) { const y = window.scrollY; draw(); window.scrollTo(0, y); } });
-  X = load() || fresh('first', 5);
-  U.colour = X.colour || '1';
+  X = load() || fresh('first', 2);
   draw();
 }
