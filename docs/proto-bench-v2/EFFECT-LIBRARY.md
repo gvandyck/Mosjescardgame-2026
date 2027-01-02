@@ -90,7 +90,7 @@
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
 | `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |
-| `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
+| `PLACE_REPLACE` | You may play a Place while their Place is in play (over your own you always may). Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
 
 ## One word per action
 

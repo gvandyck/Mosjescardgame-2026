@@ -59,13 +59,13 @@ for (const [name, use, sel] of [['desktop 1920 x 1080', { viewport: { width: 192
       await expect(page.locator('#layer .panel')).toContainText('Arcade');
     });
 
-    /* Only one Place at a time (Gandalf, 24 Dec; tests/proto-bench-v2/one-place.spec.js has the rule itself): a second Place
-       can't be played, so nothing replaces a Place and nothing on the board moves. */
-    test('a second Place is refused: the first stays on its owner\'s side and both Welloe piles keep their cards', async ({ page }) => {
+    /* Only one Place at a time (Gandalf, 24 Dec; tests/proto-bench-v2/one-place.spec.js has the rule itself): a Place
+       over theirs can't be played, so nothing on the board moves. Your own can be replaced (2 Jan 2027). */
+    test('a Place over theirs is refused: the first stays on its owner\'s side and both Welloe piles keep their cards', async ({ page }) => {
       await board(page, { place: 1, hand: ['gym', 'energy-physical'], discard: [2, 3] });
       await change(page, (s) => { s.players[1].hand = []; });
       const before = await game(page);
-      expect(await play(page, 'h0')).toBe('Arcade is still in play. Only one Place at a time');
+      expect(await play(page, 'h0')).toBe('Arcade is your opponent’s. You can only replace your own Place');
       const after = await game(page);
       expect(after.place).toEqual({ id: 'arcade', owner: 1 });
       expect(after.discard).toEqual(before.discard);

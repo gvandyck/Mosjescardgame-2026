@@ -117,15 +117,26 @@ test.describe('1920 x 1080', () => {
     await expect(page.locator('#app .tile.target')).toHaveCount(0);
   });
 
-  test('a Place while another Place is in play: only one at a time, so the reason and no drag', async ({ page }) => {
+  test('a Place while their Place is in play: the reason and no drag', async ({ page }) => {
     await board(page, { place: 1, hand: ['gym'] });
     const to = await table(page, ...FIELD);
     await press(page, 'h0');
     await page.mouse.move(to.x, to.y, { steps: 8 });
-    await expect(page.locator('#toast')).toContainText('Only one Place at a time');
+    await expect(page.locator('#toast')).toContainText('You can only replace your own Place');
     await expect(page.locator('#app .ddrag')).toHaveCount(0);
     await page.mouse.up();
     expect((await game(page)).place).toEqual(['pl', 1]);
+  });
+
+  test('a Place over your own (Gandalf, 2 Jan 2027): your Place lights up, let go and it is replaced', async ({ page }) => {
+    await board(page, { place: 0, hand: ['gym'] });
+    await drag(page, 'h0', await middle(page, '#app .dplace.you .dplacecard'), true);
+    await expect(page.locator('#app .dplace.you .dplacecard.attach.over')).toHaveCount(1);
+    if (process.env.SHOT_DIR) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/drag.png' }); }
+    await page.mouse.up();
+    await expect.poll(() => game(page)).toMatchObject({ hand: [], place: ['h0', 0] });
+    expect((await game(page)).welloe).toContain('pl');
+    await expect(page.locator('#app .dplacecard.attach')).toHaveCount(0);
   });
 
   test('a Place while Shhh, popo komt! is on: the reason, and nothing is played', async ({ page }) => {

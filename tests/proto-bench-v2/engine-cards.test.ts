@@ -335,13 +335,26 @@ describe('New Piecies', () => {
     s = E.apply(s, { type: 'play', uid: hand(s, 1, 'slecht-gezet'), pay: [] });
     expect(s.place).toBe(null);
   });
-  it('One Place at a time (Gandalf, 24 Dec): nobody can play a Place while one is in play, theirs or your own', () => {
-    [0, 1].forEach((owner) => {
-      const s = board({ active: mos('jeffrey-strongman'), hand: ['gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner } });
-      expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: false, reason: 'Arcade is still in play. Only one Place at a time' });
-      expect(() => E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') })).toThrow('Only one Place at a time');
-      expect(s.place.id).toBe('arcade');
-    });
+  /* Gandalf, 2 Jan 2027: "you may replace your OWN place cards. not an enermys." */
+  const withPlace = (owner: number, more: any = {}) => board({ active: mos('jeffrey-strongman'), hand: ['gym', 'perron'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner }, ...more });
+  it('their Place can’t be replaced', () => {
+    const s = withPlace(1);
+    expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: false, reason: 'Arcade is your opponent’s. You can only replace your own Place' });
+    expect(() => E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') })).toThrow('only replace your own');
+    expect(s.place.id).toBe('arcade');
+  });
+  it('your own Place can: the old one goes to your discard pile, and it is your 1 Place for the turn', () => {
+    let s = withPlace(0);
+    expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: true, kind: 'place', over: 'Arcade' });
+    s = E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') });
+    expect(s.place).toMatchObject({ id: 'gym', owner: 0 });
+    expect(s.players[0].discard.map((c: any) => c.id)).toEqual(['arcade']);
+    expect(s.players[1].discard).toHaveLength(0);
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).reason).toBe('You already played a Place this turn');
+  });
+  it('not while Shhh, popo komt! works', () => {
+    const s = withPlace(0, { lasting: [{ uid: 'x', id: 'shhh-popo', owner: 1, until: 9 }] });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);
   });
   it('Slecht Gezet opens the Place slot again', () => {
     let s = board({ active: mos('jeffrey-strongman'), hand: ['slecht-gezet', 'gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner: 1 } });

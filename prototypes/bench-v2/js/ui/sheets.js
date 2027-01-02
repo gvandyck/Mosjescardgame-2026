@@ -143,7 +143,7 @@
     if (info.ok && !UI.watching()) {
       let label = PLAY_LABEL[info.kind];
       if (info.kind === 'piecie' && info.cost) label += ' · pay ' + info.cost + ' Energy';
-      if (info.over) label = 'Replace ' + info.over;   // Ming, The Natural
+      if (info.over) label = 'Replace ' + info.over;   // your own Place, or theirs with Ming, The Natural
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';

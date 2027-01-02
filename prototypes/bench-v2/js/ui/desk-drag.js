@@ -37,7 +37,8 @@
   function fieldSlots(uid, c) {
     const s = UI.st.g, info = E.playInfo(s, UI.st.viewer, c);
     if (!info.ok) return [];
-    if (info.kind === 'place') return Array.from(app.querySelectorAll('.dplace.you .tile.empty')).map((el) => ({ el, cls: 'target', play: () => UI.flow.playHand(uid) }));
+    /* Your Place spot: empty, or your own Place, which the new one replaces (2 Jan 2027). */
+    if (info.kind === 'place') return Array.from(app.querySelectorAll('.dplace.you .tile.empty, .dplace.you .dplacecard')).map((el) => ({ el, cls: el.classList.contains('empty') ? 'target' : 'attach', play: () => UI.flow.playHand(uid) }));
     return (info.targets || []).map((t) => ({ el: app.querySelector('.dboard [data-mos="' + t + '"]'), cls: 'attach', play: () => UI.flow.playHand(uid, { target: t }) })).filter((x) => x.el);
   }
   /* Is this card played by letting go anywhere on the field? */
