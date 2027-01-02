@@ -27,7 +27,16 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-e
     /* lit signs keep their colour instead of turning white, and the rain is a little stronger, or you would not see the colours change */
     const vivid = [['base*=1.-.42*away;', 'base*=1.-.42*away;m=max(m,mix(kC,vec3(1.),.12)*gl*wv*.85);base=mix(base,base*.8+kC*.1,wv*.55);'], ['max(hot,near*.85)*smooth', 'max(max(hot,wv*.8),near*.85)*smooth'], ['mix(kC,vec3(1.),.62)*gl*hot', 'mix(kC,vec3(1.),.14)*gl*hot'], ['mix(kC,vec3(1.),.3)', 'mix(kC,vec3(1.),.1)'], ['(own?.48:.58)', '(own?.72:.58)']].reduce((b, [x, y]) => swap(b, x, y), body);
     s = s.slice(0, i) + 'vec3 kC;' + vivid + s.slice(j);
-  } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "'hsl(' + (((t / 20 + x * size / 400) % 1) * 360).toFixed(0) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
+  } else {
+    /* the code in the name fills every letter, all the time (Gandalf, 2 Jan 2027, pictures of names with code in only some letters): it has the
+       rainbow's own colour at that spot of the card, and gets stronger when the same wave of light passes */
+    s = swap(s, "const size = fs * .145,", `const W = mc.clientWidth || 1, H = mc.clientHeight || 1, X0 = .07, Y0 = .07;   // the name starts at about 7% of the card
+    const spot = (px, py) => { const ux = X0 + px / W, uy = Y0 + py / H, bend = .11 * Math.sin(ux * 5.5 + t * .55) + .07 * Math.sin(ux * 11 - t * .8 + uy * 4);
+      const roll = .5 + .5 * Math.sin(6.2832 * (uy * .95 + bend * 1.5 + t / 9)); return [((t / 20 + ux * .25 + uy * .8 + bend) % 1 + 1) % 1 * 360, roll * roll]; };
+    const size = fs * .145,`);
+    s = swap(s, "g.globalAlpha = lit ? 1 - d * .09 : .1; g.fillStyle = lit && d < 1 ? '#7a3d00' : '#d98200';",
+      "const [hue, glow] = spot(x * size, i * step); g.globalAlpha = Math.min(1, .5 + .3 * glow + (lit ? .4 * (1 - d / 9) : 0)); g.fillStyle = 'hsl(' + hue.toFixed(0) + ' 95% ' + (hue > 40 && hue < 200 ? 36 : 50) + '%)';");
+  }
   fs.writeFileSync(path.join(OUT, 'foil', f), s);
 });
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));
