@@ -10,7 +10,7 @@ const setUp = (page, bank) => change(page, (s, UI, bank) => {
   const E = window.__bench.E, mk = (uid, id) => E.toPlay({ uid, id });
   const m = mk('a0', 'michelle-iron-tuk');
   m.energy = [{ uid: 'e0', id: 'energy-physical' }];
-  s.place = null;
+  s.place = null; s.places = [null, null];
   s.players[0].active = m;
   s.players[0].bench = [mk('b00', bank)];
   s.players[0].discard = [{ uid: 'd0', id: 'gym' }, { uid: 'd1', id: 'energy-physical' }];

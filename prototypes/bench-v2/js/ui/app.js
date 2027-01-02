@@ -203,7 +203,7 @@
     copyLog: (el) => UI.copyLog(el),
     logFilter: (el) => UI.deskLogFilter(el.dataset.v),
     lastTurn: (el) => UI.deskLogOpen(+el.dataset.t),
-    inspectPlace: () => { if (UI.st.g.place) UI.readCard(UI.st.g.place.id); },
+    inspectPlace: (el) => { const c = E.placeOf(UI.st.g, +el.dataset.p); if (c) UI.readCard(c.id, null, () => document.querySelector('#app [data-place="' + el.dataset.p + '"] .dplacecard')); },
     welloe: (el) => UI.welloeSheet(+el.dataset.p),
     deck: () => UI.deckSheet(),
     attack: (el) => UI.flow.attack(+el.dataset.i),

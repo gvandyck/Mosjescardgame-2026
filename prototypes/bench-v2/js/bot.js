@@ -84,10 +84,10 @@
   };
 
   /* Gandoe, The Cloude Wizard: the Energy to discard for a Place from the deck, or null when no Place there is worth it:
-     it must gain 20 over the one in play (an Energy is worth about that), and the Active keeps the attack it can pay for. */
+     it must gain 20 over the ones in play (an Energy is worth about that), and the Active keeps the attack it can pay for. */
   B.placeFetch = function (s, p, ab) {
     const pl = s.players[p], m = E.findMos(s, ab.uid).mos, en = m.energy[E.worstEnergy(m)];
-    const best = Math.max.apply(null, pl.deck.filter((c) => E.def(c).kind === 'place').map((c) => B.placeGain(s, p, c)).concat(-1));
+    const best = Math.max.apply(null, pl.deck.filter((c) => E.def(c).kind === 'place').map((c) => B.placeGain(s, p, c, true)).concat(-1));
     if (best < 20) return null;
     const left = m.energy.filter((e) => e !== en), att = m === pl.active && B.bestAttack(s, p);
     return att && !E.canPayAttack(left, att.atk.cost) ? null : [en.uid];
@@ -112,14 +112,14 @@
     if (ab.key === 'cless-teacher' || ab.key === 'punto-banco') return pl.hand.length >= 4 && pl.deck.length > 6;
     return true;   // Homeschool: free
   };
-  /* What a Place does for one player, in damage. now: the Place in play, with what its boost has dropped to. */
+  /* What a Place does for one player, in damage. now: that Place in play, with what its boost has dropped to. */
   function placeFor(s, pl, id, now) {
     const all = E.mosjesOf(pl), a = pl.active;
     const per = (test, n) => all.reduce((v, m) => v + (test(m) ? (m === a ? n : n / 5) : 0), 0);
     const fp = E.FRIEND_PLACE[id];
     if (TYPE_PLACE[id]) return per((m) => E.def(m).type === TYPE_PLACE[id], E.TYPE_PLACE_N);
     if (id === 'terras-aad') return all.reduce((v, m) => v + (E.isFriend(m, ['Aad']) ? 20 * Math.max(1, m.tools.length) * (m === a ? 1 : 0.2) : 0), 0);
-    if (fp) return per((m) => E.isFriend(m, fp.who), now ? E.placeBoost(s) : fp.n);
+    if (fp) return per((m) => E.isFriend(m, fp.who), now ? E.placeBoost(s, now) : fp.n);
     if (E.GUARD_PLACE[id]) return per((m) => E.isFriend(m, E.GUARD_PLACE[id]), E.GUARD_N);
     if (E.PLACE_FRIENDS[id]) return all.some((m) => E.isFriend(m, E.PLACE_FRIENDS[id])) ? 12 : 0;
     if (id === 'bank-chilling') return pl.bench.reduce((v, m) => v + Math.min(30, m.damage) * 0.6, 0);
@@ -127,12 +127,14 @@
     if (id === 'arcade') return a && E.def(a).type === 'Digital' ? 8 : 0;
     return 0;
   }
-  /* What playing Place c gains over the Place in play: the good it does you, minus the good it does them. */
-  B.placeGain = function (s, p, c) {
+  /* What the Place player p has in play does for p (a Place works only for its owner). */
+  B.placeWorth = (s, p) => { const c = E.placeOf(s, p); return c ? placeFor(s, s.players[p], c.id, c) : 0; };
+  /* What playing Place c gains: it takes the spot of your own; clears: theirs goes too (Ming, The Natural; Gandoe). */
+  B.placeGain = function (s, p, c, clears) {
     const pl = s.players[p], opp = s.players[E.other(p)];
-    const net = (id, now) => placeFor(s, pl, id, now) - placeFor(s, opp, id, now);
-    let v = net(c.id) - (s.place ? net(s.place.id, true) : 0);
-    if (c.id === 'dooie-boel' && opp.hand.length >= 4 && !pl.hand.some((x) => E.def(x).kind === 'snelle')) v += 5;
+    let v = placeFor(s, pl, c.id) - B.placeWorth(s, p);
+    if (clears || E.clearsPlace(s, p)) v += B.placeWorth(s, E.other(p));
+    if (c.id === 'dooie-boel' && opp.hand.length >= 4) v += 5;
     if (!pl.placed && pl.active && pl.active.id === 'ming-natural' && E.canPayAttack(pl.active.energy, E.def(pl.active).attacks[1].cost)) v += 40;   // Zwoele Ming Power
     E.mosjesOf(pl).forEach((m) => { if (m.id === 'alyssa-fissa-fissa') v += Math.min(30, m.damage) * 0.7; });   // Fissa Fissa!
     return v;

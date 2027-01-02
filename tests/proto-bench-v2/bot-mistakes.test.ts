@@ -55,7 +55,7 @@ describe('The bot does not waste cards', () => {
     expect(turn(own(['slecht-gezet'])).played).not.toContain('slecht-gezet');
     const t = turn(own(['slecht-gezet', 'gym']));
     expect(t.played).toEqual(['gym']);
-    expect(t.s.place).toMatchObject({ id: 'gym', owner: 0 });
+    expect(E.placeOf(t.s, 0)).toMatchObject({ id: 'gym', owner: 0 });
   });
   it('does not put Jeffrey’s Plates on a Jeffrey that is ready to attack', () => {
     const t = turn(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P', 'P']), hand: ['jeffreys-plates'] }, target()));

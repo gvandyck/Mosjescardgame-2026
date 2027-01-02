@@ -68,7 +68,7 @@
     lines.push('Mode: ' + UI.modeName(st.mode) + ' · Seed: ' + s.seed + ' · Turn limit: ' + (s.turnLimit || 'off') +
       ' · Turn ' + s.turn + ' · Phase: ' + s.phase + ' · Current: P' + s.current + ' · Actor: P' + E.actor(s) + ' · Viewer: P' + v +
       (s.winner !== null && s.winner !== undefined ? ' · Winner: P' + s.winner + ' (' + s.reason + ')' : ''));
-    lines.push('Place: ' + (s.place ? E.def(s.place).name + ' (owner P' + s.place.owner + ')' : '-'));
+    lines.push('Places: ' + [0, 1].map((p) => 'P' + p + ' ' + (E.placeOf(s, p) ? E.def(E.placeOf(s, p)).name : '-')).join(', '));
     lines.push('Queue: ' + (s.queue.length ? JSON.stringify(s.queue) : '-'));
     lines.push('', '== Board ==');
     [0, 1].forEach((i) => lines.push.apply(lines, playerBlock(s, i)));

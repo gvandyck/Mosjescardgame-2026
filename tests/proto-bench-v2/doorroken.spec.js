@@ -35,7 +35,7 @@ async function setUp(page) {
       if (!UI.dispatch(a)) UI.dispatch({ type: 'endTurn' });
     }
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
-    s.place = null;
+    s.place = null; s.places = [null, null];
     p0.hand = [{ uid: 'jonko', id: 'dikke-jonko' }, { uid: 'extra', id: 'gym' }];
     p0.deck = ['energy-creative', 'affoe', 'energy-creative', 'straffoe', 'energy-creative'].map((id, i) => ({ uid: 'd' + i, id }));
     p0.active = Object.assign(E.toPlay({ uid: 'ming', id: 'ming-natural' }), { damage: 70 });

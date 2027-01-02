@@ -98,8 +98,8 @@
     run(s, f) { const t = tgt(s, f); if (t && E.hpLeft(t) <= E.HARDE_DIDDE_N) { t.damage = E.maxHp(t); log(s, f, 'Harde Didde: ' + E.nm(t) + ' is done.'); } }
   };
   P['slecht-gezet'] = {
-    check: (s) => (!s.place ? 'There is no Place in play' : E.placeLocked(s) ? 'Shhh, popo komt!: the Place can’t be destroyed now' : ''),
-    run: (s, f) => E.FX.destroyPlace(s, f.p)
+    check: (s, p) => (!E.placeOf(s, E.other(p)) ? 'Your opponent has no Place in play' : E.placeLocked(s) ? 'Shhh, popo komt!: the Place can’t be destroyed now' : ''),
+    run: (s, f) => E.FX.destroyPlace(s, f.p, E.other(f.p))
   };
   P['shhh-popo'] = {
     check: () => '',

@@ -86,10 +86,11 @@
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
     att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30 * E.x2(t)); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
     att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 60 : 40); });   // 2 Jan 2027, was 60 / 90
-    if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
-    const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
-    if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), E.placeBoost(s));
-    if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
+    const place = owner && E.placeOf(s, owner.p);   // only the attacker's own Place
+    if (place && TYPE_PLACE[place.id] === ad.type) add(E.nm(place), E.TYPE_PLACE_N);
+    const fp = place && E.FRIEND_PLACE[place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
+    if (fp && E.isFriend(att, fp.who)) add(E.nm(place), E.placeBoost(s, place));
+    if (place && place.id === 'terras-aad' && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
     if (dice && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(80, 20 * pl.piecesPlayed));

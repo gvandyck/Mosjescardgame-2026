@@ -16,7 +16,7 @@ async function board(page, o) {
     if (o.ole) m.oleOn = 3;
     s.players[0].active = m; s.players[0].bench = (o.bench || []).map((id, i) => E.toPlay(mk(id, 30 + i)));
     s.players[1].active = E.toPlay(mk('gandoe-cloude-wizard', 6));
-    s.place = null;
+    s.place = null; s.places = [null, null];
     window.UI.closeSheet(); b.st.viewer = 0; window.UI.render();
   }, o);
 }

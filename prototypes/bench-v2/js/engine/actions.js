@@ -93,7 +93,7 @@
     const inst = E.handCard(pl, a.uid);
     const info = inst && E.playInfo(s, p, inst);
     if (!info || !info.ok || info.kind !== 'place') throw new Error(info ? info.reason : 'No such card');
-    E.FX.putPlace(s, p, E.takeFromHand(pl, a.uid));
+    E.FX.putPlace(s, p, E.takeFromHand(pl, a.uid), !!info.clears);
   };
 
   H.play = function (s, a) {

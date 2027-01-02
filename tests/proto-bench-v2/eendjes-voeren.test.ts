@@ -29,9 +29,9 @@ describe('Eendjes Voeren: the ducks get full', () => {
     s = play(s, 'eendjes-voeren');
     expect([plus(s), s.players[0].discard.at(-1)]).toEqual([60, expect.objectContaining({ id: 'eendjes-voeren' })]);
   });
-  it('it counts for both players; the other Places do not drop; a battle that was already going keeps +60', () => {
+  it('it counts only for its owner; the other Places do not drop; a battle that was already going keeps +60', () => {
     let s = play(board({ active: mos('tuk-healing-spirit'), hand: ['eendjes-voeren'] }, { active: mos('michelle-iron-tuk') }), 'eendjes-voeren');
-    expect(plus(end(s), 1)).toBe(50);
+    expect(plus(end(s), 1)).toBe(0);   // their Michelle, your ducks (own side only, 2 Jan 2027)
     s = play(board({ active: mos('gandoe-destroyer'), hand: ['de-box'] }, { active: FOE() }), 'de-box');
     s = end(end(s));
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).parts).toContainEqual(['De Box', 60]);
@@ -39,7 +39,7 @@ describe('Eendjes Voeren: the ducks get full', () => {
     expect(plus(old)).toBe(60);
   });
   it('the card says so, and the bot knows a fresh one is worth more than a full one', () => {
-    expect(E.def('eendjes-voeren').text).toBe('Attacks by a Michelle do +60. After each turn, this is 10 less, down to +20.');
+    expect(E.def('eendjes-voeren').text).toBe('Attacks by your Michelle do +60. After each turn, this is 10 less, down to +20.');
     let s = play(start(['eendjes-voeren', 'eendjes-voeren']), 'eendjes-voeren');
     const card = s.players[0].hand[0];
     expect(B.placeGain(s, 0, card)).toBe(0);

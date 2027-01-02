@@ -8,12 +8,12 @@ describe('Gandoe, The Cloude Wizard: a Place from the deck', () => {
     { active: mos('jeffrey-strongman') }, { place: { uid: 'pl', id: 'perron', owner: 1 }, ...extra });
   const key = (s: any) => E.abilities(s, 0).find((a: any) => a.key === 'place-from-deck');
   const press = (s: any, pay?: string[]) => E.apply(s, { type: 'ability', uid: key(s).uid, key: 'place-from-deck', pay });
-  it('discard 1 Energy, pick a Place: it replaces the one in play and the deck is shuffled', () => {
+  it('discard 1 Energy, pick a Place: it lands on your side, destroys theirs and the deck is shuffled', () => {
     let s = press(start());
     expect(s.players[0].bench[0].energy).toHaveLength(0);
     expect(s.queue[0].options.map((u: string) => s.players[0].deck.find((c: any) => c.uid === u).id)).toEqual(['arcade', 'gym', 'gym']);
     s = choose(s, s.queue[0].options[0]);
-    expect(s.place).toMatchObject({ id: 'arcade', owner: 0 });
+    expect(E.placeOf(s, 0)).toMatchObject({ id: 'arcade', owner: 0 });
     expect(s.players[1].discard.map((c: any) => c.id)).toEqual(['perron']);
     expect(s.players[0].discard.map((c: any) => c.id)).toEqual(['energy-digital']);
     expect(s.players[0].deck).toHaveLength(3);
@@ -22,11 +22,11 @@ describe('Gandoe, The Cloude Wizard: a Place from the deck', () => {
   it('also with no Place in play', () => {
     let s = press(start({ place: null }));
     s = choose(s, s.queue[0].options[1]);
-    expect(s.place.id).toBe('gym');
+    expect(E.placeOf(s, 0).id).toBe('gym');
   });
   it('the Energy is gone too when the deck has no Place; the Place in play stays', () => {
     const s = press(start({}, { deck: ['energy-physical'] }));
-    expect([s.players[0].bench[0].energy.length, s.place.id, s.flow, s.queue.length]).toEqual([0, 'perron', null, 0]);
+    expect([s.players[0].bench[0].energy.length, E.placeOf(s, 1).id, s.flow, s.queue.length]).toEqual([0, 'perron', null, 0]);
     expect(log(s)).toMatch(/no Place in the deck/);
   });
   it('you pick which Energy; it comes off this Gandoe only', () => {
@@ -49,5 +49,5 @@ describe('Gandoe, The Cloude Wizard: a Place from the deck', () => {
     expect(s.players[0].deck.find((c: any) => c.uid === B.answer(s, 0).uid).id).toBe('de-box');
     expect(run(['energy-physical', 'arcade']).type).not.toBe('ability');
   });
-  it('the card says so', () => expect(E.def('gandoe-cloude-wizard').ability).toBe('Once during your turn: you may discard 1 Energy from Gandoe. If you do, search your deck for a Place and play it. If a Place is in play, destroy that Place first. Shuffle your deck.'));
+  it('the card says so', () => expect(E.def('gandoe-cloude-wizard').ability).toBe("Once during your turn: you may discard 1 Energy from Gandoe. If you do, search your deck for a Place and play it, then destroy your opponent's Place. Shuffle your deck."));
 });

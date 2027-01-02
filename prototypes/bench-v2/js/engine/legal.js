@@ -15,9 +15,9 @@
     && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType) && E.friendFits(m, tool);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 
-  /* PLACE_REPLACE: "you may replace your OWN place cards. not an enermys." (Gandalf, 2 Jan 2027). Theirs only when an effect
-     says so: Ming, The Natural, while he is your Active. Either way it is your Place for this turn. */
-  E.mayReplacePlace = (s, p) => s.place.owner === p || !!s.players[p].active && s.players[p].active.id === 'ming-natural';
+  /* PLACE_CLEAR: with Ming, The Natural as your Active, the Place you play also destroys your opponent's. Otherwise you
+     only ever replace your own: "you may replace your OWN place cards. not an enermys." (Gandalf, 2 Jan 2027) */
+  E.clearsPlace = (s, p) => !!s.players[p].active && s.players[p].active.id === 'ming-natural';
 
   /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand,
      discard + discardFrom: how many cards from your hand it costs too, and the uids that can go (costs.js) } */
@@ -33,9 +33,11 @@
     }
     if (d.kind === 'place') {
       if (E.placeLocked(s)) return no('Shhh, popo komt!: nobody can play a Place right now');
-      if (!s.place) return { ok: true, kind: 'place' };
-      if (!E.mayReplacePlace(s, p)) return no(E.nm(s.place) + ' is your opponent’s. You can only replace your own Place');
-      return s.players[p].placed ? no('You already played a Place this turn') : { ok: true, kind: 'place', over: E.nm(s.place) };
+      if (pl.placed) return no('You already played a Place this turn');
+      const own = E.placeOf(s, p), theirs = E.clearsPlace(s, p) && E.placeOf(s, E.other(p)), res = { ok: true, kind: 'place' };
+      if (own) res.over = E.nm(own);
+      if (theirs) res.clears = E.nm(theirs);
+      return res;
     }
     if (d.kind === 'snelle') return no('Snelle are played on your opponent’s turn');
     const missing = E.playWithMissing(pl, inst);
@@ -92,14 +94,14 @@
     if (!E.inMain(s, p)) return no(E.notMain(s, p));
     if (!m) return no('No Active');
     const west = (x) => E.isFriend(x, ['West']);
-    const free = E.placeIs(s, 'circuit-zandvoort') ? pl.bench.filter((b) => west(m) || west(b)).map((b) => b.uid) : [];
+    const free = E.placeIs(s, 'circuit-zandvoort', p) ? pl.bench.filter((b) => west(m) || west(b)).map((b) => b.uid) : [];
     const some = (reason) => (free.length ? { ok: true, cost: 0, targets: free, free, circuit: true } : no(reason));
     if (free.length && free.length === pl.bench.length) return some();
     if (pl.retreated) return some('You already retreated this turn');
     if (!pl.bench.length) return no('Nobody on de Bank');
     if (m.cantRetreatOn === s.turn) return some(E.nm(m) + ' can’t retreat this turn');
     let cost = E.retreatCost(m);
-    const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
+    const arcade = E.placeIs(s, 'arcade', p) && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
     if (arcade) cost = 0;
     if (E.energyOn(m) < cost) return some('Needs ' + cost + ' Energy on ' + E.nm(m));
     return { ok: true, cost, arcade, targets: pl.bench.map((b) => b.uid), free, circuit: free.length > 0 };

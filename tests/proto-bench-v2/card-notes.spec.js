@@ -157,6 +157,55 @@ for (const [name, viewport, mobile] of SIZES) {
   });
 }
 
+// Gandalf, 2 Jan 2027: "i want to copy only the ''needs changes'' one": with a filter on, Copy notes counts and copies that filter's cards
+for (const [name, viewport, mobile] of SIZES) {
+  test.describe(name, () => {
+    test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
+    test('Copy notes follows the filter that is on', async ({ page, context }, info) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await index(page);
+      await page.evaluate(() => {
+        MosjesCardNotes.set('michelle-iron-tuk', 'attack too weak');
+        MosjesCardNotes.set('jeffrey-strongman', 'new art');
+        MosjesCardTicks.toggle('jeffrey-strongman'); MosjesCardTicks.toggle('protector');
+      });
+      await page.reload();
+      const copy = page.locator('.ci-copy'), ticked = page.locator('.ci-ticked'), only = page.locator('.ci-only');
+      const copied = async () => {
+        await page.evaluate(() => navigator.clipboard.writeText(''));
+        await copy.click();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).not.toBe('');
+        return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+      };
+      const text = (...l) => 'MOSJES cards that need changes (' + l.length + '):\n\n' + l.join('\n');
+      const pr = await line(page, 'protector', ''), mi = await line(page, 'michelle-iron-tuk', 'attack too weak'), je = await line(page, 'jeffrey-strongman', 'new art');
+      await expect(copy).toHaveText('Copy notes (3)');
+
+      await ticked.click();
+      await expect(copy).toHaveText('Copy notes (2)');
+      await page.screenshot({ path: info.outputPath('copy-needs-changes.png') });
+      expect(await copied()).toBe(text(pr, je));
+
+      // A tick taken off while the filter is on counts at once
+      await row(page, 'protector').locator('.ci-tick').click();
+      await expect(copy).toHaveText('Copy notes (1)');
+      expect(await copied()).toBe(text(je));
+
+      await ticked.click(); await only.click();   // With notes alone
+      await expect(copy).toHaveText('Copy notes (2)');
+      expect(await copied()).toBe(text(mi, je));
+      await only.click();   // no filter: everything again
+      await expect(copy).toHaveText('Copy notes (2)');
+
+      // Nothing in the filter: nothing to copy, though there are notes
+      await row(page, 'jeffrey-strongman').locator('.ci-tick').click();
+      await ticked.click();
+      await expect(copy).toHaveText('Copy notes (0)');
+      await expect(copy).toBeDisabled();
+    });
+  });
+}
+
 test('a normal player has no Card index, so no notes', async ({ page }) => {
   await page.evaluate(() => 0);
   await index(page, false);

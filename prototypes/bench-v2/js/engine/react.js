@@ -1,5 +1,5 @@
 /* Bench v2 engine: Snelle (reactions, RULES.md §9), dice with rerolls (DJ 80/20, Je Weet Niet) and choices.
-   One Snelle per trigger, no chains. Dooie Boel: no Snelle at all. */
+   One Snelle per trigger, no chains. Their Dooie Boel: you have no Snelle. */
 (function (E) {
   'use strict';
 
@@ -15,7 +15,7 @@
 
   /* Ask player p whether to play a Snelle for this trigger (only the ones they hold and can pay). */
   E.offerReact = function (s, p, trigger, ctx) {
-    if (!E.snelleAllowed(s)) return false;
+    if (!E.snelleAllowed(s, p)) return false;   // their Dooie Boel
     if (s.players[p].noSnelleUntil >= s.turn) return false;   /* Op Slot */
     const pl = s.players[p], set = TRIGGERS[trigger], options = [];
     Object.keys(set).forEach((id) => {

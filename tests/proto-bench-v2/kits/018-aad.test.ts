@@ -59,10 +59,10 @@ describe('Turblow counts as 2 Energy', () => {
   });
 });
 describe('Terras Aad: +20 for each tool on an Aad', () => {
-  const terras = { place: { uid: 'pl', id: 'terras-aad', owner: 1 } };
+  const terras = { place: { uid: 'pl', id: 'terras-aad', owner: 0 } };
   const dmg = (id: string, tools: string[], extra: any = terras) => { const s = board({ active: mos(id, ['C', 'C', 'C'], 0, tools) }, { active: mos('ming-natural') }, extra); return E.attackInfo(s, 0)[0].calc.total; };
   it('text and damage, 0 to 2 tools; only for an Aad', () => {
-    expect(E.def('terras-aad').text).toBe('Attacks by an Aad do +20 for each tool attached to him.');
+    expect(E.def('terras-aad').text).toBe('Attacks by your Aad do +20 for each tool attached to him.');
     expect([dmg('aad-master-key', []), dmg('aad-master-key', ['dumbbells']), dmg('aad-master-key', ['dumbbells', 'hawaiishirt'])]).toEqual([50, 70, 90]);
     expect(dmg('aad-master-key', ['dumbbells'], {})).toBe(50);
     expect(dmg('binti-sharp-tongue', ['dumbbells'])).toBe(40);

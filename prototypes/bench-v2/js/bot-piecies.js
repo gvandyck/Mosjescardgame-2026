@@ -106,9 +106,9 @@
       case 'stookerino': case 'jantje-jantje': return opp.hand.length >= 2 ? {} : null;
       case 'bong-hit-demolition': return B.stripPick(s, p, ts);
       case 'de-belt': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
-      /* Only their Place: its own it can simply replace (2 Jan 2027). */
-      case 'slecht-gezet': return s.place.owner !== p ? {} : null;
-      case 'shhh-popo': return s.place && s.place.owner === p ? {} : null;
+      /* When their Place does them some good now, or stops the bot's own Snelle. */
+      case 'slecht-gezet': return B.placeWorth(s, E.other(p)) > 0 || E.placeOf(s, E.other(p)).id === 'dooie-boel' && pl.hand.some((x) => E.def(x).kind === 'snelle') ? {} : null;
+      case 'shhh-popo': return B.placeWorth(s, p) > 0 ? {} : null;
       default:
         if (TOOLS.indexOf(c.id) >= 0) { const t = B.toolTarget(s, p, c, ts, att); return t ? { target: t.uid } : null; }   // bot-tools.js
         return null;

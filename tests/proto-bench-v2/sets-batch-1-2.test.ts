@@ -80,7 +80,7 @@ describe('Batch 2', () => {
     expect(E.attackInfo(s, 0)[1].ok).toBe(true);
   });
   it('Punto Banco: with a Jeffrey, once per turn: discard 1, draw 1; not without a Jeffrey', () => {
-    const place = { place: { uid: 'pl', id: 'punto-banco', owner: 1 } };
+    const place = { place: { uid: 'pl', id: 'punto-banco', owner: 0 } };
     let s = board({ active: mos('jeffrey-silent-gambler'), hand: ['gym', 'koksmes'] }, { active: JEFF() }, place);
     const ab = E.abilities(s, 0).find((a: any) => a.key === 'punto-banco');
     s = E.apply(s, { type: 'ability', uid: ab.uid, key: 'punto-banco' });
@@ -104,7 +104,7 @@ describe('Batch 2', () => {
     expect(g2.queue.length).toBe(0);
   });
   it('Silverstone: a Chris, Cless, West, Gandoe or Ronald does +30 (18 Dec: was +10); others don’t', () => {
-    const place = { place: { uid: 'pl', id: 'silverstone', owner: 1 } };
+    const place = { place: { uid: 'pl', id: 'silverstone', owner: 0 } };
     const calc = (id: string, en: string[]) => { const s = board({ active: mos(id, en) }, { active: JEFF() }, place); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
     expect(calc('gandoe-destroyer', ['P'])).toBe(50);
     expect(calc('parkour-west', ['P', 'P'])).toBe(80);
@@ -114,7 +114,7 @@ describe('Batch 2', () => {
   });
   it('Silverstone: a Ronald does +30 too (Gandalf, 18 Dec: "he was there a lot too")', () => {
     const at = (pl: object) => { const s = board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, pl); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
-    expect(at({ place: { uid: 'pl', id: 'silverstone', owner: 1 } }) - at({})).toBe(30);
+    expect(at({ place: { uid: 'pl', id: 'silverstone', owner: 0 } }) - at({})).toBe(30);
   });
 });
 

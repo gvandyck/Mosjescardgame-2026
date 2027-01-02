@@ -121,20 +121,35 @@
     E.movedUp(s, q, t);
   };
 
-  /* PLACE_DESTROY: the Place in play goes to its owner's discard pile. */
-  FX.destroyPlace = function (s, p) {
-    const old = s.place;
-    s.players[old.owner].discard.push({ uid: old.uid, id: old.id });
+  /* A board from before both players had a Place (core.js): its one Place moves to its owner's side. */
+  function tidyPlaces(s) {
+    s.places = s.places || [null, null];
+    if (s.place) {
+      const c = s.place, q = c.owner === 1 ? 1 : 0, under = s.places[q];
+      if (under && under.uid !== c.uid) s.players[q].discard.push({ uid: under.uid, id: under.id });
+      s.places[q] = c;
+    }
+    delete s.place;
+  }
+
+  /* PLACE_DESTROY: the Place of player q goes to q's discard pile (p: whose card does it). Nothing there: nothing happens. */
+  FX.destroyPlace = function (s, p, q) {
+    tidyPlaces(s);
+    const old = s.places[q];
+    if (!old) return;
+    s.players[q].discard.push({ uid: old.uid, id: old.id });
     log(s, p, E.nm(old) + ' is destroyed.');
-    s.place = null;
+    s.places[q] = null;
   };
 
-  /* Play Place c (already out of the hand or deck). PLACE_REPLACE: a Place still in play is destroyed first; who may do that:
-     E.mayReplacePlace (legal.js). It is this turn's Place for every card that asks. */
-  FX.putPlace = function (s, p, c) {
+  /* Play Place c (already out of the hand or deck) on your own side. Your old one is destroyed first. clears: theirs too
+     (Ming, The Natural; Gandoe, The Cloude Wizard). It is this turn's Place for every card that asks. */
+  FX.putPlace = function (s, p, c, clears) {
     const pl = s.players[p];
-    if (s.place) FX.destroyPlace(s, p);
-    s.place = { uid: c.uid, id: c.id, owner: p, since: s.turn };
+    tidyPlaces(s);
+    if (clears) FX.destroyPlace(s, p, E.other(p));
+    FX.destroyPlace(s, p, p);
+    s.places[p] = { uid: c.uid, id: c.id, owner: p, since: s.turn };
     pl.placed = true;
     log(s, p, pl.name + ' plays the Place ' + E.nm(c) + '.');
     E.mosjesOf(pl).filter((m) => m.id === 'alyssa-fissa-fissa').forEach((m) => {   // Alyssa, Fissa Fissa! (9 Dec)
