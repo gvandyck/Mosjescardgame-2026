@@ -10,7 +10,7 @@
     return (uid && E.mosjesOf(pl).find((m) => m.uid === uid)) || pl.active;
   };
 
-  const dmgOf = (c) => (c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '');
+  const dmgOf = UI.dmgOf = (c) => (c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '');
   function why(x, m) {
     if (x.reason !== 'Not enough Energy attached') return x.reason;
     return UI.energyShort(m.energy, x.atk.cost);

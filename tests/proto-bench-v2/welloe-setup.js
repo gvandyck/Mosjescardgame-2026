@@ -58,7 +58,7 @@ export const slots = (page) => page.evaluate(() => {
     out['wel' + name] = box(q(piles + ' [data-pile="wel"]'));
     out['active' + name] = box(q(act).firstElementChild);
   });
-  if (desk) { out.side = box(q('.dside')); out.vs = box(q('.dvs')); }
+  if (desk) { out.side = box(q('.dside:not(.them)')); out.vs = box(q('.dvs')); }
   else out.turn = box(q('.mid'));
   return out;
 });
