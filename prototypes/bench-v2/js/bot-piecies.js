@@ -14,15 +14,20 @@
   /* Enough HP to take n damage, with what already lands at the end of the turn. */
   const survives = (m, n) => hpLeft(m) - (m.endDamage || 0) > n;
 
-  /* Dubbele Dosis: what a perfect roll adds to this attack, a Knock Out counting as 60 damage. */
-  B.dosisGain = function (s, p, att) {
-    const act = s.players[p].active, def = s.players[E.other(p)].active;
-    const d = E.diceOf(act, att.atk);
-    if (!d.per && !d.atLeast && !d.double) return 20;   // Scroll Gokken: a sure hit is worth a spare Energy
-    const sure = Object.assign({}, s, { players: s.players.map((pl, i) => (i === p ? Object.assign({}, pl, { dosisOn: s.turn }) : pl)) });
-    const v = (st) => { const o = B.outlook(st, p, act, def, att.index); return o.dmg + 60 * o.ko; };
-    return v(sure) - v(s);
+  /* Dubbele Dosis: what to double with it now, looking at the board after it is paid for. 'boost' = a Knock Out that the boosts alone
+     don't make, 'drink' = attack 3 times, 'draw' = Pot of Weed for 6. null = keep it. */
+  B.dosePlan = function (s, p, c) {
+    const pl = s.players[p], act = pl.active, pay = B.pickPayment(s, p, E.def(c).cost, 'all');
+    const after = (m) => Object.assign({}, m, { energy: m.energy.filter((e) => pay.indexOf(e.uid) < 0) });
+    const mine = Object.assign({}, pl, { dose: true, hand: pl.hand.filter((x) => x !== c), active: act && after(act), bench: pl.bench.map(after) });
+    const t = Object.assign({}, s, { players: s.players.map((x, i) => (i === p ? mine : x)) });
+    const can = (id) => mine.hand.some((x) => x.id === id && E.playInfo(t, p, x).ok);
+    if (B.boostPlan(t, p).some((x) => E.def(x).substance) && !B.boostPlan(s, p).length) return 'boost';
+    if (E.attackInfo(t, p).some((x) => x.ok) && (can('rebouleh') || (can('blikje-monsteros') && survives(act, 40)))) return 'drink';
+    return can('pot-of-weed') && mine.hand.length <= 5 && pl.deck.length >= 8 ? 'draw' : null;
   };
+  /* While a dose waits, these are looked at first. */
+  const DOSE_FIRST = ['pot-of-weed', 'blikje-monsteros', 'rebouleh', 'te-hard-gaan', 'sleutelpuntje'];
   /* Boosterpekkie: what +30 for each Mosje or Special Energy in the top 3 adds to this attack (the share in your own list). */
   B.pullGain = function (s, p, att) {
     const pl = s.players[p], act = pl.active, def = s.players[E.other(p)].active;
@@ -71,13 +76,13 @@
       /* Tikker costs an attack, so the bot only gives it to a hurt Mosje on de Bank. */
       case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
-      case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && survives(act, 20) ? {} : null;
+      case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && survives(act, 20 * E.doseN(pl, c)) ? {} : null;
       /* Worth it when its damage (E.WARM_MELK_N) finishes their Active, or when it stops an attack that hurts (not when ours Knocks it Out). */
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (!(att && att.calc.ko) && act && B.lockSaves(s, p, act) >= 30) ? {} : null;
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': return healed(s, p, ts, () => 30);
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
-      case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && B.dosisGain(s, p, att) >= 20 ? {} : null; }
+      case 'dubbele-dosis': return B.dosePlan(s, p, c) ? {} : null;
       /* 9 Dec set cards */
       case 'magicprompt': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
@@ -91,8 +96,8 @@
       }
       case 'boosterpackkie': return att && !att.calc.ko && B.pullGain(s, p, att) >= 20 ? {} : null;   // the attack still pays (piecieMove)
       /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
-      case 'dikke-jonko': return healed(s, p, ts, () => 60);
-      case 'affoe': return healed(s, p, ts, () => 20);
+      case 'dikke-jonko': return healed(s, p, ts, () => 60 * E.doseN(pl, c));
+      case 'affoe': return healed(s, p, ts, () => 20 * E.doseN(pl, c));
       case 'straffoe': { const t = most(ts, (m) => m.damage); return t && t.damage >= 10 && hpLeft(act) > 10 ? { target: t.uid } : null; }
       /* Only when there is something to protect: a tool, a Mosje that is nearly done, or damage still to come. */
       case 'afblijven': return E.mosjesOf(pl).some((m) => m.tools.length || m.endDamage || hpLeft(m) <= 30) ? {} : null;
@@ -121,7 +126,7 @@
       case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (B.inDanger(s, p, pl.active) && B.lockSaves(s, p, pl.active) >= 60);
       case 'super-saiyan-mos': return true;   // only played when it is part of a Knock Out (bot-boosts.js)
-      case 'dubbele-dosis': return B.dosisGain(s, p, att) >= 40;
+      case 'dubbele-dosis': return B.dosePlan(s, p, c) !== 'draw';
       case 'boosterpackkie': return B.pullGain(s, p, att) >= 40;
       case 'pot-of-weed': case 'magicprompt': return pl.hand.length <= 3;
       case 'jantje-jantje': case 'roast-boekje': return false;
@@ -132,7 +137,8 @@
   B.piecieMove = function (s, p) {
     const pl = s.players[p];
     const att = B.bestAttack(s, p);
-    for (const c of pl.hand) {
+    const hand = pl.dose ? pl.hand.slice().sort((a, b) => DOSE_FIRST.indexOf(b.id) - DOSE_FIRST.indexOf(a.id)) : pl.hand;
+    for (const c of hand) {
       if (E.def(c).kind !== 'piecie') continue;
       const info = E.playInfo(s, p, c);
       if (!info.ok) continue;

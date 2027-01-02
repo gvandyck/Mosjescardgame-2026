@@ -715,26 +715,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(s.queue[0]).toMatchObject({ type: 'promote', player: 1 });
   });
 
-  it('Dubbele Dosis: every die of the next attack roll counts as a 6, then it is used up', () => {
-    const w = roller('Hocus Pocus');
-    const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('coert-tech-savant') });
-    const total = (s: any) => withDice([2, 2, 3], () => answer(attack(s, w.index))).players[1].active.damage;
-    const plain = total(make());
-    let s = make();
-    s.players[0].active.energy.push(inst('energy-digital'));
-    s = play(s, 'dubbele-dosis', { pay: [s.players[0].active.energy[3].uid] });
-    expect(can({ ...s, players: [{ ...s.players[0], hand: [inst('dubbele-dosis')] }, s.players[1]] }, 0, 'dubbele-dosis').ok).toBe(false);
-    expect(total(s)).toBe(plain + 120);
-    expect(s.players[0].dosisOn).toBe(3);            // `total` worked on a copy
-  });
-  it('Dubbele Dosis does nothing for Full Combo, and needs a dice attack', () => {
-    const c = roller('Full Combo');
-    let s = board({ active: mos(c.id, ['P', 'P', 'P']), hand: ['dubbele-dosis'] }, { active: mos('jeffrey-strongman') });
-    expect(can(s, 0, 'dubbele-dosis').ok).toBe(false);
-    s.players[0].dosisOn = 3;
-    s = withDice([3], () => answer(attack(s, c.index)));
-    expect(s.players[1].active.damage).toBe(E.ATTACK_DICE['Full Combo'].base);
-  });
+  // Dubbele Dosis: kits/loose-dubbele-dosis.test.ts (2 Jan 2027: it doubles your next Substance; before that it was about dice).
 
   it('Afblijven!: nothing is put on your Mosjes, no tool destroyed or taken, until your next turn', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], E.def('alyssa-bulldozer').hp - 10, ['koksmes']), bench: [mos('ming-natural')], hand: ['afblijven'] },

@@ -12,7 +12,8 @@
     if (side.length && !side.some((m) => m.uid === a.target)) a.target = side[0].uid;
     s.flow = { kind: 'attack', stage: 'trigger', index: a.index, target: a.target || null, attacker: pl.active.uid };
     const hyper = pl.active.hyperOn === s.turn && pl.active.extraAttack;
-    if (hyper) pl.active.extraAttack = false;   /* Rebouleh: this attack doesn't end the turn */
+    /* Rebouleh: this attack doesn't end the turn. extraMore: one more after that (Dubbele Dosis). */
+    if (hyper) { if (pl.active.extraMore) pl.active.extraMore--; else pl.active.extraAttack = false; }
     s.afterQueue = hyper ? null : 'endTurn';
     E.log(s, E.nm(pl.active) + ' attacks with ' + info.atk.name + (/!$/.test(info.atk.name) ? '' : '!'), { p });
   };
@@ -23,8 +24,7 @@
   E.rollAttack = function (s, f, atk, dice) {
     const pl = s.players[s.current];
     f.sixes = E.sixes(s, pl.active, dice);
-    if (pl.dosisOn === s.turn && !dice.combo) { pl.dosisOn = -1; E.log(s, 'Dubbele Dosis: every die of ' + atk.name + ' counts as a 6.', { p: s.current }); }
-    else if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
+    if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
     E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
   };
 

@@ -20,7 +20,7 @@
     const pl = s.players[p], set = TRIGGERS[trigger], options = [];
     Object.keys(set).forEach((id) => {
       if (!pl.hand.some((c) => c.id === id)) return;
-      if (E.energyCount(pl) < E.snelleCost(s, id) || !E.canToss(pl, pl.hand.find((c) => c.id === id))) return;
+      if (E.energyCount(pl) < E.snelleCost(s, id, pl) || !E.canToss(pl, pl.hand.find((c) => c.id === id))) return;
       if (set[id] && !set[id](s, pl, ctx || {})) return;
       options.push(id);
     });
@@ -30,14 +30,14 @@
     return true;
   };
   /* Blensen!: free when a Jensen! was played this turn (9 Dec). */
-  E.snelleCost = (s, id) => (id === 'blensen' && s.jensenOn === s.turn ? 0 : E.def(id).cost || 0);
+  E.snelleCost = (s, id, pl) => (id === 'blensen' && s.jensenOn === s.turn ? 0 : (E.def(id).cost || 0) * E.doseN(pl, id));
 
   /* What the head-of-queue react offers. { player, kind, options: [{ id, card, cost, discard }], card, cost } (card/cost = the first). */
   E.reactInfo = function (s) {
     const q = s.queue[0];
     if (!q || q.type !== 'react') return null;
     const pl = s.players[q.player];
-    const options = q.options.map((id) => ({ id, card: pl.hand.find((c) => c.id === id), cost: E.snelleCost(s, id), discard: E.discardCost(id) }));
+    const options = q.options.map((id) => ({ id, card: pl.hand.find((c) => c.id === id), cost: E.snelleCost(s, id, pl), discard: E.discardCost(id, pl) }));
     return { player: q.player, kind: q.kind, options, card: options[0].card, cost: options[0].cost };
   };
 
@@ -53,13 +53,15 @@
     if (id === 'bodyguard' && a.target && !pl.bench.some((m) => m.uid === a.target)) throw new Error('Pick a Mosje on de Bank');
     const toss = E.tossPick(pl, card, a.toss);
     s.queue.shift();
-    E.pay(s, p, a.pay, E.snelleCost(s, id), 'all');
+    E.pay(s, p, a.pay, E.snelleCost(s, id, pl), 'all');
     E.toss(s, p, card, toss);
     pl.discard.push(E.takeFromHand(pl, card.uid));
     E.log(s, pl.name + ' plays ' + E.nm(card) + (/!$/.test(E.nm(card)) ? '' : '!'), { p, big: true });
+    const x2 = E.useDose(s, p, card);
+    delete card.x2;   // a Snelle is done at once
     if (id === 'jensen') s.jensenOn = s.turn;
     /* 9 Dec: a Snelle can be answered by a Snelle (Those Eyelashes Tho..., Frenssen!, Blensen!). chain = the Snelle so far, bottom first. */
-    const chain = (q.chain || []).concat([{ id, p, a: { target: a.target } }]);
+    const chain = (q.chain || []).concat([{ id, p, a: { target: a.target, x2 } }]);
     if (E.offerReact(s, E.other(p), 'snelle', { id, chain })) return;
     E.resolveChain(s, chain);
   };
@@ -86,7 +88,7 @@
       if (!att) return;
       if (E.putDamage(s, att, 20, p)) E.log(s, 'Brander: 20 damage on ' + E.nm(att) + '.', { p });
     },
-    'ff-haaltje-nemen': (s, p) => { const n = E.draw(s, p, 2); E.log(s, s.players[p].name + ' draws ' + n + '.', { p }); }   // Gandalf, 2 Jan 2027 (1 since 19 Dec 2026)
+    'ff-haaltje-nemen': (s, p, a) => { const n = E.draw(s, p, 2 * E.x2(a)); E.log(s, s.players[p].name + ' draws ' + n + '.', { p }); }   // Gandalf, 2 Jan 2027 (1 since 19 Dec 2026)
   };
 
   /* Shady Dice (Jeffrey, The Silent Gambler, Active or on de Bank; Gandalf, 25 Dec 2026): each 3 that player rolls counts as a 4.
@@ -109,7 +111,7 @@
     if (combo) E.comboRoll(s, f.dice, f.comboMax);
     else for (let i = 0; i < n; i++) f.dice.push(E.die(s));
     E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.' + shadyNote(f, f.dice), { p, big: true, roll: E.rollOf(f, 0) });
-    if (f.sixes >= f.dice.length) return;   // Dubbele Dosis: a reroll changes nothing
+    if (f.sixes >= f.dice.length) return;   // every die is a 6 (Draaitafels on 1 die): a reroll changes nothing
     E.offerReact(s, E.other(p), 'dice', {});
     const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
     if (dj) s.queue.push({ type: 'reroll', player: p, dj: dj.uid });

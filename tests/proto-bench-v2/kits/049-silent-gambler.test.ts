@@ -96,13 +96,6 @@ describe('Dubbel of Niks', () => {
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'dice', player: 1 });
     expect(taken(withDice([1], () => respond(s, 'je-weet-niet')))).toBe(0);
   });
-  it('Dubbele Dosis: the first roll is a sure hit, the second is a real one', () => {
-    const b = board({ active: mos(ID, ['C', 'C', 'C']), hand: ['dubbele-dosis'] }, { active: DR() });
-    let s = attack(play(b, 'dubbele-dosis', { pay: [b.players[0].active.energy[2].uid] }), 1);
-    s = go(s, true, [1]);
-    expect(s.queue[0]).toMatchObject({ type: 'double' });
-    expect(taken(go(s, true, [1]))).toBe(0);
-  });
   it('the preview is 30 to 120', () => {
     const s = board({ active: mos(ID, ['C', 'C']) }, { active: DR() });
     expect(E.attackInfo(s, 0)[1].calc).toMatchObject({ total: null, range: [30, 120], ko: false });

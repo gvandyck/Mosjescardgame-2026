@@ -51,7 +51,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - Damage goes on as counters in steps of 10. A Mosje is **Knocked Out** when its damage ≥ its HP.
 - **Order of maths for an attack:** printed damage → + attacker boosts (Te Hard Gaan, Gym, Alyssa) → + Weakness → − defender reductions (Michelle, Bowie & Stormey, The Protector) → minimum 0.
 - **Weakness:** Physical beats Digital, Digital beats Creative, Creative beats Physical. If the attacker's type beats the defender's type: **+20**.
-- **Dubbel of Niks** (Jeffrey, The Silent Gambler, 25 Dec 2026): only the printed 30 doubles (60, then 120); boosts and Weakness are added after. A miss does 0, boosts included. Dubbele Dosis makes the first of its rolls a sure hit.
+- **Dubbel of Niks** (Jeffrey, The Silent Gambler, 25 Dec 2026): only the printed 30 doubles (60, then 120); boosts and Weakness are added after. A miss does 0, boosts included.
 - **Shady Dice** (the same Jeffrey, Active or on de Bank): a 3 counts as a 4 on every die that player rolls.
 - Damage that a card **puts on** a Mosje (Kleine Taks, Binti Brandt, Headshot, Te Hard Gaan's self-damage) is not an attack: no Weakness, no reductions.
 - **Knock Out:** the Mosje goes to the attacker's Knock Out row; its Energy and tools go to its owner's discard pile. The owner moves a benched Mosje up to Active right away (their choice). No Mosje to move up = they lose.
@@ -85,7 +85,12 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Laat me chillen! stacks (15 Dec 2026):** every copy played in the same turn takes off another 20 (2 copies = 40 less damage per
   attack during the opponent's next turn). It doesn't carry over to later turns.
 - **Harde Didde:** Knocks Out 1 of their Mosjes with 20 HP or less left (2 Jan 2027, Gandalf; was 60).
-- **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!). Dubbele Dosis: every die of the next attack roll counts as a 6, so nobody can roll again.
+- **Dubbele Dosis (2 Jan 2027, Gandalf; it was about dice before):** your next Substance works twice and you pay its full cost twice: Energy
+  and cards from your hand. It waits until you play one, on the opponent's turn too (Ff Haaltje Nemen), one Dosis at a time. Any card tagged
+  Substance counts, also Energy (Fles Fireman +120, Coert's Bong 80, Turblow 4 Energy). Redbouleh and Blikje Monsteros: 3 attacks. Cards that
+  stay for 3 turns: one die, every number doubled, each turn. "Can't attack next turn" does not get longer. When it can't work a second time
+  (Tikker healed everything), it just doesn't. A cancelled Substance uses the Dosis up.
+- **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!).
 
 ## 10. Abilities
 - **Jeffrey, The Strongman:** tools his player attaches to him cost 0 (24 Dec 2026). He holds 2 tools like everyone (2 Jan 2027, was 3).

@@ -44,15 +44,15 @@
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 60 : 40), 'Yoke & Pedals'));
       else if (t.id === 'firewall') out.push(fact('No Weakness: Physical attacks do not get +20', 'Firewall'));   // 19 Dec 2026
       else if (t.id === 'boxing-gloves') out.push(fact(m.guardOn >= s.turn ? 'Takes ' + E.GLOVES_N + ' less damage from attacks ' + (m.guardOn === s.turn ? 'this turn' : 'next turn') : 'After an attack: takes ' + E.GLOVES_N + ' less damage next turn', 'Boxing Gloves'));
-      else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +30 this turn' : 'Attacks do +30 this turn once it has damage') : 'Attacks do +30 on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
+      else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +' + 30 * E.x2(t) + ' this turn' : 'Attacks do +' + 30 * E.x2(t) + ' this turn once it has damage') : 'Attacks do +' + 30 * E.x2(t) + ' on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (E.TOOL_HP[t.id]) out.push(fact('+' + E.TOOL_HP[t.id] + ' HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
       else if (t.id === 'grip-schoenen' || t.id === 'gekke-vogels') out.push(fact('Retreat costs ' + E.retreatCost(m), E.nm(t)));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });
     /* 19 Dec 2026: Substances working over 3 turns (substance-ticks.js). */
-    (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left', E.nm(c))));
-    if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
+    (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left' + (c.x2 ? ' · works twice each turn' : ''), E.nm(c))));
+    if (E.bongCut(m)) out.push(fact('Takes ' + E.bongCut(m) + ' less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
     if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), m.oleFrom || '¡Olé!'));
@@ -63,14 +63,14 @@
     if (m.shieldOn >= s.turn) out.push(fact('No damage from attacks ' + (m.shieldOn === s.turn ? 'this turn' : 'during the next turn'), 'Over Alle Daken'));
     if (m.chillOn >= s.turn) out.push(fact('Takes ' + E.chillCut(m) + ' less damage from attacks ' + (m.chillOn === s.turn ? 'this turn' : 'next turn'), 'Laat me chillen!'));
     if (m.restOn > s.turn) out.push(fact('Can’t use Pakje Openen during your next turn'));
-    if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack twice this turn', 'Energy drink'));
+    if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack ' + E.hyperN(m) + ' this turn', 'Energy drink'));
     if (m.crashOn >= s.turn) out.push(fact('Can’t attack ' + (m.crashOn === s.turn ? 'this turn' : 'during its next turn'), 'Redbouleh sugar crash'));
     if (m.tiredOn >= s.turn) out.push(fact('Can’t attack ' + (m.tiredOn === s.turn ? 'this turn' : 'during its next turn'), 'Tikker'));
     if (m.pizzaOn === s.turn) out.push(fact('Can’t attack this turn', 'Texas Pizza'));
     if (m.endDamage) out.push(fact('Takes ' + m.endDamage + ' damage at the end of this turn', m.endFrom));
     const side = E.findMos(s, m.uid), mine = side && s.players[side.p];
     if (mine && E.handsOff(s, mine)) out.push(fact('Only attack damage can touch it', 'Afblijven!'));
-    if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('Every die of its next attack roll counts as a 6', 'Dubbele Dosis'));
+    if (mine && mine.dose && mine.active === m) out.push(fact('The next Substance works twice and costs twice', 'Dubbele Dosis'));
     if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.from || m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
     const guard = !E.placeIs(s, 'zo-is-natuur') && side && E.bankSafe(s, m, E.other(side.p));

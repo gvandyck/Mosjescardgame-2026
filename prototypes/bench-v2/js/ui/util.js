@@ -66,7 +66,7 @@
     const when = (t) => (t === s.turn ? ' this turn' : ' next turn');
     if (m.shieldOn >= s.turn) bits.push('No damage' + when(m.shieldOn));
     if (m.chillOn >= s.turn) bits.push('−' + E.chillCut(m) + when(m.chillOn));
-    if (hyper) bits.push('Attacks twice' + (boost ? '' : later));
+    if (hyper) bits.push('Attacks ' + E.hyperN(m) + (boost ? '' : later));
     else if (m.pizzaOn === s.turn) bits.push('Can’t attack this turn');
     else if (m.crashOn >= s.turn || m.tiredOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn >= s.turn ? m.crashOn : m.tiredOn));
     if (m.oleOn >= s.turn) bits.push('Can’t attack' + when(m.oleOn));
@@ -74,12 +74,12 @@
     if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');
     if (later && !boost && !hyper) bits.push(m.endDamage + ' dmg at turn end');
-    if (pl && pl.dosisOn === s.turn && pl.active === m) bits.push('Dice are 6');
+    if (pl && pl.dose && pl.active === m) bits.push('Next Substance ×2');   // Dubbele Dosis waits
     /* A full token covers the name: then Bank tiles and the tile's details still say it. */
     if (off && bits.length < 2) bits.push('Hands off');
     /* Several at once: the shorter wording keeps the name readable. */
     const text = bits.join(' · ');
-    return bits.length > 1 ? text.replace('Attacks twice', '2× attack') : text;
+    return bits.length > 1 ? text.replace('Attacks twice', '2× attack').replace('Attacks 3 times', '3× attack') : text;
   };
 
   UI.pips = (cost) => cost.map(R.pip).join('');

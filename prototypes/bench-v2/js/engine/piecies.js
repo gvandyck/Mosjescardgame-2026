@@ -36,7 +36,11 @@
   };
   /* Rebouleh (Gandalf 5 Dec 2026, "hyper" like a Red Bull): your Active may attack twice this turn; sugar crash: it can't attack
      during your next turn. Any attack, the same one twice too. */
+  /* ownX2: after Dubbele Dosis it does its own doubling (one more attack), instead of running a second time. */
+  E.drinkUp = (m, s, f) => { m.hyperOn = s.turn; m.extraAttack = true; m.extraMore = f.card.x2 ? 1 : 0; };
+  E.hyperN = (m) => (m.extraMore ? '3 times' : 'twice');
   P['rebouleh'] = {
+    ownX2: true,
     check(s, p) {
       const m = s.players[p].active;
       if (!m) return 'Needs an Active Mosje';
@@ -48,8 +52,8 @@
     },
     run(s, f) {
       const m = s.players[f.p].active;
-      m.hyperOn = s.turn; m.extraAttack = true; m.crashOn = s.turn + 2;
-      log(s, f, E.nm(m) + ' is hyper: it may attack twice this turn, then can’t attack during your next turn.');
+      E.drinkUp(m, s, f); m.crashOn = s.turn + 2;
+      log(s, f, E.nm(m) + ' is hyper: it may attack ' + E.hyperN(m) + ' this turn, then can’t attack during your next turn.');
     }
   };
 

@@ -7,6 +7,8 @@
   const BOOSTS = { 'te-hard-gaan': { n: 40, self: 10 }, 'super-saiyan-mos': { n: 60, cost: 1 }, 'sleutelpuntje': { n: 60, self: 20 }, 'a-mili': { n: 60, chance: 2 / 3, self: 10 } };
   const KO = 60, CARD = 2;   // a Knock Out in damage (as in bot-value.js); CARD: fewer cards wins a tie
   B.BOOSTS = BOOSTS;
+  /* After Dubbele Dosis the first Substance counts twice: the biggest one of the set, and it goes first. */
+  const doubled = (pl, set) => (pl.dose ? B.top(set.filter((c) => E.def(c).substance), (c) => BOOSTS[c.id].n) : null);
 
   /* The chance that the Active Knocks Out their Active this turn, with plus more damage on its attacks. */
   function koChance(s, p, plus) {
@@ -16,7 +18,8 @@
   }
   /* The same for a set of boosts: every way the ones that roll can fall. */
   function chanceWith(s, p, set) {
-    const sure = set.filter((c) => !BOOSTS[c.id].chance).reduce((n, c) => n + BOOSTS[c.id].n, 0), dice = set.filter((c) => BOOSTS[c.id].chance);
+    const twice = doubled(s.players[p], set);
+    const sure = set.filter((c) => !BOOSTS[c.id].chance).reduce((n, c) => n + BOOSTS[c.id].n, 0) + (twice ? BOOSTS[twice.id].n : 0), dice = set.filter((c) => BOOSTS[c.id].chance);
     let total = 0;
     for (let mask = 0; mask < 1 << dice.length; mask++) {
       let q = 1, plus = sure;
@@ -28,7 +31,7 @@
   /* Can the bot play this boost now: its Active lives through it, and paying for it leaves the attack paid. */
   function usable(s, p, c, att) {
     const pl = s.players[p], act = pl.active, b = BOOSTS[c.id], info = E.playInfo(s, p, c);
-    if (!info.ok || E.hpLeft(act) - (act.endDamage || 0) <= (b.self || 0) + 10) return false;
+    if (!info.ok || E.hpLeft(act) - (act.endDamage || 0) <= (b.self || 0) * E.doseN(pl, c) + 10) return false;
     if (!info.cost) return true;
     const pay = B.pickPayment(s, p, info.cost, 'all');
     return E.canPayAttack(act.energy.filter((e) => pay.indexOf(e.uid) < 0), att.atk.cost);
@@ -53,6 +56,7 @@
   /* Play this boost now? The ones that roll go first: the rest waits for how they fall. */
   B.boostNow = function (s, p, c) {
     const plan = B.boostPlan(s, p), rolls = plan.filter((x) => BOOSTS[x.id].chance);
-    return (rolls.length ? rolls : plan).some((x) => x.uid === c.uid);
+    const first = doubled(s.players[p], plan);
+    return (first ? [first] : rolls.length ? rolls : plan).some((x) => x.uid === c.uid);
   };
 })(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

@@ -9,13 +9,14 @@
   E.SUB_TURNS = 3;
   const log = (s, p, t) => E.log(s, t, { p });
   const left = (c) => (c.left > 1 ? ' (' + (c.left - 1) + ' turns left)' : c.left === 1 ? ' (last turn)' : '');
-  const hurt = (s, p, m, n, c) => { if (E.putDamage(s, m, n, p)) log(s, p, E.nm(c) + ': ' + E.nm(m) + ' takes ' + n + ' damage' + left(c) + '.'); };
-  const heal = (s, p, m, n, c) => log(s, p, E.nm(c) + ': ' + E.nm(m) + ' heals ' + E.heal(m, n) + left(c) + '.');
-  const draw = (s, p, n, c) => log(s, p, E.nm(c) + ': ' + s.players[p].name + ' draws ' + E.draw(s, p, n) + '.');
+  /* After Dubbele Dosis (c.x2, costs.js) every number counts twice, each turn. */
+  const hurt = (s, p, m, k, c) => { const n = k * E.x2(c); if (E.putDamage(s, m, n, p)) log(s, p, E.nm(c) + ': ' + E.nm(m) + ' takes ' + n + ' damage' + left(c) + '.'); };
+  const heal = (s, p, m, n, c) => log(s, p, E.nm(c) + ': ' + E.nm(m) + ' heals ' + E.heal(m, n * E.x2(c)) + left(c) + '.');
+  const draw = (s, p, n, c) => log(s, p, E.nm(c) + ': ' + s.players[p].name + ' draws ' + E.draw(s, p, n * E.x2(c)) + '.');
 
   /* What each one does per turn. dice: { need, label }; then run(s, p, m, c, f) uses f.dice. */
   const T = E.TICKS = {
-    'malibu-cola': { run(s, p, m, c) { c.onTurn = s.turn; log(s, p, 'Malibu Cola: ' + E.nm(m) + '’s attacks do +30 this turn while it has damage' + left(c) + '.'); } },
+    'malibu-cola': { run(s, p, m, c) { c.onTurn = s.turn; log(s, p, 'Malibu Cola: ' + E.nm(m) + '’s attacks do +' + 30 * E.x2(c) + ' this turn while it has damage' + left(c) + '.'); } },
     'stripje-bennies': { run(s, p, m, c) { hurt(s, p, m, 10, c); draw(s, p, c.left === E.SUB_TURNS ? 2 : 1, c); } },
     'larry-zegeltje': { dice: { need: 3, label: 'Larry' }, run(s, p, m, c, f) {
       const d = f.dice[0];
@@ -41,7 +42,7 @@
   };
 
   /* A card leaving play goes to the discard pile as a plain card. */
-  E.plain = (c) => { const x = Object.assign({}, c); delete x.left; delete x.onTurn; return x; };
+  E.plain = (c) => { const x = Object.assign({}, c); delete x.left; delete x.onTurn; delete x.x2; return x; };
 
   E.startTicks = function (s, p) {
     const todo = [];

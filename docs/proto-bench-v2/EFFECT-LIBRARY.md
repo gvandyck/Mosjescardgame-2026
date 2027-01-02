@@ -48,7 +48,7 @@
 | `DICE_ATTACK` | Roll N dice. X damage for each 4+. | **For each 4+:** Hocus Pocus, Wild Card, Stepchart (Chris, The Beatmaker)<br>**All or nothing:** Drop de Beat<br>**Keep rolling:** Full Combo | 5 |  | attack-2.js, damage.js, piecies-4.js, react.js, sets-attacks.js, sets-piecies.js | Hocus Pocus, Wild Card and Stepchart are the same attack on three Mosjes (30 for each 4+ since the kits). |
 | `REROLL` | Roll 1 of those dice again. | **Ability:** DJ 80/20, The Lucky Mixer<br>**Snelle:** Lucky Cóin | 2 |  | piecies-2.js, react.js, sets-snelle.js |  |
 | `REROLL_OPP` | They roll all of them again. | **Snelle:** Je Weet Niet | 1 |  | react.js |  |
-| `DIE_SET` | 1 of those dice counts as a 6. | **Tool:** Draaitafels (1 die)<br>**Piecie:** Dubbele Dosis (every die) | 2 |  | damage.js (E.sixes), react.js | New on 24 Dec. |
+| `DIE_SET` | 1 of those dice counts as a 6. | **Tool:** Draaitafels (1 die) | 1 |  | damage.js (E.sixes), react.js | New on 24 Dec. |
 
 ## Cards
 
@@ -86,7 +86,7 @@
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `CANCEL` | Cancel it. | **Snelle:** Jensen!, Jammertje Gepakt!, Those Eyelashes Tho..., Frenssen!, Blensen! | 5 |  | react.js, sets-snelle.js |  |
-| `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos | 2 |  | sets-snelle.js |  |
+| `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos<br>**Piecie:** Dubbele Dosis (your next Substance, at twice the cost) | 3 |  | sets-snelle.js, costs.js (E.doseN) |  |
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
 | `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |

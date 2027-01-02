@@ -40,11 +40,11 @@
     if (d.kind === 'snelle') return no('Snelle are played on your opponent’s turn');
     const missing = E.playWithMissing(pl, inst);
     if (missing) return no(missing);
-    const cost = E.isTool(inst) ? E.toolMinCost(s, p, inst) : d.cost || 0;
+    const cost = E.isTool(inst) ? E.toolMinCost(s, p, inst) : (d.cost || 0) * E.doseN(pl, inst);
     if (E.energyCount(pl) < cost) return no('Needs ' + cost + ' attached Energy to discard');
-    if (!E.canToss(pl, inst)) return no(E.discardCost(inst) > 1 ? 'Needs ' + E.discardCost(inst) + ' other cards in your hand to discard' : 'Needs another card in your hand to discard');
+    if (!E.canToss(pl, inst)) return no(E.discardCost(inst, pl) > 1 ? 'Needs ' + E.discardCost(inst, pl) + ' other cards in your hand to discard' : 'Needs another card in your hand to discard');
     const res = { ok: true, kind: 'piecie', cost, targetSide: 'own', targets: null };
-    if (E.discardCost(inst)) { res.discard = E.discardCost(inst); res.discardFrom = E.tossOptions(pl, inst).map((c) => c.uid); }
+    if (E.discardCost(inst)) { res.discard = E.discardCost(inst, pl); res.discardFrom = E.tossOptions(pl, inst).map((c) => c.uid); }
     const card = E.PIECIES[d.id];
     if (!card) return no('Unknown card');
     const why = card.check(s, p, res, inst);

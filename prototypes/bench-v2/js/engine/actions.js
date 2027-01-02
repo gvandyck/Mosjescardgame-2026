@@ -75,6 +75,7 @@
     f.mos.energy.push(E.takeFromHand(pl, a.uid));
     f.mos.energyAttached = true;
     E.log(s, pl.name + ' attaches ' + E.nm(inst) + ' to ' + E.nm(f.mos) + '.', { p });
+    E.useDose(s, p, inst);
     E.specialOnAttach(s, p, inst, f.mos);
   };
 
@@ -108,6 +109,7 @@
     pl.piecesPlayed = (pl.piecesPlayed || 0) + 1;   // Jisca's Crescendo
     const card = E.takeFromHand(pl, a.uid);
     E.log(s, pl.name + ' plays ' + E.nm(card) + '.', { p });
+    E.useDose(s, p, card);
     E.startPiecie(s, p, card, a);
   };
 

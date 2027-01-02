@@ -3,6 +3,21 @@
   'use strict';
   const LETTER = { Physical: 'P', Digital: 'D', Creative: 'C' };
 
+  /* DOSE (Dubbele Dosis; Gandalf, 2 Jan 2027: "double any substance effect (pay like normal - so twice)"). pl.dose = it waits for
+     this player's next Substance, the opponent's turn too. doseN: how often that card's cost is paid, 2 or 1. useDose: the card is
+     played or attached now, so the dose is used up and sits on the card as card.x2, until it leaves play. x2: what its numbers are
+     multiplied by. "Can't attack next turn" does not get longer, as with two copies of the card. */
+  E.doseN = (pl, inst) => (pl && pl.dose && E.def(inst).substance ? 2 : 1);
+  E.useDose = function (s, p, inst) {
+    const pl = s.players[p];
+    delete inst.x2;
+    if (E.doseN(pl, inst) < 2) return false;
+    pl.dose = false; inst.x2 = true;
+    E.log(s, 'Dubbele Dosis: ' + E.nm(inst) + ' works twice.', { p });
+    return true;
+  };
+  E.x2 = (inst) => (inst.x2 ? 2 : 1);
+
   /* Pip symbol for an attached Energy card: P / D / C for Basic, S for Special. */
   E.energySym = function (inst) {
     const d = E.def(inst);
@@ -10,7 +25,7 @@
   };
 
   /* ENERGY_DOUBLE: Turblow counts as 2 Energy (deck.json "counts"). energySyms: one symbol for each Energy it counts as. */
-  E.energyN = (inst) => E.def(inst).counts || 1;
+  E.energyN = (inst) => (E.def(inst).counts ? E.def(inst).counts * E.x2(inst) : 1);
   E.energySyms = (energy) => energy.reduce((out, e) => out.concat(Array(E.energyN(e)).fill(E.energySym(e))), []);
   E.energyOn = (m) => m.energy.reduce((n, e) => n + E.energyN(e), 0);
 
@@ -65,12 +80,12 @@
 
   /* DISCARD_COST (Gandalf, 2 Jan 2027: "throw away 1 card from your hand to activate"): deck.json "discardCost", on top of the
      Energy cost. tossOptions: the cards that can go, every other card in the hand. canToss: are there enough? */
-  E.discardCost = (inst) => E.def(inst).discardCost || 0;
+  E.discardCost = (inst, pl) => (E.def(inst).discardCost || 0) * E.doseN(pl, inst);
   E.tossOptions = (pl, inst) => pl.hand.filter((c) => c.uid !== inst.uid);
-  E.canToss = (pl, inst) => E.tossOptions(pl, inst).length >= E.discardCost(inst);
+  E.canToss = (pl, inst) => E.tossOptions(pl, inst).length >= E.discardCost(inst, pl);
   /* Which cards go for inst: the picked uids, or all of them when that is the only way. Throws before anything is paid. */
   E.tossPick = function (pl, inst, uids) {
-    const n = E.discardCost(inst), all = E.tossOptions(pl, inst).map((c) => c.uid);
+    const n = E.discardCost(inst, pl), all = E.tossOptions(pl, inst).map((c) => c.uid);
     uids = n ? uids || [] : [];
     if (uids.length === n && new Set(uids).size === n && uids.every((u) => all.indexOf(u) >= 0)) return uids;
     if (!uids.length && all.length === n) return all;
@@ -96,8 +111,9 @@
   E.specialOnAttach = function (s, p, energyInst, mos) {
     if (E.setEnergyOnAttach && E.setEnergyOnAttach(s, p, energyInst, mos)) return 0;   // Late Night clicks (sets-abilities.js)
     if (energyInst.id === 'fles-fireman' && E.isFriend(mos, ['Ronald'])) {
-      mos.boosts.push(['Fles Fireman', 60]);
-      E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +60 this turn.", { p });
+      const n = 60 * E.x2(energyInst);
+      mos.boosts.push(['Fles Fireman', n]);
+      E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +" + n + ' this turn.', { p });
       return 0;
     }
     /* Dikke Jonko is a Piecie since 20 Dec 2026 (Doorroken, sets-piecies.js): no Energy code here. */

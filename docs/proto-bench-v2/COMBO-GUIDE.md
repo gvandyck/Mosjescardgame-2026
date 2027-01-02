@@ -1,7 +1,7 @@
 # Combo guide
 
 Made from `prototypes/bench-v2/js/bot-combos.js` by `tools/bot-lab/guide.cjs`; change that list, not this page.
-The bot knows these 21 combos. Each turn it plays the ones it can start out in its head and picks one when it wins most.
+The bot knows these 22 combos. Each turn it plays the ones it can start out in its head and picks one when it wins most.
 
 | Combo | Cards | How to play it |
 | --- | --- | --- |
@@ -17,7 +17,8 @@ The bot knows these 21 combos. Each turn it plays the ones it can start out in i
 | Jisca’s Crescendo | Jisca (The Maestro), Te Hard Gaan, Sloepoe, Dobbeltje | +10 for each Piecie played this turn, up to +40. Save the free Piecies and play them all when she attacks. |
 | Aad’s toolbox | Aad (The Master Key), Turblow, Terras Aad, Malibu Cola | Turblow counts as 2 Energy, so he attacks a turn sooner. His ability fetches a tool. Each tool on him is +20 with Terras Aad. |
 | Energy loop | Cless (The Grinder), Coert (The Hawaiian Tech Savant), Tezloezoe, Late Night clicks | Pay for Piecies with Energy, then take it back from the Welloe pile with Grinden, Aloha Tech Support or Tezloezoe. |
-| Sure dice | DJ 80/20 (The Lucky Mixer), Dubbele Dosis, Draaitafels, Lucky Cóin, Dobbeltje | Dubbele Dosis makes every die a 6: Drop de Beat for 90, Hocus Pocus for 90. Roll Dobbeltje first, then the dice count for more. |
+| Sure dice | DJ 80/20 (The Lucky Mixer), Draaitafels, Lucky Cóin, Dobbeltje, Perfect stepchart | Draaitafels makes one die of a Gandoe a 6. Roll Dobbeltje first, then the dice count for more. |
+| Double the Substance | Dubbele Dosis, Sloepoe, Te Hard Gaan, Redbouleh, Blikje Monsteros, Pot of Weed | Dubbele Dosis first, then the Substance: Sloepoe for +120, an energy drink for 3 attacks, or Pot of Weed for 6 cards. |
 | God pack | Chris (Widestance), Boosterpekkie, Coert (KasteLuck) | Put Mosjes on top of the deck with Stepchart, then Boosterpekkie does +30 for each one shown. |
 | Two Youris | Youri (The Speedrunner), Youri's Woonkamer, Arcade, Hawaiishirt | Swap the two Youris each turn. The one that moves up hits for +30, the one on de Bank draws a card. |
 | Hurt Alyssa | Alyssa (The Bulldozer), Te Hard Gaan, Dobbeltje, Malibu Cola | With 50 damage on her, Charge! does +40. Don’t heal her then: hit with her. |

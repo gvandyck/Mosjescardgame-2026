@@ -15,13 +15,13 @@
     if (d.kind === 'mosje' && pl.bench.length >= 3) return 15;
     return B.cardValue(c) + (d.kind === 'energy' && pl.hand.filter((x) => E.def(x).kind === 'energy').length < 3 ? 15 : 0);
   }
-  B.pickToss = (s, p, c) => E.tossOptions(s.players[p], c).sort((a, b) => tossValue(s, p, a) - tossValue(s, p, b)).slice(0, E.discardCost(c)).map((x) => x.uid);
+  B.pickToss = (s, p, c) => E.tossOptions(s.players[p], c).sort((a, b) => tossValue(s, p, a) - tossValue(s, p, b)).slice(0, E.discardCost(c, s.players[p])).map((x) => x.uid);
   /* As a part of the action: { toss } or nothing. */
   B.tossFor = (s, p, c) => (E.discardCost(c) ? { toss: B.pickToss(s, p, c) } : {});
 
   function react(s, p) {
     const r = E.reactInfo(s), pl = s.players[p], has = (id) => r.options.some((o) => o.id === id);
-    const use = (id, extra) => Object.assign({ type: 'respond', use: id, pay: B.pickPayment(s, p, E.snelleCost(s, id), 'all') }, B.tossFor(s, p, pl.hand.find((c) => c.id === id)), extra);
+    const use = (id, extra) => Object.assign({ type: 'respond', use: id, pay: B.pickPayment(s, p, E.snelleCost(s, id, pl), 'all') }, B.tossFor(s, p, pl.hand.find((c) => c.id === id)), extra);
     const no = { type: 'respond', use: false };
     if (r.kind === 'ko') return use('ff-haaltje-nemen');
     if (r.kind === 'lethal') return use('nog-niet-klaar');

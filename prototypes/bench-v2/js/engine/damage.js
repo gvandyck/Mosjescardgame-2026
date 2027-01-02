@@ -11,12 +11,10 @@
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
-  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Dubbele Dosis: all of them. Draaitafels on a Gandoe: 1.
+  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Draaitafels on a Gandoe: 1.
      Full Combo stops at a miss, so not there. */
   E.sixes = function (s, att, dice) {
     if (!dice || dice.combo) return 0;
-    const owner = E.findMos(s, att.uid);
-    if (owner && s.players[owner.p].dosisOn === s.turn) return dice.n;
     return att.tools.some((t) => t.id === 'draaitafels') && E.isFriend(att, ['Gandoe']) ? 1 : 0;
   };
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
@@ -31,6 +29,8 @@
     const o = (isTuk(m) || isGandoe(m)) && E.findMos(s, m.uid), side = o ? E.mosjesOf(s.players[o.p]) : [];
     return side.some(isTuk) && side.some(isGandoe);
   };
+  /* Coert's Bong: 40 less on a Coert, 80 after Dubbele Dosis. Two Bongs do the same as the better one. */
+  E.bongCut = (m) => (E.isFriend(m, ['Coert']) ? m.energy.reduce((n, e) => (e.id === 'coerts-bong' ? Math.max(n, 40 * E.x2(e)) : n), 0) : 0);
   /* FPS Coert's Headshot (bank-abilities.js): 50 on their Active, 70 while player p has a West in play (30 Dec 2026, was 30 / 50). */
   E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 70 : 50);
   /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
@@ -84,7 +84,7 @@
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 40);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
-    att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
+    att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30 * E.x2(t)); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
     att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 60 : 40); });   // 2 Jan 2027, was 60 / 90
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
     const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
@@ -97,7 +97,7 @@
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
     if (tukPair(s, def)) sub('Iron Tuk', 10);   // once, however many of them
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
-    if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 40);
+    if (E.bongCut(def)) sub("Coert's Bong", E.bongCut(def));
     if (def.chillOn === s.turn) sub('Laat me chillen!' + (def.chillN > 1 ? ' ×' + def.chillN : ''), E.chillCut(def));
     E.setGuards(s, def, sub);
     if (opts.minus) sub('Blaze Grenade', opts.minus);
