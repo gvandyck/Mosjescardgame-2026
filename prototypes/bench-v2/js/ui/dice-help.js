@@ -11,6 +11,21 @@
     while ((m = re.exec(text || ''))) rows.push({ from: +m[1], to: m[2] ? +m[2] : m[3] ? 6 : +m[1], what: m[4] });
     return rows;
   }
+  /* Tuk, Kan het?!, Larry...: a card that does something for every number never rolls a "Miss" (Gandalf, 2 Jan 2027: "its a hit
+     either way"). UI.diceSays(roll, i) → { word: 'Heals 10', bad, rule: '4+: heals 30' }, or null for dice that hit or miss.
+     Read from the card's own "1–3: … 4+: …" text, so a changed number changes here too. bad = it hurts your own Mosje. */
+  const SAYS = [[/^remove (\d+) damage/, 'Heals '], [/attacks do (\+\d+)/, ''], [/^put (\d+) damage/, '', ' damage']];
+  function wordOf(what) {
+    for (const [re, a, b] of SAYS) { const m = re.exec(what); if (m) return a + m[1] + (b || ''); }
+    return '';
+  }
+  UI.diceSays = function (r, i) {
+    const d = r.card && E.def(r.card), rows = d ? rowsOf(d.text || d.ability) : [];
+    const at = (v) => rows.find((x) => v >= x.from && v <= x.to);
+    if (![1, 2, 3, 4, 5, 6].every((v) => at(v) && wordOf(at(v).what))) return null;
+    const now = at(E.dieAs(r.shady, r.dice[i])), good = wordOf(at(r.need).what);
+    return { word: wordOf(now.what), bad: /^put /.test(now.what), rule: r.need + '+: ' + good[0].toLowerCase() + good.slice(1) };
+  };
   const plural = (n) => n + (n === 1 ? ' hit' : ' hits');
 
   function source(s, f) {
