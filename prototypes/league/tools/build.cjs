@@ -18,12 +18,15 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('foil-e
     /* the prize's code slowly changes colour (Gandalf, 2 Jan 2027): a calm rainbow, one round in 24 seconds, and the colour runs on over the
        card. Rolling waves of light and the three type colours were tried and dropped ("this is too much haha", "keep the rain we had") */
     const i = s.indexOf('coderegen: `') + 12, j = s.indexOf('`', i), main = 'void main(){vec2 u=v;bool own=uX>.5;';
-    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + 'kC=uC;if(own){float w=uT/24.+u.x*.3+u.y*.8;vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);}');
+    const body = swap(s.slice(i, j).replace(/\buC\b/g, 'kC'), main, main + 'kC=uC;if(uX>.8){float w=uT/24.+u.x*.3+u.y*.8;vec3 h=.5+.5*cos(6.2832*(w-vec3(0.,.333,.667)));kC=min(vec3(1.),h/max(h.r,max(h.g,h.b))*.9+.1);}');
     /* lit signs keep their colour instead of turning white, and the rain is a little stronger, or you would not see the colours change */
     /* it runs on behind the name: the pack foil leaves a gap there (Gandalf, 2 Jan 2027: "the coded rain is completely gone behind, weird") */
     const vivid = [['float gl=(1.-inNm)*', 'float gl=(own?1.:1.-inNm)*'], ['mix(kC,vec3(1.),.62)*gl*hot', 'mix(kC,vec3(1.),.14)*gl*hot'], ['mix(kC,vec3(1.),.3)', 'mix(kC,vec3(1.),.1)'], ['(own?.48:.58)', '(own?.72:.58)']].reduce((b, [x, y]) => swap(b, x, y), body);
+    /* data-codename="gold" keeps the card's own colour and has the champion words; "rainbow" has only 1337 in the code */
+    s = swap(s, 'gl.uniform1f(u.uX, o.own ? 1 : 0)', "gl.uniform1f(u.uX, o.own ? (o.c.dataset.codename === 'rainbow' ? 1 : .6) : 0)");
+    s = swap(s, '(o.wp || [[', "((o.c.dataset.codename !== 'rainbow' && o.wp) || [[");
     s = s.slice(0, i) + 'vec3 kC;' + vivid + s.slice(j);
-  } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "'hsl(' + (((t / 24 + x * size / 400) % 1) * 360).toFixed(0) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
+  } else s = swap(s, "lit && d < 1 ? '#7a3d00' : '#d98200'", "mc.querySelector('[data-codename]').dataset.codename === 'gold' ? (lit && d < 1 ? '#7a3d00' : '#d98200') : " + "'hsl(' + (((t / 24 + x * size / 400) % 1) * 360).toFixed(0) + ' 95% ' + (lit && d < 1 ? 30 : 45) + '%)'");
   fs.writeFileSync(path.join(OUT, 'foil', f), s);
 });
 ['style.css', 'match.css'].forEach((f) => put(path.join(P, f), f));

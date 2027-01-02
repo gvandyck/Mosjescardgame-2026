@@ -23,10 +23,13 @@
     return all;
   }
 
+  /* The month: one entry for each finished week. n = which month, cups = the months you won the final of. */
+  const weeks = () => Object.assign((X.month || (X.month = [])).slice(), { n: X.n || 0, cups: X.cups || (X.cups = []) });
+
   function draw() {
     if (stop) { stop(); stop = null; }
     app.dataset.screen = X.screen;
-    app.innerHTML = X.screen === 'intro' ? U.intro(season()) : X.screen === 'morning' ? U.morning(X.S, X.V, season()) : X.screen === 'end' ? U.end(X.S, cards()) : X.screen === 'reveal' ? U.reveal(cards()[cards().length - 1], X.step || 0) : U.day(X.S, X.pick, style(), swaps(), season(), cards());
+    app.innerHTML = X.screen === 'final' ? U.final(X.F, X.pick, style(), swaps()) : X.screen === 'cup' ? U.cupWon(X.F.n) : X.screen === 'intro' ? U.intro(season()) : X.screen === 'morning' ? U.morning(X.S, X.V, season()) : X.screen === 'end' ? U.end(X.S, cards(), weeks()) : X.screen === 'reveal' ? U.reveal(cards()[cards().length - 1], X.step || 0) : U.day(X.S, X.pick, style(), swaps(), season(), cards(), weeks());
     window.scrollTo(0, 0);
   }
   /* The evening is played at once and kept, so closing the page during the match never changes the result. */
@@ -45,9 +48,28 @@
     style: (b) => { const y = window.scrollY; X.style[X.pick] = b.dataset.k; keep(); draw(); window.scrollTo(0, y); app.querySelector('.style[aria-pressed=true]').focus({ preventScroll: true }); },
     play: () => evening(false), away: () => evening(true), skip: draw,
     take: (b) => { L.take(X.S, 0, X.V.gifts[+b.dataset.i]); X.screen = 'day'; keep(); draw(); },
-    finish: () => { L.crown(X.S); X.screen = 'reveal'; X.step = 0; keep(); draw(); },
+    finish: () => { L.crown(X.S); weeks(); if (X.month.length < L.WEEKS) X.month.push(L.week(X.S)); X.screen = 'reveal'; X.step = 0; keep(); draw(); },
     next: () => { X.step += 1; if (X.step >= U.reveals(cards()[cards().length - 1])) X.screen = 'end'; keep(); draw(); },
-    new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; X.screen = 'intro'; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
+    new: () => { const b = L.belt(X.S); { const st = X.style, sw = X.swaps, cs = cards(), no = season() + 1, mo = X.F ? { n: X.F.n + 1, month: [] } : { n: X.n || 0, month: X.month || [] }, cups = X.cups; X = fresh('s' + Date.now(), 0); X.style = st; X.swaps = sw; X.cards = cs; X.season = no; Object.assign(X, mo, { cups }); X.screen = 'intro'; } X.S.belt = { i: b.i, rubies: b.rubies }; keep(); draw(); },
+    /* The final of the month: semi-finals, then the final. Kept before the match, so closing the page never changes the result. */
+    final: () => { X.F = { n: weeks().n, four: L.four(X.month), sure: X.sure }; X.sure = 0; X.screen = 'final'; keep(); draw(); },
+    knock: () => {
+      const F = X.F, mine = { deck: X.pick, style: style(), swaps: swaps() }, seed = X.S.seed + ':final' + F.n, p = F.four.map((c) => c.i);
+      const games = (F.semis ? [[F.semis[0].won, F.semis[1].won]] : [[p[0], p[3]], [p[1], p[2]]]).map(([a, b]) => L.knock(seed, a, b, mine, F.sure));
+      const kept = games.map((g) => ({ a: g.a, b: g.b, won: g.won, ko: g.f.ko }));
+      if (F.semis) { F.last = kept[0]; if (!F.last.won) { X.cups = weeks().cups.concat(F.n); X.screen = 'cup'; } } else F.semis = kept;
+      keep(); app.dataset.screen = 'match'; window.scrollTo(0, 0);
+      stop = U.match(app, games.sort((x, y) => (y.a === 0) - (x.a === 0)), draw);
+    },
+    cupdone: () => { X.screen = 'final'; keep(); draw(); },
+    cup: (b) => { zoom.innerHTML = `<div class="bigcard detail-stage">${U.cup(+b.dataset.n, b.dataset.won)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },
+    /* Only for trying out: play the rest of the month without you, give you the week you did best in, and go to the final. */
+    tofinal: (b) => {
+      weeks(); X.month = X.month.slice(0, L.WEEKS);
+      while (X.month.length < L.WEEKS) X.month.push(L.week(L.start(X.S.seed + ':week' + X.month.length, L.NIGHTS)));
+      if (!X.month.some((w) => w[0].i === 0)) { const w = X.month[L.WEEKS - 1], k = w.findIndex((c) => c.i === 0); if (k > 0) w[k].i = w[0].i; else w[1].i = w[0].i; w[0].i = 0; }
+      X.sure = b.dataset.sure ? 1 : 0; DO.final();
+    },
     begin: () => { X.screen = 'day'; keep(); draw(); },
     zoom: (b) => { zoom.innerHTML = U.zoom(X.S, b.dataset.id, +b.dataset.club); zoom.showModal(); },
     card: (b) => { const c = +b.dataset.i < 0 ? L.card(X.S, season()) : X.cards[+b.dataset.i]; zoom.innerHTML = `<div class="bigcard detail-stage">${U.card(c)}<button class="btn" data-do="close">Close</button></div>`; zoom.showModal(); },

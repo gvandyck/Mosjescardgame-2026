@@ -11,10 +11,11 @@
   const styles = (pick, style, swaps) => `<div class="styles" role="group" aria-label="Playstyle">${Object.entries(L.STYLES).map(([k, x]) => { const n = L.fit(k, L.tuned(pick, swaps).cards), what = k === 'chain' ? 'combo' : 'card';
     return `<button class="style" data-do="style" data-k="${k}" aria-pressed="${k === style}"><b>${x.name}</b><span>${x.text}</span><small class="${n > 3 || (k === 'chain' && n > 2) ? 'good' : ''}">${n || 'No'} ${what}${n === 1 ? '' : 's'} for it in this deck</small></button>`; }).join('')}</div>`;
 
-  U.day = (S, pick, style, swaps, season, cards) => {
+  U.styles = styles;
+  U.day = (S, pick, style, swaps, season, cards, weeks) => {
     const o = L.pair(S), club = L.CLUBS[o], their = club.decks[0], t = L.mosjes(their)[0], m = L.mosjes(pick)[0], place = L.place(S, 0);
     const weak = L.matchUp(pick, their).weak, extra = S.clubs[0].boost.draw;
-    return `<header class="top"><p>${L.DAYS[S.night]} · evening ${S.night + 1} of ${L.NIGHTS}</p><button class="goal" data-do="prize" data-s="${season}" data-won="">You play for <b>${U.prizeName(season)}</b> in the 1337 foil</button><p>${S.night ? `You are <b>${U.th(place)}</b>. ` : ''}Your goal: top ${L.GOAL}.</p></header>
+    return `<header class="top"><p>${L.DAYS[S.night]} · evening ${S.night + 1} of ${L.NIGHTS}</p><button class="goal" data-do="prize" data-s="${season}" data-won="">You play for <b>${U.prizeName(season)}</b> in the rainbow foil</button><p>${S.night ? `You are <b>${U.th(place)}</b>. ` : ''}Your goal: top ${L.GOAL}.</p></header>
     <section class="tonight"><div class="half you">${U.art(m.id)}<div><b>You</b><span>${U.esc(L.deck(pick).name)}</span></div></div>
       <div class="vs"><small>Tonight</small><strong>20:00</strong></div>
       <div class="half them">${U.art(t.id)}<div><b>${U.esc(club.name)}</b><span>${S.night ? U.th(L.place(S, o)) + ' in the table' : ''}</span></div></div></section>
@@ -26,6 +27,6 @@
       <p class="swapbar"><button class="btn" data-do="swaps">Swap cards</button><span>${swaps.length ? swaps.map(([a, b]) => `${U.esc(L.def(a).name)} out, <b>${U.esc(L.def(b).name)}</b> in`).join('<br>') : 'Fit the deck to your style: up to 4 cards.'}</span></p>
       ${extra ? `<p class="plus">You start tonight with ${extra} extra card${extra > 1 ? 's' : ''}.</p>` : ''}
       <div class="go"><button class="btn primary" data-do="play">Go to 20:00</button><button class="btn" data-do="away">I’m not there tonight</button></div></section>
-    </div><aside>${U.playfor(season)}${U.holder(S)}${U.sofar(L.card(S, season))}${U.table(S)}${U.scorers(S)}${U.cards(cards)}</aside></div><p class="note">A try-out. The game’s bot plays every match with decks from Auto battle, not with your or your friends’ own decks.</p><p class="note"><button class="btn" data-do="jump">Skip to the last evening</button> <button class="btn" data-do="champ">Be champion on the last evening</button></p>`;
+    </div><aside>${U.playfor(season)}${U.road(weeks, weeks.n)}${U.holder(S)}${U.sofar(L.card(S, season))}${U.table(S)}${U.scorers(S)}${U.cards(cards, weeks.cups)}</aside></div><p class="note">A try-out. The game’s bot plays every match with decks from Auto battle, not with your or your friends’ own decks.</p><p class="note"><button class="btn" data-do="jump">Skip to the last evening</button> <button class="btn" data-do="champ">Be champion on the last evening</button> <button class="btn" data-do="tofinal">Go to a final</button> <button class="btn" data-do="tofinal" data-sure="1">Win a final</button></p>`;
   };
 })(window);
