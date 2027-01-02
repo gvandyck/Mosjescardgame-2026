@@ -85,7 +85,7 @@
     att.tools.forEach((t) => { if (t.id === 'boxing-gloves') add('Boxing Gloves', E.isFriend(att, ['Gandoe', 'Michelle']) ? 60 : 30); });   // 9 Dec 2026
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
     const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
-    if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), fp.n);
+    if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), E.placeBoost(s));
     if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
     if (dice && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);

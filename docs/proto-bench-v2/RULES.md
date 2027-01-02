@@ -114,6 +114,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
 - **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
+- **Eendjes Voeren (2 Jan 2027, Gandalf):** attacks by a Michelle do +60 in the turn it is played, and 10 less after each turn (yours and theirs): 50, 40, 30, and +20 from then on. A new copy over your own starts at +60 again.
 
 ## 12. Why these rules (fixes from the first Bench playtest)
 | Problem seen | Fix in v2 |
