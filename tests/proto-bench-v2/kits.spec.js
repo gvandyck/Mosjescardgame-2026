@@ -219,6 +219,26 @@ const game = (page, fn) => page.evaluate(fn);
       expect(await game(page, () => window.UI.st.g.players.map((p) => p.active.damage))).toEqual([before[1], before[0]]);
       await shot(page, size + '-ginyu-after');
     });
+    test('Lichten Aan!: you see their hand, and the board says how long they can’t attack', async ({ page }) => {
+      const P = 'energy-physical', foe = { active: { id: 'jeffrey-strongman', energy: [P, P, P] }, bench: [{ id: 'gandoe-destroyer' }], hand: ['gym', 'mouse', 'koksmes'] };
+      await board(page, { active: { id: 'alyssa-bulldozer', energy: [P, P, P] }, hand: ['lichten-aan'] }, foe);
+      await page.evaluate(() => { window.UI.flow.playHand('meh0'); });
+      const play = page.locator('#layer [data-do=play]');
+      if (await play.count()) await play.click();
+      await skip(page);
+      await expect(page.locator('#layer')).toContainText('Their hand.');
+      for (const name of ['Gym', 'Mouse', 'Koksmes']) await expect(page.locator('#layer')).toContainText(name);
+      await shot(page, size + '-lights-hand');
+      await page.locator('#layer button').last().click();
+      await skip(page);
+      const note = page.locator('#app .lasting');
+      await expect(note).toContainText('can’t attack (3 left)');
+      const fits = await note.evaluate((n) => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+      expect(fits).toBe(true);
+      await shot(page, size + '-lights-board');
+      expect(await game(page, () => { const E = window.MosjesEngine, s = E.apply(window.UI.st.g, { type: 'endTurn' }); return E.attackInfo(s, 1).map((x) => x.reason); }))
+        .toEqual(expect.arrayContaining(['Lichten Aan!: can’t attack this turn']));
+    });
     test('Red Rebel: attached by hand, it hits back', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['red-rebel'] });
       await page.evaluate(() => { window.UI.flow.playHand('meh0'); });

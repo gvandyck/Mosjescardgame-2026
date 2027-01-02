@@ -56,7 +56,7 @@
   };
   /* Jensen! answers these (the ones that hurt); not heals, searches or Kan het?!. */
   B.JENSEN = ['harde-didde', 'super-saiyan-mos', 'te-hard-gaan', 'kleine-taks', 'de-belt', 'bong-hit-demolition', 'jantje-jantje', 'stookerino',
-    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'firewall', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk',
+    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'firewall', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk', 'lichten-aan',
     'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'glute-day', 'headset', 'sniper', 'glock-18c', 'as-val', 'red-rebel', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap'];
   /* Dubbele Temmings: worth doubling these. */
   B.TWICE = ['pot-of-weed', 'super-saiyan-mos', 'kleine-taks', 'dikke-taks', 'track-highscore', 'roast-boekje'];
@@ -67,7 +67,7 @@
     if (q.kind === 'stookerino' || q.kind === 'tikker' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'mouse') return { type: 'choose', uid: cards[0].uid };   // all Keyboards
     if (q.kind === 'keyboard') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
-    if (q.kind === 'look' || q.kind === 'chefs' || q.kind === 'night-vision') return { type: 'choose', uid: null };
+    if (q.kind === 'look' || q.kind === 'chefs' || q.kind === 'night-vision' || q.kind === 'lichten-aan') return { type: 'choose', uid: null };
     /* 9 Dec: discard the cheapest card (Cless, Punto Banco); a cheap top card goes to the bottom (Homeschool). */
     if (q.kind === 'teacher' || q.kind === 'punto') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'homeschool' || q.kind === 'minimap') return { type: 'choose', uid: B.cardValue(cards[0]) < 25 ? cards[0].uid : null };

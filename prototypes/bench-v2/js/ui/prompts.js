@@ -89,6 +89,7 @@
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
     'place-from-deck': ['Gandoe, The Cloude Wizard', 'Pick a Place from your deck to play. A Place in play is destroyed.'],
     'night-vision': ['Night Vision', 'Their hand.'],
+    'lichten-aan': ['Lichten Aan!', 'Their hand.'],
     teacher: ['Cless, The Teacher', 'You may discard 1 card from your hand. If you do, draw 1.'],
     punto: ['Punto Banco', 'You may discard 1 card from your hand. If you do, draw 1.'],
     homeschool: ['Homeschool', 'The top card of your deck. Tap it to put it on the bottom.'],

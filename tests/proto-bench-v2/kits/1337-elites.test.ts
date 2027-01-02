@@ -54,7 +54,7 @@ describe('Elites in the packs and the Collection', () => {
     'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js', 'js/market/supply.js', 'js/market/prices.js']
     .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
   const Store = ctx.MosjesStore, P = ctx.MosjesMarketPrices, pack = Store.data.packs.find((p: any) => !p.free).id;
-  const prot = Store.foilShare('protector'), mine = Store.foilShare('elites');
+  const prot = Store.foilShare('protector'), mine = Store.foilShare('elites'), before = prot + Store.foilShare('lichten-aan');
   const pull = (card: number, version: number) => { let i = 0; Store.rng = () => (i++ % 2 ? version : card); return (Array.from(Store.roll(pack)) as any[]).find((c) => c.id === 'elites' || c.id === 'protector'); };
 
   it('is #1337, the last card, Top Tier, foil only, 1 in a deck', () => {
@@ -66,13 +66,13 @@ describe('Elites in the packs and the Collection', () => {
     expect(Store.chance(pack, 'elites')).toBeCloseTo(1 / 25000 + 3 / 100000 + 3 / 1000000, 12);
     expect(Store.chance(pack, 'protector')).toBeCloseTo(1 / 25000 + 3 / 100000 + 3 / 1000000, 12);
     expect(pull(1 - prot * 0.99, 0.5)).toMatchObject({ id: 'protector' });
-    expect(pull(1 - prot - mine * 0.01, 0.99e-6 / mine)).toMatchObject({ id: 'elites', finish: 'coderegen' });
-    expect(pull(1 - prot - mine * 0.99, 1.01e-6 / mine)).toMatchObject({ id: 'elites', finish: 'dubbel' });
-    expect(pull(1 - prot - mine * 1.05, 0.5)).toBeUndefined();
+    expect(pull(1 - before - mine * 0.01, 0.99e-6 / mine)).toMatchObject({ id: 'elites', finish: 'coderegen' });
+    expect(pull(1 - before - mine * 0.99, 1.01e-6 / mine)).toMatchObject({ id: 'elites', finish: 'dubbel' });
+    expect(pull(1 - before - mine * 1.05, 0.5)).toBeUndefined();
   });
   it('only The Protector and 1337 come in the Elite foil, worth 5 million as a 10', () => {
     const ALL = ['holo', 'woozy', 'grinna', 'confetti', 'wavey', 'dubbel', 'coderegen'];
-    expect(deck.cards.filter((c: any) => c.foils).map((c: any) => [c.id, Array.from(c.foils)])).toEqual([['protector', ALL], ['elites', ALL]]);
+    expect(deck.cards.filter((c: any) => c.foils).map((c: any) => [c.id, Array.from(c.foils)])).toEqual([['protector', ALL], ['lichten-aan', ALL.slice(0, -1)], ['elites', ALL]]);   // Lichten Aan! (2 Jan 2027) in all but the Elite foil
     for (const id of ['protector', 'elites']) expect(P.live(id, 10, 'coderegen', 1, false)).toBe(5000000);
     expect(ctx.MosjesCopies.NAMES.coderegen).toBe('Elite');
     expect(P.worth('elites', 10, 'normal')).toBe(P.worth('elites', 10, 'holo'));
@@ -83,7 +83,7 @@ describe('Elites in the packs and the Collection', () => {
     expect(rules).toHaveLength(3); rules.forEach((l) => expect(l).toContain("'grinna', 'coderegen'"));
   });
   it('and The Protector are never the Weekend Trader\'s prize', () => {
-    expect(ctx.MOSJES_DECK.cards.filter((c: any) => c.noPrize).map((c: any) => c.id)).toEqual(['protector', 'elites']);   // both only from boosters and boxes (Gandalf, 31 Dec, 22:30)
+    expect(ctx.MOSJES_DECK.cards.filter((c: any) => c.noPrize).map((c: any) => c.id)).toEqual(['protector', 'lichten-aan', 'elites']);   // both only from boosters and boxes (Gandalf, 31 Dec, 22:30)
     expect(fs.readFileSync(path.join(ROOT, 'js/app/ruil.js'), 'utf8')).toContain('!c.altOf && !c.noPrize');
   });
 });

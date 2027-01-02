@@ -36,7 +36,11 @@
     /* Both players at once: one line, so there are never more than two notes (the phone keeps room for two). */
     const opSlot = blocked.length > 1 ? '<small class="lasting">Op Slot: nobody can play Snelle</small>'
       : blocked.map((pl) => '<small class="lasting">Op Slot: ' + esc(pl.name) + ' can’t play Snelle</small>').join('');
-    return ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
+    /* Lichten Aan!: who can't attack, and for how many of their turns. */
+    const dark = s.players.map((pl, i) => [pl, E.lightsLeft(s, i)]).filter((x) => x[1]);
+    const lights = dark.length > 1 ? '<small class="lasting">Lichten Aan!: nobody can attack</small>'
+      : dark.map(([pl, n]) => '<small class="lasting">Lichten Aan!: ' + esc(pl.name) + ' can’t attack (' + n + ' left)</small>').join('');
+    return lights + ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
   }
 
   /* One player's Active with their Place slot on its left and their deck above their Welloe pile on its right.

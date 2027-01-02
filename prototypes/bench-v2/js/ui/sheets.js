@@ -64,6 +64,8 @@
     if (m.energy.some((e) => e.id === 'hospitality-awards') && E.isFriend(m, ['Ming'])) out.push(fact(s.place ? 'Attacks do +30' : 'With a Place in play: attacks do +30', 'Hospitality Awards'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
     if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), m.oleFrom || '¡Olé!'));
+    const at = E.findMos(s, m.uid), dark = at ? E.lightsLeft(s, at.p) : 0;
+    if (dark) out.push(fact('Can’t attack, ' + dark + ' turn' + (dark > 1 ? 's' : '') + ' left', 'Lichten Aan!'));
     if (m.platesOn === s.turn) out.push(fact('Can’t attack this turn', 'Jeffrey’s Plates'));
     (m.boosts || []).forEach(([label, n]) => out.push(fact('Attacks do +' + n + ' this turn', label)));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) out.push(fact('Attacks do +' + m.nextBoost.n + (m.nextBoost.turn === s.turn ? ' this turn' : ' next turn'), 'Scroll Gokken'));

@@ -25,6 +25,21 @@
     },
     after() {}
   };
+  /* Lichten Aan! (Gandalf, 2 Jan 2027, after Swords of Revealing Light): you see their hand, and they can't attack during their next
+     3 turns (E.lightsLeft, legal.js). The card stays in play until the end of the third (E.finishTurn). */
+  E.LIGHTS_TURNS = 3;
+  P['lichten-aan'] = {
+    check: (s, p) => (E.lightsLeft(s, E.other(p)) ? 'The lights are still on' : ''),
+    run(s, f) {
+      const o = opp(s, f.p);
+      s.lasting.push(E.altOn(f.card, { uid: f.card.uid, id: f.card.id, owner: f.p, until: s.turn + 2 * E.LIGHTS_TURNS - 1 })); f.keep = true;
+      log(s, f, 'Lichten Aan!: ' + o.name + ' can’t attack during their next ' + E.LIGHTS_TURNS + ' turns.');
+      if (!o.hand.length) return;
+      log(s, f, s.players[f.p].name + ' looks at ' + o.name + '’s hand.');
+      f.stage = 'chosen'; E.ask(s, f.p, 'lichten-aan', { show: o.hand.map((c) => c.uid), from: 'oppHand', optional: true });
+    },
+    after() {}
+  };
   P['track-highscore'] = { check: deckOk, run(s, f) { draws(s, f, 1); } };
   P['boosterpackkie'] = {
     check: (s, p) => (s.players[p].active ? deckOk(s, p) : 'No Active'),

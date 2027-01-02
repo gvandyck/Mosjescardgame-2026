@@ -13,7 +13,7 @@
   const cardName = (id) => { const c = cards().find((x) => x.id === id); return c ? c.name + (c.epithet ? '\u00a0· ' + c.epithet : '') : id; };
   const list = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' : '') + l[l.length - 1];
   const TT = () => g.MosjesMarketConfig.topTier.cards;
-  const topCards = () => TT().map(cardName).join(' or ');
+  const topCards = () => TT().map(cardName).join(', ').replace(/, ([^,]*)$/, ' or $1');
   /* What a trophy is for, in words a new player knows (Gandalf, 29 Dec: "now its hard to know"). */
   const ABOUT = { packs: () => 'For opening packs.', wins: () => 'For winning against the bot, also in Auto battle. Games against friends do not count.',
     graded: () => 'For getting your cards graded.', collection: () => 'For owning all ' + cards().filter((c) => !c.altOf).length + ' cards in the game.',

@@ -13,6 +13,9 @@
   /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
   E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet))
     && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType) && E.friendFits(m, tool);
+  /* Lichten Aan! (2 Jan 2027): how many of player p's turns without attacks are left, the one going on included. 0 = the lights are off.
+     It is on the player, so a retreat doesn't help. */
+  E.lightsLeft = (s, p) => (s.lasting || []).reduce((n, l) => (l.id === 'lichten-aan' && l.owner !== p && l.until >= s.turn ? Math.max(n, Math.floor((l.until - s.turn) / 2) + 1) : n), 0);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 
   /* PLACE_REPLACE: no Place replaces another (Gandalf, 24 Dec 2026), unless an effect says so. Ming, The Natural, while he is
@@ -62,6 +65,7 @@
       if (!E.inMain(s, p)) reason = E.notMain(s, p);
       else if (s.turn === 1) reason = 'The first player can’t attack on turn 1';
       else if (!opp.active) reason = 'No opponent Active';
+      else if (s.current === p && E.lightsLeft(s, p)) reason = 'Lichten Aan!: can’t attack this turn';
       else if (pl.active.crashOn === s.turn) reason = 'Sugar crash (Redbouleh): can’t attack this turn';
       else if (pl.active.tiredOn === s.turn) reason = 'Tikker: can’t attack this turn';
       else if (pl.active.pizzaOn === s.turn) reason = 'Texas Pizza: can’t attack this turn';

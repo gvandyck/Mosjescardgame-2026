@@ -186,6 +186,8 @@ the test checks it.
 
 **2 Jan 2027:** #169 Ginyu Scam (Snelle, cost 1), in the Eclipse Booster. #168 is Call of the Welloes, on its own branch until the two come together.
 
+**2 Jan 2027:** #170 Lichten Aan! (Piecie, Trick, free, 1 per deck), Top Tier like The Protector: `foilOnly` with the same odds, `noPrize`, every foil but Elite (that one is only for The Protector and 1337; `foilOnly.own` in packs.json), in no booster list. Not live yet; its picture is still to come.
+
 **31 Dec 2026:** #1337, named "1337" since 04:44 (Gandalf; first "Elites", the id stays `elites`) (Special Energy, Top Tier like The Protector, foil only). Its number is on purpose (Gandalf): it stays the
 last card of the Collection and is the ONE gap. The next new card still gets the next number after #166. The Weekend Trader never has it (`noPrize`). It only comes from packs: in every foil and never Common, with The Protector's odds (`foilOnly.oneIn`; Gandalf, 1 Jan 2027).
 

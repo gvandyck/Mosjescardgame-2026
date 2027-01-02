@@ -78,6 +78,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - One Snelle per trigger. No chains in this prototype, except a Snelle that answers a Snelle (9 Dec 2026: Those Eyelashes Tho...,
   Frenssen!, Blensen!): the answer is resolved first and cancels the Snelle right below it.
 - **Ginyu Scam** (2 Jan 2027, not live yet): a Snelle, cost 1, 1 per deck. After an attack damages your Active and it is still in play, all damage on it trades places with all damage on the attacker. It never Knocks Out: a Mosje stays at 10 HP. You only get the question when your Active has more damage than the attacker. Their Afblijven! stops it, and so does everything that stops Snelle.
+- **Lichten Aan!** (2 Jan 2027, not live yet): a free Piecie, 1 per deck. You see their hand once, and their Mosjes can't attack during their next 3 turns. The lock is on the player, so a retreat or a new Active doesn't help; they can do everything else, and abilities that put damage still work. The card stays in play and goes to your discard pile at the end of their third turn. You can't play a second one while yours is still on. Jensen! cancels it; Dubbele Temmings doesn't double it.
 - Some Snelle are played on **your own** turn, at the moment the card says (9 Dec 2026: Lucky Cóin, Dubbele Temmings).
 - **Set cards (9 Dec 2026):** a set card works only for its friend ("Attach to a Gandoe", "Play only with a Gandoe in play"):
   any Mosje with that friend tag (DJ 80/20 is a Gandoe, Tuk a Michelle, Martin and FPS West are Wests).

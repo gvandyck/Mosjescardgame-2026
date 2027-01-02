@@ -62,6 +62,8 @@
   B.lockSaves = oleSaves;   // Warm Kannetje Melk (bot-piecies.js)
   /* Can't attack in its owner's turn `when`: Redbouleh's crash, Tikker, Jeffrey's Plates, and as the Active also ¡Olé!. */
   const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || m.pizzaOn === when || m.platesOn === when || (active && m.oleOn === when);
+  /* Lichten Aan!: nobody of player p can attack in turn `when`. */
+  B.lit = (s, p, when) => (s.lasting || []).some((l) => l.id === 'lichten-aan' && l.owner !== p && l.until >= when);
   const KO = 60;   // a Knock Out is worth this much damage on top
   function worth(s, p, m, index) {
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
@@ -80,7 +82,7 @@
   B.power = function (s, p, m, energy) {
     if (!s.players[E.other(p)].active) return 0;
     const act = m === s.players[p].active, when = s.current === p ? s.turn : s.turn + 1;   // in their turn: our next one
-    if (blocked(m, when, act)) return 0;
+    if (blocked(m, when, act) || B.lit(s, p, when)) return 0;
     const up = act ? m : Object.assign({}, m, { movedUp: true });
     const free = (a) => !(m.lock && m.lock.name === a.name && m.lock.turn === when);
     return E.def(m).attacks.reduce((n, a, i) => (free(a) && E.canPayAttack(energy || m.energy, a.cost) ? Math.max(n, worth(s, p, up, i)) : n), 0);
@@ -88,7 +90,7 @@
   /* The most damage their Active may do to Mosje m next turn, if they attach 1 more Energy. */
   B.threat = function (s, p, m) {
     const q = E.other(p), a = s.players[q].active, next = s.turn + 1;
-    if (!a || a.crashOn === next || a.tiredOn === next || a.oleOn === next) return 0;
+    if (!a || B.lit(s, q, next) || a.crashOn === next || a.tiredOn === next || a.oleOn === next) return 0;
     return E.def(a).attacks.reduce((n, atk, i) => {
       const pays = ['energy-physical', 'energy-digital', 'energy-creative'].some((id) => E.canPayAttack(a.energy.concat([{ id }]), atk.cost));
       return pays && !(a.lock && a.lock.name === atk.name && a.lock.turn === next) ? Math.max(n, outlook(s, q, a, m, i).dmg) : n;

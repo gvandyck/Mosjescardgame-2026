@@ -14,8 +14,8 @@ const P = ctx.MosjesMarketPrices, C = ctx.MosjesMarketConfig;
 const ID = 'protector';
 
 describe('Top Tier', () => {
-  it('lists The Protector and Elites (31 Dec) only', () => {
-    expect(Array.from(C.topTier.cards)).toEqual([ID, 'elites']);
+  it('lists The Protector, Elites (31 Dec) and Lichten Aan! (2 Jan) only', () => {
+    expect(Array.from(C.topTier.cards)).toEqual([ID, 'elites', 'lichten-aan']);
     expect(P.isTopTier(ID)).toBe(true);
     expect(P.isTopTier('ronald-kip')).toBe(false);
   });
