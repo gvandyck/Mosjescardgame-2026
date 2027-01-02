@@ -83,6 +83,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Laat me chillen! stacks (15 Dec 2026):** every copy played in the same turn takes off another 20 (2 copies = 40 less damage per
   attack during the opponent's next turn). It doesn't carry over to later turns.
+- **Harde Didde:** Knocks Out 1 of their Mosjes with 20 HP or less left (2 Jan 2027, Gandalf; was 60).
 - **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!). Dubbele Dosis: every die of the next attack roll counts as a 6, so nobody can roll again.
 
 ## 10. Abilities
@@ -97,11 +98,11 @@ The **first player can't attack on their first turn** (they can still attach Ene
   - Flightsim Coert, Checklist: draw 2. FPS Coert, Headshot: 30 damage on their Active, 50 with a West in play. Binti, Binti Brandt: 40 damage on any of their Mosjes.
   - Parkour West, Over Alle Daken: roll 1 die, 4+: your Active takes no damage from attacks during their next turn.
   - Martin, Señor West, ¡Olé!: costs nothing, but once during the game for the player, also with two Martins. Their Active can't attack during their next turn; leaving the Active spot ends it.
-- **Tanks (25 Dec 2026):** Coert, The Hawaiian Tech Savant and Ronald, Dr. Phil-osoof have 140 HP and retreat 2. Coert's Aloha Tech Support does 20, +20 for each Energy on him above the 2 it costs, with no maximum; Turblow counts as 2 (Gandalf, 26 Dec 2026). While Ronald is the Active, the opponent can't put damage on his Bank with an attack, ability or Piecie. A Knock Out by Harde Didde is not damage and still works, and your own cards still hurt your own Bank.
+- **Tanks (25 Dec 2026):** Coert, The Hawaiian Tech Savant and Ronald, Dr. Phil-osoof have 140 HP and retreat 2. Coert's Aloha Tech Support does 20, +20 for each Energy on him above the 2 it costs, with no maximum; Turblow counts as 2 (Gandalf, 26 Dec 2026). Ronald's Nog Eén Shotje and Ongevraagd Advies do 30 each (2 Jan 2027, Gandalf; were 20). While Ronald is the Active, the opponent can't put damage on his Bank with an attack, ability or Piecie. A Knock Out by Harde Didde is not damage and still works, and your own cards still hurt your own Bank.
 - **Coert's kit (25 Dec 2026):** Boosterpekkie shows the top 3: +30 for each Mosje or Special Energy, this turn, for the Mosje that is Active when it is played. Tezloezoe gives up to 2 Basic Energy back, once, when it goes on; the Energy that paid for it counts. Señor West's Sombrero also removes 20 damage at the end of your turn.
 
 - **Aad, The Master Key (24 Dec 2026):** Sleuteltje Bijmaken, once during your turn, Active or on de Bank: search your deck for a tool and attach it to one of your Mosjes.
-- **Chris, The Beatmaker (24 Dec 2026):** Dikke Beat Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1.
+- **Chris, The Beatmaker (24 Dec 2026):** Dikke Beat Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1. Stepchart rolls 4 dice, 20 for each 4+ (2 Jan 2027, Gandalf; was 3 dice, 30 each).
 - **Chris, Widestance (24 Dec 2026):** Stepchart, once during your turn, Active or on de Bank: look at the top 3 cards of your deck and put them back in any order.
 - **Texas Pizza (24 Dec 2026):** the Mosje that eats can't attack this turn, also when it eats on de Bank and moves up later in the turn.
 - **Ronald, The Master Chef (24 Dec 2026):** Even Prepjes, once during your turn, Active or on de Bank: search your deck for a Ronald Kip or Kannetje Melk, show it and put it into your hand.

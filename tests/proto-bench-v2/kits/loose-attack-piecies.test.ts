@@ -8,12 +8,12 @@ const mine = (hand: string[], energy = ['P', 'P']) => ({ active: mos('alyssa-bul
 const pay = (s: any, n: number) => s.players[0].active.energy.slice(0, n).map((e: any) => e.uid);
 const info = (s: any) => E.playInfo(s, 0, s.players[0].hand[0]);
 
-describe('Harde Didde: 60 HP or less left', () => {
-  it('60 is in, 70 is not', () => {
-    const s = board(mine(['harde-didde']), { active: mos('jeffrey-strongman', [], 60), bench: [mos('gandoe-destroyer', [], 40)] });   // 60 and 70 HP left
+describe('Harde Didde: 20 HP or less left (2 Jan 2027; was 60)', () => {
+  it('20 is in, 30 is not', () => {
+    const s = board(mine(['harde-didde']), { active: mos('jeffrey-strongman', [], 100), bench: [mos('gandoe-destroyer', [], E.def('gandoe-destroyer').hp - 30)] });   // 20 and 30 HP left
     expect(info(s).targets).toEqual([s.players[1].active.uid]);
     expect(play(s, 'harde-didde', { target: s.players[1].active.uid, pay: pay(s, 1) }).players[0].ko).toHaveLength(1);
-    expect(text('harde-didde')).toBe('Target 1 opponent Mosje with 60 HP or less left. It is Knocked Out.');
+    expect(text('harde-didde')).toBe('Target 1 opponent Mosje with 20 HP or less left. It is Knocked Out.');
   });
 });
 describe('Kleine Taks: 60 on any of their Mosjes', () => {

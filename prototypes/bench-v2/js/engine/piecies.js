@@ -82,7 +82,7 @@
       t.pizzaOn = s.turn;
     }
   };
-  E.HARDE_DIDDE_N = 60;   // 24 Dec 2026: was 30
+  E.HARDE_DIDDE_N = 20;   // Gandalf, 2 Jan 2027: was 60 (24 Dec 2026), before that 30
   P['harde-didde'] = {
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => E.hpLeft(m) <= E.HARDE_DIDDE_N);
