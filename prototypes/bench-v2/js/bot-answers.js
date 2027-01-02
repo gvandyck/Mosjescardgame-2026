@@ -70,7 +70,7 @@
     if (!q.options.length) return { type: 'choose', uid: null };
     const cards = q.options.map((u) => findCard(s, u));
     if (q.kind === 'stookerino' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
-    if (q.kind === 'mouse' || q.kind === 'keyboard' || q.kind === 'call-of-the-welloes') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
+    if (q.kind === 'mouse' || q.kind === 'keyboard') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
     if (q.kind === 'look' || q.kind === 'chefs' || q.kind === 'night-vision') return { type: 'choose', uid: null };
     /* 9 Dec: discard the cheapest card (Cless, Punto Banco); a cheap top card goes to the bottom (Homeschool). */
     if (q.kind === 'teacher' || q.kind === 'punto') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
@@ -91,7 +91,7 @@
     return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(b) - B.cardValue(a))[0].uid };
   }
   function findCard(s, uid) {
-    for (const pl of s.players) for (const zone of [pl.hand, pl.deck, pl.discard, E.mosjesOf(pl), pl.ko]) { const c = zone.find((x) => x.uid === uid); if (c) return c; }
+    for (const pl of s.players) for (const zone of [pl.hand, pl.deck, pl.discard, E.mosjesOf(pl)]) { const c = zone.find((x) => x.uid === uid); if (c) return c; }
     return { uid, id: 'energy-physical' };
   }
 
