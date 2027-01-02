@@ -26,7 +26,8 @@
       into[m.uid] = m.id;
       (m.energy || []).concat(m.tools || []).forEach((c) => { into[c.uid] = c.id; });
     });
-    if (s.place && s.place.owner === seat) into[s.place.uid] = s.place.id;
+    const place = global.MosjesEngine.placeOf(s, seat);
+    if (place) into[place.uid] = place.id;
   }
   /* One move (prev → next) into a list of played cards, for one seat. prev null: only what lies on the board. */
   W.note = function (into, seat, prev, next, a, actor) {

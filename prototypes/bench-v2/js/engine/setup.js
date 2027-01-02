@@ -30,7 +30,7 @@
     const names = opts.names || ['Speler 1', 'Speler 2'];
     const decks = opts.decks || ['obby-crew', 'obby-crew'];
     const s = { v: 2, seed, rng: E.seedFrom(seed), turn: 0, current: 0, first: 0, phase: 'setup',
-      players: [newPlayer(0, names[0], decks[0], seed), newPlayer(1, names[1], decks[1], seed)], place: null, lasting: [], queue: [], afterQueue: null,
+      players: [newPlayer(0, names[0], decks[0], seed), newPlayer(1, names[1], decks[1], seed)], places: [null, null], lasting: [], queue: [], afterQueue: null,
       flow: null, winner: null, reason: '', log: [], turnLimit: opts.turnLimit || 0, tieBreak: opts.tieBreak || null, startedAt: Date.now() };
     s.players.forEach((pl, p) => {
       if (pl.deckId === 'random') E.log(s, pl.name + ' plays a random deck: ' + pl.deckTypes.join(' + ') + '.', { p });
@@ -80,12 +80,12 @@
 
   E.finishTurn = function (s) {
     const p = s.current;
-    if (E.placeIs(s, 'bank-chilling')) {
-      s.players.forEach((pl, q) => pl.bench.forEach((m) => {
+    s.players.forEach((pl, q) => {
+      if (E.placeIs(s, 'bank-chilling', q)) pl.bench.forEach((m) => {
         const h = E.heal(m, 30);
         if (h) E.log(s, 'Bank Chilling: ' + E.nm(m) + ' heals ' + h + '.', { p: q });
-      }));
-    }
+      });
+    });
     /* Lasting Piecies (Shhh, popo komt!) end "at the end of your next turn" and go to their owner's discard pile. */
     s.lasting = (s.lasting || []).filter((l) => {
       if (l.until > s.turn) return true;

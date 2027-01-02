@@ -84,7 +84,7 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['phone', 390, 844
       const b = window.__bench, E = b.E, UI = window.UI;
       b.start('sum-signs', 'hot');
       const s = b.st.g, mk = (id, n) => ({ uid: 'x' + n, id });
-      s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0; s.place = null;
+      s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0; s.place = null; s.places = [null, null];
       const m = E.toPlay(mk('gandoe-destroyer', 1));
       m.energy = ['energy-physical', 'energy-physical', 'kannetje-melk'].map((id, i) => mk(id, 10 + i));
       m.boosts = [['Fles Fireman', 60]];

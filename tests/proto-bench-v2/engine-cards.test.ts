@@ -327,7 +327,7 @@ describe('New Piecies', () => {
     j = E.apply(j, { type: 'choose', uid: j.queue[0].options[0] });
     expect(j.players[1].hand.map((c: any) => c.id)).toEqual(['gym']);
   });
-  it('Shhh, popo komt!: no Places until the end of your next turn; Slecht Gezet destroys the Place', () => {
+  it('Shhh, popo komt!: no Places until the end of your next turn; Slecht Gezet destroys their Place', () => {
     let s = board({ active: mos('jeffrey-strongman'), hand: ['shhh-popo'] }, { active: mos('jeffrey-strongman'), hand: ['gym', 'slecht-gezet'] }, { place: { uid: 'a', id: 'arcade', owner: 0 } });
     s = play(s, 'shhh-popo');
     s = E.apply(s, { type: 'endTurn' });
@@ -338,21 +338,19 @@ describe('New Piecies', () => {
     expect(s.lasting).toHaveLength(0);
     expect(s.players[0].discard.map((c: any) => c.id)).toContain('shhh-popo');
     s = E.apply(s, { type: 'play', uid: hand(s, 1, 'slecht-gezet'), pay: [] });
-    expect(s.place).toBe(null);
+    expect(E.placeOf(s, 0)).toBe(null);
   });
   /* Gandalf, 2 Jan 2027: "you may replace your OWN place cards. not an enermys." */
   const withPlace = (owner: number, more: any = {}) => board({ active: mos('jeffrey-strongman'), hand: ['gym', 'perron'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner }, ...more });
-  it('their Place can’t be replaced', () => {
-    const s = withPlace(1);
-    expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: false, reason: 'Arcade is your opponent’s. You can only replace your own Place' });
-    expect(() => E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') })).toThrow('only replace your own');
-    expect(s.place.id).toBe('arcade');
+  it('their Place stays when you play yours (two-places.test.ts has the rule)', () => {
+    const b = withPlace(1), s = E.apply(b, { type: 'place', uid: hand(b, 0, 'gym') });
+    expect([E.placeOf(s, 0).id, E.placeOf(s, 1).id]).toEqual(['gym', 'arcade']);
   });
   it('your own Place can: the old one goes to your discard pile, and it is your 1 Place for the turn', () => {
     let s = withPlace(0);
     expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: true, kind: 'place', over: 'Arcade' });
     s = E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') });
-    expect(s.place).toMatchObject({ id: 'gym', owner: 0 });
+    expect(E.placeOf(s, 0)).toMatchObject({ id: 'gym', owner: 0 });
     expect(s.players[0].discard.map((c: any) => c.id)).toEqual(['arcade']);
     expect(s.players[1].discard).toHaveLength(0);
     expect(E.playInfo(s, 0, s.players[0].hand[0]).reason).toBe('You already played a Place this turn');
@@ -361,12 +359,12 @@ describe('New Piecies', () => {
     const s = withPlace(0, { lasting: [{ uid: 'x', id: 'shhh-popo', owner: 1, until: 9 }] });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);
   });
-  it('Slecht Gezet opens the Place slot again', () => {
+  it('Slecht Gezet takes theirs away, and you can still play yours', () => {
     let s = board({ active: mos('jeffrey-strongman'), hand: ['slecht-gezet', 'gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner: 1 } });
     s = play(s, 'slecht-gezet');
     expect(s.players[1].discard.map((c: any) => c.id)).toEqual(['arcade']);
     s = E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') });
-    expect(s.place).toMatchObject({ id: 'gym', owner: 0 });
+    expect(E.placeOf(s, 0)).toMatchObject({ id: 'gym', owner: 0 });
   });
   it('Tools: Koksmes +20 (a Ronald +40; 18 Dec: was +10 / +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
     const k = board({ active: mos('ronald-dr-phill-osoof', ['C'], 0, ['koksmes']) }, { active: mos('michelle-iron-tuk') });

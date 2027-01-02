@@ -11,7 +11,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
 - **Active:** 1 Mosje. Only the Active attacks and gets attacked (unless a card says Bench).
 - **Bench:** up to **3** Mosjes.
 - **Deck**, **discard pile**, **hand**, and a **Knock Out row** with 3 slots. Knocked Out Mosjes go into the **attacker's** Knock Out row.
-- **Place:** one shared Place in the middle. It affects both players.
+- **Place:** each player has one Place slot on their own side. A Place works only for the player whose side it lies on.
 
 ## 3. Setup
 1. Both players shuffle their 30-card deck (a copy of the same deck, a mirror match) and draw **7**.
@@ -25,7 +25,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
    - **Attach 1 Energy** from your hand to one of your Mosjes (Active or Bench). Once per turn.
    - **Bench Mosjes** from your hand (free), as long as there's room.
    - **Play Piecies**: pay the cost (section 6), do the effect, discard the card. Tools stay attached.
-   - **Play 1 Place** (free). Only one Place is in play at a time. You may replace your own Place, not your opponent's (Gandalf, 2 Jan 2027), unless an effect says you may: Ming, The Natural while he is your Active, and Gandoe, The Cloude Wizard with a Place from your deck. That is still your 1 Place for the turn, and the old Place is destroyed first. A Place stays until its player replaces it or a card destroys it (Slecht Gezet, or such an effect); it then goes to its owner's discard pile. While Shhh, popo komt! works, nobody can do this.
+   - **Play 1 Place** (free), on your own side. Both players can have one Place in play, and each works only for its owner ("Own side only", Gandalf, 2 Jan 2027). Playing a new one over your own destroys your old one. Your opponent's Place stays, unless an effect destroys it: Slecht Gezet, a Place you play while Ming, The Natural is your Active, or the Place that Gandoe, The Cloude Wizard fetches. A destroyed Place goes to its owner's discard pile. While Shhh, popo komt! works, no Place can be played or destroyed.
    - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then switch it with one of your Mosjes on de Bank. Damage and tools stay on both.
    - Use **Abilities**.
 3. **Attack** with your Active (optional). **Attacking ends your turn.**
@@ -109,13 +109,16 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Ronald, The Master Chef (24 Dec 2026):** Even Prepjes, once during your turn, Active or on de Bank: search your deck for a Ronald Kip or Kannetje Melk, show it and put it into your hand.
 
 ## 11. Places in this deck
-- **Gym:** attacks by Physical Mosjes do +30.
-- **Arcade:** once during each player's turn, a Digital Mosje's retreat costs 0.
-- **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
+A Place works only for its owner. Two that say the opposite still lower each other: your Gym (+30) against their Obby keuken (30 less) is 0.
+- **Gym:** attacks by your Physical Mosjes do +30.
+- **Arcade:** once during your turn, a Digital Mosje's retreat costs 0.
+- **Bank Chilling:** at the end of each turn, remove 30 damage from each of your Mosjes on de Bank.
+- **Dooie Boel:** your opponent can't play Snelle. You still can.
+- **Zo is Natuur:** your opponent can't put damage on your Mosjes on de Bank. Your own cards still can.
 
 - **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
-- **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
-- **Eendjes Voeren (2 Jan 2027, Gandalf):** attacks by a Michelle do +60 in the turn it is played, and 10 less after each turn (yours and theirs): 50, 40, 30, and +20 from then on. A new copy over your own starts at +60 again.
+- **Terras Aad (24 Dec 2026):** attacks by your Aad do +20 for each tool attached to him.
+- **Eendjes Voeren (2 Jan 2027, Gandalf):** attacks by your Michelle do +60 in the turn it is played, and 10 less after each turn (yours and theirs): 50, 40, 30, and +20 from then on. A new copy over your own starts at +60 again.
 
 ## 12. Why these rules (fixes from the first Bench playtest)
 | Problem seen | Fix in v2 |

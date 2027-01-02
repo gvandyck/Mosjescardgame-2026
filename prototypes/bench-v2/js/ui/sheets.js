@@ -73,21 +73,21 @@
     if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('Every die of its next attack roll counts as a 6', 'Dubbele Dosis'));
     if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.from || m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
-    const guard = !E.placeIs(s, 'zo-is-natuur') && side && E.bankSafe(s, m, E.other(side.p));
+    const guard = side && E.bankSafe(s, m, E.other(side.p));
     if (guard) out.push(fact('No damage can be put on it by the other player', guard));
-    if (s.place) {
+    const c = E.placeOf(s, p);   // its own player's Place
+    if (c) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
-      if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));
-      if (s.place.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(s.place)));
-      const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
-      if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + E.placeBoost(s), E.nm(s.place)));
-      if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));
-      if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +30' : 'Attacks do +30 the turn he moves up', E.nm(s.place)));
-      if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Switches between Active and de Bank for free', 'Circuit Zandvoort'));
-      if (s.place.id === 'perron' && !onBench) out.push(fact('Heals 30 at the start of its player’s turn', 'Perron'));
-      if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 30 at the end of each turn', 'Bank Chilling'));
-      if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
-      if (s.place.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
+      if (TYPE_PLACE[c.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(c)));
+      if (c.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(c)));
+      const fp = E.FRIEND_PLACE[c.id], guard = E.GUARD_PLACE[c.id];
+      if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + E.placeBoost(s, c), E.nm(c)));
+      if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(c)));
+      if (c.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +30' : 'Attacks do +30 the turn he moves up', E.nm(c)));
+      if (c.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Switches between Active and de Bank for free', 'Circuit Zandvoort'));
+      if (c.id === 'perron' && !onBench) out.push(fact('Heals 30 at the start of its player’s turn', 'Perron'));
+      if (c.id === 'bank-chilling' && onBench) out.push(fact('Heals 30 at the end of each turn', 'Bank Chilling'));
+      if (c.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
     }
     return out;
   }
@@ -144,7 +144,8 @@
       let label = PLAY_LABEL[info.kind];
       if (info.kind === 'piecie' && info.cost) label += ' · pay ' + info.cost + ' Energy';
       if (info.discard) label += (info.cost ? ' + ' : ' · discard ') + info.discard + ' card' + (info.discard > 1 ? 's' : '');
-      if (info.over) label = 'Replace ' + info.over;   // your own Place, or theirs with Ming, The Natural
+      if (info.over) label = 'Replace ' + info.over;   // your own Place
+      if (info.clears) label += ' · destroy ' + info.clears;   // theirs, with Ming, The Natural
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';

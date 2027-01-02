@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { E, B, mos, board, play, attack, respond, choose, withDice, pass, handUid, log } from './sets-load.mjs';
 
 const JEFF = () => mos('jeffrey-strongman');
-const at = (id: string) => ({ place: { uid: 'pl', id, owner: 1 } });
+const at = (id: string, owner = 0) => ({ place: { uid: 'pl', id, owner } });   // whose Place: it works only for them
 const dmg = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total;
 const en = (n: number) => Array.from({ length: n }, () => 'P');
 
@@ -107,16 +107,16 @@ describe('Batch 5: Snelle', () => {
 
 describe('Batch 5: Places', () => {
   it('Obby #1: a West, Ronald or Gandoe does +30 (18 Dec: was +10)', () => {
-    expect(E.calcAttack(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')), mos('ronald-master-chef'), JEFF(), 0).total).toBe(90);
+    expect(dmg(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')))).toBe(90);
     const dj = board({ active: mos('dj-8020', ['C', 'C', 'C']) }, { active: mos('ming-natural') }, at('obby-1'));   // Drop de Beat 40/120 (30 Dec)
     expect(E.calcAttack(dj, dj.players[0].active, dj.players[1].active, 0).range).toEqual([70, 150]);
     expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: JEFF() }, at('obby-1')))).toBe(20);
   });
   it('Obby #2: a Chris or Gandoe takes 30 less (18 Dec: was 10)', () => {
     const big = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total;   // Deadlift 60
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('chris-widestance') }, at('obby-2')))).toBe(30);
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, at('obby-2')))).toBe(30);
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-2')))).toBe(60);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('chris-widestance') }, at('obby-2', 1)))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, at('obby-2', 1)))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-2', 1)))).toBe(60);
   });
 });
 

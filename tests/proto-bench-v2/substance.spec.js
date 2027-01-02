@@ -30,7 +30,7 @@ async function setUp(page) {
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
     opp.hand = opp.hand.filter((c) => E.def(c).kind !== 'snelle');
     E.mosjesOf(opp).forEach((m) => { m.energy = []; });   // a big hit from the bot would end the game here
-    s.place = null;
+    s.place = null; s.places = [null, null];
     p0.hand = six.map((id) => ({ uid: id, id })).concat([{ uid: 'spare', id: 'energy-digital' }]);
     p0.active.damage = 40;
     p0.active.energy = [{ uid: 'e1', id: 'energy-physical' }, { uid: 'e2', id: 'energy-physical' }];

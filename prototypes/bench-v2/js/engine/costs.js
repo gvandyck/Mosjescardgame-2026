@@ -104,7 +104,7 @@
     const f = FANS[energyInst.id];
     if (!f) return 0;
     if (f.only && !E.isFriend(mos, f.only)) return 0;
-    const heal = f.heal + (E.placeIs(s, 'ronnies-kitchen') ? 30 : 0);
+    const heal = f.heal + (E.placeIs(s, 'ronnies-kitchen', p) ? 30 : 0);
     const healed = E.heal(mos, heal);
     if (healed) E.log(s, E.nm(energyInst) + ': ' + E.nm(mos) + ' heals ' + healed + (heal > f.heal ? " (Ronnie's Kitchen +30)" : '') + '.', { p });
     return healed;

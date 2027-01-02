@@ -20,7 +20,7 @@ async function setUp(page, hand) {
     }
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
     const mosje = (uid, id, en, damage) => Object.assign(E.toPlay({ uid, id }), { damage, energy: en.map((e, i) => ({ uid: uid + 'e' + i, id: e })) });
-    s.place = null;
+    s.place = null; s.places = [null, null];
     p0.hand = hand.map((id) => ({ uid: 'h-' + id, id }));
     p0.deck = ['energy-creative', 'affoe', 'energy-creative'].map((id, i) => ({ uid: 'd' + i, id }));
     p0.discard = [];

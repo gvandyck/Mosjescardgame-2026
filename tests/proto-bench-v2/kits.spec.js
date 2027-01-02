@@ -21,7 +21,7 @@ async function board(page, me, opp = {}) {
     const side = (pl, x, u) => { pl.active = mos(x.active, u); pl.bench = (x.bench || []).map((b, i) => mos(b, u + 'b' + i)); pl.hand = (x.hand || []).map((id, i) => ({ uid: u + 'h' + i, id })); if (x.deck) pl.deck = x.deck.map((id, i) => ({ uid: u + 'd' + i, id })); pl.ko = []; };
     side(s.players[0], me, 'me');
     side(s.players[1], Object.assign({ active: { id: 'jeffrey-strongman' } }, opp), 'op');
-    s.place = null;
+    s.place = null; s.places = [null, null];
     UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
   }, { me, opp });
 }
@@ -62,7 +62,7 @@ const game = (page, fn) => page.evaluate(fn);
       await expect(btn).toBeDisabled();
       await expect(btn).toContainText('Already used this turn');
     });
-    test('Gandoe, The Cloude Wizard: pay 1 of his Energy, pick a Place, and it replaces theirs', async ({ page }) => {
+    test('Gandoe, The Cloude Wizard: pay 1 of his Energy, pick a Place, and it destroys theirs', async ({ page }) => {
       await board(page, { active: { id: 'gandoe-cloude-wizard', energy: ['energy-digital', 'energy-physical'] }, hand: [], deck: ['gym', 'mouse', 'de-box', 'woonkamer', 'energy-digital'] });
       await page.evaluate(() => { const s = window.UI.st.g; s.place = { uid: 'pl', id: 'arcade', owner: 1 }; s.players[1].discard = []; window.UI.render(); });
       if (size === 'phone') await page.locator('#app [data-mos="me"]').click();
@@ -78,7 +78,7 @@ const game = (page, fn) => page.evaluate(fn);
       await shot(page, size + '-cloude-pick');
       await page.locator('#layer .pickbtn[data-uid="med2"]').click();
       await shot(page, size + '-cloude-done');
-      expect(await game(page, () => { const s = window.UI.st.g; return [s.place.id, s.players[1].discard.map((c) => c.id), s.players[0].active.energy.map((e) => e.id)]; }))
+      expect(await game(page, () => { const s = window.UI.st.g; return [window.MosjesEngine.placeOf(s, 0).id, s.players[1].discard.map((c) => c.id), s.players[0].active.energy.map((e) => e.id)]; }))
         .toEqual(['de-box', ['arcade'], ['energy-digital']]);
     });
     test('MagicPrompt: each card once, all of them can be reached', async ({ page }) => {
@@ -113,7 +113,7 @@ const game = (page, fn) => page.evaluate(fn);
     });
     test('Circuit Zandvoort: a West switches out and in again for free', async ({ page }) => {
       await board(page, { active: { id: 'parkour-west' }, bench: [{ id: 'gandoe-destroyer' }], hand: [] });
-      await page.evaluate(() => { const UI = window.UI; UI.st.g.place = { uid: 'pl', id: 'circuit-zandvoort', owner: 1 }; UI.render(); });
+      await page.evaluate(() => { const UI = window.UI; UI.st.g.place = { uid: 'pl', id: 'circuit-zandvoort', owner: 0 }; UI.render(); });
       const btn = page.locator('#app [data-do=retreat]').first();
       const active = () => game(page, () => window.UI.st.g.players[0].active.id);
       await expect(btn).toContainText('Switch · free (Circuit Zandvoort)');

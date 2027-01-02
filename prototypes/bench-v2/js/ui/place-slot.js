@@ -1,18 +1,16 @@
-/* Bench v2 battle: the Place slot of one player. Both sides always have one, in the same spot; the card lies on the side
-   of the player who played it (s.place.owner), the other slot stays an empty dashed slot. The effect works for both
-   players, which the label says. A tap opens the card big (inspectPlace). The slot never changes size. */
+/* Bench v2 battle: the Place slot of one player. Both players can have a Place on their own side (Gandalf, 2 Jan 2027);
+   without one the slot stays an empty dashed slot. It works only for its own player. A tap opens the
+   card big (inspectPlace). The slot never changes size. */
 (function (UI, E) {
   'use strict';
-  UI.placeOwner = (s) => (s.place ? (s.place.owner === 0 || s.place.owner === 1 ? s.place.owner : UI.st.viewer) : null);
-
   /* A boost that drops (Eendjes Voeren) shows what it gives now. */
-  const now = (s) => ((E.FRIEND_PLACE[s.place.id] || {}).less ? 'Now +' + E.placeBoost(s) : 'Both players');
+  const now = (s, c) => ((E.FRIEND_PLACE[c.id] || {}).less ? '<small>Now +' + E.placeBoost(s, c) + '</small>' : '');
 
   UI.placeSlot = function (s, p, cls) {
-    const open = '<div class="pslot ' + cls + '" data-place="' + p + '">';
-    if (UI.placeOwner(s) !== p) return open + '<div class="tile empty" style="--tw:var(--bw)">Place</div></div>';
+    const c = E.placeOf(s, p), open = '<div class="pslot ' + cls + '" data-place="' + p + '">';
+    if (!c) return open + '<div class="tile empty" style="--tw:var(--bw)">Place</div></div>';
     const who = p === UI.st.viewer ? 'Your' : 'Their';
-    return open + '<button class="dplacecard" style="' + UI.tiltStyle(s.place.uid, 'place') + '" data-do="inspectPlace" aria-label="' + who + ' Place, works for both players: ' + UI.esc(E.def(s.place).name) + '">' +
-      UI.card(s.place, 'var(--bw)') + '</button><p class="plab two" aria-hidden="true"><span>Place</span><small>' + now(s) + '</small></p></div>';
+    return open + '<button class="dplacecard" style="' + UI.tiltStyle(c.uid, 'place') + '" data-do="inspectPlace" data-p="' + p + '" aria-label="' + who + ' Place: ' + UI.esc(E.def(c).name) + '">' +
+      UI.card(c, 'var(--bw)') + '</button><p class="plab' + (now(s, c) ? ' two' : '') + '" aria-hidden="true"><span>Place</span>' + now(s, c) + '</p></div>';
   };
 })(window.UI, window.MosjesEngine);

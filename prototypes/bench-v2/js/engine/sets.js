@@ -25,11 +25,11 @@
   /* Places for a friend. Boost: their attacks do +n. Guard: they take 30 less damage from attacks. */
   E.FRIEND_PLACE = { 'de-box': { who: ['Gandoe'], n: 60 }, 'eendjes-voeren': { who: ['Michelle'], n: 60, less: 10, min: 20 },
     'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe', 'Ronald'], n: 30 }, 'de-daken': { who: ['West'], n: 30 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 30 } };
-  /* What the boost Place in play gives now. less / min: it drops by `less` after each turn, never under `min` (Eendjes Voeren,
-     Gandalf, 2 Jan 2027: the ducks get full). s.place.since = the turn it was played; without it (an older battle) the full boost. */
-  E.placeBoost = function (s) {
-    const fp = E.FRIEND_PLACE[s.place.id];
-    return fp.less && s.place.since !== undefined ? Math.max(fp.min, fp.n - fp.less * (s.turn - s.place.since)) : fp.n;
+  /* What boost Place c gives now. less / min: it drops by `less` after each turn, never under `min` (Eendjes Voeren,
+     Gandalf, 2 Jan 2027: the ducks get full). c.since = the turn it was played; without it (an older battle) the full boost. */
+  E.placeBoost = function (s, c) {
+    const fp = E.FRIEND_PLACE[c.id];
+    return fp.less && c.since !== undefined ? Math.max(fp.min, fp.n - fp.less * (s.turn - c.since)) : fp.n;
   };
   E.GLOVES_N = 30;   // Boxing Gloves (live 2 Jan 2027): less damage in the opponent's turn right after its attack (attack.js sets guardOn)
   E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
@@ -46,12 +46,13 @@
     });
     if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 30);
     if (E.def(att).id === 'fps-west' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Coert']))) add('Coert in play', 30);   // 19 Dec 2026: was +10
-    if (E.placeIs(s, 'youris-woonkamer') && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
+    if (pl && E.placeIs(s, 'youris-woonkamer', s.players.indexOf(pl)) && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
   };
   E.setGuards = function (s, def, sub) {
     def.tools.forEach((t) => { if (t.id === 'senor-wests-sombrero' && E.isFriend(def, ['West'])) sub("Señor West's Sombrero", 30); });
     if (def.guardOn === s.turn && has(def, 'boxing-gloves')) sub('Boxing Gloves', E.GLOVES_N);
-    if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
+    const f = E.findMos(s, def.uid), c = f && E.placeOf(s, f.p);   // its own player's Place
+    if (c && E.GUARD_PLACE[c.id] && E.isFriend(def, E.GUARD_PLACE[c.id])) sub(E.nm(c), E.GUARD_N);
   };
 
   /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 0). */
@@ -75,7 +76,7 @@
     if (tool.id === 'jeffreys-plates') m.platesOn = s.turn;
     if (tool.id === 'tezloezoe') for (let i = 0; i < 2 && s.players[p].discard.some(E.FX.isBasic); i++) E.FX.energyBack(s, p, m, 'Tezloezoe');   // 25 Dec 2026: was 1 every turn
     if (tool.id === 'malibu-cola') { tool.left = E.SUB_TURNS; delete tool.onTurn; }   // 19 Dec 2026: works during your next 3 turns
-    if (E.placeIs(s, 'pre-order-market') && E.isFriend(m, ['Coert'])) draws(s, p, 1, 'Pre-order Market');
+    if (E.placeIs(s, 'pre-order-market', p) && E.isFriend(m, ['Coert'])) draws(s, p, 1, 'Pre-order Market');
   };
 
   /* A Mosje moved from de Bank to Active (promote, retreat, Bodyguard, Muurtje Over): Youri's Beta. */
@@ -87,7 +88,7 @@
   /* Start of a turn: Perron. End of your turn: Knijpkat, Señor West's Sombrero. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
-    if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
+    if (E.placeIs(s, 'perron', p) && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
   };
   E.endOfTurnSets = function (s, p) {
     E.mosjesOf(s.players[p]).forEach((m) => {

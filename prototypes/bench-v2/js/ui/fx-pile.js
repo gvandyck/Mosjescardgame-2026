@@ -22,7 +22,7 @@
         m.energy.concat(m.tools, m.subs || []).forEach((c) => { at[c.uid] = { zone: 'on', p, mos: m.uid }; });
       });
     });
-    if (s.place) at[s.place.uid] = { zone: 'place', p: UI.placeOwner(s) };
+    [0, 1].forEach((p) => { const c = E.placeOf(s, p); if (c) at[c.uid] = { zone: 'place', p }; });
     if (s.flow && s.flow.card) at[s.flow.card.uid] = { zone: 'flow', p: s.flow.p };
     return at;
   }

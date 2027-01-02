@@ -29,7 +29,7 @@ async function setUp(page) {
       if (!UI.dispatch(a)) UI.dispatch({ type: 'endTurn' });
     }
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
-    s.place = null;
+    s.place = null; s.places = [null, null];
     p0.hand = six.map((id) => ({ uid: id, id })).concat([{ uid: 'spare', id: 'energy-digital' }]);
     p0.active = Object.assign(E.toPlay({ uid: 'jef', id: 'jeffrey-maple' }), { damage: 70 });
     p0.active.energy = [1, 2, 3, 4, 5, 6].map((n) => ({ uid: 'e' + n, id: 'energy-digital' }));

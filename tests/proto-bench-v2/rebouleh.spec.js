@@ -37,7 +37,7 @@ test('Rebouleh: tap it, attack twice in one turn, then the Active can’t attack
     me.hand.push({ uid: 'rb1', id: 'rebouleh' });
     opp.active.damage = 0; me.active.damage = 0;
     E.mosjesOf(opp).forEach((m) => { m.energy = []; });   // the bot can't hit hard next turn: this test is about the sugar crash, so the hyper Mosje has to live through it
-    s.place = null;   // no Gym: with +30 the second hit Knocks Out the bot's only Mosje and the game is over (24 Dec)
+    s.place = null; s.places = [null, null];   // no Gym: with +30 the second hit Knocks Out the bot's only Mosje and the game is over (24 Dec)
     UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
     return { p: s.current, turn: s.turn, uid: me.active.uid };
   });

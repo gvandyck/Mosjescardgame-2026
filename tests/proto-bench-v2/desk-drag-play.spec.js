@@ -117,15 +117,12 @@ test.describe('1920 x 1080', () => {
     await expect(page.locator('#app .tile.target')).toHaveCount(0);
   });
 
-  test('a Place while their Place is in play: the reason and no drag', async ({ page }) => {
+  test('a Place while their Place is in play: it lands on your side and theirs stays', async ({ page }) => {
     await board(page, { place: 1, hand: ['gym'] });
-    const to = await table(page, ...FIELD);
-    await press(page, 'h0');
-    await page.mouse.move(to.x, to.y, { steps: 8 });
-    await expect(page.locator('#toast')).toContainText('You can only replace your own Place');
-    await expect(page.locator('#app .ddrag')).toHaveCount(0);
+    await drag(page, 'h0', await table(page, ...FIELD), true);
     await page.mouse.up();
-    expect((await game(page)).place).toEqual(['pl', 1]);
+    await expect.poll(() => game(page)).toMatchObject({ hand: [], place: ['h0', 0] });
+    await expect(page.locator('#app .dplace.them .dplacecard')).toHaveCount(1);
   });
 
   test('a Place over your own (Gandalf, 2 Jan 2027): your Place lights up, let go and it is replaced', async ({ page }) => {

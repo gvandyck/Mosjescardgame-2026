@@ -21,8 +21,8 @@
       if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m), own.pay && { n: own.pay, scope: m.uid }, own);
     });
     const jef = friends(pl, ['Jeffrey'])[0], cless = friends(pl, ['Cless'])[0];
-    if (E.placeIs(s, 'punto-banco') && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
-    if (E.placeIs(s, 'homeschool') && cless) add(cless, 'homeschool', 'Homeschool: look at the top card of your deck', 'Homeschool', pl.homeOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
+    if (E.placeIs(s, 'punto-banco', p) && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
+    if (E.placeIs(s, 'homeschool', p) && cless) add(cless, 'homeschool', 'Homeschool: look at the top card of your deck', 'Homeschool', pl.homeOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
     return out;
   };
 
@@ -35,11 +35,11 @@
   E.ABILITY_RUN = {
     dancepad(s, p, info) { mosOf(s, info).padOn = s.turn; draws(s, p, 1, 'Dancepad'); },
     'cless-teacher'(s, p, info) { mosOf(s, info).abilityOn = s.turn; ask(s, p, 'cless-teacher', mosOf(s, info), 'teacher', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
-    'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', s.place, 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
+    'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', E.placeOf(s, p), 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     homeschool(s, p) {
       const top = s.players[p].deck[0];
       s.players[p].homeOn = s.turn;
-      ask(s, p, 'homeschool', s.place, 'homeschool', { show: [top.uid], options: [top.uid], from: 'deck', optional: true });
+      ask(s, p, 'homeschool', E.placeOf(s, p), 'homeschool', { show: [top.uid], options: [top.uid], from: 'deck', optional: true });
     }
   };
   function discardDraw(s, f, from) {

@@ -11,7 +11,7 @@ async function board(page, id, damage = 0) {
     const b = window.__bench, E = b.E;
     b.start('popup-ability', 'hot');
     const s = b.st.g, mk = (cid, n) => ({ uid: 'x' + n, id: cid });
-    s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0; s.place = null;
+    s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0; s.place = null; s.places = [null, null];
     const m = E.toPlay(mk(id, 1));
     m.damage = damage; m.energy = [mk('energy-creative', 2)];
     s.players[0].active = m; s.players[0].bench = [];

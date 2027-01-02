@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { E, mos, board, play, attack, respond, choose, withDice, handUid, pass, log } from './sets-load.mjs';
 
 const JEFF = () => mos('jeffrey-strongman');
-const at = (id: string) => ({ place: { uid: 'pl', id, owner: 1 } });
+const at = (id: string, owner = 0) => ({ place: { uid: 'pl', id, owner } });   // whose Place: it works only for them
 const dmg = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total;
 
 describe('Batch 3', () => {
@@ -17,8 +17,8 @@ describe('Batch 3', () => {
   });
   it('Obby keuken: a Ronald takes 30 less damage from attacks (18 Dec: was 10)', () => {
     const big = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total;   // Deadlift 60
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('ronald-master-chef') }, at('obby-keuken')))).toBe(30);
-    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-keuken')))).toBe(60);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('ronald-master-chef') }, at('obby-keuken', 1)))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-keuken', 1)))).toBe(60);
   });
   it('De Daken: attacks by a West do +30 (18 Dec: was +10)', () => {
     const s = board({ active: mos('parkour-west', ['P', 'P']) }, { active: JEFF() }, at('de-daken'));
@@ -52,7 +52,7 @@ describe('Batch 3', () => {
     expect(dmg(s)).toBe(20 + 30 + 30);   // World Record Run +30 for moving up, Woonkamer +30
   });
   it('Perron: at the start of each player’s turn their Active heals 30 (18 Dec)', () => {
-    let s = board({ active: JEFF() }, { active: mos('ming-natural', [], 60) }, at('perron'));
+    let s = board({ active: JEFF() }, { active: mos('ming-natural', [], 60) }, at('perron', 1));
     s = E.apply(s, { type: 'endTurn' });
     expect(s.players[1].active.damage).toBe(30);
   });

@@ -90,14 +90,14 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(board({ active: mos('jeffrey-strongman') }, { active: FOE() }, place('gym')), 'Gym')).toBe(30);
     expect(part(board({ active: mos('cless-grinder') }, { active: FOE() }, place('woonkamer')), '#Woonkamer')).toBe(30);
     expect(part(board({ active: mos('binti-sharp-tongue') }, { active: FOE() }, place('het-podium')), 'Het Podium')).toBe(30);
-    expect([text('gym'), text('woonkamer'), text('het-podium')]).toEqual(['Attacks by Physical Mosjes do +30.', 'Attacks by Digital Mosjes do +30.', 'Attacks by Creative Mosjes do +30.']);
+    expect([text('gym'), text('woonkamer'), text('het-podium')]).toEqual(['Attacks by your Physical Mosjes do +30.', 'Attacks by your Digital Mosjes do +30.', 'Attacks by your Creative Mosjes do +30.']);
   });
   it('De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30', () => {
     const at = (who: string, pl: string) => part(board({ active: mos(who) }, { active: FOE() }, place(pl)), E.nm({ id: pl }));
     expect([at('gandoe-destroyer', 'de-box'), at('michelle-iron-tuk', 'eendjes-voeren')]).toEqual([60, 60]);
     expect([at('cless-grinder', 'silverstone'), at('parkour-west', 'de-daken'), at('ronald-master-chef', 'obby-1')]).toEqual([30, 30, 30]);
-    expect([text('de-box'), text('eendjes-voeren'), text('silverstone'), text('de-daken'), text('obby-1')]).toEqual(['Attacks by a Gandoe do +60.',
-      'Attacks by a Michelle do +60. After each turn, this is 10 less, down to +20.', 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.', 'Attacks by a West do +30.', 'Attacks by a West, Ronald or Gandoe do +30.']);
+    expect([text('de-box'), text('eendjes-voeren'), text('silverstone'), text('de-daken'), text('obby-1')]).toEqual(['Attacks by your Gandoe do +60.',
+      'Attacks by your Michelle do +60. After each turn, this is 10 less, down to +20.', 'Attacks by your Chris, Cless, West, Gandoe or Ronald do +30.', 'Attacks by your West do +30.', 'Attacks by your West, Ronald or Gandoe do +30.']);
   });
   it("Youri's Woonkamer: a Youri that moved up +30", () => {
     const s = board({ active: mos('youri-speedrunner') }, { active: FOE() }, place('youris-woonkamer'));
